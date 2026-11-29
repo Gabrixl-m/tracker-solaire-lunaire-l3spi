@@ -682,8 +682,8 @@ partagent le bus I²C de l'ADS1115 : aucune broche en plus.
   * le tracker consomme surtout par le Heltec, en continu : quelques dixièmes de watt,
     soit 5 à 20 Wh par jour. Les moteurs ne tournent que 4 à 8 % du temps (2 Wh par jour, § 8 bis) ;
   * la batterie de 12 V et 5 Ah stocke 60 Wh. On n'en utilise que la moitié pour ne pas
-    l'abîmer, soit 30 Wh : le tracker tient **1,5 à 6 jours sans soleil** selon ce que
-    consomme le Heltec (1,5 jour au pire). Une journée de beau temps (≈ 30 Wh) remplit cette
+    l'abîmer, soit 30 Wh : le tracker tient **1 à 3 jours sans aucun soleil** selon le mode du
+    Heltec (28 Wh par jour au pire, 9,5 au mieux, moteurs et capteurs compris : § 8 bis). Une journée de beau temps (≈ 30 Wh) remplit cette
     moitié. Pour tenir plus longtemps, il faut réduire la consommation du Heltec : WiFi coupé
     hors des mises à jour, écran éteint, sommeil léger entre deux corrections.
 * **Étalonnage.** DFRobot demande d'étalonner le courant du SEN0291 :

@@ -1,8 +1,8 @@
 """Implantation du boîtier électronique de la démonstration, au format Fritzing (vue platine).
 
-Écrit Electronique/Implantation_Boitier.fzz : une plaque à pastilles de 7 × 9 cm (24 × 30 trous)
+Écrit Electronique/Implantation_Boitier.fzz : une plaque à pastilles de 7 × 9 cm (24 × 30 trous ; 7 × 10 cm et 24 × 34 trous avec l'ESP32-C3)
 avec, à l'échelle, tout ce qui reste au pied du trépied (Heltec WiFi LoRa 32 V4, 2 ULN2003A et le
-MCP23017 pour les deux 28BYJ-48 de 12 V ; avec --nema : 2 TMC2209 ; ADS1115, mini abaisseur 5 V, borniers, résistances, diode et condensateurs), et à côté d'elle,
+ESP32-C3 pour les deux 28BYJ-48 de 12 V ; avec --nema : 2 TMC2209 ; ADS1115, mini abaisseur 5 V, borniers, résistances, diode et condensateurs), et à côté d'elle,
 dans le même boîtier étanche, les deux wattmètres INA219 (INA219B d'Adafruit pour le panneau, SEN0291 de
 DFRobot pour le 12 V du tracker), le régulateur de charge Velleman SOL10UC3, la batterie au plomb
 et les deux fusibles en ligne F1 et F2. Ce qui est sur la tête (moteurs, fin de course, capteur
@@ -27,7 +27,7 @@ import zipfile
 from xml.sax.saxutils import escape, quoteattr
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Par défaut : cas terrestre, 2 × 28BYJ-48 de 12 V (puces ULN2003A et MCP23017 sur la plaque). Avec --nema :
+# Par défaut : cas terrestre, 2 × 28BYJ-48 de 12 V (puces ULN2003A et module ESP32-C3 sur la plaque). Avec --nema :
 # l'ancien modèle idéal personnel (NEMA 17 et 11, 2 TMC2209), rangé dans .modele_ideal_personnel/.
 NEMA = "--nema" in sys.argv
 SORTIE = (os.path.join(RACINE, ".modele_ideal_personnel", "Electronique", "Implantation_Boitier.fzz") if NEMA
@@ -35,8 +35,8 @@ SORTIE = (os.path.join(RACINE, ".modele_ideal_personnel", "Electronique", "Impla
 
 PX = 90 / 25.4              # unités de la scène Fritzing : 90 px par pouce
 PAS = 2.54                  # pas de la plaque à pastilles
-TROUS = (30, 24)            # plaque de 30 × 24 trous, format « 7 × 9 cm » (90 × 70 mm)
-REEL = (90.0, 70.0)         # dimensions réelles de la plaque, trous centrés
+TROUS = (30, 24) if NEMA else (34, 24)           # plaque de 30 × 24 trous (« 7 × 9 cm ») ; 34 × 24 avec l'ESP32-C3 (« 7 × 10 cm »)
+REEL = (90.0, 70.0) if NEMA else (100.0, 70.0)   # dimensions réelles de la plaque, trous centrés
 
 
 def f(v):
@@ -199,49 +199,50 @@ def tmc2209():
 
 
 def uln2003a():
-    """Puce ULN2003A en boîtier DIP-16 sur support, couchée : rangées de broches à 7,62 mm, 8 broches à 2,54 mm,
-    encoche à gauche. Rangée du haut (broches 16 à 9) : sorties 1C à 4C, 5C à 7C, COM (diodes de roue libre,
-    au +12 V des moteurs) ; rangée du bas (broches 1 à 8) : entrées 1B à 4B, 5B à 7B (au 0 V), E (0 V)."""
-    l, h = 8 * PAS, 10.16
-    haut = ("1C", "2C", "3C", "4C", "5C", "6C", "7C", "COM")
-    bas = ("1B", "2B", "3B", "4B", "5B", "6B", "7B", "E")
-    d = [f'<rect x="0.4" y="2.0" width="{f(l - 0.8)}" height="{f(h - 4.0)}" rx="0.4" fill="#222" stroke="#000" '
+    """Puce ULN2003A en boîtier DIP-16 sur support, debout (encoche en haut) : colonnes de broches à 7,62 mm,
+    8 broches à 2,54 mm. Colonne de gauche (broches 1 à 8, de haut en bas) : entrées 1B à 4B, 5B à 7B (au 0 V),
+    E (0 V) ; colonne de droite (broches 16 à 9) : sorties 1C à 4C, 5C à 7C, COM (diodes de roue libre, au +12 V)."""
+    l, h = 10.16, 8 * PAS
+    gauche = ("1B", "2B", "3B", "4B", "5B", "6B", "7B", "E")
+    droite = ("1C", "2C", "3C", "4C", "5C", "6C", "7C", "COM")
+    d = [f'<rect x="2.0" y="0.4" width="{f(l - 4.0)}" height="{f(h - 0.8)}" rx="0.4" fill="#222" stroke="#000" '
          f'stroke-width="0.2"/>',
-         f'<path d="M0.4,{f(h / 2 - 0.9)} a0.9,0.9 0 0 1 0,1.8" fill="none" stroke="#777" stroke-width="0.25"/>',
-         txt(l / 2, h / 2 + 0.5, "ULN2003A", 1.4, "#ddd", "middle")]
-    broches = [(n, 1.27 + i * PAS, 1.27) for i, n in enumerate(haut)]
-    broches += [(n, 1.27 + i * PAS, h - 1.27) for i, n in enumerate(bas)]
+         f'<path d="M{f(l / 2 - 0.9)},0.4 a0.9,0.9 0 0 0 1.8,0" fill="none" stroke="#777" stroke-width="0.25"/>',
+         txt(l / 2 + 0.5, h / 2, "ULN2003A", 1.3, "#ddd", "middle", False, -90)]
+    broches = [(n, 1.27, 1.27 + i * PAS) for i, n in enumerate(gauche)]
+    broches += [(n, l - 1.27, 1.27 + i * PAS) for i, n in enumerate(droite)]
     for n, x, y in broches:
-        d.append(txt(x, 3.7 if y < h / 2 else h - 3.0, n, 0.62, "#bbb", "middle"))
+        d.append(txt(x + (1.15 if x < l / 2 else -1.15), y + 0.25, n, 0.55, "#bbb",
+                     "start" if x < l / 2 else "end"))
     return Piece("ULN2003A", "Puce ULN2003A (DIP-16)", l, h, broches, "".join(d),
                  "ULN2003A en boîtier DIP-16 : 7 Darlington, sorties 500 mA, diodes de roue libre (COM).")
 
 
-def mcp23017():
-    """MCP23017 en boîtier SPDIP-28 (rangées à 7,62 mm), couché : 14 broches par rangée. Rangée du bas :
-    broches 1 à 14 (GPB0 à GPB7, VDD, VSS, NC, SCL, SDA, NC) ; rangée du haut : 28 à 15 (GPA7 à GPA0, INTA,
-    INTB, RESET, A2, A1, A0)."""
-    l, h = 14 * PAS, 4 * PAS
-    bas = ("GPB0", "GPB1", "GPB2", "GPB3", "GPB4", "GPB5", "GPB6", "GPB7", "VDD", "VSS", "NC", "SCL", "SDA", "NC2")
-    haut = ("GPA7", "GPA6", "GPA5", "GPA4", "GPA3", "GPA2", "GPA1", "GPA0", "INTA", "INTB", "RESET", "A2", "A1", "A0")
-    d = [f'<rect x="0.4" y="2.0" width="{f(l - 0.8)}" height="{f(h - 4.0 + 0.2)}" rx="0.4" fill="#222" stroke="#000" '
-         f'stroke-width="0.2"/>',
-         f'<path d="M0.4,{f(h / 2 - 0.9)} a0.9,0.9 0 0 1 0,1.8" fill="none" stroke="#777" stroke-width="0.25"/>',
-         txt(l / 2, h / 2 + 0.4, "MCP23017", 1.5, "#ddd", "middle")]
-    broches = []
-    for i, n in enumerate(bas):
-        broches.append((n, 1.27 + i * PAS, h - 1.27))
-    for i, n in enumerate(haut):
-        broches.append((n, 1.27 + i * PAS, 1.27))
+def esp32c3():
+    """Carte ESP32-C3 « SuperMini » (22,5 × 18 mm, USB-C), couchée, USB-C à gauche, sur barrettes femelles 2 × 8.
+    Rangée du haut : 5V, GND, 3V3, GPIO4, 3, 2, 1, 0 ; rangée du bas : GPIO5, 6, 7, 8, 9, 10, 20 (RX), 21 (TX).
+    Autres cartes ESP32-C3 : mêmes GPIO, autre brochage physique, à vérifier sur la carte reçue."""
+    l, h = 22.5, 18.0
+    haut = ("5V", "GND", "3V3", "G4", "G3", "G2", "G1", "G0")
+    bas = ("G5", "G6", "G7", "G8", "G9", "G10", "G20", "G21")
+    x0 = 2.4
+    d = [f'<rect x="0" y="0" width="{l}" height="{h}" rx="0.8" fill="#1f4e5f" stroke="#0d2a35" stroke-width="0.3"/>',
+         '<rect x="-0.6" y="5.2" width="7.4" height="7.6" rx="0.8" fill="#cfd8dc" stroke="#455a64" stroke-width="0.3"/>',
+         '<rect x="9.0" y="5.6" width="7.0" height="6.8" rx="0.4" fill="#222" stroke="#000" stroke-width="0.2"/>',
+         txt(12.5, 9.5, "ESP32-C3", 1.5, "#fff", "middle", True),
+         '<circle cx="19.5" cy="9" r="1.0" fill="#e53935"/>',
+         txt(12.5, 14.2, "SuperMini", 1.0, "#cfe8f0", "middle")]
+    broches = [(n, x0 + i * PAS, 1.4) for i, n in enumerate(haut)]
+    broches += [(n, x0 + i * PAS, h - 1.4) for i, n in enumerate(bas)]
     for n, x, y in broches:
-        d.append(txt(x, 4.2 if y < h / 2 else h - 3.3, n, 0.62, "#bbb", "middle"))
-    return Piece("MCP23017", "Extension d'E/S MCP23017 (SPDIP-28)", l, h, broches, "".join(d),
-                 "MCP23017 en boîtier SPDIP-28, adresse I2C 0x20 (A0, A1, A2 à la masse).")
+        d.append(txt(x, 3.6 if y < h / 2 else h - 2.9, n, 0.62, "#e0f2f7", "middle"))
+    return Piece("ESP32C3", "Carte ESP32-C3 SuperMini", l, h, broches, "".join(d),
+                 "Carte ESP32-C3 SuperMini, 22,5 x 18 mm : liaison série avec le Heltec, 8 sorties vers les ULN2003A.")
 
 
 def reseau_sip9():
     """Réseau de résistances 10 kΩ en boîtier SIP-9 à borne commune (pattes au pas de 2,54 mm) : 8 résistances de
-    tirage vers le 0 V, de la broche commune (1) vers chacune des 8 sorties du MCP23017."""
+    tirage vers le 0 V, de la broche commune (1) vers chacune des 8 sorties de l'ESP32-C3."""
     l, h = 9 * PAS, 5.0
     d = [f'<rect x="0.2" y="0.2" width="{f(l - 0.4)}" height="3.4" fill="#c9a24a" stroke="#6b5a1a" stroke-width="0.2"/>',
          txt(l / 2, 2.4, "10 kΩ ×8 (SIP-9, commun = 0 V)", 1.0, "#222", "middle"),
@@ -498,8 +499,9 @@ def plaque_reelle(ix, iy):
          f'stroke-width="0.35"/>']
     d += [f'<circle cx="{f(cx)}" cy="{f(cy)}" r="1.6" fill="#fff" stroke="#8a6a30" stroke-width="0.3"/>'
           for cx in (3.0, l - 3.0) for cy in (3.0, h - 3.0)]
-    return Piece("Plaque_7x9", "Plaque à pastilles 7 x 9 cm", l, h, [], "".join(d),
-                 "Contour de la plaque à pastilles 7 x 9 cm et ses trous de fixation.")
+    nom = "7 x 9" if NEMA else "7 x 10"
+    return Piece("Plaque_7x9" if NEMA else "Plaque_7x10", f"Plaque à pastilles {nom} cm", l, h, [], "".join(d),
+                 f"Contour de la plaque à pastilles {nom} cm et ses trous de fixation.")
 
 
 def elko(valeur="100µF", tension="25V", d=6.3, vertical=False):
@@ -694,10 +696,11 @@ def lignes_28byj(lignes):
     """Texte du cartouche pour les 28BYJ-48 de 12 V : remplace ce qui parlait des TMC2209."""
     rempl = {
         "qu'il dessert : moteurs (X2, X3) sur leurs drivers, capteurs": "qu'il dessert : moteurs (X2, X3) sur leurs ULN2003A, capteurs",
-        "(X4 à X6) sur l'ADS1115. À droite, vers l'énergie : J1 (I2C": "(X4 à X6) sur l'ADS1115. Au milieu, le MCP23017. À droite : J1 (I2C",
+        "(X4 à X6) sur l'ADS1115. À droite, vers l'énergie : J1 (I2C": "(X4 à X6) sur l'ADS1115. Au milieu, l'ESP32-C3. À droite : J1 (I2C",
         "au bord, avec D1 et R5 à R7 près de leurs broches.": "au bord, avec D1, R6 et R7 près de leurs broches.",
-        "TMC2209 sur barrettes, avec dissipateur : ≈ 20 mm": "ULN2003A et MCP23017 sur supports (DIP) : ≈ 10 mm",
-        "Heltec 2 × 18, TMC2209 2 × 8 chacun, ADS1115 1 × 10.": "Heltec 2 × 18 et ADS1115 1 × 10 ; ULN2003A (DIP-16) et MCP23017 sur supports DIP.",
+        "Plaque à pastilles 7 × 9 cm, 24 × 30 trous": "Plaque à pastilles 7 × 10 cm, 24 × 34 trous",
+        "TMC2209 sur barrettes, avec dissipateur : ≈ 20 mm": "ULN2003A sur support (DIP) : ≈ 10 mm ; ESP32-C3 sur barrettes : ≈ 14 mm",
+        "Heltec 2 × 18, TMC2209 2 × 8 chacun, ADS1115 1 × 10.": "Heltec 2 × 18, ADS1115 1 × 10, ESP32-C3 2 × 8 ; ULN2003A sur supports DIP-16.",
         "(LOAD- du régulateur), AWG 18 ; X2 et X3, moteurs, AWG 22.": "(LOAD- du régulateur), AWG 18.",
         "Pas de 2,54 mm (DG308), câbles AWG 26 : X4 fin de course,": "Pas de 2,54 mm (DG308) : X2 et X3, moteurs, 5 pôles, AWG 24 ; X4 fin de course,",
         "2 pôles ; X5 Hall, 3 pôles ; X6 capteur solaire, 5 pôles.": "2 pôles ; X5 Hall, 3 pôles ; X6 capteur solaire, 5 pôles (AWG 26).",
@@ -708,14 +711,15 @@ def lignes_28byj(lignes):
         if t == "Heltec, après D1, reçoit ≈ 4,7 V.":
             sortie += [("", 1.0, False), ("Moteurs 28BYJ-48 de 12 V", 2.1, True),
                        ("Alimentés en 12 V (jamais en 5 V : 2,4 fois moins de couple).", 1.9, False),
-                       ("ULN2003A (U2, U3) : broches 1 à 4 = entrées IN1 à IN4 du", 1.9, False),
-                       ("MCP23017 ; 16 à 13 = sorties vers X2 / X3 ; 8 = 0 V ; 9 =", 1.9, False),
-                       ("COM au +12 V ; les entrées inutilisées (5 à 7) au 0 V. Le", 1.9, False),
-                       ("fil rouge (commun) du moteur va au +12 V. 100 µF 25 V près", 1.9, False),
-                       ("de chaque ULN2003A. U4 MCP23017 : I2C (SDA, SCL), VDD et", 1.9, False),
-                       ("RESET au 3,3 V, A0 à A2 au 0 V. RN1 : réseau 10 kΩ ×8,", 1.9, False),
-                       ("commun au 0 V, une patte sur chaque sortie GPA0 à GPA3 et", 1.9, False),
-                       ("GPB0 à GPB3 (ou 8 résistances séparées). La carte ULN2003", 1.9, False),
+                       ("ULN2003A (U2, U3) : broches 1 à 4 = entrées IN1 à IN4 de", 1.9, False),
+                       ("l'ESP32-C3 (U4 : GPIO 0, 1, 3, 4 = élévation ; 5, 6, 7, 10 =", 1.9, False),
+                       ("azimut) ; 16 à 13 = sorties vers X2 / X3 ; 8 = 0 V ; 9 = COM", 1.9, False),
+                       ("au +12 V ; entrées 5 à 7 au 0 V. Fil rouge (commun) du moteur", 1.9, False),
+                       ("au +12 V. 100 µF 25 V (C1) près des ULN2003A. U4 : 5 V pris", 1.9, False),
+                       ("avant D1 ; liaison série avec le Heltec (GPIO 47 et 48 : TX", 1.9, False),
+                       ("vers RX = GPIO20, RX depuis TX = GPIO21) et 0 V commun.", 1.9, False),
+                       ("RN1 : réseau 10 kΩ ×8, commun au 0 V, une patte sur chaque", 1.9, False),
+                       ("sortie du C3 (ou 8 résistances séparées). La carte ULN2003", 1.9, False),
                        ("du kit (31 × 35 mm) ne tient pas sur la plaque : elle", 1.9, False),
                        ("reste en secours, ou se fixe au fond du boîtier à la", 1.9, False),
                        ("place de la puce.", 1.9, False)]
@@ -736,7 +740,7 @@ def main():
     bl, bh, ecart = 226, 120, 12                         # intérieur du boîtier ; place de la charnière
     bx, by = 12 - rx, 14 - ry                            # coin de la plaque de Fritzing dans le boîtier
     k.piece(boitier(bl, bh), "Boîtier", -bx, -by, z=1.2)
-    k.piece(plaque_reelle(-rx, -ry), "Plaque 7 × 9 cm", rx, ry, z=1.3)
+    k.piece(plaque_reelle(-rx, -ry), "Plaque 7 × 9 cm" if NEMA else "Plaque 7 × 10 cm", rx, ry, z=1.3)
     k.plaque(0, 0)
 
     def dedans(x, y):
@@ -756,28 +760,31 @@ def main():
             k.piece(el, cond, *sur_trou(el, cc, 4), etiquette=(trou(cc, 4)[0] - 1.2, 17.6))
     else:
         # bord haut : les câbles de la tête, chacun au-dessus de ce qu'il dessert (moteurs : 5 fils, bornier de 5)
-        for p, c, titre in ((t5, 1, "X2 moteur M1"), (t5, 7, "X3 moteur M2"), (t2, 17, "X4 FDC"),
-                            (t3, 20, "X5 Hall"), (t5, 24, "X6 capteur solaire")):
+        for p, c, titre in ((t5, 1, "X2 moteur M1"), (t5, 7, "X3 moteur M2"), (t2, 21, "X4 FDC"),
+                            (t3, 24, "X5 Hall"), (t5, 28, "X6 capteur solaire")):
             k.piece(p, titre, *sur_trou(p, c, 2), etiquette=(trou(c, 2)[0] - 1.5, -2.6))
 
-        # les deux ULN2003A (couchées) sous leurs borniers ; en dessous le réseau de tirages RN1, puis le MCP23017 ;
+        # les deux ULN2003A debout sous leurs borniers, l'ESP32-C3 à côté, le réseau de tirages RN1 dessous ;
         # un seul 100 µF (C1) entre COM (+12 V) et 0 V pour les deux : les moteurs ne tournent jamais ensemble
-        for c, ref in ((0, "U2 ULN2003A (élévation)"), (9, "U3 ULN2003A (azimut)")):
+        for c, ref in ((0, "U2 ULN2003A (élévation)"), (5, "U3 ULN2003A (azimut)")):
             x, y = sur_trou(tmc, c, 4)
-            k.piece(tmc, ref, x, y, etiquette=(x, 3.2))
-        mcp, rn = mcp23017(), reseau_sip9()
-        k.piece(rn, "RN1 réseau 8 × 10 kΩ (tirages)", *sur_trou(rn, 0, 8), etiquette=(trou(9, 8)[0] + 3.0, 22.6))
-        k.piece(mcp, "U4 MCP23017", *sur_trou(mcp, 0, 12, 0), etiquette=(trou(0, 9)[0], 22.9))
-        k.piece(el, "C1 100 µF", *sur_trou(el, 16, 9), etiquette=(trou(16, 9)[0] - 2.2, 26.6))
+            k.piece(tmc, ref, x, y, etiquette=(x, 8.4 if c == 0 else 11.2))
+        c3, rn = esp32c3(), reseau_sip9()
+        k.piece(c3, "U4 ESP32-C3", *sur_trou(c3, 10, 4, 0), etiquette=(trou(10, 4)[0], 11.8))
+        k.piece(rn, "RN1 réseau 8 × 10 kΩ", *sur_trou(rn, 9, 12), etiquette=(trou(9, 12)[0], 36.5))
+        k.piece(el, "C1 100 µF", *sur_trou(el, 19, 5), etiquette=(trou(19, 5)[0] - 2.0, 24.3))
 
     # ADS1115 sous X6 : les 4 photodiodes tombent droit sur A0 à A3 ; filtres juste dessous
-    k.piece(ads, "A2 ADS1115", *sur_trou(ads, 19, 11), etiquette=(48.4, 11.6))
+    # (plaque de 34 colonnes avec l'ESP32-C3 : toute la partie droite est décalée de 4 colonnes)
+    dc = 0 if NEMA else 4
+    dm = dc * PAS
+    k.piece(ads, "A2 ADS1115", *sur_trou(ads, 19 + dc, 11), etiquette=(48.4 + dm, 11.6))
     for i in range(4):
-        x, y = trou(20, 13 + i)
+        x, y = trou(20 + dc, 13 + i)
         k.standard("ResistorModuleID", "resistor.fzp", f"R{i + 1}", x - 0.37, y - 1.28,
                    (("resistance", "1kΩ"), ("tolerance", "±1%"), ("pin spacing", "400 mil")),
-                   etiquette=(50.2, y - 1.0))
-        k.piece(ce, f"C{i + 3}", *sur_trou(ce, 26, 13 + i), etiquette=(64.3, y - 1.0))
+                   etiquette=(50.2 + dm, y - 1.0))
+        k.piece(ce, f"C{i + 3}", *sur_trou(ce, 26 + dc, 13 + i), etiquette=(64.3 + dm, y - 1.0))
 
     # Heltec V4 en bas, USB-C au bord gauche ; le long du bas, D1 et les tirages, près de leurs broches
     k.piece(hel, "A1 Heltec WiFi LoRa 32 V4", *sur_trou(hel, 0, 13), etiquette=(1.0, 31.9))
@@ -788,10 +795,10 @@ def main():
                    (("resistance", "10kΩ"), ("pin spacing", "400 mil")), etiquette=(x + 3.6, 62.4))
 
     # bord droit, vers l'énergie : bus I2C des wattmètres, abaisseur 5 V, arrivée 12 V
-    k.piece(j1, "J1 I2C", *sur_trou(j1, 28, 13), etiquette=(72.0, 31.9))
-    k.piece(u1, "U1 abaisseur 5 V", *sur_trou(u1, 20, 18), etiquette=(52.0, 60.4))
+    k.piece(j1, "J1 I2C", *sur_trou(j1, 28 + dc, 13), etiquette=(72.0 + dm, 31.9))
+    k.piece(u1, "U1 abaisseur 5 V", *sur_trou(u1, 20 + dc, 18), etiquette=(52.0 + dm, 60.4))
     x1 = bornier(2, droite=True)
-    k.piece(x1, "X1 12 V", *sur_trou(x1, 29, 18), etiquette=(72.0, 56.6))
+    k.piece(x1, "X1 12 V", *sur_trou(x1, 29 + dc, 18), etiquette=(72.0 + dm, 56.6))
 
     # énergie : batterie couchée à droite de la plaque, bornes dans le couloir de câblage de 18 mm
     # (− au-dessus du +), F2 sous elle, près de son + ; wattmètres sous la plaque ; interrupteur
@@ -911,7 +918,7 @@ def main():
                else os.path.join(RACINE, "docs (extra)", "electronique"))
         os.makedirs(img, exist_ok=True)
         apercu(k, (-bx - 4, -by - 4, bl - bx + 12 + 90, 2 * bh - by + ecart + 20), os.path.join(img, "implantation_boitier.png"), 7.0)
-        apercu(k, (-6, -8, 98, 72), os.path.join(img, "plaque_pastilles.png"), 16.0)
+        apercu(k, (-6, -8, 106, 72), os.path.join(img, "plaque_pastilles.png"), 16.0)
     print(f"{SORTIE} : {len(k.instances)} éléments, {len(k.pieces)} pièces dessinées")
 
 

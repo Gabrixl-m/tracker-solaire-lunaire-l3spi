@@ -2,7 +2,7 @@
 
 Écrit Electronique/Schema_Electrique.qet : un projet QElectroTech 0.9 (s'ouvre aussi dans les
 versions suivantes) avec trois folios :
-  1. le schéma complet : alimentation 12 V / 5 V, Heltec WiFi LoRa 32 V4, MCP23017, 2 cartes ULN2003
+  1. le schéma complet : alimentation 12 V / 5 V, Heltec WiFi LoRa 32 V4, ESP32-C3, 2 cartes ULN2003
      et leurs moteurs 28BYJ-48 de 12 V (avec --nema : 2 drivers TMC2209 et leurs NEMA), capteur solaire (4 BPW34 + ADS1115), fin de course et capteur à effet Hall,
      et la mesure de l'énergie : panneau Velleman SOL10P, régulateur PWM Velleman SOL10UC3, batterie
      au plomb et deux wattmètres INA219 (INA219B d'Adafruit sur le panneau, SEN0291 de DFRobot sur
@@ -25,7 +25,7 @@ import uuid
 from xml.sax.saxutils import escape, quoteattr
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Par défaut : le cas terrestre, avec deux 28BYJ-48 de 12 V (cartes ULN2003 et MCP23017). Avec --nema :
+# Par défaut : le cas terrestre, avec deux 28BYJ-48 de 12 V (cartes ULN2003 et ESP32-C3). Avec --nema :
 # l'ancien modèle idéal personnel (NEMA 17 et NEMA 11, deux TMC2209), rangé dans .modele_ideal_personnel/.
 NEMA = "--nema" in sys.argv
 SORTIE = (os.path.join(RACINE, ".modele_ideal_personnel", "Electronique", "Schema_Electrique.qet") if NEMA
@@ -223,7 +223,8 @@ def faire_symboles():
     s.texte(-108, -88, "(863-870 MHz), écran OLED, USB-C", 6)
     for txt, n, y in ((("GPIO47  J2-13", "STEP_EL", -100), ("GPIO43  J2-6", "DIR_EL", -80),
                        ("GPIO33  J2-12", "EN", 0), ("GPIO48  J2-14", "STEP_AZ", 40),
-                       ("GPIO45  J3-6", "DIR_AZ", 60)) if NEMA else ()):
+                       ("GPIO45  J3-6", "DIR_AZ", 60)) if NEMA else
+                      (("GPIO47  J2-13  TX", "TX_C3", -100), ("GPIO48  J2-14  RX", "RX_C3", -80))):
         s.texte(112 - 3.75 * len(txt), y + 3, txt, 6)
         s.borne(n, 140, y, "e", 20)
     for txt, n, y in (("5V  J2-2", "5V", -60), ("3V3  J3-2", "3V3", -40)):
@@ -261,26 +262,27 @@ def faire_symboles():
         s.borne("+", -30, -90, "n", 20)
         s.borne("-", 30, 90, "s", 20)
 
-        s = symbole("mcp23017", "Extension d'entrées/sorties MCP23017")
+        s = symbole("esp32c3", "Carte ESP32-C3 (pilote des moteurs)")
         s.rect(-70, -100, 140, 200, BLANC)
-        s.texte(-56, -20, "MCP23017", 8, True)
-        s.texte(-56, -8, "16 sorties, I2C 0x20", 6)
-        for n, y in (("SDA", -70), ("SCL", -50)):
-            s.texte(-64, y + 3, n, 6)
+        s.texte(-56, -26, "ESP32-C3", 8, True)
+        s.texte(-56, -14, "SuperMini, pilote les 2", 6)
+        s.texte(-56, -4, "moteurs (demi-pas)", 6)
+        for n, t, y in (("RX", "GPIO20 RX", -70), ("TX", "GPIO21 TX", -50)):
+            s.texte(-64, y + 3, t, 6)
             s.borne(n, -90, y, "w", 20)
-        for n, t, y in (("GPA0", "GPA0 IN1", -70), ("GPA1", "GPA1 IN2", -50), ("GPA2", "GPA2 IN3", -30),
-                        ("GPA3", "GPA3 IN4", -10), ("GPB0", "GPB0 IN1", 20), ("GPB1", "GPB1 IN2", 40),
-                        ("GPB2", "GPB2 IN3", 60), ("GPB3", "GPB3 IN4", 80)):
+        for n, t, y in (("G0", "GPIO0 IN1", -70), ("G1", "GPIO1 IN2", -50), ("G3", "GPIO3 IN3", -30),
+                        ("G4", "GPIO4 IN4", -10), ("G5", "GPIO5 IN1", 20), ("G6", "GPIO6 IN2", 40),
+                        ("G7", "GPIO7 IN3", 60), ("G10", "GPIO10 IN4", 80)):
             s.texte(66 - 3.9 * len(t), y + 3, t, 6)
             s.borne(n, 90, y, "e", 20)
-        s.texte(-56, 20, "GPA : élévation", 6)
-        s.texte(-56, 30, "GPB : azimut", 6)
-        for n, x in (("VDD", -20), ("RESET", 20)):
-            s.texte(x + 3, -96 + 3.9 * len(n), n, 6, rot=-90)
-            s.borne(n, x, -120, "n", 20)
-        for n, x in (("A0", -60), ("A1", -40), ("A2", -20), ("VSS", 0)):
-            s.texte(x + 3, 96, n, 6, rot=-90)
-            s.borne(n, x, 120, "s", 20)
+        s.texte(-56, 20, "IN1-4 : élévation", 6)
+        s.texte(-56, 30, "(GPIO 0, 1, 3, 4)", 6)
+        s.texte(-56, 44, "IN1-4 : azimut", 6)
+        s.texte(-56, 54, "(GPIO 5, 6, 7, 10)", 6)
+        s.texte(-16 + 3, -96 + 3.9 * 2, "5V", 6, rot=-90)
+        s.borne("5V", -20, -120, "n", 20)
+        s.texte(3, 96, "GND", 6, rot=-90)
+        s.borne("GND", 0, 120, "s", 20)
 
         s = symbole("moteur_28byj", "Moteur 28BYJ-48 (unipolaire, 5 fils)")
         s.cercle(0, 0, 90)
@@ -598,7 +600,7 @@ class Folio:
         h = self.rows * 80 + 20
         return (f'<diagram title={quoteattr(self.titre)} order="{self.num}" folio="%id/%total" '
                 f'version="0.90" author="Gabrixl-m" date="{date}" filename="Schema_Electrique.qet" '
-                f'plant="Tracker solaire (démonstration sur Terre)" locmach="{"NEMA 17 et NEMA 11, TMC2209" if NEMA else "28BYJ-48 de 12 V, ULN2003 et MCP23017"}" indexrev="A" '
+                f'plant="Tracker solaire (démonstration sur Terre)" locmach="{"NEMA 17 et NEMA 11, TMC2209" if NEMA else "28BYJ-48 de 12 V, ULN2003 et ESP32-C3"}" indexrev="A" '
                 f'auto_page_num="" displayAt="bottom" cols="{self.cols}" colsize="60" rows="{self.rows}" '
                 f'rowsize="80" height="{h}" displaycols="true" displayrows="true" '
                 f'freezeNewElement="false" freezeNewConductor="false">'
@@ -632,7 +634,7 @@ def folio_schema():
     f.fil(j5, "n", f.auto(P5U, 420, 300), "1", pot="5V")
     f.fil(d1, "K", f.auto(P5, 500, 300), "1", via=[("x", 500)], pot="5V")
     if not NEMA:
-        f.texte(60, 405, "U1 ne sert qu'au Heltec et au capteur Hall : les\n"
+        f.texte(60, 405, "U1 ne sert qu'au Heltec, à l'ESP32-C3 et au capteur Hall : les\n"
                          "moteurs 28BYJ-48 de 12 V sont sur le 12 V, par les\n"
                          "cartes ULN2003 (cadre MOTEURS).", 7)
     f.texte(60, 440, "D1 empêche le 5 V du port USB-C de remonter dans\n"
@@ -711,35 +713,27 @@ def folio_schema():
         f.fil(jen, "e", r5, "2", via=[("x", 1160)])
         f.fil(f.auto(P33, 1160, 240), "1", r5, "1", pot="3V3")
     else:
-        # ---- cartes ULN2003, MCP23017 et moteurs 28BYJ-48 de 12 V -------------------------------------
+        # ---- cartes ULN2003, ESP32-C3 et moteurs 28BYJ-48 de 12 V -------------------------------------
         f.cadre(1060, 40, 1780, 600, "MOTEURS 28BYJ-48 (12 V)")
         f.cadre(1490, 60, 1770, 590, None)
         f.texte(1496, 64, "sur la tête rotative", 7, True)
-        mcp = f.el("mcp23017", "U4", 1180, 330, ("U4", 56, -116, 8, True))
-        jvd = f.auto("jonction", 1160, 190)
-        jrs = f.auto("jonction", 1200, 190)
-        f.fil(f.auto(P33, 1160, 160), "1", jvd, "n", pot="3V3")
-        f.fil(mcp, "VDD", jvd, "s", pot="3V3")
-        f.fil(jvd, "e", jrs, "w", pot="3V3")
-        f.fil(jrs, "s", mcp, "RESET", pot="3V3")
-        jas = [f.auto("jonction", x, 490) for x in (1120, 1140, 1160)]
-        jvss = f.auto("jonction", 1180, 490)
-        for ja, n in zip(jas, ("A0", "A1", "A2")):
-            f.fil(mcp, n, ja, "n", pot="0V")
-        f.fil(jas[0], "e", jas[1], "w", pot="0V")
-        f.fil(jas[1], "e", jas[2], "w", pot="0V")
-        f.fil(jas[2], "e", jvss, "w", pot="0V")
-        f.fil(mcp, "VSS", jvss, "n", pot="0V")
-        f.fil(jvss, "s", f.auto(M, 1180, 510), "1", pot="0V")
-        f.texte(1090, 530, "A0 = A1 = A2 = 0 V : adresse 0x20.\n"
-                           "RN1 : réseau de 8 résistances 10 kΩ (SIP-9,\n"
-                           "commun au 0 V) sur chaque sortie GPA0 à GPA3,\n"
-                           "GPB0 à GPB3 : aucune bobine ne s'allume pendant\n"
-                           "le démarrage (sorties en haute impédance).", 6)
+        mcp = f.el("esp32c3", "U4", 1180, 330, ("U4", 56, -116, 8, True))
+        f.fil(f.auto("p5u", 1160, 170), "1", mcp, "5V", pot="5V", cat="p5")
+        f.fil(mcp, "GND", f.auto(M, 1180, 480), "1", pot="0V")
+        # liaison série avec le Heltec : TX du Heltec -> RX du C3, TX du C3 -> RX du Heltec (sans croisement)
+        f.fil(a1, "TX_C3", mcp, "RX", via=[("x", 1050)], num="UART TX")
+        f.fil(mcp, "TX", a1, "RX_C3", via=[("x", 1030)], num="UART RX")
+        f.texte(1090, 510, "Le Heltec envoie les ordres (« élévation +570 pas »)\n"
+                           "en UART 115200 bauds (GPIO 47 et 48) ; le C3 écrit\n"
+                           "les 8 phases à 120/s dans ses sorties, et les met à 0\n"
+                           "si le Heltec ne donne plus de nouvelles (watchdog).\n"
+                           "RN1 : réseau de 8 résistances 10 kΩ (SIP-9, commun au\n"
+                           "0 V) sur les 8 sorties : aucune bobine ne s'allume\n"
+                           "pendant le démarrage du C3 (sorties en l'air).", 6)
         drv = {}
         for k, (ref, yc, mref, mot, gp) in enumerate((
-                ("U2", 220, "M1", "28BYJ-48 12 V : élévation", ("GPA0", "GPA1", "GPA2", "GPA3")),
-                ("U3", 480, "M2", "28BYJ-48 12 V : azimut", ("GPB0", "GPB1", "GPB2", "GPB3")))):
+                ("U2", 220, "M1", "28BYJ-48 12 V : élévation", ("G0", "G1", "G3", "G4")),
+                ("U3", 480, "M2", "28BYJ-48 12 V : azimut", ("G5", "G6", "G7", "G10")))):
             u = f.el("uln2003", ref, 1400, yc, (ref, -58, -92, 8, True))
             drv[ref] = u
             xs_coude = (1280, 1290, 1300, 1310) if k == 0 else (1310, 1300, 1290, 1280)   # sans croisement
@@ -799,18 +793,8 @@ def folio_schema():
     f.fil(jg, "s", f.auto(M, 710, 1000), "1", pot="0V")
     jsda = f.auto("jonction", 760, ads.p("SDA")[1])
     jscl = f.auto("jonction", 800, ads.p("SCL")[1])
-    if NEMA:
-        f.fil(a1, "SDA", jsda, "n", num="SDA")
-        f.fil(a1, "SCL", jscl, "n", num="SCL")
-    else:                              # le MCP23017 des moteurs est sur le même bus I2C
-        jm1 = f.auto("jonction", 760, 550)
-        jm2 = f.auto("jonction", 800, 570)
-        f.fil(a1, "SDA", jm1, "n", num="SDA")
-        f.fil(a1, "SCL", jm2, "n", num="SCL")
-        f.fil(jm1, "s", jsda, "n")
-        f.fil(jm2, "s", jscl, "n")
-        f.fil(jm1, "e", mcp, "SDA", via=[("x", 1070)])
-        f.fil(jm2, "e", mcp, "SCL", via=[("x", 1080)])
+    f.fil(a1, "SDA", jsda, "n", num="SDA")
+    f.fil(a1, "SCL", jscl, "n", num="SCL")
     f.fil(jsda, "w", ads, "SDA")
     f.fil(jscl, "w", ads, "SCL")
 
@@ -938,7 +922,7 @@ def folio_schema():
                 "un 12 V sur 5 V perd environ 2,4 fois de couple.\n"
                 "Un seul moteur alimenté à la fois (0,12 A sous 12 V).\n\n"
                 "Pilotage en demi-pas, 8 phases, 120 phases/s (100 si un\n"
-                "moteur décroche). Les 8 sorties du MCP23017 sont mises à 0\n"
+                "moteur décroche). Les 8 sorties de l'ESP32-C3 sont mises à 0\n"
                 "entre deux corrections : aucun courant, pas d'échauffement\n"
                 "du support en PETG ; la vis sans fin tient le panneau.\n\n"
                 "Fils du moteur : 1 bleu, 2 rose, 3 jaune, 4 orange,\n"
@@ -993,10 +977,12 @@ def folio_brochage():
             ("Broche", "Connecteur", "Sens", "Signal", "Vers", "Remarque"),
             ("5V", "J2-2", "entrée", "+5 V", "D1 (abaisseur U1)", "alimentation de la carte, environ 4,7 V (5,0 V moins D1)"),
             ("GND", "J2-1", "-", "0 V", "masse commune", ""),
-            ("3V3", "J3-2, J3-3", "sortie", "+3,3 V", "U4 A2 A4 A5 D2 à D5", "MCP23017, ADS1115, wattmètres, photodiodes, tirages"),
-            ("libres", "-", "-", "-", "-", "GPIO 47, 43, 48, 45, 33 : plus de STEP/DIR/EN (pas de TMC2209)"),
-            ("GPIO3", "J3-14", "I2C", "SDA", "A2, A4, A5, U4 : SDA", "Wire.begin(3, 4) ; bus I2C partagé par quatre modules"),
-            ("GPIO4", "J3-15", "I2C", "SCL", "A2, A4, A5, U4 : SCL", ""),
+            ("3V3", "J3-2, J3-3", "sortie", "+3,3 V", "A2 A4 A5 D2 à D5", "ADS1115, wattmètres, photodiodes, tirages"),
+            ("GPIO47", "J2-13", "sortie", "TX_C3", "U4 RX (GPIO20)", "liaison série vers l'ESP32-C3 qui pilote les moteurs, 115200 bauds"),
+            ("GPIO48", "J2-14", "entrée", "RX_C3", "U4 TX (GPIO21)", "réponses du C3 (« terminé », position)"),
+            ("libres", "-", "-", "-", "-", "GPIO 43, 45, 33 : plus de STEP/DIR/EN (pas de TMC2209)"),
+            ("GPIO3", "J3-14", "I2C", "SDA", "A2, A4, A5 : SDA", "Wire.begin(3, 4) ; bus I2C partagé par trois modules"),
+            ("GPIO4", "J3-15", "I2C", "SCL", "A2, A4, A5 : SCL", ""),
             ("GPIO44", "J2-5", "entrée", "FDC_EL", "S2 NC (commun à 0 V)", "1 = butée atteinte OU fil coupé ; tirage R6"),
             ("GPIO6", "J3-17", "entrée", "HALL_AZ", "B1 OUT", "0 = aimant devant le capteur ; tirage R7"),
             ("IPEX", "-", "radio", "ANT", "W1", "antenne LoRa 868 MHz"),
@@ -1011,15 +997,14 @@ def folio_brochage():
             + ("Il ne reste donc que 9 broches libres sur les connecteurs : toutes sont utilisées ci-dessus. C'est pourquoi\n"
             "les TMC2209 sont réglés par leur potentiomètre (pas d'UART), et les photodiodes et les wattmètres sont lus\n"
             "par l'I2C : trois modules sur les deux mêmes broches, chacun à son adresse." if NEMA else
-            "Il ne reste que 9 broches libres sur les connecteurs : seules 2 sont utilisées pour les origines (GPIO44 et 6)\n"
-            "et 2 pour l'I2C (GPIO3 et 4). Les moteurs 28BYJ-48 n'ont besoin d'aucune broche à eux : leurs 8 phases sont écrites\n"
-            "par l'I2C dans le MCP23017 (4 broches de moteur par carte ULN2003 = 8, plus que les 5 libres du Heltec)."), 8)
-    f.texte(60, 420, "Bus I2C (GPIO 3 et 4, 100 kHz) : " + ("trois modules" if NEMA else "quatre modules"), 10, True)
+            "Il ne reste que 9 broches libres sur les connecteurs : 2 pour les origines (GPIO44 et 6), 2 pour l'I2C (GPIO3 et 4)\n"
+            "et 2 pour la liaison série (GPIO47 et 48) vers l'ESP32-C3, qui pilote les 8 phases des moteurs (4 broches par carte\n"
+            "ULN2003 = 8, plus que les 5 libres du Heltec). Il reste 3 broches libres : 43, 45 et 33."), 8)
+    f.texte(60, 420, "Bus I2C (GPIO 3 et 4, 100 kHz) : trois modules", 10, True)
     f.texte(60, 444, tableau([
         ("Repère", "Module", "Adresse", "Réglage de l'adresse", "Mesure"),
         ("A2", "ADS1115", "0x48", "ADDR à 0 V", "les 4 photodiodes du capteur solaire"),
-        ] + ([] if NEMA else [("U4", "MCP23017", "0x20", "A0 = A1 = A2 = 0 V", "8 sorties pour les 2 cartes ULN2003")]) + [
-        ("A4", "INA219B (Adafruit 904)", "0x40", "A0 et A1 ouverts (d'origine)",
+                ("A4", "INA219B (Adafruit 904)", "0x40", "A0 et A1 ouverts (d'origine)",
          "panneau : tension et courant (shunt 0,1 Ω, ±3,2 A)"),
         ("A5", "SEN0291 (DFRobot, INA219)", "0x45", "micro-interrupteurs A0 = 1 et A1 = 1",
          "12 V du tracker : tension et courant (shunt 0,01 Ω, ±8 A)")],
@@ -1084,7 +1069,7 @@ def folio_cablage():
         ("12 V du tracker, 0 V", "A6 LOAD- (ou bloc) -> X1", ("1,5 A" if NEMA else "0,5 A"), "< 30 cm", "AWG 18  0,82 mm²", "souple, noir"),
         ("12 V sur la plaque", ("X1 -> VM de U2 et U3, C1, C2, U1" if NEMA else "X1 -> U1, + de U2 et U3, C1"), ("1,5 A" if NEMA else "0,4 A"), "< 15 cm", "AWG 20  0,52 mm²", "rouge"),
         ("0 V de puissance", ("X1 -> U2, U3 (GND), C1, C2, U1" if NEMA else "X1 -> U1, - de U2 et U3, C1"), ("1,5 A" if NEMA else "0,4 A"), "< 15 cm", "AWG 20  0,52 mm²", "noir"),
-        ("5 V", "U1 OUT+ -> D1 -> A1 5V ; U1 OUT+ -> X5", ("0,5 A" if NEMA else "0,3 A"), "< 10 cm", "AWG 22  0,33 mm²",
+        ("5 V", "U1 OUT+ -> D1 -> A1 5V ; U1 OUT+ -> X5" + ("" if NEMA else ", U4 5V"), ("0,5 A" if NEMA else "0,4 A"), "< 10 cm", "AWG 22  0,33 mm²",
          "orange ; 0 V de U1 et de A1 : noir"),
     ] + ([
         ("Moteur M1 (élévation)", "U2 1A 1B 2A 2B -> X2 -> M1", "1,0 A", "1,5 m", "AWG 22  0,33 mm²",
@@ -1098,11 +1083,13 @@ def folio_cablage():
         ] + ([("STEP, DIR, EN", "A1 -> U2, U3 ; R5", "< 1 mA", "< 10 cm", "AWG 24  0,20 mm²", "monobrin, une couleur par signal"),
         ("3,3 V, VIO, MS1, MS2, PDN", "A1 3V3 -> U2, U3, A2, J1, R5 à R7", "< 20 mA", "< 10 cm", "AWG 24  0,20 mm²",
          "monobrin, jaune ; 0 V : noir")] if NEMA else
-        [("IN1 à IN4, des 2 cartes", "U4 GPA0 à GPA3, GPB0 à GPB3 -> U2, U3 IN1 à IN4 ; RN1", "< 1 mA", "< 10 cm",
+        [("IN1 à IN4, des 2 cartes", "U4 GPIO 0, 1, 3, 4 -> U2 IN1 à IN4 ; GPIO 5, 6, 7, 10 -> U3 ; RN1", "< 1 mA", "< 10 cm",
           "AWG 24  0,20 mm²", "monobrin, une couleur par signal"),
-         ("3,3 V, RESET, tirages", "A1 3V3 -> U4 VDD, RESET, A2, J1, R6, R7", "< 20 mA", "< 10 cm", "AWG 24  0,20 mm²",
+         ("Liaison série Heltec <-> C3", "A1 GPIO47 -> U4 RX (GPIO20) ; U4 TX (GPIO21) -> A1 GPIO48", "< 1 mA", "< 10 cm",
+          "AWG 24  0,20 mm²", "monobrin, un fil par sens ; 0 V commun"),
+         ("3,3 V, tirages", "A1 3V3 -> A2, J1, R6, R7", "< 20 mA", "< 10 cm", "AWG 24  0,20 mm²",
           "monobrin, jaune ; 0 V : noir")]) + [
-        ("I2C (SDA, SCL)", ("A1 GPIO3, GPIO4 -> A2, J1" if NEMA else "A1 GPIO3, GPIO4 -> A2, U4, J1"), "< 1 mA", "< 10 cm", "AWG 24  0,20 mm²", "monobrin"),
+        ("I2C (SDA, SCL)", "A1 GPIO3, GPIO4 -> A2, J1", "< 1 mA", "< 10 cm", "AWG 24  0,20 mm²", "monobrin"),
         ("I2C des wattmètres", "J1 -> A4, A5 (3,3 V, 0 V, SDA, SCL)", "< 2 mA", "< 20 cm", "AWG 26  0,13 mm²",
          "câble STEMMA QT (A4) et Gravity (A5)"),
         ("Filtres du capteur solaire", "R1 à R4, C3 à C6 -> A2 A0 à A3", "2 mA", "< 5 cm", "AWG 24  0,20 mm²", "monobrin"),

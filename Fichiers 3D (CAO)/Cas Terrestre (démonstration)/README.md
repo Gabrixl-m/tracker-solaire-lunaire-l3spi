@@ -109,7 +109,7 @@ Conséquences de ce choix :
 | Vis sans fin | Inox 17-4PH | **PETG imprimé** |
 | Moteurs | NEMA 17 et NEMA 11 (version vide) | **2 × 28BYJ-48 12 V**, avec cartes **ULN2003** |
 | Accouplements | Al 7075-T73, Ø19 × 25 | Accouplement flexible alu **Ø5 / Ø5, Ø14 × 19 mm** (arbre court du 28BYJ-48) |
-| Drivers | TMC2209 | **Cartes ULN2003 + MCP23017** (extension de broches sur l'I²C), § 6 |
+| Drivers | TMC2209 | **Cartes ULN2003 + ESP32-C3** (le C3 pilote les moteurs, liaison série avec le Heltec), § 6 |
 | Socle, fond, moyeu, bague d'arrêt, paliers, supports | Al 6061-T6 anodisé | **PETG imprimé** |
 | Panneau | Velleman SOL10P | Velleman SOL10P : **cadre percé de 8 trous** (ferrures) dans les grands côtés |
 | Capteur solaire | Boîtier à croix et équerre, Al, photodiodes qualifiées | Boîtier et équerre **imprimés** (PETG noir), photodiodes BPW34 ; sur le **petit côté haut** du cadre |
@@ -507,7 +507,7 @@ sa section (AWG), et l'épaisseur du trait suit cette section.
 |---|---|---|
 | ![Schéma électrique](../../docs%20%28extra%29/electronique/schema_electrique.png) | ![Brochage du Heltec V4](../../docs%20%28extra%29/electronique/brochage_heltec.png) | ![Section des fils](../../docs%20%28extra%29/electronique/cablage_sections.png) |
 
-> **Schéma et implantation à jour pour les 28BYJ-48 de 12 V.** `Electronique/` contient le schéma (QElectroTech) et l'implantation (Fritzing) de ce modèle : MCP23017 et deux ULN2003 à la place des TMC2209, moteurs alimentés en 12 V, mini abaisseur U1 réservé au Heltec et au capteur Hall. Ceux de l'ancien modèle à NEMA et TMC2209 sont dans `.modele_ideal_personnel/Electronique/`. Les images et le PDF sont exportés par `scripts/exporter_schema.py` (le schéma est redessiné à partir du fichier .qet, sans QElectroTech) : l'export de QElectroTech lui-même est un peu différent (polices), mais le contenu est le même.
+> **Schéma et implantation à jour pour les 28BYJ-48 de 12 V.** `Electronique/` contient le schéma (QElectroTech) et l'implantation (Fritzing) de ce modèle : un ESP32-C3 et deux ULN2003 à la place des TMC2209, moteurs alimentés en 12 V, mini abaisseur U1 réservé au Heltec, à l'ESP32-C3 et au capteur Hall. Ceux de l'ancien modèle à NEMA et TMC2209 sont dans `.modele_ideal_personnel/Electronique/`. Les images et le PDF sont exportés par `scripts/exporter_schema.py` (le schéma est redessiné à partir du fichier .qet, sans QElectroTech) : l'export de QElectroTech lui-même est un peu différent (polices), mais le contenu est le même.
 
 **Brochage.** Le Heltec V4 garde pour lui la plupart de ses GPIO : radio et son ampli (2, 5,
 7, 8 à 14, 46), écran (17, 18, 21), USB (19, 20), mémoire (26), GNSS (34, 38 à 42), LED,
@@ -515,38 +515,55 @@ mesure de la batterie, bouton PRG. Il ne reste que **9 broches libres** sur ses 
 Un 28BYJ-48 sur ULN2003 demande **4 broches par moteur, soit 8**, plus les 4 du reste du
 tracker (I²C, fin de course, Hall) : il en manque 3.
 
-**Solution : un MCP23017**, extension de 16 sorties sur l'I²C déjà en place :
-* alimenté en **3,3 V**, adresse **0x20** (A0, A1, A2 à la masse), RESET au 3,3 V : aucun conflit avec
-  les adresses 0x48 (ADS1115), 0x40 et 0x45 (wattmètres) ;
-* ses 8 sorties pilotent IN1 à IN4 des deux ULN2003 (GPA0 à GPA3 : élévation ; GPB0 à
-  GPB3 : azimut) ;
-* **un réseau de 8 résistances de 10 kΩ (RN1, boîtier SIP-9, borne commune à la masse)** sur les sorties : à la mise sous
-  tension, le MCP23017 a ses sorties en haute impédance, et sans tirage une bobine pourrait s'allumer au démarrage
-  (8 résistances séparées conviennent aussi) ;
-* alternative : un 74HC595 (3 broches : données, horloge, verrou) plus une 4ᵉ pour OE.
+**Solution : un ESP32-C3 qui pilote les moteurs.** Une petite carte **ESP32-C3** (type « SuperMini », 22,5 × 18 mm,
+USB-C) reçoit les ordres du Heltec par une **liaison série** et écrit elle-même les 8 phases des deux moteurs :
+* **liaison UART à 3,3 V des deux côtés, sans adaptation** : GPIO 47 du Heltec (TX) vers GPIO 20 du C3 (RX), et
+  GPIO 21 du C3 (TX) vers GPIO 48 du Heltec (RX), plus un 0 V commun. Le Heltec dit « élévation, +570 demi-pas » ;
+  le C3 fait tourner le moteur à 120 phases par seconde, puis répond « terminé ». Le Heltec n'a plus à cadencer les
+  phases, et le C3 les continue même si le Heltec s'endort ;
+* **ses 8 sorties** pilotent IN1 à IN4 des deux ULN2003A : **GPIO 0, 1, 3, 4 pour l'élévation et GPIO 5, 6, 7, 10 pour
+  l'azimut**. Ces GPIO évitent les broches de démarrage (2, 8, 9) et l'USB (18, 19). Les GPIO 20 et 21 sont l'UART ;
+* **alimenté en 5 V**, pris sur la sortie de U1 avant D1 (comme le capteur Hall), environ 24 mA (0,12 W) avec le WiFi
+  coupé ; programmé par son USB-C, avant d'être monté dans le boîtier ;
+* **un réseau de 8 résistances de 10 kΩ (RN1, boîtier SIP-9, borne commune à la masse)** sur les sorties : au démarrage,
+  les broches du C3 sont en l'air, et sans tirage une bobine pourrait s'allumer (8 résistances séparées conviennent) ;
+* **sécurité** : si le Heltec ne dit plus rien pendant 2 secondes en plein mouvement, le C3 coupe ses sorties
+  (et son watchdog le relance s'il se bloque). Une bobine alimentée en continu chaufferait le support en PETG ;
+* **autre carte ESP32-C3** : la liste des GPIO ci-dessus est valable pour toutes, mais le brochage physique change
+  (certaines cartes, comme la XIAO ESP32-C3, n'ont pas les GPIO 0 et 1). Choisir alors 8 autres GPIO libres hors 2, 8, 9,
+  18 et 19, et le noter dans le programme. Le dessin de l'implantation est celui de la SuperMini.
+
+Le programme du C3 est dans [`Electronique/moteurs_esp32c3/moteurs_esp32c3.ino`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino)
+(**non testé** : à compiler et à valider sur la carte, voir plus bas).
 
 | GPIO | Connecteur | Signal | Vers |
 |---|---|---|---|
-| 3 | J3-14 | SDA | bus I²C : ADS1115 (capteur solaire), INA219B et SEN0291 (wattmètres), **MCP23017** |
+| 3 | J3-14 | SDA | bus I²C : ADS1115 (capteur solaire), INA219B et SEN0291 (wattmètres) |
 | 4 | J3-15 | SCL | bus I²C |
 | 44 | J2-5 | FDC_EL | fin de course d'élévation (contact NC) ; tirage R6 |
 | 6 | J3-17 | HALL_AZ | capteur à effet Hall d'azimut ; tirage R7 |
-| 47, 43, 48, 45, 33 | J2-13, J2-6, J2-14, J3-6, J2-12 | libres | ex-STEP, DIR et EN des TMC2209 : **plus utilisées** |
+| 47 | J2-13 | C3_TX | liaison série : TX du Heltec vers RX (GPIO 20) de l'ESP32-C3 |
+| 48 | J2-14 | C3_RX | liaison série : RX du Heltec depuis TX (GPIO 21) de l'ESP32-C3 |
+| 43, 45, 33 | J2-6, J3-6, J2-12 | libres | ex-DIR et EN des TMC2209 : **plus utilisées** |
 
 Deux autres choix découlent de ce brochage, comme avant :
 * **les 4 photodiodes sont lues par un ADS1115** (convertisseur 16 bits, 4 entrées, sur
   l'I²C) au lieu des entrées analogiques de l'ESP32. Il est plus précis, et son gain réglable
   évite de changer les résistances entre le soleil et une lampe (§ 7) ;
-* **les deux wattmètres sont aussi sur l'I²C** : quatre modules sur les deux mêmes broches,
-  chacun à son adresse.
+* **les deux wattmètres sont aussi sur l'I²C** : trois modules (ADS1115 et les deux wattmètres) sur les
+  deux mêmes broches, chacun à son adresse.
 
 ```cpp
 // Heltec WiFi LoRa 32 V4 : broches du tracker
-#define PIN_SDA       3   // I2C : MCP23017 0x20, ADS1115 0x48, INA219B 0x40, SEN0291 0x45 ; Wire.begin(PIN_SDA, PIN_SCL)
+#define PIN_SDA       3   // I2C : ADS1115 0x48, INA219B 0x40, SEN0291 0x45 ; Wire.begin(PIN_SDA, PIN_SCL)
 #define PIN_SCL       4
 #define PIN_FDC_EL   44   // U0RXD ; 1 = butée basse atteinte, ou fil coupé
 #define PIN_HALL_AZ   6   // 0 = aimant devant le capteur
-// moteurs : plus de STEP/DIR/EN, tout passe par le MCP23017 (registres OLATA = élévation, OLATB = azimut)
+#define PIN_C3_TX    47   // TX du Heltec -> RX (GPIO 20) de l'ESP32-C3
+#define PIN_C3_RX    48   // RX du Heltec <- TX (GPIO 21) de l'ESP32-C3
+// moteurs : plus de STEP/DIR/EN ; le Heltec envoie des ordres au C3 : Serial1.begin(115200, SERIAL_8N1, PIN_C3_RX, PIN_C3_TX);
+//   Serial1.println("E+570");  -> « élévation +570 demi-pas » ; réponse "OK" puis "DONE E 570"
+//   pendant un mouvement, envoyer "H" au moins toutes les secondes (sinon le C3 s'arrête au bout de 2 s)
 ```
 
 GPIO 44 est l'UART0 de l'ESP32-S3. Le moniteur série passe par l'USB : dans l'IDE
@@ -569,22 +586,22 @@ différent.
   Un fusible ne protège que ce qui vient après lui : chacun est donc au plus près de sa
   source.
 * Le 12 V va au **mini abaisseur 5 V** (U1, environ 18 × 13 mm), qui alimente le Heltec et le capteur
-  Hall, et **directement aux cartes ULN2003** (moteurs de 12 V). **U1 doit fournir au moins 0,5 A**
-  (Heltec avec WiFi et capteur Hall) : vérifier la référence du module. Un condensateur de
+  Hall, et **directement aux cartes ULN2003** (moteurs de 12 V). **U1 doit fournir au moins 0,7 A**
+  (Heltec avec WiFi, ESP32-C3 et capteur Hall) : vérifier la référence du module. Un condensateur de
   **un 100 µF 25 V (C1)** sur le 12 V, près des deux ULN2003 (les moteurs ne tournent jamais ensemble).
 * U1 a une **sortie fixe de 5,0 V** : **la mesurer au multimètre (4,9 à 5,2 V) avant de
   brancher le Heltec**. Le 5 V passe ensuite par une diode Schottky 1N5819 (D1) : le Heltec
   reçoit environ 4,7 V, assez pour son régulateur 3,3 V, et le 5 V de l'USB-C ne remonte pas
   dans l'abaisseur quand la carte est branchée à l'ordinateur.
-* Le **capteur Hall B1 est alimenté avant D1**, directement par U1 : l'A3144 demande 4,5 V au
+* Le **capteur Hall B1 et l'ESP32-C3 sont alimentés avant D1**, directement par U1 : l'A3144 demande 4,5 V au
   moins. Les **cartes ULN2003 ne sont pas sur le 5 V** : leur + est au 12 V de la plaque.
-* Le 3,3 V du Heltec alimente le MCP23017, l'ADS1115, les deux wattmètres, les
+* Le 3,3 V du Heltec alimente l'ADS1115, les deux wattmètres, les
   photodiodes et les résistances de tirage. Tous les 0 V sont reliés, sauf le − du panneau
   (voir plus bas, « Mesure de l'énergie »).
 
 **Moteurs : 2 × 28BYJ-48 sur ULN2003.** Les cartes ULN2003 sont livrées avec les moteurs dans les
 kits courants (sur la plaque, on les remplace par la puce ULN2003A, § plus bas) ; elles pilotent chaque bobine par un transistor Darlington. Les entrées IN1 à IN4
-sont reliées aux sorties du MCP23017 (3,3 V suffisent), et le + de la carte au **12 V**.
+sont reliées aux sorties de l'ESP32-C3 (3,3 V suffisent), et le + de la carte au **12 V**.
 * **Un seul moteur alimenté à la fois** : le suivi corrige l'élévation, puis l'azimut. Jamais les deux
   ensemble (le courant de 12 V ne double pas, et le fusible et le wattmètre A5 n'ont à tenir qu'un moteur).
 * **À l'arrêt, les 8 sorties à 0** : une bobine alimentée en continu dissipe environ 1,4 W (deux bobines : 12 V, 200 Ω) et
@@ -595,7 +612,7 @@ sont reliées aux sorties du MCP23017 (3,3 V suffisent), et le + de la carte au 
 ```cpp
 // 8 phases pour un 28BYJ-48 sur ULN2003 : IN1 = bit 0 ... IN4 = bit 3
 const uint8_t PHASES[8] = {0b0001, 0b0011, 0b0010, 0b0110, 0b0100, 0b1100, 0b1000, 0b1001};
-// une phase = une écriture I2C de 2 octets (registre OLATA ou OLATB du MCP23017)
+// une phase = un digitalWrite() sur 4 sorties de l'ESP32-C3 (GPIO 0, 1, 3, 4 ou 5, 6, 7, 10)
 // pour tourner à l'envers : parcourir le tableau dans l'autre sens
 // vitesse : 120 phases par seconde (environ 1,8 tr/min de l'arbre de sortie), pas plus tant
 // que le couple n'a pas été mesuré à plus haute fréquence
@@ -682,8 +699,8 @@ partagent le bus I²C de l'ADS1115 : aucune broche en plus.
   * le tracker consomme surtout par le Heltec, en continu : quelques dixièmes de watt,
     soit 5 à 20 Wh par jour. Les moteurs ne tournent que 4 à 8 % du temps (2 Wh par jour, § 8 bis) ;
   * la batterie de 12 V et 5 Ah stocke 60 Wh. On n'en utilise que la moitié pour ne pas
-    l'abîmer, soit 30 Wh : le tracker tient **1 à 3 jours sans aucun soleil** selon le mode du
-    Heltec (28 Wh par jour au pire, 9,5 au mieux, moteurs et capteurs compris : § 8 bis). Une journée de beau temps (≈ 30 Wh) remplit cette
+    l'abîmer, soit 30 Wh : le tracker tient **1 à 2 jours sans aucun soleil** selon le mode du
+    Heltec (31 Wh par jour au pire, 12,8 au mieux, ESP32-C3, moteurs et capteurs compris : § 8 bis). Une journée de beau temps (≈ 30 Wh) remplit cette
     moitié. Pour tenir plus longtemps, il faut réduire la consommation du Heltec : WiFi coupé
     hors des mises à jour, écran éteint, sommeil léger entre deux corrections.
 * **Étalonnage.** DFRobot demande d'étalonner le courant du SEN0291 :
@@ -755,9 +772,8 @@ le réglage de calibration propre à chaque bibliothèque.
 Il donne l'heure et la position pour le calcul de la position du Soleil (§ 7).
 
 **Bibliothèques Arduino.**
-* `Adafruit_MCP23X17` : sorties du MCP23017 (ou écritures directes de OLATA/OLATB, plus rapides). Pas de
-  bibliothèque de pas à pas : la séquence de 8 phases se pilote par une minuterie, à 120 phases par
-  seconde.
+* Aucune bibliothèque pour les moteurs : le programme de l'ESP32-C3 écrit la séquence de 8 phases toutes les
+  8,3 ms (120 phases par seconde), sur les ordres reçus du Heltec par la liaison série.
 * `Adafruit_ADS1X15` : lecture de l'ADS1115.
 * `DFRobot_INA219` : lecture des deux wattmètres (elle règle aussi leur moyenne).
 * La bibliothèque Heltec (« Heltec ESP32 Dev-Boards ») ou `RadioLib` pour la radio. Sur le
@@ -805,8 +821,8 @@ des presse-étoupes (folio 2 du schéma : nombre de conducteurs par câble).
 
 ### Implantation du boîtier électronique
 
-L'électronique tient sur une **plaque à pastilles de 7 × 9 cm** (24 × 30 trous utilisés : une
-plaque d'essais ECS1/2 en époxy, coupée à 28 × 34 trous, voir la liste des composants), tassée au
+L'électronique tient sur une **plaque à pastilles de 7 × 10 cm** (24 × 34 trous utilisés : une
+plaque d'essais ECS1/2 en époxy, coupée à 28 × 38 trous, voir la liste des composants), tassée au
 plus près. Le même boîtier étanche reçoit aussi les deux wattmètres, la batterie, les
 fusibles et le régulateur de charge, vissé sous la porte. L'implantation est dessinée à
 l'échelle dans Fritzing :
@@ -818,16 +834,16 @@ Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
 
 | La plaque à pastilles, de plus près |
 |---|
-| ![Plaque à pastilles 7 × 9 cm](../../docs%20%28extra%29/electronique/plaque_pastilles.png) |
+| ![Plaque à pastilles 7 × 10 cm](../../docs%20%28extra%29/electronique/plaque_pastilles.png) |
 
 * **Organisation de la plaque** : chaque pièce est à côté de ce qu'elle dessert, ce qui
   raccourcit les fils.
   * **En haut**, les borniers des câbles de la tête : ceux des moteurs (X2, X3, 5 pôles au pas de
     2,54 mm) au-dessus de leurs ULN2003A, ceux des capteurs (X4 à X6) au-dessus de l'ADS1115. Les 4 photodiodes
     de X6 tombent droit sur les entrées A0 à A3.
-  * **Au milieu à gauche**, les deux **puces ULN2003A** (DIP-16, couchées), puis le réseau de tirages
-    RN1 et le **MCP23017** (DIP-28), avec le **100 µF C1** à leur droite. Les **cartes ULN2003 du kit**
-    (31 × 35 mm) ne tiennent pas sur la plaque de 7 × 9 cm : on met à leur place la **puce ULN2003A**
+  * **Au milieu à gauche**, les deux **puces ULN2003A** (DIP-16, debout), puis l'**ESP32-C3** sur barrettes à leur
+    droite, le **100 µF C1** juste à côté, et le réseau de tirages RN1 dessous. Les **cartes ULN2003 du kit**
+    (31 × 35 mm) ne tiennent pas sur la plaque de 7 × 10 cm : on met à leur place la **puce ULN2003A**
     (mêmes entrées et sorties : broches 1 à 4 = IN1 à IN4, 16 à 13 = sorties 1 à 4, 9 = COM et fil rouge
     au +12 V, 8 = 0 V, entrées 5 à 7 au 0 V). Les cartes du kit restent en secours.
     À droite, l'**ADS1115** avec ses filtres juste dessous (R1 à R4, C3 à C6).
@@ -837,7 +853,7 @@ Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
     (12 V, fils entrant par la droite).
   * Aucune pièce n'est cachée sous un module : tout reste visible, mesurable et réparable.
 * **Modules sur barrettes femelles**, pour pouvoir les retirer : Heltec V4 (2 × 18 broches),
-  ADS1115 (1 × 10) ; ULN2003A et MCP23017 sur des supports DIP. Les résistances, les condensateurs et la diode
+  ADS1115 (1 × 10) et ESP32-C3 (2 × 8) ; ULN2003A sur des supports DIP. Les résistances, les condensateurs et la diode
   sont soudés. U1 est posé à plat, tenu par 4 pattes (des chutes de pattes de résistance)
   soudées dans ses pastilles et dans la plaque.
 * **Wattmètres A4 et A5 sous la plaque**, sur entretoises (M2,5 pour l'INA219B, M3 pour le
@@ -894,7 +910,7 @@ Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
 
   Le panneau n'a pas de bornier sur la plaque : il se branche directement sur A4 et sur le
   régulateur.
-* **Hauteur au-dessus de la plaque** : ≈ 14 mm pour le Heltec, l'ADS1115 et le MCP23017, ≈ 12 mm pour le 100 µF, ≈ 10 mm pour les
+* **Hauteur au-dessus de la plaque** : ≈ 14 mm pour le Heltec, l'ADS1115 et l'ESP32-C3, ≈ 12 mm pour le 100 µF, ≈ 10 mm pour les
   borniers, ≈ 5 mm pour U1.
 * **Boîtier** : **étanche IP65, à porte sur charnières**, au moins 226 × 120 mm à l'intérieur
   (vu de face) et **80 mm de profondeur** intérieure, de la porte fermée au fond : la batterie
@@ -1019,7 +1035,7 @@ avec les moteurs coupés entre deux corrections :
   d'environ 0,0009° et 0,0007° chacun.
 * La correction dure **5 à 6 secondes** et glisse sans saut. Il n'y a pas de rampe : à 120 demi-pas
   par seconde, le moteur démarre sans décrocher.
-* Les sorties du MCP23017 sont à 0 hors mouvement : **aucun courant dans les bobines**. Comme la vis
+* Les sorties de l'ESP32-C3 sont à 0 hors mouvement : **aucun courant dans les bobines**. Comme la vis
   sans fin bloque le moteur quand il est coupé, il repart exactement de là où il s'était arrêté.
 
 **Pourquoi pas un suivi continu.** Il faudrait garder les moteurs alimentés en permanence :
@@ -1181,12 +1197,14 @@ le tracker posé sur le toit d'un bâtiment du **campus du Moufia de l'Universit
 | **Heltec V4**, éveillé en continu, WiFi et écran allumés (mode 1) | 0,80 W + pertes de l'abaisseur (88 %) | ≈ 22 Wh |
 | **Heltec V4**, éveillé, WiFi coupé, écran éteint (mode 2) | 0,30 W | ≈ 8 Wh |
 | **Heltec V4**, sommeil léger entre les corrections (mode 3) | 0,12 W | ≈ 3 Wh |
-| Abaisseur U1 (courant propre), régulateur A6 (< 6 mA), capteur Hall (4,5 mA), wattmètres, ADS1115, MCP23017 | 0,17 W | ≈ 4 Wh |
+| **ESP32-C3** (pilote des moteurs), éveillé en continu, WiFi coupé (≈ 24 mA sous 5 V) | 0,12 W + pertes de l'abaisseur | ≈ 3,3 Wh |
+| Abaisseur U1 (courant propre), régulateur A6 (< 6 mA), capteur Hall (4,5 mA), wattmètres, ADS1115 | 0,17 W | ≈ 4 Wh |
 | **Moteurs** (2 × 28BYJ-48 de 12 V, 1,1 W en demi-pas) : suivi du Soleil, puis retour à l'est | ≈ 1,9 à 2,4 Wh/jour | ≈ 2 Wh (6300 à 8100 s de marche par jour) |
-| **Total** | | **≈ 9,5 Wh** (mode 3) · **≈ 14,4 Wh** (mode 2) · **≈ 28 Wh** (mode 1) |
+| **Total** | | **≈ 12,8 Wh** (mode 3) · **≈ 17,7 Wh** (mode 2) · **≈ 31 Wh** (mode 1) |
 
-Le Heltec est de loin le plus gros consommateur : **ce sont son mode de fonctionnement et son programme qui
-décident du bilan, pas les moteurs**. Les moteurs ne tournent que **4 % du jour pour suivre le Soleil** (2045 s
+Le Heltec est de loin le plus gros consommateur, devant l'ESP32-C3 : **ce sont leur mode de fonctionnement et leur
+programme qui décident du bilan, pas les moteurs**. Le C3 pourrait dormir entre deux mouvements (sommeil léger,
+réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une fois le programme au point. Les moteurs ne tournent que **4 % du jour pour suivre le Soleil** (2045 s
 d'azimut + environ 1600 s d'élévation, contraintes par la vitesse des vis sans fin), et environ 7,5 % avec le
 retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne représente que 2 Wh par jour.
 
@@ -1210,13 +1228,13 @@ retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne r
 
 | | Mode 1 (Heltec toujours éveillé) | Mode 2 (WiFi coupé, écran éteint) | Mode 3 (sommeil léger) |
 |---|---|---|---|
-| Consommation par an | 10,2 kWh | 5,3 kWh | 3,5 kWh |
-| **Meilleur mois : novembre** | ×2,5 | ×4,8 | ×7,1 |
-| **Pire mois : juillet** | ×1,5 | ×3,0 | ×4,6 |
-| Rapport sur l'année | ×2,0 | ×3,8 | ×5,8 |
+| Consommation par an | 11,4 kWh | 6,5 kWh | 4,7 kWh |
+| **Meilleur mois : novembre** | ×2,2 | ×3,9 | ×5,4 |
+| **Pire mois : juillet** | ×1,4 | ×2,5 | ×3,4 |
+| Rapport sur l'année | ×1,8 | ×3,1 | ×4,3 |
 
 * **Le système produit plus qu'il ne consomme tous les mois**, même avec le Heltec éveillé en continu
-  (×1,5 au pire). Le meilleur rapport est en **novembre**, le moins bon en **juillet**.
+  (×1,4 au pire). Le meilleur rapport est en **novembre**, le moins bon en **juillet**.
 * Le surplus n'est pas perdu physiquement : quand la batterie est pleine, le régulateur coupe simplement le
   panneau. Il ne sert à rien de produire plus que ce que la batterie accepte.
 
@@ -1225,9 +1243,9 @@ retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne r
 ![Autonomie](../../docs%20%28extra%29/energie_reunion/5_autonomie.png)
 
 * **Sans aucun soleil**, les 30 Wh utiles de la batterie (la moitié de 60 Wh, pour ne pas l'abîmer) tiennent
-  **1 jour** (mode 1), **2 jours** (mode 2) ou **3 jours** (mode 3).
+  **1 jour** (mode 1), **1,7 jour** (mode 2) ou **2,3 jours** (mode 3).
 * **Avec un panneau réduit à 15 % de sa moyenne** (ciel très couvert), la durée tenable dépend du mode :
-  1,5 à 7 jours en modes 1 et 2, de **10 à plus de 60 jours** en mode 3 (en été, le panneau couvre presque tout).
+  de 1,2 à 1,4 jour en mode 1, de 2,7 à 4 jours en mode 2 et de **5 à 11 jours** en mode 3 (le plus long en novembre, le plus court en juillet).
 * C'est **la saison des pluies et des cyclones (janvier à mars)** qui compte : beaucoup de rayonnement en
   moyenne, mais des séries de jours couverts. **Le vrai danger n'est pas l'énergie, c'est le vent** : en cas
   d'alerte cyclonique, il faut démonter le panneau ou mettre la tête à plat (marge au vent calculée au § 9 :
@@ -1238,7 +1256,7 @@ retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne r
 ![Gain du suivi et écart de pointage](../../docs%20%28extra%29/energie_reunion/6_gain_du_suivi_et_ecart.png)
 
 * Le suivi rapporte **≈ 4 kWh par an** de plus qu'un panneau fixe. Ce qui est propre au suivi (moteurs,
-  MCP23017, capteur Hall, photodiodes) consomme **≈ 1 kWh par an** : le **gain net est d'environ 3 kWh
+  ESP32-C3, capteur Hall, photodiodes) consomme **≈ 1 kWh par an** : le **gain net est d'environ 3 kWh
   par an** (+19 %). Le suivi est donc rentable en énergie, à condition que le Heltec soit nécessaire de toute
   façon (c'est lui qui envoie la télémétrie et qui consomme le plus).
 * **Le Soleil passe presque au zénith** : sa déclinaison atteint −23,4° au solstice de décembre alors que la
@@ -1250,9 +1268,9 @@ retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne r
 
 ### 6. Ce qu'il faut retenir pour la soutenance
 1. **Meilleure production : octobre à janvier, pic en novembre (≈ 70 Wh/jour).** Plus faible : juin et juillet (≈ 43).
-2. **Meilleur rapport production / consommation : novembre** (×2,5 à ×7,1 selon le programme du Heltec) ; le moins bon :
-   juillet (×1,5 à ×4,6). Il reste supérieur à 1 toute l'année.
-3. **La consommation est dominée par le Heltec**, pas par les moteurs : c'est la première chose à optimiser
+2. **Meilleur rapport production / consommation : novembre** (×2,2 à ×5,4 selon le programme du Heltec) ; le moins bon :
+   juillet (×1,4 à ×3,4). Il reste supérieur à 1 toute l'année.
+3. **La consommation est dominée par le Heltec et l'ESP32-C3**, pas par les moteurs : c'est la première chose à optimiser
    (WiFi coupé, écran éteint, sommeil léger).
 4. **Les chiffres sont à confirmer** avec PVGIS pour le rayonnement et avec A4 et A5 pour la consommation réelle.
 
@@ -1311,7 +1329,7 @@ Avec un moteur « nominal » (34,3 mN·m au lieu de 25), toutes les marges sont 
   cahier des charges : en flexion dans leur plan (efforts du vent), environ 0,01 mm à 5 m/s ; hors
   plan (réaction de la vis sans fin, environ 6 N), de l'ordre de 0,1 mm en tête.
 * **Énergie** : alimenté, un 28BYJ-48 consomme environ 1,4 W (deux bobines à 12 V et 200 Ω ; en demi-pas, 1,1 W en moyenne). Les
-  sorties du MCP23017 sont à 0 entre deux corrections : moins de 20 mW en moyenne.
+  sorties de l'ESP32-C3 sont à 0 entre deux corrections (le C3 lui-même consomme 0,12 W, voir § 8 bis).
 * **Fluage** : sous une charge permanente, le PETG se déforme lentement. Le panneau étant équilibré,
   la denture n'est presque pas chargée au repos : garer à plat reste conseillé entre deux
   démonstrations, surtout pour le vent.
@@ -1366,7 +1384,7 @@ Avec un moteur « nominal » (34,3 mN·m au lieu de 25), toutes les marges sont 
 | `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/Demo_Trepied.step` | La démonstration complète sur un trépied : tête PETG, panneau, capteur solaire, trépied et lest (§ 8) |
 | `scripts/generate_fourche.py` | **Génère tout ce qui précède** (CAO, STEP, STL, DXF) et fait les contrôles : interférences, prise des vis, garde, couples et marges, stabilité |
 | `scripts/render_fourche.py` | Les images de ce document (`docs (extra)/fourche_*.png` et `trepied_fourche_*.png`) |
-| **[`Electronique/Schema_Electrique.qet`](../../Electronique/Schema_Electrique.qet)** | Schéma électrique, projet QElectroTech, **28BYJ-48 de 12 V, ULN2003 et MCP23017** (§ 6) |
+| **[`Electronique/Schema_Electrique.qet`](../../Electronique/Schema_Electrique.qet)** | Schéma électrique, projet QElectroTech, **28BYJ-48 de 12 V, ULN2003 et ESP32-C3** (§ 6) |
 | [`Electronique/Schema_Electrique.pdf`](../../Electronique/Schema_Electrique.pdf) | Le même schéma en PDF, à imprimer en A3 ; images dans `docs (extra)/electronique/` (générés par `scripts/exporter_schema.py`) |
 | **[`Electronique/Implantation_Boitier.fzz`](../../Electronique/Implantation_Boitier.fzz)** | Implantation du boîtier électronique dans Fritzing, **version 28BYJ-48** (§ 6) ; l'ancienne version NEMA / TMC2209 est dans `.modele_ideal_personnel/Electronique/` |
 | **[`Liste-composants.md`](../../Liste-composants.md)** | **Liste des composants** de la démonstration sur Terre : roulements, accouplements, tiges, moteurs, électronique, visserie, consommables, avec les noms à chercher et les quantités |
@@ -1397,7 +1415,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Pourquoi une fourche et pas un contrepoids ? » | **Un contrepoids ajoute 0,9 kg et ne laisse que ×1,3 de marge à 10 m/s.** La fourche met l'axe dans le plan médian du panneau : le centre de gravité tombe à 9 mm de l'axe, sans masse en plus, et la marge à 10 m/s est de ×1,6 (§ 1 et § 9). La variante à contrepoids est dans le document caché [Variante 28BYJ-48](../../.variante_28BYJ-48/README.md). |
 | « Les 28BYJ-48 suffisent-ils vraiment ? » | **Oui, jusqu'à 8 m/s (29 km/h), avec une marge d'au moins ×2,** moteur prudent, vis graissées. Au-delà, le panneau se gare à plat (§ 9). **Et à condition de tester chaque moteur :** ils sont très dispersés. |
 | « Que se passe-t-il si le moteur décroche dans une rafale ? » | **Rien de grave** : il perd des pas, la vis sans fin tient le panneau, les dents ne voient jamais plus que le couple du réducteur du 28BYJ-48. Il faut re-référencer les axes (§ 9). |
-| « Pourquoi ne pas piloter les moteurs directement par le Heltec ? » | **Il n'a que 9 broches libres** et il en faut 8 pour les moteurs en plus du reste. Un MCP23017 sur l'I²C les remplace (§ 6). |
+| « Pourquoi ne pas piloter les moteurs directement par le Heltec ? » | **Il n'a que 9 broches libres** et il en faut 8 pour les moteurs en plus du reste. Un ESP32-C3, relié par deux fils (liaison série), pilote les moteurs à leur place (§ 6). |
 | « Pourquoi une plaque d'aluminium dans un modèle tout imprimé ? » | **Elle porte les deux bras sur 328 mm** : en PETG elle fléchirait et ne tiendrait pas sur beaucoup d'imprimantes. C'est, avec les tiges, les roulements et la visserie, ce qu'on ne peut pas imprimer (§ 2). |
 | « Pourquoi des tiges d'acier et pas des pivots imprimés ? » | **Les 608 demandent un axe Ø8 rectifié** : une tige imprimée n'aurait ni ce diamètre ni cet état de surface. L'acier encaisse sans souci le poids du panneau et le couple de la roue (§ 9). Les ferrures, elles, sont imprimées. |
 | « Tout cela est-il vérifié ? » | **En CAO oui** (interférences, prises de vis, garde, marges, stabilité) ; **rien n'est mesuré sur une pièce réelle**. Les points à valider avant impression sont au § 9. |
@@ -1450,9 +1468,9 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Tous les moins sont reliés ensemble ? » | **Pas celui du panneau.** Il va seulement au régulateur, qui peut couper le −. Le 0 V du boîtier vient de la sortie LOAD (§ 6). |
 | « L'ESP32 supporte le 5 V du capteur Hall ? » | **Non, ses broches s'arrêtent à 3,3 V.** Le capteur est alimenté en 5 V, mais sa sortie à collecteur ouvert est tirée au 3,3 V. D'où un A3144 nu, et pas un module qui tire sa sortie au 5 V (§ 6). |
 | « Vous pouvez émettre en LoRa en continu ? » | **Non.** Dans la bande 868 MHz, on n'occupe le canal que 1 % du temps : un message de 38 octets par minute en SF9 (§ 6). |
-| « Quel est le meilleur mois de l'année pour votre tracker à La Réunion ? » | **Novembre** : ≈ 70 Wh/jour produits (suiveur), et le meilleur rapport production / consommation (×2,5 à ×7,1 selon le programme du Heltec). Le moins bon est **juillet** (≈ 43 Wh/jour, ×1,5 à ×4,6). Estimations à confirmer avec PVGIS et les wattmètres (§ 8 bis). |
-| « Le tracker consomme-t-il plus qu'il ne produit ? » | **Non, jamais** : même avec le Heltec éveillé en continu (28 Wh/jour), la production reste 1,5 à 2,5 fois plus grande. Avec WiFi coupé et sommeil léger, ×3 à ×7 (§ 8 bis). |
-| « Qu'est-ce qui consomme le plus ? » | **Le Heltec**, pas les moteurs : 3 à 22 Wh/jour selon son mode, contre 2 Wh/jour pour les moteurs (§ 8 bis). |
+| « Quel est le meilleur mois de l'année pour votre tracker à La Réunion ? » | **Novembre** : ≈ 70 Wh/jour produits (suiveur), et le meilleur rapport production / consommation (×2,2 à ×5,4 selon le programme du Heltec). Le moins bon est **juillet** (≈ 43 Wh/jour, ×1,4 à ×3,4). Estimations à confirmer avec PVGIS et les wattmètres (§ 8 bis). |
+| « Le tracker consomme-t-il plus qu'il ne produit ? » | **Non, jamais** : même avec le Heltec éveillé en continu (31 Wh/jour tout compris), la production reste 1,4 à 2,2 fois plus grande. Avec WiFi coupé et sommeil léger, ×2,5 à ×5 (§ 8 bis). |
+| « Qu'est-ce qui consomme le plus ? » | **Le Heltec**, pas les moteurs : 3 à 22 Wh/jour selon son mode, puis l'ESP32-C3 (3 Wh/jour), contre 2 Wh/jour pour les moteurs (§ 8 bis). |
 | « Le Soleil passe au zénith à La Réunion : le tracker suit-il ? » | **Oui.** Il passe à 2,5° du zénith le 21 décembre (0,2° le 26 novembre et le 16 janvier). L'azimut doit alors tourner à 5,2 °/min, le moteur fait 5,3 °/min ; même quand il ne peut pas suivre, l'écart reste inférieur à 0,5° (§ 8 bis). |
 | « Le capteur solaire marche par temps couvert ? » | **Non.** Quand le signal est trop faible, le tracker suit la position calculée du Soleil (§ 7). |
 | « À La Réunion, le Soleil est au sud à midi ? » | **Non, au nord presque toute l'année** (21° de latitude sud). En été austral, il passe presque au zénith : l'azimut doit alors tourner vite, mais un retard coûte très peu (bibliographie du README principal). |

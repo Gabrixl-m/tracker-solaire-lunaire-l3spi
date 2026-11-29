@@ -46,7 +46,7 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 |---|---|---|
 | Support du panneau | Chape et chapeau en U, panneau sur deux rails | **Fourche étroite** : panneau tourné de 90°, pivotant autour de son plan médian sur deux tiges d'acier Ø8 ; structure de 344 × 139 × 343 mm |
 | Pivots d'élévation | Inox Ø8 sur roulements 608 | Tiges d'acier Ø8, un roulement 608 par bras |
-| Moteurs | NEMA 17 (élévation) et NEMA 11 (azimut) | **2 × 28BYJ-48** (12 V), cartes ULN2003 et MCP23017 |
+| Moteurs | NEMA 17 (élévation) et NEMA 11 (azimut) | **2 × 28BYJ-48** (12 V), cartes ULN2003 et ESP32-C3 |
 | Roues des vis sans fin | Bronze, 50 et 60 dents | PETG, **100 et 120 dents** |
 | Masse de la tête (hors panneau) | 1,86 kg | 1,51 kg |
 | Partie qui bascule (panneau, ferrures, tiges, roue, capteur) | 1,73 kg, centre de gravité à 55,7 mm de l'axe | 1,32 kg, centre de gravité à **9,4 mm** de l'axe |
@@ -189,8 +189,8 @@ par seconde) : 0,0009° et 0,0007° par demi-pas, 0,5° en 5 à 6 s, **90° en 1
 
 Pour un tracker posé sur le **campus du Moufia (Saint-Denis, 20,9° S)** : le panneau suiveur produit de **≈ 43 Wh/jour
 (juin-juillet) à ≈ 70 Wh/jour (novembre)**, soit **≈ 20 kWh par an**, **24 % de plus qu'un panneau fixe**. L'électronique
-consomme de **≈ 9,5 à ≈ 28 Wh/jour** selon le mode du Heltec (le Heltec pèse bien plus que les moteurs, ≈ 2 Wh/jour). Le
-système produit plus qu'il ne consomme **tous les mois** (×1,5 à ×7), avec le **meilleur rapport en novembre** et le moins
+consomme de **≈ 13 à ≈ 31 Wh/jour** selon le mode du Heltec (le Heltec et l'ESP32-C3 pèsent bien plus que les moteurs, ≈ 2 Wh/jour). Le
+système produit plus qu'il ne consomme **tous les mois** (×1,4 à ×5,4), avec le **meilleur rapport en novembre** et le moins
 bon en juillet. Estimations à confirmer avec PVGIS et les wattmètres : détail, hypothèses et graphiques dans le
 [README du cas terrestre, § 8 bis](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#8-bis-bilan-dénergie-sur-un-an--toit-de-luniversité-de-la-réunion).
 
@@ -281,11 +281,11 @@ La **stratégie de suivi** diffère d'un modèle à l'autre :
 * **Électronique** : un ESP32 dans l'unité de contrôle au sol, avec la batterie. **Cas
   lunaire** : deux drivers **TMC2209** (16 micro-pas, StealthChop) ; pour le vol, il faudrait leurs
   équivalents résistants aux rayonnements. **Cas terrestre** : les deux **28BYJ-48** se pilotent par
-  des cartes **ULN2003** commandées par un **MCP23017** sur l'I²C (le Heltec n'a pas assez de
-  broches libres), alimentées en 12 V.
+  des cartes **ULN2003** commandées par un **ESP32-C3** relié au Heltec par une liaison série (le
+  Heltec n'a pas assez de broches libres), alimentées en 12 V.
 * **Courants de marche** : 1,0 A pour le NEMA 17 et 0,67 A pour le NEMA 11 (cas lunaire) ;
   environ 0,12 A à 12 V pour un 28BYJ-48 (cas terrestre), **un seul moteur à la fois**.
-* **À l'arrêt, les moteurs sont coupés** (drivers coupés, ou sorties du MCP23017 à 0) : les vis
+* **À l'arrêt, les moteurs sont coupés** (drivers coupés, ou sorties de l'ESP32-C3 à 0) : les vis
   tiennent seules, donc ni courant ni échauffement entre deux mouvements.
 * **Origines** :
   * un micro-switch en butée basse d'élévation (−2°) ;
@@ -332,7 +332,7 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | `scripts/verification_stabilite.py` | Vérifie par un calcul indépendant la stabilité sur le trépied de la tête du modèle idéal personnel (vent de toutes les directions, glissement, planche lestée, incertitudes) ; **non relancé pour la fourche** |
 | `scripts/optimisation_angle.py` | Calcule l'angle φ optimal des jambes à partir des masses de la CAO |
 | `scripts/generate_schema_electrique.py` | Écrit le schéma électrique au format QElectroTech (symboles, composants, fils) |
-| `scripts/generate_implantation_fritzing.py` | Écrit l'implantation du boîtier au format Fritzing (Heltec V4, ULN2003A, MCP23017, ADS1115 et borniers dessinés à l'échelle ; `--nema` : ancien modèle à TMC2209 ; `--apercu` : images PNG sans Fritzing) |
+| `scripts/generate_implantation_fritzing.py` | Écrit l'implantation du boîtier au format Fritzing (Heltec V4, ULN2003A, ESP32-C3, ADS1115 et borniers dessinés à l'échelle ; `--nema` : ancien modèle à TMC2209 ; `--apercu` : images PNG sans Fritzing) |
 | `scripts/exporter_schema.py` | Exporte le schéma .qet en PDF et en PNG (sans QElectroTech) |
 | `scripts/bilan_energie_reunion.py` | Bilan d'énergie sur un an à La Réunion (production du panneau, consommation, rapport) : graphiques dans `docs (extra)/energie_reunion/` |
 | `scripts/render_apercu.py`, `scripts/render_tete_vis_sans_fin.py`, `scripts/render_explications.py`, `scripts/render_visserie.py` | Génèrent les rendus PNG, les images annotées et les vues de la visserie |

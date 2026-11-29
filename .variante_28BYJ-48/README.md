@@ -216,24 +216,23 @@ du cas terrestre, § 6). La version NEMA en consacre 5 aux moteurs (STEP_EL 47, 
 STEP_AZ 48, DIR_AZ 45, EN 33). Un 28BYJ-48 sur ULN2003 en demande **4 par moteur, soit 8**. Il en
 manque 3.
 
-**Solution : un MCP23017** (16 sorties, sur l'I²C déjà en place) :
-* alimenté en **3,3 V**, adresse **0x20** (A0, A1, A2 à la masse), aucun conflit avec les
-  adresses 0x48, 0x40 et 0x45 déjà présentes ;
-* ses 8 sorties pilotent IN1 à IN4 des deux cartes ULN2003 ; les 5 broches du Heltec libérées
-  (47, 43, 48, 45, 33) restent disponibles ;
-* **8 résistances de 10 kΩ vers la masse** sur les sorties : à la mise sous tension, le MCP23017
-  a ses sorties en haute impédance, et sans tirage une bobine pourrait s'allumer au démarrage ;
-* alternative : un 74HC595 (3 broches : données, horloge, verrou) plus une 4ᵉ pour OE.
+**Solution : un ESP32-C3** relié au Heltec par une liaison série (UART, 3,3 V) :
+* le Heltec envoie des ordres (« élévation +570 demi-pas ») sur GPIO 47 (TX) et 48 (RX), et le C3 écrit lui-même
+  les phases ; les 3 autres broches libres du Heltec (43, 45, 33) restent disponibles ;
+* ses 8 sorties pilotent IN1 à IN4 des deux cartes ULN2003 (GPIO 0, 1, 3, 4 : élévation ; 5, 6, 7, 10 : azimut) ;
+* **8 résistances de 10 kΩ vers la masse** (ou un réseau SIP-9) sur les sorties : au démarrage, les broches du
+  C3 sont en l'air, et sans tirage une bobine pourrait s'allumer ;
+* alimenté en 5 V avant D1, comme le capteur Hall ; programme : `Electronique/moteurs_esp32c3/` (non testé).
 
 | Signal | Vers |
 |---|---|
-| MCP23017 GPA0 à GPA3 | IN1 à IN4 de la carte d'élévation |
-| MCP23017 GPB0 à GPB3 | IN1 à IN4 de la carte d'azimut |
+| ESP32-C3 GPIO 0, 1, 3, 4 | IN1 à IN4 de la carte d'élévation |
+| ESP32-C3 GPIO 5, 6, 7, 10 | IN1 à IN4 de la carte d'azimut |
 | 12 V (après le wattmètre A5, comme l'entrée de U1) | broche + des deux cartes ULN2003 (et fil rouge des moteurs) |
 | 0 V | broche − des deux cartes, 0 V du boîtier |
 
-**Alimentation.** Un 28BYJ-48 de 12 V tire environ 0,12 A sous 12 V (deux bobines de 200 Ω). Le mini abaisseur U1 ne sert plus qu'au Heltec et au Hall : il doit fournir
-au moins **0,5 A** ; vérifier la référence du module. **Ne jamais
+**Alimentation.** Un 28BYJ-48 de 12 V tire environ 0,12 A sous 12 V (deux bobines de 200 Ω). Le mini abaisseur U1 ne sert plus qu'au Heltec, à l'ESP32-C3 et au Hall : il doit fournir
+au moins **0,7 A** ; vérifier la référence du module. **Ne jamais
 faire tourner les deux moteurs ensemble** : le suivi corrige l'élévation, puis l'azimut. Le
 12 V alimente U1 et les cartes ULN2003 : la batterie, le régulateur et les wattmètres ne changent pas.
 Garder un 100 µF 25 V sur le 12 V des cartes. **Ne jamais brancher un 28BYJ-48 de 12 V sur le 5 V** : environ 2,4 fois moins de couple.
@@ -248,7 +247,7 @@ quartet de chaque moteur) :
 ```cpp
 // 8 phases pour un 28BYJ-48 sur ULN2003 : IN1 = bit 0 ... IN4 = bit 3
 const uint8_t PHASES[8] = {0b0001, 0b0011, 0b0010, 0b0110, 0b0100, 0b1100, 0b1000, 0b1001};
-// une phase = une écriture I2C de 2 octets (registre OLATA ou OLATB du MCP23017)
+// une phase = un digitalWrite() sur 4 sorties de l'ESP32-C3
 // pour tourner à l'envers : parcourir le tableau dans l'autre sens
 // vitesse : 120 phases par seconde (environ 1,8 tr/min de l'arbre de sortie), pas plus tant
 // que le couple n'a pas été mesuré à plus haute fréquence
@@ -266,7 +265,7 @@ changement**.
 | Retiré (version NEMA) | Ajouté (variante 28BYJ-48) |
 |---|---|
 | NEMA 17 (Usongshine 17HS3401), NEMA 11 (11HS18-0674S) | 2 × **28BYJ-48 12 V**, avec leurs cartes ULN2003 |
-| 2 × driver TMC2209 | 1 × **MCP23017** (module ou composant) + 8 × 10 kΩ |
+| 2 × driver TMC2209 | 1 × **ESP32-C3** (carte SuperMini) + 1 réseau de 8 × 10 kΩ |
 | 2 × accouplement flexible 5 mm / 5 mm, Ø19 × 25 | 2 × accouplement flexible **Ø5 / Ø5, Ø14 × 19 mm** (ou Ø14 × 25 si le 19 n'existe pas : la CAO est faite pour 19) |
 | 4 × M3×8 + 4 × M2,5×6 (moteurs) | 4 × M3×8 + **4 écrous M3** (oreilles des moteurs) |
 | | **Contrepoids** : bloc d'acier doux 30 × 70 × 55 mm (≈ 0,9 kg), 4 × M3×8 (platine) et 4 × M3×10 (bloc), 4 inserts M3×3 |

@@ -52,7 +52,8 @@ RENDEMENT_U1 = 0.88      # abaisseur 12 V -> 5 V
 FIXE = {"abaisseur U1 (courant propre)": 0.05,
         "régulateur A6 (< 6 mA)": 0.07,
         "capteur Hall A3144 (≈ 4,5 mA sous 5 V)": 0.03,
-        "wattmètres, ADS1115, MCP23017, tirages": 0.02}
+        "wattmètres, ADS1115, tirages": 0.02}
+P_C3 = 0.12              # W : ESP32-C3 (pilote les moteurs), éveillé en continu, WiFi coupé (≈ 24 mA sous 5 V)
 P_MOTEUR = 1.1           # W : un 28BYJ-48 de 12 V en demi-pas (1 à 2 bobines de 200 Ω alimentées)
 BATTERIE_WH = 60.0       # 12 V 5 Ah
 BATTERIE_UTILE = 30.0    # on n'en utilise que la moitié
@@ -166,6 +167,7 @@ def jour(n, ghi_jour, pas_s=60, suiveur=True):
 def conso_mois(duree_moteur_s, heltec_w):
     """Wh/jour pour un mode du Heltec : (détail par poste)."""
     return {"Heltec (+ abaisseur)": heltec_w / RENDEMENT_U1 * 24,
+            "ESP32-C3 (+ abaisseur)": P_C3 / RENDEMENT_U1 * 24,
             **{k: v * 24 for k, v in FIXE.items()},
             "moteurs": P_MOTEUR * duree_moteur_s / 3600}
 
@@ -204,8 +206,8 @@ def graphiques(res):
 
     # 1. consommation par poste, mode économe et mode éveillé
     fig, ax = plt.subplots(figsize=(9, 4.6))
-    postes = ["Heltec (+ abaisseur)"] + list(FIXE) + ["moteurs"]
-    coul_p = ("#b3261e", "#9e9e9e", "#757575", "#bdbdbd", "#e0e0e0", "#1565c0")
+    postes = ["Heltec (+ abaisseur)", "ESP32-C3 (+ abaisseur)"] + list(FIXE) + ["moteurs"]
+    coul_p = ("#b3261e", "#e08a00", "#9e9e9e", "#757575", "#bdbdbd", "#e0e0e0", "#1565c0")
     moy_mot = np.mean([r["mot_s"] for r in res])
     bas = np.zeros(3)
     for p, c in zip(postes, coul_p):
@@ -214,7 +216,7 @@ def graphiques(res):
         for i, v in enumerate(vals):
             if v > 0.9:
                 ax.text(i, bas[i] + v / 2, f"{v:.1f}", ha="center", va="center", fontsize=8,
-                        color="white" if c in ("#b3261e", "#757575", "#1565c0") else "black")
+                        color="white" if c in ("#b3261e", "#757575", "#1565c0", "#e08a00") else "black")
         bas += vals
     for i, b in enumerate(bas):
         ax.text(i, b + 0.4, f"{b:.1f} Wh/jour", ha="center", fontweight="bold")

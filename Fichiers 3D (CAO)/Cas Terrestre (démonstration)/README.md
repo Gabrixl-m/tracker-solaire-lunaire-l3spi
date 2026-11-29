@@ -677,10 +677,10 @@ partagent le bus I²C de l'ADS1115 : aucune broche en plus.
     batterie accepte. La moyenne de l'INA219 (68 ms) et le cumul toutes les 0,2 s lissent
     ce hachage.
 * **Ordre de grandeur du bilan** (à confirmer avec A4 et A5) :
-  * le panneau produit environ 30 Wh par jour de beau temps (8 W pendant 4 heures
-    équivalentes de plein soleil) ;
+  * le panneau produit environ 30 Wh par jour avec 4 heures de plein soleil (8 W) ; **à La Réunion, 43 à 70 Wh par
+    jour** selon la saison (§ 8 bis) ;
   * le tracker consomme surtout par le Heltec, en continu : quelques dixièmes de watt,
-    soit 5 à 20 Wh par jour. Les moteurs ne tournent que 1 % du temps ;
+    soit 5 à 20 Wh par jour. Les moteurs ne tournent que 4 à 8 % du temps (2 Wh par jour, § 8 bis) ;
   * la batterie de 12 V et 5 Ah stocke 60 Wh. On n'en utilise que la moitié pour ne pas
     l'abîmer, soit 30 Wh : le tracker tient **1,5 à 6 jours sans soleil** selon ce que
     consomme le Heltec (1,5 jour au pire). Une journée de beau temps (≈ 30 Wh) remplit cette
@@ -1025,7 +1025,7 @@ avec les moteurs coupés entre deux corrections :
 **Pourquoi pas un suivi continu.** Il faudrait garder les moteurs alimentés en permanence :
 environ 1,4 W par moteur (deux bobines à 12 V, 60 mA chacune, à 200 Ω), de quoi chauffer et ramollir
 leur support en PETG, et un gaspillage pour un panneau qui produit 8 W en plein soleil. Avec la
-cadence ci-dessus, les moteurs sont alimentés moins de 2 % du temps, et l'écart de pointage ne
+cadence ci-dessus, les moteurs sont alimentés environ 4 % du temps pour le suivi (8 % avec le retour à l'est la nuit, § 8 bis), et l'écart de pointage ne
 dépasse jamais 0,25°, soit 0,001 % de puissance perdue.
 
 **Pour une vidéo en accéléré** (time-lapse), on peut descendre le seuil à 0,05° et la
@@ -1147,6 +1147,114 @@ Le lest ne corrige pas le vrai défaut, l'écartement des pieds (23 cm). Pour te
 il faut fixer les trois pieds sur une **planche de 60 × 60 cm** qui porte 10 kg de lest :
 l'ensemble ne bascule alors qu'à 89 km/h (103 km/h avec une planche de 80 × 80 cm) : chiffres de l'ancienne tête, **non recalculés** pour celle-ci. Cette
 solution demande de sangler ou de visser les pieds du trépied sur la planche.
+
+## 8 bis. Bilan d'énergie sur un an : toit de l'Université de La Réunion
+
+Ce paragraphe compare, **mois par mois**, ce que le panneau produit et ce que l'électronique consomme, pour
+le tracker posé sur le toit d'un bâtiment du **campus du Moufia de l'Université de La Réunion** (Saint-Denis,
+20,9° S, 55,48° E). Le calcul est dans `scripts/bilan_energie_reunion.py`, qui écrit les graphiques et
+`docs (extra)/energie_reunion/bilan_mensuel.csv`.
+
+> **Ce sont des estimations, pas des mesures.** Le rayonnement vient des moyennes mensuelles pour
+> Saint-Denis publiées par [Weather Spark](https://fr.weatherspark.com/y/105452/Météo-moyenne-à-Saint-Denis-La-Réunion-tout-au-long-de-l'année)
+> (réanalyse de modèle météo, pas une mesure sur le toit) : **PVGIS n'était pas joignable depuis l'environnement de calcul, à recouper avec lui**.
+> La consommation du Heltec dépend du programme : elle est donnée dans trois modes. Les deux wattmètres A4 et A5
+> (§ 6) donneront les vraies valeurs. Si le bâtiment est sur le campus de Saint-Pierre (21,3° S, côte sous le vent,
+> plus ensoleillée), les résultats changent peu en forme mais un peu en niveau.
+
+### Hypothèses
+
+| Élément | Valeur retenue |
+|---|---|
+| Rayonnement horizontal (kWh/m²/jour) | janv. 6,9 · févr. 6,4 · mars 6,0 · avr. 5,2 · mai 4,5 · juin 4,0 · juil. 4,1 · août 4,9 · sept. 6,0 · oct. 6,9 · nov. 7,5 · déc. 7,2 (moyenne 5,8, soit environ 2100 kWh/m² par an) |
+| Panneau Velleman SOL10P | 0,61 A sous 1000 W/m², courant proportionnel au rayonnement, tension imposée par la batterie (13 V, régulateur PWM) : **7,9 W** en plein soleil, 7,5 W après les pertes du régulateur et des câbles (95 %) |
+| Suivi deux axes | Panneau toujours face au Soleil, avec la **vitesse réelle des moteurs** (0,088 °/s en azimut, 0,106 °/s en élévation), le seuil de correction de 0,25° et le rangement à l'est la nuit. Comparé à un panneau **fixe incliné de 20°, plein nord** |
+| Chaleur du toit | Courant du panneau quasi inchangé avec la température ; à 60 °C la tension du panneau (≈ 15 V) reste au-dessus des 13 V de la batterie : pas de perte notable |
+| Consommation | Heltec en trois modes, plus les postes fixes et les moteurs (détail ci-dessous) |
+
+### 1. Ce que consomme le tracker
+
+![Consommation par poste](../../docs%20%28extra%29/energie_reunion/1_consommation_par_poste.png)
+
+| Poste | Puissance moyenne | Énergie par jour |
+|---|---|---|
+| **Heltec V4**, éveillé en continu, WiFi et écran allumés (mode 1) | 0,80 W + pertes de l'abaisseur (88 %) | ≈ 22 Wh |
+| **Heltec V4**, éveillé, WiFi coupé, écran éteint (mode 2) | 0,30 W | ≈ 8 Wh |
+| **Heltec V4**, sommeil léger entre les corrections (mode 3) | 0,12 W | ≈ 3 Wh |
+| Abaisseur U1 (courant propre), régulateur A6 (< 6 mA), capteur Hall (4,5 mA), wattmètres, ADS1115, MCP23017 | 0,17 W | ≈ 4 Wh |
+| **Moteurs** (2 × 28BYJ-48 de 12 V, 1,1 W en demi-pas) : suivi du Soleil, puis retour à l'est | ≈ 1,9 à 2,4 Wh/jour | ≈ 2 Wh (6300 à 8100 s de marche par jour) |
+| **Total** | | **≈ 9,5 Wh** (mode 3) · **≈ 14,4 Wh** (mode 2) · **≈ 28 Wh** (mode 1) |
+
+Le Heltec est de loin le plus gros consommateur : **ce sont son mode de fonctionnement et son programme qui
+décident du bilan, pas les moteurs**. Les moteurs ne tournent que **4 % du jour pour suivre le Soleil** (2045 s
+d'azimut + environ 1600 s d'élévation, contraintes par la vitesse des vis sans fin), et environ 7,5 % avec le
+retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne représente que 2 Wh par jour.
+
+### 2. Ce que produit le panneau, sur l'année
+
+![Production et consommation](../../docs%20%28extra%29/energie_reunion/2_production_et_consommation.png)
+
+* **Meilleure production : novembre (≈ 70 Wh/jour)**, puis décembre (65), octobre (64), janvier (61).
+* **Plus faible : juin et juillet (≈ 43 Wh/jour)**, l'hiver austral (soleil plus bas, jours de 11 heures,
+  plus de nuages sur la côte nord).
+* **Sur l'année : ≈ 20 kWh** pour le suiveur, contre ≈ 16 kWh pour un panneau fixe : le suivi apporte
+  **+24 % en moyenne**, de +19 % (avril) à **+35 % (novembre)**.
+* C'est plus que les « 30 Wh par jour de beau temps » avancés au § 6 : ce chiffre supposait 4 heures de
+  plein soleil, alors que La Réunion donne l'équivalent de **5,5 à 9 heures** par jour sur le plan suiveur.
+
+![Journées types](../../docs%20%28extra%29/energie_reunion/4_journees_types.png)
+
+### 3. Rapport production / consommation
+
+![Rapport production / consommation](../../docs%20%28extra%29/energie_reunion/3_rapport_production_consommation.png)
+
+| | Mode 1 (Heltec toujours éveillé) | Mode 2 (WiFi coupé, écran éteint) | Mode 3 (sommeil léger) |
+|---|---|---|---|
+| Consommation par an | 10,2 kWh | 5,3 kWh | 3,5 kWh |
+| **Meilleur mois : novembre** | ×2,5 | ×4,8 | ×7,1 |
+| **Pire mois : juillet** | ×1,5 | ×3,0 | ×4,6 |
+| Rapport sur l'année | ×2,0 | ×3,8 | ×5,8 |
+
+* **Le système produit plus qu'il ne consomme tous les mois**, même avec le Heltec éveillé en continu
+  (×1,5 au pire). Le meilleur rapport est en **novembre**, le moins bon en **juillet**.
+* Le surplus n'est pas perdu physiquement : quand la batterie est pleine, le régulateur coupe simplement le
+  panneau. Il ne sert à rien de produire plus que ce que la batterie accepte.
+
+### 4. Et par mauvais temps ?
+
+![Autonomie](../../docs%20%28extra%29/energie_reunion/5_autonomie.png)
+
+* **Sans aucun soleil**, les 30 Wh utiles de la batterie (la moitié de 60 Wh, pour ne pas l'abîmer) tiennent
+  **1 jour** (mode 1), **2 jours** (mode 2) ou **3 jours** (mode 3).
+* **Avec un panneau réduit à 15 % de sa moyenne** (ciel très couvert), la durée tenable dépend du mode :
+  1,5 à 7 jours en modes 1 et 2, de **10 à plus de 60 jours** en mode 3 (en été, le panneau couvre presque tout).
+* C'est **la saison des pluies et des cyclones (janvier à mars)** qui compte : beaucoup de rayonnement en
+  moyenne, mais des séries de jours couverts. **Le vrai danger n'est pas l'énergie, c'est le vent** : en cas
+  d'alerte cyclonique, il faut démonter le panneau ou mettre la tête à plat (marge au vent calculée au § 9 :
+  environ 10 m/s, soit 36 km/h, bien en dessous des rafales d'un cyclone).
+
+### 5. Le suivi deux axes vaut-il le coup ici ?
+
+![Gain du suivi et écart de pointage](../../docs%20%28extra%29/energie_reunion/6_gain_du_suivi_et_ecart.png)
+
+* Le suivi rapporte **≈ 4 kWh par an** de plus qu'un panneau fixe. Ce qui est propre au suivi (moteurs,
+  MCP23017, capteur Hall, photodiodes) consomme **≈ 1 kWh par an** : le **gain net est d'environ 3 kWh
+  par an** (+19 %). Le suivi est donc rentable en énergie, à condition que le Heltec soit nécessaire de toute
+  façon (c'est lui qui envoie la télémétrie et qui consomme le plus).
+* **Le Soleil passe presque au zénith** : sa déclinaison atteint −23,4° au solstice de décembre alors que la
+  latitude est de −20,9°. Il passe à **2,5° du zénith** le 21 décembre, et **tout près (0,2°) le 26 novembre et
+  le 16 janvier**. Près du zénith l'azimut doit tourner très vite : **5,2 °/min le 21 décembre**, contre
+  **5,3 °/min** pour le moteur d'azimut. Il suit à peine ; et les jours où le Soleil passe au zénith à
+  moins de 0,5°, l'azimut ne peut pas suivre, mais l'écart de pointage reste inférieur à 0,5° (près du zénith, un grand
+  écart d'azimut ne change presque pas l'angle réel avec le Soleil), soit moins de 0,004 % de perte.
+
+### 6. Ce qu'il faut retenir pour la soutenance
+1. **Meilleure production : octobre à janvier, pic en novembre (≈ 70 Wh/jour).** Plus faible : juin et juillet (≈ 43).
+2. **Meilleur rapport production / consommation : novembre** (×2,5 à ×7,1 selon le programme du Heltec) ; le moins bon :
+   juillet (×1,5 à ×4,6). Il reste supérieur à 1 toute l'année.
+3. **La consommation est dominée par le Heltec**, pas par les moteurs : c'est la première chose à optimiser
+   (WiFi coupé, écran éteint, sommeil léger).
+4. **Les chiffres sont à confirmer** avec PVGIS pour le rayonnement et avec A4 et A5 pour la consommation réelle.
 
 ## 9. Couples, marges et tenue de la version PETG
 
@@ -1333,7 +1441,7 @@ la réponse courte et l'endroit où elle est détaillée.
 
 | Question piège | Réponse |
 |---|---|
-| « Votre panneau de 10 W produit 10 W ? » | **Non.** 10 W est une puissance de crête, à 25 °C sous 1000 W/m². Avec le régulateur PWM, le panneau travaille à la tension de la batterie (environ 13 V) : il donne environ 8 W en plein soleil, et environ 30 Wh par jour de beau temps (§ 6). |
+| « Votre panneau de 10 W produit 10 W ? » | **Non.** 10 W est une puissance de crête, à 25 °C sous 1000 W/m². Avec le régulateur PWM, le panneau travaille à la tension de la batterie (environ 13 V) : il donne environ 8 W en plein soleil, et environ 30 Wh par jour avec 4 heures de plein soleil (§ 6) ; à La Réunion, 43 à 70 Wh par jour selon la saison (§ 8 bis). |
 | « Le suivi deux axes rapporte donc plus d'énergie qu'il n'en coûte ? » | **Pas sur un panneau aussi petit.** Un suivi deux axes rapporte de l'ordre de 30 % de plus qu'un panneau fixe, soit une dizaine de Wh par jour ici. Or l'électronique, surtout la carte Heltec, consomme 5 à 20 Wh par jour. C'est un démonstrateur : le principe devient rentable sur de grands panneaux (§ 6, à confirmer avec les deux wattmètres). |
 | « Une erreur de pointage de 5° fait perdre 5 % ? » | **Non : 0,4 %.** La perte suit le cosinus de l'erreur. À 1°, elle n'est que de 0,015 %. Le suivi à 0,25° près sert à éviter que le panneau oscille, pas à gagner de la puissance (README principal, § 4). |
 | « Pourquoi un régulateur PWM et pas un MPPT ? » | Un MPPT tirerait environ 10 W au lieu de 8. Le PWM est plus simple et moins cher ; on accepte de perdre 20 % (§ 6). |
@@ -1342,6 +1450,10 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Tous les moins sont reliés ensemble ? » | **Pas celui du panneau.** Il va seulement au régulateur, qui peut couper le −. Le 0 V du boîtier vient de la sortie LOAD (§ 6). |
 | « L'ESP32 supporte le 5 V du capteur Hall ? » | **Non, ses broches s'arrêtent à 3,3 V.** Le capteur est alimenté en 5 V, mais sa sortie à collecteur ouvert est tirée au 3,3 V. D'où un A3144 nu, et pas un module qui tire sa sortie au 5 V (§ 6). |
 | « Vous pouvez émettre en LoRa en continu ? » | **Non.** Dans la bande 868 MHz, on n'occupe le canal que 1 % du temps : un message de 38 octets par minute en SF9 (§ 6). |
+| « Quel est le meilleur mois de l'année pour votre tracker à La Réunion ? » | **Novembre** : ≈ 70 Wh/jour produits (suiveur), et le meilleur rapport production / consommation (×2,5 à ×7,1 selon le programme du Heltec). Le moins bon est **juillet** (≈ 43 Wh/jour, ×1,5 à ×4,6). Estimations à confirmer avec PVGIS et les wattmètres (§ 8 bis). |
+| « Le tracker consomme-t-il plus qu'il ne produit ? » | **Non, jamais** : même avec le Heltec éveillé en continu (28 Wh/jour), la production reste 1,5 à 2,5 fois plus grande. Avec WiFi coupé et sommeil léger, ×3 à ×7 (§ 8 bis). |
+| « Qu'est-ce qui consomme le plus ? » | **Le Heltec**, pas les moteurs : 3 à 22 Wh/jour selon son mode, contre 2 Wh/jour pour les moteurs (§ 8 bis). |
+| « Le Soleil passe au zénith à La Réunion : le tracker suit-il ? » | **Oui.** Il passe à 2,5° du zénith le 21 décembre (0,2° le 26 novembre et le 16 janvier). L'azimut doit alors tourner à 5,2 °/min, le moteur fait 5,3 °/min ; même quand il ne peut pas suivre, l'écart reste inférieur à 0,5° (§ 8 bis). |
 | « Le capteur solaire marche par temps couvert ? » | **Non.** Quand le signal est trop faible, le tracker suit la position calculée du Soleil (§ 7). |
 | « À La Réunion, le Soleil est au sud à midi ? » | **Non, au nord presque toute l'année** (21° de latitude sud). En été austral, il passe presque au zénith : l'azimut doit alors tourner vite, mais un retard coûte très peu (bibliographie du README principal). |
 | « IP65, donc le boîtier peut aller sous l'eau ? » | **Non.** IP65 veut dire étanche à la poussière et aux jets d'eau, pas à l'immersion. L'aérateur à membrane évite la condensation (§ 6). |

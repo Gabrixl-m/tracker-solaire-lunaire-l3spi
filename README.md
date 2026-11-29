@@ -185,6 +185,19 @@ par seconde) : 0,0009° et 0,0007° par demi-pas, 0,5° en 5 à 6 s, **90° en 1
 * Les coins en plastique noir visibles sur la photo du panneau sont des protections
   d'emballage. Ils ne sont pas modélisés.
 
+### Production et consommation sur un an (cas terrestre, toit de l'Université de La Réunion)
+
+Pour un tracker posé sur le **campus du Moufia (Saint-Denis, 20,9° S)** : le panneau suiveur produit de **≈ 43 Wh/jour
+(juin-juillet) à ≈ 70 Wh/jour (novembre)**, soit **≈ 20 kWh par an**, **24 % de plus qu'un panneau fixe**. L'électronique
+consomme de **≈ 9,5 à ≈ 28 Wh/jour** selon le mode du Heltec (le Heltec pèse bien plus que les moteurs, ≈ 2 Wh/jour). Le
+système produit plus qu'il ne consomme **tous les mois** (×1,5 à ×7), avec le **meilleur rapport en novembre** et le moins
+bon en juillet. Estimations à confirmer avec PVGIS et les wattmètres : détail, hypothèses et graphiques dans le
+[README du cas terrestre, § 8 bis](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#8-bis-bilan-dénergie-sur-un-an--toit-de-luniversité-de-la-réunion).
+
+| Production et consommation | Rapport production / consommation |
+|---|---|
+| ![Production et consommation](docs%20%28extra%29/energie_reunion/2_production_et_consommation.png) | ![Rapport production / consommation](docs%20%28extra%29/energie_reunion/3_rapport_production_consommation.png) |
+
 ## 4. Le capteur solaire
 
 | Le capteur sur le petit côté du cadre | Coupe par deux photodiodes |
@@ -321,6 +334,7 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | `scripts/generate_schema_electrique.py` | Écrit le schéma électrique au format QElectroTech (symboles, composants, fils) |
 | `scripts/generate_implantation_fritzing.py` | Écrit l'implantation du boîtier au format Fritzing (Heltec V4, ULN2003A, MCP23017, ADS1115 et borniers dessinés à l'échelle ; `--nema` : ancien modèle à TMC2209 ; `--apercu` : images PNG sans Fritzing) |
 | `scripts/exporter_schema.py` | Exporte le schéma .qet en PDF et en PNG (sans QElectroTech) |
+| `scripts/bilan_energie_reunion.py` | Bilan d'énergie sur un an à La Réunion (production du panneau, consommation, rapport) : graphiques dans `docs (extra)/energie_reunion/` |
 | `scripts/render_apercu.py`, `scripts/render_tete_vis_sans_fin.py`, `scripts/render_explications.py`, `scripts/render_visserie.py` | Génèrent les rendus PNG, les images annotées et les vues de la visserie |
 | [`tracker_solaire_composants.pdf`](tracker_solaire_composants.pdf) | Liste des composants à commander, telle qu'elle a été envoyée au professeur (15 références Gotronic) |
 | `requirements.txt` | Dépendances Python (CadQuery) |

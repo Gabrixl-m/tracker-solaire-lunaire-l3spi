@@ -265,7 +265,8 @@ erreur d'azimut    = (G − D) / S
   zénith, l'azimut doit beaucoup tourner pour corriger une petite erreur (voir la
   bibliographie).
 * Au premier essai, vérifier le **sens** de chaque correction et l'inverser dans le programme
-  s'il le faut. Le sens dépend du câblage, et du sens dans lequel le boîtier est vissé.
+  s'il le faut. Le sens dépend du câblage, et du sens dans lequel le boîtier est vissé. Le
+  programme du cas terrestre le vérifie lui-même (commande `M`).
 
 Il n'est pas utile de viser plus juste : une erreur de 1° ne fait perdre que 0,015 % de la
 puissance du panneau, et 5° seulement 0,4 %.
@@ -295,6 +296,9 @@ La **stratégie de suivi** diffère d'un modèle à l'autre :
   La détection de calage sans capteur (StallGuard) n'est pas fiable à basse vitesse,
   surtout derrière une vis sans fin.
 * **Suivi du Soleil** : capteur solaire et calcul de la position du Soleil (§ 4).
+* **Programmes** (cas terrestre) : [`tracker_heltec`](Electronique/tracker_heltec/tracker_heltec.ino) décide, suit le Soleil et surveille les pannes ;
+  [`moteurs_esp32c3`](Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) fait tourner les moteurs. Compilés pour les vraies cartes et simulés ensemble sur PC,
+  des journées entières et 20 pannes ; pas encore essayés en vrai.
 
 Le câblage détaillé (carte Heltec, brochage, réglages, boîtier étanche, énergie, LoRa) est
 dans le [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6. Le cas lunaire reprend
@@ -310,7 +314,9 @@ Fichiers 3D (CAO)/
   Cas Terrestre (démonstration)/   cas terrestre (fourche, 28BYJ-48) : pièces à imprimer (STL + STEP), assemblages, et son README
 docs (extra)/                      rendus, images annotées, guide de la visserie, bilan de masse, optimisation des jambes
 Electronique/                      schéma électrique (QElectroTech, PDF) et implantation du boîtier (Fritzing)
-scripts/                           scripts Python qui génèrent la CAO, les contrôles et les rendus
+  tracker_heltec/                  programme du Heltec : origines, suivi du Soleil, pannes, énergie, LoRa (cas terrestre)
+  moteurs_esp32c3/                 programme de l'ESP32-C3 : fait tourner les deux 28BYJ-48 (cas terrestre)
+scripts/                           scripts Python qui génèrent la CAO, les contrôles et les rendus, et qui essaient les programmes
 Liste-composants.md                liste des composants à acheter pour le cas terrestre (fourche, 28BYJ-48)
 Liste-visserie.pdf                 la mécanique et la visserie du cas terrestre, en une page à cocher
 .modele_terrestre_v1/              première tête à fourche du cas terrestre, archivée (fichiers, listes, scripts)
@@ -333,6 +339,7 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | **`scripts/verification_moteurs.py`** | **Les 28BYJ-48 portent-ils la tête terrestre, et avec quel effort ?** 200 000 tirages de toutes les incertitudes ; graphiques dans `docs (extra)/verification_moteurs/` |
 | **`scripts/verification_casse.py`** | **Qu'est-ce qui casse si un moteur force ?** Éléments finis (gmsh, CalculiX) sur les dents, les pièces et la structure du cas terrestre |
 | `scripts/essai_programme_moteurs.py` | Compile et essaie sur PC le programme de l'ESP32-C3 (`Electronique/moteurs_esp32c3/`), avec une fausse carte et deux rotors simulés |
+| **`scripts/essai_programme_heltec.py`** | **Les deux programmes ensemble, dans un monde simulé** (`scripts/essai_heltec/`) : journées entières, nuages, pannes, coupures ; image dans `docs (extra)/programme_heltec/` |
 | `scripts/generate_liste_visserie.py` | Écrit `Liste-visserie.pdf` et compare ses quantités à la CAO |
 | `scripts/render_fourche.py` | Rendus du cas terrestre (`docs (extra)/fourche_*.png`, `trepied_fourche_*.png`) et vues éclatées du montage (`docs (extra)/explications/fourche_*.png`) |
 | `scripts/generate_demo_trepied.py` | Trépied et lest de la démonstration, vérification des interférences et calcul de la stabilité (basculement, vent) ; utilisé par `generate_fourche.py`, et seul pour la tête du modèle idéal personnel |

@@ -454,7 +454,7 @@ USB-C) reçoit les ordres du Heltec par une **liaison série** et écrit elle-m�
 * **liaison UART à 3,3 V des deux côtés, sans adaptation** : GPIO 47 du Heltec (TX) vers GPIO 20 du C3 (RX), et
   GPIO 21 du C3 (TX) vers GPIO 48 du Heltec (RX), plus un 0 V commun. Le Heltec dit « élévation, +747 demi-pas » ;
   le C3 fait tourner le moteur à 120 phases par seconde, puis répond « terminé ». Le Heltec n'a plus à cadencer les
-  phases, mais il doit rester éveillé pendant un mouvement et envoyer « H » toutes les secondes : c'est la sécurité ci-dessous ;
+  phases, mais il doit rester éveillé pendant un mouvement et demander « ? » toutes les secondes : c'est la sécurité ci-dessous ;
 * **ses 8 sorties** pilotent IN1 à IN4 des deux ULN2003A : **GPIO 0, 1, 3, 4 pour l'élévation et GPIO 5, 6, 7, 10 pour
   l'azimut**. Ces GPIO évitent les broches de démarrage (2, 8, 9) et l'USB (18, 19). Les GPIO 20 et 21 sont l'UART ;
 * **alimenté en 5 V**, pris sur la sortie de U1 avant D1 (comme le capteur Hall), environ 24 mA (0,12 W) avec le WiFi
@@ -468,8 +468,8 @@ USB-C) reçoit les ordres du Heltec par une **liaison série** et écrit elle-m�
   18 et 19, et le noter dans le programme. Le dessin de l'implantation est celui de la SuperMini.
 
 Le programme du C3 est dans [`Electronique/moteurs_esp32c3/moteurs_esp32c3.ino`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino).
-Il a été **compilé et simulé sur PC** (`scripts/essai_programme_moteurs.py` : fausse carte et deux rotors simulés, une journée de
-suivi, ordres faux, coupures), **pas encore essayé sur la vraie carte**. Cet essai a montré un défaut de la première version, corrigé :
+Il a été **compilé pour la vraie carte et simulé sur PC** (`scripts/essai_programme_moteurs.py` : fausse carte et deux rotors simulés, une
+journée de suivi, ordres faux, coupures), **pas encore essayé en vrai**. Ces essais ont montré des défauts des premières versions, corrigés :
 * **chaque moteur a maintenant son propre numéro de phase.** Avant, les deux moteurs partageaient le même : à chaque passage
   de l'élévation à l'azimut, le rotor pouvait sauter jusqu'à 4 demi-pas sans que le programme le sache. En
   simulation, l'azimut dérivait de 770 demi-pas (0,57°) en une journée ; il en perd maintenant 0 ;
@@ -506,7 +506,7 @@ Deux autres choix découlent de ce brochage, comme avant :
 #define PIN_C3_RX    48   // RX du Heltec <- TX (GPIO 21) de l'ESP32-C3
 // moteurs : plus de STEP/DIR/EN ; le Heltec envoie des ordres au C3 : Serial1.begin(115200, SERIAL_8N1, PIN_C3_RX, PIN_C3_TX);
 //   Serial1.println("E+747");  -> « élévation +747 demi-pas » (0,5°) ; réponse "OK" puis "DONE E 747"
-//   pendant un mouvement, envoyer "H" au moins toutes les secondes (sinon le C3 s'arrête au bout de 2 s)
+//   pendant un mouvement, envoyer "?" (ou "H") toutes les secondes : sans rien entendre, le C3 s'arrête au bout de 2 s
 ```
 
 GPIO 44 est l'UART0 de l'ESP32-S3. Le moniteur série passe par l'USB : dans l'IDE
@@ -589,29 +589,123 @@ const uint8_t PHASES[8] = {0b0001, 0b0011, 0b0010, 0b0110, 0b0100, 0b1100, 0b100
 | Ordre | Effet | Réponse |
 |---|---|---|
 | `E+747`, `A-747` | Élévation de +747 demi-pas (0,5°), azimut de −747 | `OK`, puis `DONE E 747` ; `BUSY` si un moteur tourne déjà ; **`LIMIT` si l'ordre sort de la course : rien ne bouge** |
-| `H` | « Je suis là », à envoyer toutes les secondes pendant un mouvement | — (sans lui, arrêt au bout de 2 s) |
+| `H` | « Je suis là ». N'importe quel ordre fait l'affaire ; le programme du Heltec envoie plutôt `?` toutes les secondes | — (sans rien entendre, arrêt au bout de 2 s) |
 | `S` | Arrêt immédiat, bobines coupées | `DONE …` ou `OK` |
 | `ZE`, `ZA` | « L'élévation (l'azimut) est sur son origine » : le compteur repart de 0 | `OK` |
 | `P` | Où en sont les axes ? | `POS E <demi-pas> <origine connue> A <demi-pas> <origine connue>` |
 | `?` | Occupé ? | `IDLE` ou `BUSY E <reste>` |
 
-**À la mise sous tension**, la position n'est pas connue. Le Heltec la retrouve ainsi :
-1. **élévation** : descendre par pas de 0,5° jusqu'à ce que S2 bascule, puis envoyer `ZE`. Si S2 est déjà basculé au départ, remonter
-   d'abord de 2° ;
-2. **azimut** : chercher l'aimant par allers-retours de plus en plus larges (±20°, ±40°, ±80°, ±160°) en lisant le capteur Hall, puis `ZA` ;
+**À la mise sous tension**, la position n'est pas connue. Le programme du Heltec la retrouve ainsi :
+1. **azimut d'abord** (le panneau reste à plat s'il l'était) : aller vers l'aimant, le dépasser, repasser devant dans le sens du retour du soir, et
+   déclarer l'origine (`ZA`) **au milieu** de la zone où le capteur Hall le voit. La dernière position est notée en mémoire après chaque
+   mouvement : même après une coupure, il y va tout droit. Si elle est inconnue, il cherche par allers-retours de plus en plus larges
+   (±20°, ±40°, ±80°, puis toute la course) ;
+2. **élévation** : descendre jusqu'à ce que S2 bascule, puis `ZE`. Si S2 est déjà basculé au départ, remonter d'abord jusqu'à ce qu'il se libère ;
 3. tant qu'une origine n'est pas connue, le C3 n'accepte qu'**une course complète au total** sur cet axe. Si la tête arrive quand même sur une
    butée, le moteur cale contre elle, sans rien casser (§ 9).
 
-**Ce que le Heltec doit surveiller**, pour qu'une panne ne passe pas inaperçue :
-* **chaque nuit**, revenir sur les deux origines. Si l'écart dépasse 0,5° (750 demi-pas), un moteur a perdu des pas : prévenir par LoRa, et
-  arrêter le suivi si cela se répète deux nuits de suite ;
-* **pendant un mouvement**, le wattmètre A5 doit voir environ 90 mA de plus. Moins de 40 mA : moteur débranché ou bobine coupée. Plus de
-  250 mA : court-circuit, tout arrêter (`S`) ;
-* **après une correction**, les photodiodes doivent se rapprocher de l'équilibre. Trois corrections de suite sans effet : accouplement
-  desserré ou panneau bloqué, arrêter et prévenir.
+Cela prend **une demi-heure** en général, une heure au plus. La toute première fois, sans rien en mémoire, jusqu'à 3 h 30 si la tête est loin de
+l'aimant : la monter à peu près au milieu de sa course.
 
-> **Le programme du Heltec n'est pas encore écrit** : ce dépôt ne contient que des extraits et ces consignes. Celui de l'ESP32-C3, lui, est
-> complet : ses sécurités ne dépendent pas du Heltec.
+### Le programme du Heltec
+
+Il est dans [`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/tracker_heltec.ino) : un fichier par sujet, tous commentés.
+
+| Fichier | Ce qu'il fait |
+|---|---|
+| [`reglages.h`](../../Electronique/tracker_heltec/reglages.h) | **Le seul à modifier** : le lieu, les seuils, le WiFi, les broches |
+| [`tracker_heltec.ino`](../../Electronique/tracker_heltec/tracker_heltec.ino) | Démarrage, états, commandes, bouton, sommeil |
+| [`soleil.h`](../../Electronique/tracker_heltec/soleil.h) | Où est le Soleil. Comparé à l'algorithme de référence du NREL, de 2026 à 2050 : 0,02° d'écart au pire |
+| [`suivi.h`](../../Electronique/tracker_heltec/suivi.h) | Le suivi : calcul et photodiodes ensemble (§ 7), et la soirée |
+| [`origines.h`](../../Electronique/tracker_heltec/origines.h) | Trouver le fin de course et l'aimant, et les revérifier chaque soir |
+| [`moteurs.h`](../../Electronique/tracker_heltec/moteurs.h) | Les ordres à l'ESP32-C3, et la surveillance du courant |
+| [`capteurs.h`](../../Electronique/tracker_heltec/capteurs.h) | Photodiodes, wattmètres, S2 et capteur Hall |
+| [`horloge.h`](../../Electronique/tracker_heltec/horloge.h) | L'heure (GNSS, WiFi ou à la main) et les mises à jour par le WiFi |
+| [`radio_lora.h`](../../Electronique/tracker_heltec/radio_lora.h), [`ecran.h`](../../Electronique/tracker_heltec/ecran.h), [`etats.h`](../../Electronique/tracker_heltec/etats.h) | La trame LoRa ; le petit écran ; les états et les alarmes |
+
+**L'installer.**
+1. Dans l'Arduino IDE, installer le cœur **« esp32 » d'Espressif** (3.3.13 ou 4.0) et deux bibliothèques : **RadioLib** (7.8 ou 8) et **U8g2**. Rien d'autre :
+   les capteurs sont lus directement par leurs registres, et les deux programmes tiennent dans la mémoire (85 % pour le Heltec, 24 % pour le C3).
+2. Carte **« Heltec WiFi LoRa 32(V4) »** pour le Heltec, « ESP32C3 Dev Module » pour le C3, et pour les deux **« USB CDC On Boot : Enabled »**.
+3. Ouvrir `tracker_heltec.ino` (les autres fichiers suivent en onglets), relire `reglages.h`, **visser l'antenne**, envoyer.
+4. Pour le WiFi (facultatif), créer dans le même dossier un fichier `wifi_prive.h` ; `reglages.h` dit quoi y mettre. Git l'ignore : **ce dépôt est
+   public, aucun mot de passe ne doit y entrer**.
+
+**Première mise en route.** La carte ne bouge pas toute seule la première fois : elle attend deux commandes, tapées dans le moniteur série
+(115200 bauds, « Nouvelle ligne ») :
+1. **`M`** fait tourner chaque axe de 3° et le ramène. Le panneau doit d'abord **se relever**, puis la tête tourner **vers la droite, vue de dessus**. Si un
+   axe part à l'envers, inverser l'ordre de ses 4 broches dans le programme du C3. Le programme mesure aussi le courant de chaque moteur : il
+   s'en servira pour reconnaître un fil coupé.
+2. **`O`** cherche les origines, puis suit le Soleil. Ensuite, il fait tout seul, à chaque mise sous tension. La radio n'émet qu'à partir de là : l'antenne
+   doit être vissée.
+3. Au premier soleil : **`C`** avec un papier calque sur le capteur (étalonnage des photodiodes), puis **`M`** face au Soleil : il dit si le capteur est dans le bon
+   sens. Enfin **`R`** pour reprendre.
+
+**Ce qu'il fait d'une journée.**
+* **Un quart d'heure avant le lever**, il redresse le panneau, déjà tourné du bon côté.
+* **Toutes les 10 secondes**, il calcule où est le Soleil, lit les photodiodes, et corrige si besoin (§ 7). Entre-temps il **dort** : 80 % de la journée, plus
+  encore la nuit. C'est le mode 3 du bilan d'énergie (§ 8 bis).
+* **Il apprend comment la base est posée.** Personne ne pose un trépied exactement de niveau et face au nord. Dès qu'il voit le Soleil, il compare la vue
+  des photodiodes au calcul, et en déduit de combien la base est tournée et penchée. Quand un nuage passe, le calcul reste juste.
+* **Vers midi, de fin novembre à mi-janvier**, le Soleil passe au sud, derrière les butées : la tête change de côté par le nord (§ 8 bis).
+* **Le soir**, il descend sur S2, met le panneau à plat, repasse devant l'aimant et se tourne vers le lever du lendemain. Les deux origines sont donc
+  **revérifiées chaque soir**, sans trajet en plus.
+* **Une trame LoRa par minute**, jour et nuit, même pendant un mouvement.
+
+![Deux journées simulées](../../docs%20%28extra%29/programme_heltec/journees_simulees.png)
+
+**Les commandes** (USB, une lettre puis Entrée) :
+
+| Commande | Effet |
+|---|---|
+| `?` | Tout l'état : Soleil, tête, capteur, énergies, courant des moteurs, alarme |
+| `M`, `O` | Essai des moteurs et du capteur ; recherche des origines |
+| `G` | **Garer à plat** (vent, transport). Il y reste, même après une coupure de courant |
+| `R` | Reprendre le suivi, après `G`, `E`, `A`, `S` ou une panne |
+| `E 45`, `A -30`, `S` | Viser à 45° de hauteur ; à l'azimut −30° (0 = nord, + vers l'est) ; s'arrêter là |
+| `L`, `V` | **Suivre une lampe** avec les photodiodes seules, pour une démonstration en intérieur ; petits pas de 0,1°, pour une vidéo (§ 7) |
+| `T 2026-12-22 14:05` | Régler l'heure à la main (heure locale) |
+| `C`, `D`, `W` | Étalonner les photodiodes ; oublier comment la base est posée ; WiFi pendant 10 minutes |
+
+Le **bouton PRG** du Heltec (porte ouverte) allume l'écran et change de page ; appuyé 2 secondes, il gare le panneau, ou le remet en route. Quand la carte dort, l'ordinateur
+ne la voit pas : appuyer sur PRG avant de brancher l'USB.
+
+**Pour une démonstration en intérieur**, l'allumer une heure avant (il cherche d'abord ses origines), puis taper `L`. Il suit la lampe lentement : 5 minutes pour
+20°. C'est la vitesse des moteurs.
+
+**L'heure.** La carte n'a pas de pile : après une coupure, elle ne sait plus l'heure. Trois façons de la retrouver, toutes seules sauf la dernière :
+* le **module GNSS L76K**, sur le connecteur du Heltec. Il donne aussi la position. **À prendre si le tracker reste seul dehors** ;
+* le **WiFi**, si un réseau est réglé (celui d'un téléphone convient) ;
+* la commande **`T`**. Réglée ainsi, l'horloge peut dériver de quelques minutes par jour : la remettre à l'heure de temps en temps.
+
+**Sans l'heure, il marche quand même** : il suit la lumière avec ses photodiodes seules, se gare quand il fait nuit, et attend le matin tourné vers l'est.
+
+**Quand quelque chose ne va pas.** Chaque alarme est écrite sur l'écran, sur l'USB, dans la trame LoRa (bit 7), et envoyée en clair par LoRa.
+
+| Ce qui arrive | Comment il le voit | Ce qu'il fait |
+|---|---|---|
+| Moteur débranché, plus de 12 V, court-circuit | Courant mesuré par A5 pendant le mouvement (90 mA attendus) : moins de 40, ou plus de 250 | S'arrête en 2 ou 3 secondes |
+| Un fil de moteur coupé | Le courant tombe à 75 % de celui mesuré par `M` | Prévient. Si le moteur n'avance plus, s'arrête (ligne suivante) |
+| Panneau bloqué, accouplement desserré | Trois corrections de suite que les photodiodes ne voient pas, puis un essai de 2° pour être sûr | S'arrête en 4 minutes environ |
+| Des pas perdus | Écart de plus de 0,5° à l'origine, le soir | Prévient et repart de la bonne origine. **Deux soirs de suite : il s'arrête** |
+| Fil de S2 coupé | S2 basculé alors que le panneau est haut | Prévient ; suit jusqu'au soir, puis s'arrête |
+| S2 ou l'aimant introuvables | Toute la course parcourue sans rien voir | S'arrête |
+| Capteur solaire monté à l'envers, base très mal tournée | Le capteur et le calcul ne s'accordent pas | S'arrête |
+| L'ESP32-C3 ne répond plus, ou redémarre | Pas de réponse à « ? » ; position repartie de zéro | Attend qu'il revienne ; refait les origines |
+| Le Heltec plante | Son chien de garde le redémarre en 5 secondes ; le C3 a coupé le moteur au bout de 2 | Reprend où il en était : le C3 a gardé les positions |
+| Capteur solaire absent | L'ADS1115 ne répond pas | Prévient et suit au calcul seul |
+| Batterie faible | Moins de 11,8 V | Prévient |
+
+« S'arrête » veut dire : moteurs coupés, et panneau mis **à plat** si l'élévation marche encore. Il **réessaie une fois, le lendemain matin**. Deux jours de suite en
+panne : il attend qu'on vienne, et `R` le remet en route. On ne relance jamais un moteur en boucle contre un obstacle.
+
+**Ce qui est vérifié, et ce qui ne l'est pas.**
+* Les deux programmes sont **compilés pour les vraies cartes**, avec les vrais outils d'Espressif (cœurs 3.3.13 et 4.0.0).
+* `scripts/essai_programme_heltec.py` les fait tourner **ensemble sur un PC**, tels quels, dans un monde simulé : Soleil de La Réunion, nuages, jeu des dents, butées,
+  base mal posée, parasites sur les fils. Plus de 70 essais, tous réussis : des journées de chaque mois, dix jours de suite sans personne, des mises sous
+  tension n'importe où, 20 pannes et coupures, une trentaine d'incidents tirés au hasard. Il capte 99,7 à 100 % de l'énergie d'un pointage parfait.
+* **Rien n'est encore essayé sur la vraie carte** : ni la radio, ni l'écran, ni le GNSS, ni le sommeil, ni le vrai signal des photodiodes. Le faire sur l'établi avant
+  de monter la tête (§ 9, « À valider »).
 
 **Mesure de l'énergie : deux wattmètres INA219.** Les deux modules mesurent chacun une
 tension et un courant. L'ESP32 en tire la puissance, et l'énergie en wattheures. Ils
@@ -682,36 +776,13 @@ partagent le bus I²C de l'ADS1115 : aucune broche en plus.
 * **Étalonnage.** DFRobot demande d'étalonner le courant du SEN0291 :
   1. mettre un multimètre en série (calibre 10 A) pendant un mouvement des moteurs ;
   2. diviser le courant du multimètre par celui que lit A5 ;
-  3. mettre ce rapport dans le programme (`kTracker` ci-dessous).
+  3. mettre ce rapport dans `reglages.h` (`K_TRACKER`).
 
-  Faire de même pour A4 au soleil (`kPanneau`).
+  Faire de même pour A4 au soleil (`K_PANNEAU`).
 
-```cpp
-#include <Wire.h>
-#include <DFRobot_INA219.h>
-
-DFRobot_INA219_IIC inaPanneau(&Wire, INA219_I2C_ADDRESS1);  // A4 : INA219B Adafruit, 0x40
-DFRobot_INA219_IIC inaTracker(&Wire, INA219_I2C_ADDRESS4);  // A5 : SEN0291, 0x45
-const float R_PANNEAU = 0.1, R_TRACKER = 0.01;  // shunts (ohms)
-float kPanneau = 1.0, kTracker = 1.0;           // étalonnage au multimètre
-
-bool initWattmetre(DFRobot_INA219_IIC &ina) {
-  if (!ina.begin()) return false;               // absent : signalé dans la trame LoRa
-  ina.setBRNG(eIna219BusVolRange_32V);
-  ina.setPGA(eIna219PGABits_8);                 // ±320 mV sur le shunt
-  ina.setBADC(eIna219AdcBits_12, eIna219AdcSample_128);
-  ina.setSADC(eIna219AdcBits_12, eIna219AdcSample_128);   // moyenne sur 68 ms : lisse les à-coups des moteurs
-  ina.setMode(eIna219SAndBVolCon);
-  return true;
-}
-
-// toutes les 0,2 s : courant = tension du shunt / résistance du shunt, énergie cumulée
-float mA(DFRobot_INA219_IIC &ina, float r, float k) { return k * ina.getShuntVoltage_mV() / r; }
-// energie_mWh += ina.getBusVoltage_V() * mA(...) * 0.2 / 3600;
-```
-
-Le même calcul sert pour les deux modules : seule la valeur du shunt change. On évite ainsi
-le réglage de calibration propre à chaque bibliothèque.
+Le programme lit les deux modules directement par leurs registres, sans bibliothèque (`capteurs.h`) : réglage `0x3FFF` (32 V, ±320 mV sur le shunt,
+moyenne de 128 mesures, soit 68 ms, qui lisse les à-coups des moteurs), puis **courant = tension du shunt / résistance du shunt**, et l'énergie cumulée toutes les
+0,2 s, ou à chaque réveil quand la carte dort. Le même calcul sert pour les deux : seule la valeur du shunt change.
 
 **LoRa.**
 * L'**antenne 868 MHz** fournie se visse sur le connecteur IPEX. **Ne jamais émettre sans
@@ -723,11 +794,11 @@ le réglage de calibration propre à chaque bibliothèque.
   |---|---|---|---|
   | 0 | version de la trame (= 1) | uint8 | |
   | 1–2 | numéro du message | uint16 | de 0 à 65 535, puis repart à 0 |
-  | 3–6 | azimut : consigne, position | 2 × int16 | 0,01° |
+  | 3–6 | azimut : consigne, position | 2 × int16 | 0,01° ; de −180° à 180°, 0 = nord, + vers l'est |
   | 7–10 | élévation : consigne, position | 2 × int16 | 0,01° |
   | 11–12 | erreur de pointage | uint16 | 0,001° |
   | 13–20 | photodiodes HG, HD, BG, BD | 4 × int16 | valeur brute de l'ADS1115 |
-  | 21 | état | uint8 | bits : 0 butée basse, 1 aimant Hall, 2 moteurs alimentés, 3 GNSS valide, 4 calibre intérieur de l'ADS1115, 5 A4 absent, 6 A5 absent |
+  | 21 | état | uint8 | bits : 0 butée basse, 1 aimant Hall, 2 moteurs alimentés, 3 GNSS valide, 4 calibre intérieur de l'ADS1115, 5 A4 absent, 6 A5 absent, 7 alarme en cours |
   | 22–23 | panneau : tension (A4) | uint16 | mV |
   | 24–25 | panneau : courant (A4) | int16 | 0,1 mA |
   | 26–27 | 12 V du tracker : tension (A5) | uint16 | mV |
@@ -741,22 +812,17 @@ le réglage de calibration propre à chaque bibliothèque.
 * Dans la bande 868 MHz, chaque émetteur ne doit occuper le canal que 1 % du temps en
   général. 38 octets durent environ 0,3 s en SF9 : un message par minute. En SF12 (2 s), un
   message toutes les 5 minutes.
-* La réception se fait sur un second module LoRa, ou par LoRaWAN (The Things Network) si une
-  passerelle est à portée.
+* **Réglages** : 868,1 MHz, SF9, 125 kHz, codage 4/5, mot de synchronisation 0x12, 25 mW à l'antenne. Le programme tient compte de l'ampli du V4 et
+  reconnaît seul la version de la carte (V4.2 ou V4.3).
+* **Les alarmes partent en plus en clair**, trois fois : un message dont le premier octet n'est pas 1 est un texte (« moteur d'azimut : 0 mA, il est débranché… »).
+* La réception se fait sur un second module LoRa réglé pareil. C'est du LoRa simple, d'une carte à l'autre : pour passer par une passerelle
+  LoRaWAN (The Things Network), il faudrait changer la partie radio du programme.
 
-**GNSS (facultatif).** Le module L76K de Heltec se branche sur le connecteur GNSS de la carte.
-Il donne l'heure et la position pour le calcul de la position du Soleil (§ 7).
+**GNSS (facultatif, conseillé dehors).** Le module L76K de Heltec se branche sur le connecteur GNSS de la carte. Il donne l'heure et la position pour le
+calcul du Soleil (§ 7). Le programme l'allume au démarrage puis une fois par nuit, et l'éteint dès qu'il a répondu : il consomme autant que la carte.
 
-**Bibliothèques Arduino.**
-* Aucune bibliothèque pour les moteurs : le programme de l'ESP32-C3 écrit la séquence de 8 phases toutes les
-  8,3 ms (120 phases par seconde), sur les ordres reçus du Heltec par la liaison série.
-* `Adafruit_ADS1X15` : lecture de l'ADS1115.
-* `DFRobot_INA219` : lecture des deux wattmètres (elle règle aussi leur moyenne).
-* La bibliothèque Heltec (« Heltec ESP32 Dev-Boards ») ou `RadioLib` pour la radio. Sur le
-  V4, l'ampli de sortie se commande par les GPIO 7, 2 et 46 : partir des exemples Heltec.
-* `TinyGPSPlus` pour le GNSS.
-* `ArduinoOTA` (fournie avec le cœur ESP32) : mise à jour du programme par le WiFi, sans
-  ouvrir le boîtier étanche.
+**Mettre à jour le programme sans ouvrir le boîtier.** Si le WiFi est réglé, il reste allumé **10 minutes après chaque mise sous tension** : couper puis remettre
+l'interrupteur S1, et envoyer le programme par le port réseau « tracker » de l'Arduino IDE. L'IDE demande le mot de passe `OTA_CLE`.
 
 **Câbles : section de chaque fil** (détail au folio 3 du schéma). La section dépend du
 courant et de la longueur. Elle est écrite sur chaque fil du schéma, et dans ses propriétés
@@ -981,9 +1047,14 @@ GND ─────────────────────────�
    Heltec V4 (ou réglées à la main), l'ESP32 calcule l'azimut et la hauteur du Soleil. Le
    calcul marche le matin, sous les nuages, et permet de revenir vers l'est la nuit. Mais il
    ne connaît pas l'orientation de la tête : où est le nord, et si le trépied est de niveau.
-2. **Les photodiodes corrigent l'erreur restante** dès que le Soleil est assez fort. L'ESP32
-   **retient l'écart** entre les angles calculés et les angles où le capteur a centré le
-   Soleil. Quand un nuage passe, le calcul seul reste juste.
+2. **Les photodiodes corrigent l'erreur restante** dès que le Soleil est assez fort (0,35 V sur la plus éclairée ;
+   1,5 V en plein soleil). L'ESP32 en déduit **comment la base est posée** : de combien elle est tournée et penchée, et si le zéro
+   d'élévation et le capteur sont un peu à côté. Quand un nuage passe, le calcul seul reste
+   juste : à 3° près au pire dès le premier jour, soit 0,1 % d'énergie perdue.
+
+L'erreur vue par le capteur est toujours répartie entre ces causes, selon leur vraisemblance : une base tournée de 10° est banale, une base
+penchée de 10° ne l'est pas. Un exemple : à La Réunion, **l'aiguille d'une boussole montre 19° à l'ouest du vrai nord**. Si on l'oublie en posant le trépied, le
+programme s'en aperçoit au premier rayon de soleil et corrige tout seul (essai « boussole », base tournée de 25°).
 
 ### Cadence du suivi : une petite correction toutes les 2 minutes
 
@@ -997,7 +1068,8 @@ avec les moteurs coupés entre deux corrections :
    ainsi 0,25° en avance : le Soleil le rattrape, le dépasse, et l'écart revient à 0,25°
    environ **2 minutes plus tard** (le Soleil avance de 15° par heure, soit 0,25° par minute).
 4. Chaque axe se corrige seul, et **jamais les deux moteurs ensemble** (§ 6). La cadence varie dans la
-   journée : l'élévation s'arrête presque vers midi, alors que l'azimut accélère vers midi en été.
+   journée : l'élévation s'arrête presque vers midi, alors que l'azimut accélère vers midi en été. En azimut, les 0,25° se comptent
+   **sur le ciel** : quand le Soleil est haut, il faut tourner beaucoup plus pour les faire (cinq fois plus à 78° de hauteur).
 5. Si le ciel est couvert (signal trop faible), le panneau suit la position calculée, avec
    la même règle.
 6. Le soir, il se gare à plat, puis revient vers l'est pour le lever du lendemain, **en un seul mouvement lent** : à
@@ -1037,7 +1109,8 @@ colonne Ø50.
 * La vis du trépied doit dépasser du plateau d'au moins **4,5 mm**. Au-delà de 7 mm, elle
   dépasse simplement dans le socle, sans gêner.
 * **Orienter la tête** avant de serrer : l'**aimant de la couronne vers le sud** (à La Réunion). Au milieu de sa course, le panneau regarde
-  alors le nord (§ 5, étape 24).
+  alors le nord (§ 5, étape 24). Avec une boussole, le vrai sud est à **199°** : à La Réunion, l'aiguille montre 19° à l'ouest du vrai nord (celle d'un téléphone
+  peut faire la correction). À 20° près, cela suffit : le programme apprend le reste (§ 7).
 * **Bloquer la rotule** du trépied (panoramique et inclinaison) et la mettre **de niveau**.
   La tête et le panneau pèsent 3,1 kg : vérifier la charge maximale du trépied.
 * **Stabilité** : un trépied léger bascule bien plus tôt que le trépied du projet.
@@ -1175,7 +1248,8 @@ le tracker posé sur le toit d'un bâtiment du **campus du Moufia de l'Universit
 | **Total** | | **≈ 13,5 Wh** (mode 3) · **≈ 18,4 Wh** (mode 2) · **≈ 32 Wh** (mode 1) |
 
 Le Heltec est de loin le plus gros consommateur, devant l'ESP32-C3 : **ce sont leur mode de fonctionnement et leur
-programme qui décident du bilan, pas les moteurs**. Le C3 pourrait dormir entre deux mouvements (sommeil léger,
+programme qui décident du bilan, pas les moteurs**. Le programme écrit pour lui est en **mode 3** : WiFi et écran éteints, sommeil léger entre deux corrections
+(il dort 80 % de la journée en simulation, § 6). Le C3 pourrait dormir entre deux mouvements (sommeil léger,
 réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une fois le programme au point. Les moteurs tournent **6 % du temps pour suivre le Soleil**
 (1 h 25 par jour en moyenne), et 11 % en comptant le panneau garé à plat le soir et le retour vers l'est. Cela ne fait que 2,9 Wh par jour.
 
@@ -1350,20 +1424,22 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
    **25 g** au moins, 35 g pour un bon exemplaire. Mesurer **200 Ω** entre le fil rouge et chaque autre fil, et compter les demi-pas d'un tour :
    **environ 4076**. Un moteur qui n'y arrive pas : le changer.
 2. **La tige sur l'éprouvette** (§ 4), avant d'imprimer la couronne et le secteur.
-3. **L'axe d'élévation seul**, avant d'imprimer le reste (30 h d'impression : bras droit, palier, berceau, secteur) : bras serré dans un étau, moteur
+3. **L'électronique sur l'établi**, sans la tête : les deux cartes programmées, les deux moteurs posés sur la table, S2 et le capteur Hall à la main. Commande `M` (sens et
+   courant des moteurs), puis `O` : basculer S2 et passer l'aimant à la main. Vérifier l'écran, une trame LoRa reçue, et `L` devant une lampe (§ 6).
+4. **L'axe d'élévation seul**, avant d'imprimer le reste (30 h d'impression : bras droit, palier, berceau, secteur) : bras serré dans un étau, moteur
    branché. Il doit faire toute sa course sans point dur.
-4. **La tête montée, sur la batterie** : panneau à plat (90°), une masse accrochée au cadre à **100 mm de l'axe, du côté du capteur** ; le moteur
+5. **La tête montée, sur la batterie** : panneau à plat (90°), une masse accrochée au cadre à **100 mm de l'axe, du côté du capteur** ; le moteur
    ramène le panneau de 90° à 75°, donc il la soulève. Un trait de crayon sur la roue montre s'il a perdu des pas.
 
    | Masse à 100 mm | 50 g | **150 g** | **300 g** | 440 g |
    |---|---|---|---|---|
    | Même effort que | sans vent | **5 m/s (18 km/h)** | **8 m/s (29 km/h)** | 10 m/s |
 
-5. **Moteurs coupés**, 500 g accrochés au même endroit : le panneau ne doit pas bouger en 10 minutes.
-6. **Le blocage** : retenir le panneau avec un peson pendant que le moteur pousse. Il doit caler sans rien abîmer. C'est l'essai qui confirme, en
+6. **Moteurs coupés**, 500 g accrochés au même endroit : le panneau ne doit pas bouger en 10 minutes.
+7. **Le blocage** : retenir le panneau avec un peson pendant que le moteur pousse. Il doit caler sans rien abîmer. C'est l'essai qui confirme, en
    vrai, qu'un moteur qui force ne casse rien. Le faire une fois, sur chaque axe.
-7. **L'azimut**, de −168° à +168°, tous câbles branchés, sans point dur ni pas perdu.
-8. **Une journée complète** surveillée, puis resserrer les M5 et vérifier que l'origine n'a pas bougé (§ 6).
+8. **L'azimut**, de −168° à +168°, tous câbles branchés, sans point dur ni pas perdu.
+9. **Une journée complète** surveillée, puis resserrer les M5. Le soir, le programme écrit de combien les origines ont bougé : presque rien (§ 6).
 
 ### Ce que change le PETG dans la durée
 
@@ -1404,6 +1480,8 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 | `scripts/verification_casse.py` | **Qu'est-ce qui casse si un moteur force ?** Éléments finis sur les dents, les pièces et la structure (§ 9) |
 | `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces deux calculs |
 | [`Electronique/moteurs_esp32c3/`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
+| **[`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/tracker_heltec.ino)** | **Le programme du Heltec** : origines, suivi du Soleil, pannes, énergie, LoRa, écran (§ 6) |
+| `scripts/essai_programme_heltec.py`, `scripts/essai_heltec/` | Les deux programmes ensemble, dans un monde simulé : journées entières, pannes, coupures |
 | `scripts/render_fourche.py` | Les images de ce document : `docs (extra)/fourche_*.png`, `trepied_fourche_*.png` et `explications/fourche_*.png` |
 | **[`Electronique/Schema_Electrique.qet`](../../Electronique/Schema_Electrique.qet)** et [`.pdf`](../../Electronique/Schema_Electrique.pdf) | Schéma électrique (QElectroTech), et le même en PDF à imprimer en A3 |
 | **[`Electronique/Implantation_Boitier.fzz`](../../Electronique/Implantation_Boitier.fzz)** | Implantation du boîtier électronique dans Fritzing (§ 6) |
@@ -1421,6 +1499,7 @@ python scripts/generate_fourche.py pieces          # seulement les STL et STEP �
 python scripts/verification_moteurs.py             # effort et marges des moteurs (2 minutes)
 python scripts/verification_casse.py               # moteur bloqué : contrainte dans chaque pièce (7 minutes ; gmsh et CalculiX)
 python scripts/essai_programme_moteurs.py          # programme de l'ESP32-C3, simulé sur PC
+python scripts/essai_programme_heltec.py           # les deux programmes ensemble : journées, pannes, coupures (une minute)
 python scripts/generate_liste_visserie.py          # Liste-visserie.pdf, comparée à la CAO
 xvfb-run -a python scripts/render_fourche.py       # images
 ```
@@ -1440,12 +1519,13 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Et si un moteur force contre quelque chose ? » | **Il cale, et rien ne casse.** Bloqué, il ne consomme pas plus, et la dent la plus chargée travaille à 15 MPa pour 45 admis (26 avec le moteur le plus fort imaginable). Il perd des pas : on refait les origines (§ 9). |
 | « Et si un moteur meurt en plein vent ? » | **Le panneau reste où il est.** La tige ne laisse pas la roue tourner. À 20 m/s, même sans aucun frottement, le moteur coupé ne recevrait que le quart de ce qu'il retient (§ 9). |
 | « Et si le programme se trompe ? » | **Trois barrières** : l'ESP32-C3 refuse un ordre hors course, il s'arrête si le Heltec se tait, et des butées dans les pièces arrêtent la tête (§ 6). |
+| « Et si un moteur tombe en panne quand personne ne regarde ? » | **Le programme le voit et s'arrête** : il mesure le courant pendant chaque mouvement, et vérifie avec les photodiodes que le panneau a vraiment tourné. Il prévient par LoRa et ne réessaie qu'une fois, le lendemain (§ 6). |
 | « Pourquoi une fourche et pas un contrepoids ? » | **Un contrepoids ajoute 0,9 kg** pour équilibrer un panneau décentré. La fourche fait passer l'axe par le centre de gravité : rien à ajouter (§ 1). |
 | « Pourquoi une tige filetée comme vis sans fin ? » | **Elle est en acier, droite et lisse, pour une dizaine d'euros.** Une vis imprimée perd les trois quarts de l'effort en frottement et s'use ; la tige en rend moitié plus (rendement 0,37 contre 0,25) (§ 1). |
 | « Une tige trapézoïdale n'est pas une vraie vis sans fin ! » | **C'est vrai, et la roue en tient compte** : ses creux ne sont pas ceux d'un engrenage normal, ils sont calculés pour épouser cette tige-là. Écart mini 0,14 mm, au moins quatre dents en prise (§ 9). |
 | « Pourquoi des vis en M5 et pas en M3 ? » | **Elles traversent et serrent le plastique** entre une tête et un écrou, au lieu de tirer sur un insert. Les M3 ne tiennent que de petites pièces (§ 5). |
 | « Pourquoi ne pas piloter les moteurs directement par le Heltec ? » | **Il n'a que 9 broches libres** et il en faut 8 pour les moteurs en plus du reste. Un ESP32-C3, relié par deux fils (liaison série), pilote les moteurs à leur place (§ 6). |
-| « Tout cela est-il vérifié ? » | **En CAO et par le calcul, oui** (interférences, montage, marges, éléments finis, programme des moteurs simulé sur PC) ; **rien n'est mesuré sur une pièce réelle**. Le § 9 dit ce qui est réel, ce qui est supposé, et les essais à faire. |
+| « Tout cela est-il vérifié ? » | **En CAO et par le calcul, oui** (interférences, montage, marges, éléments finis, les deux programmes compilés pour les vraies cartes et simulés sur PC) ; **rien n'est mesuré sur une pièce réelle**. Le § 9 dit ce qui est réel, ce qui est supposé, et les essais à faire. |
 
 ### Matériaux et impression 3D
 
@@ -1494,6 +1574,9 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Le fusible protège la batterie ? » | **Il protège le fil qui le suit.** Il est donc au plus près de la source : à moins de 10 cm du + de la batterie (§ 6). |
 | « Tous les moins sont reliés ensemble ? » | **Pas celui du panneau.** Il va seulement au régulateur, qui peut couper le −. Le 0 V du boîtier vient de la sortie LOAD (§ 6). |
 | « L'ESP32 supporte le 5 V du capteur Hall ? » | **Non, ses broches s'arrêtent à 3,3 V.** Le capteur est alimenté en 5 V, mais sa sortie à collecteur ouvert est tirée au 3,3 V. D'où un A3144 nu, et pas un module qui tire sa sortie au 5 V (§ 6). |
+| « Votre programme, vous l'avez testé comment ? » | **En le faisant tourner sur PC, tel quel, dans un monde simulé** : le Soleil, les nuages, les moteurs, le jeu des dents, les butées. Plus de 70 essais, dont 20 pannes et dix jours d'affilée. Reste l'essai sur la vraie carte (§ 6). |
+| « Il faut poser le trépied parfaitement de niveau et plein nord ? » | **Non, à peu près suffit.** Avec ses photodiodes, le programme mesure de combien la base est tournée et penchée, et corrige le calcul. Même 25° d'erreur de boussole sont rattrapés (§ 7). |
+| « Et s'il n'a ni GPS ni internet ? » | **Il suit quand même**, avec ses photodiodes seules. L'heure ne sert qu'au calcul, pour les nuages, le matin et le soir (§ 6). |
 | « Vous pouvez émettre en LoRa en continu ? » | **Non.** Dans la bande 868 MHz, on n'occupe le canal que 1 % du temps : un message de 38 octets par minute en SF9 (§ 6). |
 | « Quel est le meilleur mois de l'année pour votre tracker à La Réunion ? » | **Novembre** : ≈ 70 Wh/jour produits (suiveur), et le meilleur rapport production / consommation (×2,2 à ×5,0 selon le programme du Heltec). Le moins bon est **juillet** (≈ 43 Wh/jour, ×1,4 à ×3,3). Estimations à confirmer avec PVGIS et les wattmètres (§ 8 bis). |
 | « Le tracker consomme-t-il plus qu'il ne produit ? » | **Non** : même avec le Heltec éveillé en continu (32 Wh/jour tout compris), la production moyenne reste 1,4 à 2,2 fois plus grande. Avec WiFi coupé et sommeil léger, ×2,4 à ×5 (§ 8 bis). |

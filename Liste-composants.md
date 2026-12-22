@@ -34,12 +34,16 @@ découper (§ 4).
 | **Roulement 608ZZ** (ISO 60-2Z) | 8 × 22 × 7 mm | 2 | `608ZZ bearing 8x22x7` | Élévation : un dans chaque bras (montage symétrique) ; les tiges Ø8 tournent dedans | 1 € |
 | **Roulement 685ZZ** | 5 × 11 × **5** mm | 4 | `685ZZ bearing 5x11x5` | Deux par vis sans fin, dans les joues des paliers | 1 € |
 | **Accouplement flexible 5 mm / 5 mm**, **Ø14 × 19 mm** | Alésages Ø5 des deux côtés, alu. L'arbre du 28BYJ-48 est court : un Ø19 × 25 ne convient pas | 2 | `flexible shaft coupling 5mm x 5mm D14 L19` | Relie l'axe de chaque moteur à l'arbre de sa vis sans fin | 2–4 € |
-| **Tige acier rectifiée Ø5** | Ø5 mm, au moins 110 mm | 1 | `linear shaft 5mm 150mm` (ou `5mm chrome steel rod`) | À couper en **2 × 53 mm** : les arbres des deux vis sans fin | 3–5 € |
-| **Tige acier rectifiée Ø8** | Ø8 mm (tolérance h6 si possible), 71 mm au moins : prendre 100 mm | 1 | `linear shaft 8mm 100mm` (ou `8mm chrome steel rod`) | À couper en **46 mm** (tige droite, porte la roue d'élévation) et **25 mm** (tige gauche) : l'axe d'élévation | 3–5 € |
+| **Tige Ø5 rectifiée, acier NON trempé ou inox** | Ø5 mm, au moins 110 mm. Il faut y limer un méplat : voir « Pièges à éviter » | 1 | `acier stub 5 mm`, `silver steel rod 5mm`, `stainless steel rod 5mm 304 ground` | À couper en **2 × 53 mm** : les arbres des deux vis sans fin | 3–5 € |
+| **Tige Ø8 rectifiée, acier NON trempé ou inox** | Ø8 mm (tolérance h6 à h9), 71 mm au moins : prendre 100 mm. Il faut y limer des méplats : voir « Pièges à éviter » | 1 | `acier stub 8 mm`, `silver steel rod 8mm`, `stainless steel rod 8mm 304 ground` | À couper en **46 mm** (tige droite, porte la roue d'élévation) et **25 mm** (tige gauche) : l'axe d'élévation | 3–5 € |
 | *ou* **Rond plein acier Ø5** (en magasin) | Acier laminé à chaud, Ø5 mm, 1 m (par exemple STANDERS chez Leroy Merlin) | 1 | `rond plein acier 5 mm` | Pour les arbres des vis seulement, moins précis : voir « Pièges à éviter ». **Pas pour l'axe Ø8** : il porte des roulements 608 | 4–5 € |
 | Rondelle de calage 8 × 14 × 0,5 mm (DIN 988) | Inox ou acier | 2 | `DIN 988 shim washer 8x14x0.5` | Entre le moyeu de chaque ferrure et son bras : réduisent le jeu axial du panneau de 1 mm à environ 0,3 mm | 1 € |
 
 **Pièges à éviter** :
+* **Tiges Ø8 et Ø5 : pas d'acier trempé.** Les tiges de guidage vendues sous les noms « linear shaft », « chrome steel » ou « hardened » sont
+  trempées (environ 60 HRC) : **une lime glisse dessus**, et il faut y faire des méplats qui portent tout le couple. Prendre de l'**acier
+  stub** (vendu non trempé) ou de l'**inox 303 / 304**. Si une tige trempée est déjà achetée, elle convient, mais se coupe et se
+  meule seulement au disque abrasif (Dremel), avec des lunettes.
 * **Axe d'élévation** : une tige **rectifiée Ø8** (acier ou inox), lisse : les bagues intérieures des
   608 ont un alésage de 8 mm. Un rond laminé à chaud (Ø7,8 à 8,2) ne convient pas.
 * **Arbres des vis** : une tige **lisse et pleine, en acier, Ø5**. Pas de tige filetée : les
@@ -71,7 +75,7 @@ découper (§ 4).
 | Article | Caractéristiques | Qté | À chercher | Rôle | ≈ Prix |
 |---|---|---|---|---|---|
 | **Moteur 28BYJ-48, 12 V**, avec sa carte **ULN2003** (kit courant) | **12 V**, unipolaire, 5 fils, bobines de 200 Ω (60 mA), réducteur intégré 63,68:1, **34,3 mN·m** à l'arbre (25 retenu dans les calculs), 28 mm de diamètre, 2 oreilles à 35 mm, arbre Ø5 à méplats court et décentré de 8 mm, 30 g | 2 | `28BYJ-48 12V stepper motor ULN2003 driver board` | Élévation et azimut. **Tester chaque moteur avant montage** : ils sont très dispersés (README du cas terrestre, § 9) | 3–5 € pièce |
-| **Carte ESP32-C3** (type « SuperMini » : 22,5 × 18 mm, USB-C ; **déjà en ta possession**) | ESP32-C3, 3,3 V, USB-C, 2 × 8 broches au pas de 2,54 mm (5V, GND, 3V3, GPIO 0 à 10, 20, 21). Autre carte ESP32-C3 : mêmes GPIO, mais brochage physique à vérifier (la XIAO n'a pas les GPIO 0 et 1) | 1 | `ESP32-C3 SuperMini` | U4 : pilote les 2 moteurs en demi-pas sur les ordres du Heltec (liaison série, GPIO 47 et 48) ; remplace l'extension MCP23017. Programme : `Electronique/moteurs_esp32c3/` (non testé) | 2–4 € |
+| **Carte ESP32-C3** (type « SuperMini » : 22,5 × 18 mm, USB-C ; **déjà en ta possession**) | ESP32-C3, 3,3 V, USB-C, 2 × 8 broches au pas de 2,54 mm (5V, GND, 3V3, GPIO 0 à 10, 20, 21). Autre carte ESP32-C3 : mêmes GPIO, mais brochage physique à vérifier (la XIAO n'a pas les GPIO 0 et 1) | 1 | `ESP32-C3 SuperMini` | U4 : pilote les 2 moteurs en demi-pas sur les ordres du Heltec (liaison série, GPIO 47 et 48) ; remplace l'extension MCP23017. Programme : `Electronique/moteurs_esp32c3/` (simulé sur PC, pas encore essayé sur la carte) | 2–4 € |
 | **Puce ULN2003A** (DIP-16) et son **support DIP-16** | 7 Darlington, 500 mA par sortie, diodes de roue libre (broche COM au +12 V) | 2 | `ULN2003A DIP16`, `DIP-16 IC socket` | Remplace sur la plaque la carte ULN2003 du kit (31 × 35 mm, qui ne tient pas) : une par moteur. Les cartes du kit restent en secours | 1 € |
 | **Réseau de résistances 10 kΩ SIP-9** (8 résistances à borne commune) | Boîtier SIP-9, pas de 2,54 mm. À défaut : 8 résistances 10 kΩ 1/4 W séparées | 1 | `10k ohm resistor network SIP9 bussed` | RN1 : tirage vers la masse des 8 sorties de l'ESP32-C3 ; évite qu'une bobine s'allume à la mise sous tension (sorties en haute impédance) | 0,5 € |
 | **Heltec WiFi LoRa 32 V4**, version 863–870 MHz | ESP32-S3R2 + radio LoRa SX1262, écran OLED, USB-C, antenne LoRa 868 MHz fournie (IPEX). Prendre le V4 standard, **pas la variante V4-R8** (brochage différent) | 1 | `Heltec WiFi LoRa 32 V4 868MHz` | Commande des moteurs, lecture des capteurs, envoi des données en LoRa | 20–30 € |
@@ -80,8 +84,8 @@ découper (§ 4).
 | **Wattmètre INA219B d'Adafruit** (904, STEMMA QT) — **déjà en stock** | Shunt 0,1 Ω, ±3,2 A, 26 V au plus, I²C 0x40 ; 25,6 × 20,4 mm | 1 | `Adafruit 904 INA219` | A4 : ce que produit le panneau (README du cas terrestre, § 6) | 13 € |
 | **Wattmètre SEN0291 de DFRobot** (INA219) — **déjà en stock** | Shunt 0,01 Ω, ±8 A, 26 V au plus, I²C 0x40 à 0x45 par micro-interrupteurs (**mettre 0x45**) ; 30 × 22 mm, câble Gravity fourni | 1 | `DFRobot SEN0291` | A5 : ce que consomme le tracker sur le 12 V | 8 € |
 | Câble STEMMA QT / Qwiic vers broches femelles | JST SH 4 broches vers 4 fiches femelles au pas de 2,54 mm, 15 cm environ | 1 | `STEMMA QT to female socket cable` | Relie A4 à la barrette J1 de la plaque | 1 € |
-| Bloc secteur 12 V 3 A (facultatif) | Pour l'établi seulement, porte ouverte : branché sur F1 à la place du régulateur et de la batterie. En intérieur, la batterie chargée tient 1,5 à 6 jours | 1 | `12V 3A power supply` | Essais sur l'établi | 10 € |
-| **Batterie 12 V, en extérieur** — **fournie** | **Plomb étanche** (AGM, sans entretien), 12 V, 5 Ah (60 Wh), 88 × 70 × 100 mm, environ 1,9 kg. Couchée dans le boîtier (70 mm dans la profondeur) : possible avec une batterie étanche, jamais tête en bas. **Pas de LiFePO4** : le régulateur SOL10UC3 ne charge que le plomb, le gel et l'EFB | 1 | `12V 5Ah sealed lead acid battery` | Stocke l'énergie du panneau ; le tracker tient 1,5 à 6 jours sans soleil | fournie |
+| Bloc secteur 12 V 3 A (facultatif) | Pour l'établi seulement, porte ouverte : branché sur F1 à la place du régulateur et de la batterie. En intérieur, la batterie chargée tient 1 à 2 jours | 1 | `12V 3A power supply` | Essais sur l'établi | 10 € |
+| **Batterie 12 V, en extérieur** — **fournie** | **Plomb étanche** (AGM, sans entretien), 12 V, 5 Ah (60 Wh), 88 × 70 × 100 mm, environ 1,9 kg. Couchée dans le boîtier (70 mm dans la profondeur) : possible avec une batterie étanche, jamais tête en bas. **Pas de LiFePO4** : le régulateur SOL10UC3 ne charge que le plomb, le gel et l'EFB | 1 | `12V 5Ah sealed lead acid battery` | Stocke l'énergie du panneau ; le tracker tient 1 à 2 jours sans soleil | fournie |
 | **Régulateur de charge PWM 10 A Velleman SOL10UC3** (Gotronic, réf. 27118) | Batteries 12 ou 24 V (reconnues au branchement), plomb, gel ou EFB ; panneau 32 V au plus ; sortie LOAD coupée quand la batterie est basse ; port USB 5 V 1,2 A ; consommation < 6 mA ; 80 × 110 × 25 mm | 1 | `Velleman SOL10UC3` | A6 : le panneau recharge la batterie, le tracker se branche sur la sortie LOAD ; A4 mesure ce que produit le panneau | 35,80 € |
 | **Fusible 3 A** et porte-fusible **en ligne** | Fusible 5 × 20 mm rapide ; porte-fusible pour fil AWG 18 | 2 (F1 près de la sortie LOAD ; F2 entre le régulateur et la batterie, **à moins de 10 cm de la batterie**) + 2 fusibles de rechange | `inline fuse holder 5x20 18AWG`, `fuse 3A 5x20` | Protège tout le câblage (une batterie au plomb débite des centaines d'ampères en court-circuit) | 4 € |
 | **Interrupteur étanche** marche / arrêt | IP65 au moins : à bascule avec capuchon en silicone, ou à levier avec soufflet ; 12 V continu, 3 A au moins | 1 | `waterproof rocker switch IP65 12V` | S1, sur la paroi du boîtier : coupe tout | 3 € |
@@ -181,19 +185,19 @@ l'aluminium. Pas de rondelle fendue (Grower) : elle marquerait le PETG.
 
 **Serrage**
 
-* **Dans un insert en laiton** : serrer normalement, environ 0,8 N·m (petit bras de la clé,
-  fermement à la main), et on peut démonter autant de fois qu'on veut. Le filet est en laiton,
-  pas en PETG : il ne s'arrache pas. Un insert bien posé résiste à plus de 100 N à l'arrachement.
+* **Vis CHC dans un insert en laiton, ou dont la tête appuie sur le PETG** : environ **0,5 N·m** (petit bras de la clé de 2,5 mm,
+  sans forcer), et on peut démonter autant de fois qu'on veut. Plus fort, la tête s'enfonce dans le PETG et un insert court
+  peut s'arracher : il tient environ 700 N, et une M3 serrée à 0,8 N·m en tire déjà 1300.
 * **Les 2 vis sans tête M3 × 4** des moyeux de vis sans fin (moyeu de seulement 4,35 mm) restent
   **taillées directement dans le PETG** (trou Ø2,8) : un insert n'y tiendrait pas, et la vis ne
   fait que serrer sur le méplat de l'arbre. Visser doucement, en revenant d'un demi-tour à
-  chaque tour, et serrer légèrement (0,3 à 0,4 N·m, jusqu'à ce que le bout plat touche le méplat).
-* **Dans un écrou** : M3 environ 0,8 N·m (petit bras de la clé, serré fermement à la main).
-* **Vis de pression sur les tiges Ø8** (roue d'élévation, ferrures) : limer d'abord sur la
-  tige un méplat de 0,5 mm, puis serrer à fond. Une goutte de **frein-filet moyen** (Loctite 243)
-  est conseillée sur ces quatre vis : elles transmettent le couple de la roue au panneau.
-* **Frein-filet** (Loctite 243, moyen, facultatif) : une goutte sur les 2 vis sans tête, qui
-  vibrent avec les vis sans fin. Jamais dans le PETG.
+  chaque tour, et serrer à peine (0,15 à 0,2 N·m : jusqu'à ce que le bout plat touche le méplat, puis un huitième de tour).
+* **Les 3 vis de pression sur les tiges Ø8** (roue d'élévation, ferrures) : limer d'abord sur la
+  tige un méplat de 0,5 mm (emplacements au § 5 du README du cas terrestre), puis serrer à **0,25 N·m seulement**, du bout des
+  doigts, avec une goutte de **frein-filet moyen** (Loctite 243). **Ne jamais serrer à fond** : la vis pousserait son insert hors du moyeu.
+  Ces vis transmettent le couple de la roue au panneau ; c'est l'appui sur le méplat qui tient, pas la force du serrage.
+* **Frein-filet** : sur le filet en laiton des inserts seulement, et essuyer ce qui dépasse. Jamais sur les 2 vis taillées dans
+  le PETG : il attaque le plastique.
 
 **Clés Allen** : 1,5 mm (vis sans tête), 2 mm (vis fraisées M3), 2,5 mm (vis CHC M3).
 
@@ -262,7 +266,7 @@ sur le méplat de l'arbre).
 | Colle chaude ou colle époxy (bloque les photodiodes dans leurs logements) | 1 | `hot glue` | 3 € |
 | **Graisse PTFE** (vis sans fin et roues : obligatoire en PETG ; pas les roulements, graissés d'origine) | 1 tube | `PTFE grease` | 8 € |
 | **Colle** cyanoacrylate, ou colle à roulements Loctite 641 : **les tiges Ø8 dans les moyeux des ferrures** (facultatif : les vis de pression suffisent, et le montage reste démontable) ; vis sans fin sur leur arbre (optionnel) | 1 | `super glue`, `Loctite 641` | 3–12 € |
-| Frein-filet moyen (Loctite 243), facultatif | Sur les 3 vis de pression des tiges | 1 | `Loctite 243` | 8 € |
+| Frein-filet moyen (Loctite 243) : les 3 vis de pression des tiges Ø8, qui portent le couple de l'élévation | 1 | `Loctite 243` | 8 € |
 | **Pointe d'insert M3** pour fer à souder (pose des inserts à chaud, § 3 bis) | 1 | `heat set insert tip M3` | 5–8 € |
 | Colle à roulements, type Loctite 641 (seulement si les arbres font moins de 4,98 mm) | 1 | `Loctite 641` | 8–12 € |
 

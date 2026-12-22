@@ -101,7 +101,7 @@ d'acier) : le panneau y est équilibré par sa géométrie, ce qui permet d'util
 28BYJ-48
 ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)).
 
-**Roulements** : deux **6806** en azimut, deux **608** (lunaire) ou trois **608** (terrestre, fourche) en
+**Roulements** : deux **6806** en azimut, deux **608** en
 élévation, quatre **685** sur les arbres des vis. Tous sont protégés (**ZZ**), et aucune pièce
 ne touche leurs flasques : le détail est dans chaque README de modèle.
 
@@ -128,7 +128,8 @@ vol, il faut leur équivalent en version vide ou spatiale, de même taille
 
 **Cas terrestre : deux 28BYJ-48** (12 V, réducteur intégré 63,68:1, 34,3 mN·m à l'arbre, 25
 retenu par prudence, environ 30 g), un par axe. Ils sont imposés, et c'est pour eux que la tête
-a été refaite en fourche ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 1, § 3 et § 9).
+a été refaite en fourche. Ils ont environ 5 fois (élévation) et 9 fois (azimut) le couple qu'il faut pour porter la tête sans vent, par le
+calcul ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 1, § 3 et § 9).
 
 ### Résolution et vitesses (cas lunaire : moteurs à 200 pas/tour, 1/16 de pas)
 

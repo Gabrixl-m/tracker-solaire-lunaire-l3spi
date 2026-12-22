@@ -62,7 +62,8 @@ Dans une **fourche**, le panneau tourne **autour de son propre plan médian**, s
 **tiges d'acier Ø8** fixées à ses grands côtés (356 mm) par deux ferrures imprimées : **l'axe
 d'élévation est donc parallèle au côté de 253 mm**. Les tiges tournent dans **un roulement 608
 par bras** (montage symétrique). Le centre de gravité de la partie qui bascule tombe à **9 mm de
-l'axe** (au lieu de 62) : le couple de pesanteur résiduel n'est plus que de **0,13 N·m**. Aucun contrepoids n'est nécessaire. Le couple disponible vient
+l'axe** (au lieu de 62) : le couple de pesanteur résiduel n'est plus que de **0,13 N·m** au plus. Aucun contrepoids n'est nécessaire,
+et le moteur a environ cinq fois ce qu'il faut pour porter ce poids (§ 9). Le couple disponible vient
 d'une roue plus grande : **100 dents en élévation et 120 en azimut** (au lieu de 50 et 60), en
 gardant le module 0,8 des vis sans fin, imprimées en PETG.
 
@@ -70,6 +71,9 @@ gardant le module 0,8 des vis sans fin, imprimées en PETG.
 |---|---|---|---|---|
 | Élévation | 100 dents, Ø80 mm | 0,76 N·m | 14 min | 0,0009° par demi-pas |
 | Azimut | 120 dents, Ø96 mm | 0,91 N·m | 17 min | 0,0007° par demi-pas |
+
+« Couple prudent » : moteur à 25 mN·m et vis graissées. Le § 9 donne aussi les marges quand rien n'est favorable (batterie
+basse, moteur chaud, graisse médiocre).
 
 C'est long pour une mise en position (le moteur tourne à 120 demi-pas par seconde, soit
 1,8 tr/min), sans importance pour le suivi, qui ne fait que des corrections de 0,5° (§ 7).
@@ -189,8 +193,8 @@ remplissage, plus 26 g pour le capteur solaire.
 * teinte claire de préférence : un PETG noir en plein soleil d'été peut approcher sa
   température de ramollissement (≈ 80 °C).
 
-**Pour les pièces dentées** (deux roues, deux vis) : filet des vis de 0,95 mm (élévation) et
-0,76 mm (azimut) en tête. Ça s'imprime avec une buse de 0,4 mm, mais une **buse de 0,25 mm et
+**Pour les pièces dentées** (deux roues, deux vis) : le filet des deux vis fait 0,76 mm d'épaisseur en
+tête. Ça s'imprime avec une buse de 0,4 mm, mais une **buse de 0,25 mm et
 des couches de 0,1 mm** donnent des dents nettement plus justes.
 
 ## 3. Pièces à acheter
@@ -204,8 +208,8 @@ En résumé, pour la mécanique :
 | Roulement **6806ZZ** (ISO 61806-2Z ; ou 6806-2RS), 30 × 42 × 7 mm | 2 |
 | Roulement **608ZZ** (ou 608-2RS), 8 × 22 × 7 mm | 2 (un de plus, de rechange, pour essayer sur l'éprouvette) |
 | Roulement **685ZZ** (ou 685-2RS), 5 × 11 × 5 mm — **pas le 685 ouvert, large de 3 mm** | 4 |
-| **Tige d'acier rectifiée Ø8**, coupée à **46 mm** (côté roue) et **25 mm** (côté gauche) : 71 mm en tout, prendre 100 mm | 1 |
-| Tige acier rectifiée Ø5, coupée à 53 mm (arbres des vis) | 2 |
+| **Tige Ø8 rectifiée, en acier NON trempé** (acier « stub ») **ou en inox**, coupée à **46 mm** (côté roue) et **25 mm** (côté gauche) : 71 mm en tout, prendre 100 mm. Il faut y limer des méplats : **une tige trempée pour guidage linéaire (« linear shaft », « chrome steel ») ne se lime pas** | 1 |
+| Tige Ø5 rectifiée, elle aussi non trempée, coupée à 53 mm (arbres des vis) | 2 |
 | Accouplement flexible alu 5 mm / 5 mm, **Ø14 × 19 mm** (`flexible shaft coupling 5mm 5mm D14 L19`) | 2 |
 | **Moteur 28BYJ-48, 12 V**, avec sa carte **ULN2003** | 2 |
 | **Plateau d'aluminium 5 mm**, découpé d'après `pieces_metal/Plateau_Alu.dxf` | 1 |
@@ -219,7 +223,8 @@ En résumé, pour la mécanique :
 | Rondelle M3 (ISO 7089, 3,2 × 7 × 0,5), sous les vis d'azimut posées sur les lumières | 4 |
 | Rondelle de calage 8 × 14 × 0,5 mm (DIN 988) | 2 |
 | Écrou 1/4"-20 UNC (filetage des trépieds, 7/16" sur plats) | 1 |
-| Graisse PTFE (vis, roues) | 1 |
+| Graisse PTFE (vis, roues) : **obligatoire** (§ 9) | 1 |
+| Frein-filet moyen (Loctite 243), pour les 3 vis de pression des tiges | 1 |
 | Photodiodes BPW34, résistances de 1 kΩ, condensateurs de 100 nF, convertisseur ADS1115 (capteur solaire) | 4 + 4 + 4 + 1 |
 
 Toute la visserie, avec ses quantités et ses prises : § 5, « Visserie en bref », et
@@ -307,7 +312,7 @@ pièces :
 Ce qu'on doit obtenir :
 * les roulements entrent **en forçant légèrement**, à la main ou avec un serre-joint, et ne
   ressortent pas tout seuls ;
-* la tige Ø8 passe dans le Ø8,1 en poussant (elle sera collée) et librement dans le Ø9 ;
+* la tige Ø8 passe dans le Ø8,1 en poussant (une vis de pression la bloquera) et librement dans le Ø9 ;
 * l'insert horizontal se pose droit, sans que le trou s'ovalise.
 
 Un roulement qui tombe tout seul : le jeu est trop grand. Un roulement qui ne rentre pas même
@@ -388,12 +393,19 @@ le palier et le support d'élévation. La roue d'élévation n'est pas contrôl�
 * **Le panneau tourne sur ses deux tiges** : la tige droite (46 mm) passe dans le 608 du bras
   droit et la ferrure, et porte la roue d'élévation à l'extérieur du bras ; la tige gauche (25 mm)
   passe dans le 608 du bras gauche et la ferrure. La roue et chaque ferrure sont bloquées par une
-  vis de pression sur un **méplat limé sur la tige** (0,5 mm). Les bagues des 608 tournent
+  vis de pression sur un **méplat limé sur la tige** (voir juste après). Les bagues des 608 tournent
   librement : c'est l'**axe d'élévation**. Il n'y a **plus de collier** : les moyeux des deux
   ferrures, à 0,5 mm de la face intérieure de chaque bras, font butée dans les deux sens. Le **jeu
   axial** du panneau est ainsi d'environ **1 mm** en tout. Pour qu'il ne décale pas la roue par
   rapport à la vis sans fin, le réduire à 0,3 mm avec **une rondelle de calage** (8 × 14 × 0,5 mm,
   type DIN 988) entre le moyeu de chaque ferrure et son bras.
+* **Les méplats des tiges Ø8 portent tout le couple entre la roue et le panneau.** Profondeur 0,5 mm (il reste
+  **7,5 mm** au pied à coulisse), longueur 8 mm : sur la tige droite, centrés à **12 mm** d'un bout (ferrure) et à
+  **3,5 mm** de l'autre (roue), du même côté ; sur la tige gauche, à **12 mm** du bout côté panneau. Ils se font à la lime sur
+  de l'acier non trempé ; sur une tige trempée la lime glisse, il faut un disque abrasif (Dremel).
+* **Serrer ces trois vis de pression à 0,25 N·m seulement** : petit bras de la clé de 1,5 mm, du bout des doigts, une goutte de
+  Loctite 243 sur le filet. Plus fort, la vis pousse son insert de 3 mm hors du moyeu. C'est l'appui sur le
+  méplat qui tient, pas la force du serrage. Les resserrer après un jour (le PETG se tasse), puis de temps en temps.
 
 0. **Inserts** : poser à chaud les 32 inserts M3 dans leurs trous (§ 4), sur toutes les pièces
    qui en portent, avant tout assemblage.
@@ -413,7 +425,10 @@ le palier et le support d'élévation. La roue d'élévation n'est pas contrôl�
    avec sa vis de pression), l'accouplement, le support et le 28BYJ-48 (2 × M3×8 et deux
    écrous M3 derrière les oreilles). La vis vient en prise **radialement** avec la roue
    fixe. Les 4 vis M3×8 du palier et du support se mettent **par-dessus le plateau**, dans les
-   lumières, chacune avec une rondelle M3 sous la tête.
+   lumières, chacune avec une rondelle M3 sous la tête. **Avant de poser l'accouplement, vérifier que la vis sans fin
+   tourne librement**, d'une pichenette : 2 g au bout d'une paille de 50 mm fixée sur l'arbre doivent la faire tourner. Si
+   les 685 serrent, reprendre leur logement : tout ce qui freine ici est pris sur le petit couple du moteur. Même
+   vérification à l'élévation (étape 8).
 7. **Bras** : poser chaque bras sur le plateau et le visser **par-dessous** (4 × M3×8 par bras,
    dans les 4 inserts de sa semelle). Presser un 608 dans chaque bras, **par l'intérieur** (côté
    panneau), jusqu'au fond du logement.
@@ -430,18 +445,26 @@ le palier et le support d'élévation. La roue d'élévation n'est pas contrôl�
     fin** (elle engrène avec elle), puis serrer sa vis de pression ; intercaler les rondelles de
     calage pour supprimer le jeu axial.
 11. **Réglage des engrènements** (vis et roues graissées) :
-    * en azimut, rapprocher le palier dans ses lumières jusqu'à supprimer le jeu, sans
-      point dur sur un tour complet ;
+    * **garder un petit jeu, ne jamais le supprimer** : environ 0,3 mm à la denture, soit 0,4 à 0,5° au panneau.
+      Une denture imprimée n'est pas ronde au dixième près : sans jeu, elle force à certains endroits et
+      le moteur décroche ;
+    * en azimut, régler ce jeu en faisant glisser le palier dans ses lumières, et le vérifier sur un tour complet ;
     * en élévation, s'il y a trop de jeu, caler la semelle du palier d'un clinquant de 0,1 mm ;
-      si la vis est trop serrée, poncer la semelle.
+      si la vis est trop serrée, poncer la semelle. Le vérifier de 5° à 90°.
 12. **Capteur solaire** (§ 7) : coller les 4 BPW34 dans le boîtier et les câbler, visser le
     boîtier sur son équerre (2 × M3×10 par-dessous), puis l'équerre contre le **petit côté haut**
     du cadre (2 × M3×10, écrous M3 posés dans le cadre).
 
-**Équilibrage** : une fois le panneau monté sur ses tiges, **le lâcher à plusieurs inclinaisons**
-(moteur débranché, vis sans fin retirée du contact si besoin). Il doit rester à peu près où on
-le met : le centre de gravité n'est qu'à 9 mm de l'axe. S'il bascule nettement d'un côté,
-chercher ce qui est mal placé (capteur, câbles) avant de toucher au moteur.
+**Équilibrage** (à faire à l'étape 10, avant de poser la roue d'élévation). **Tenir le panneau à la main, ne jamais le
+lâcher** : les 608 ne freinent presque pas, il se retournerait verre vers le bas et le capteur taperait le plateau
+(il touche au-delà d'environ 150° d'élévation). C'est normal : son centre de gravité est à 9 mm de l'axe. Ce qui
+compte est l'effort qu'il demande :
+* tenu **debout** (vertical, capteur en haut), il doit être équilibré par **environ 110 g à 100 mm derrière l'axe** (masse au bout
+  d'une règle scotchée au dos du cadre) ;
+* tenu **à plat**, par **environ 60 g à 100 mm de l'axe, du côté opposé au capteur**.
+
+S'il faut plus de 200 g, chercher ce qui est mal placé (capteur, câbles tendus) avant d'accuser le moteur. Laisser aux
+câbles une **boucle souple** de 15 à 20 cm près de l'axe : un câble raide ou tendu peut demander autant que le panneau.
 
 ### Monter l'accouplement flexible sur l'arbre du moteur
 
@@ -520,7 +543,7 @@ USB-C) reçoit les ordres du Heltec par une **liaison série** et écrit elle-m�
 * **liaison UART à 3,3 V des deux côtés, sans adaptation** : GPIO 47 du Heltec (TX) vers GPIO 20 du C3 (RX), et
   GPIO 21 du C3 (TX) vers GPIO 48 du Heltec (RX), plus un 0 V commun. Le Heltec dit « élévation, +570 demi-pas » ;
   le C3 fait tourner le moteur à 120 phases par seconde, puis répond « terminé ». Le Heltec n'a plus à cadencer les
-  phases, et le C3 les continue même si le Heltec s'endort ;
+  phases, mais il doit rester éveillé pendant un mouvement et envoyer « H » toutes les secondes : c'est la sécurité ci-dessous ;
 * **ses 8 sorties** pilotent IN1 à IN4 des deux ULN2003A : **GPIO 0, 1, 3, 4 pour l'élévation et GPIO 5, 6, 7, 10 pour
   l'azimut**. Ces GPIO évitent les broches de démarrage (2, 8, 9) et l'USB (18, 19). Les GPIO 20 et 21 sont l'UART ;
 * **alimenté en 5 V**, pris sur la sortie de U1 avant D1 (comme le capteur Hall), environ 24 mA (0,12 W) avec le WiFi
@@ -533,8 +556,16 @@ USB-C) reçoit les ordres du Heltec par une **liaison série** et écrit elle-m�
   (certaines cartes, comme la XIAO ESP32-C3, n'ont pas les GPIO 0 et 1). Choisir alors 8 autres GPIO libres hors 2, 8, 9,
   18 et 19, et le noter dans le programme. Le dessin de l'implantation est celui de la SuperMini.
 
-Le programme du C3 est dans [`Electronique/moteurs_esp32c3/moteurs_esp32c3.ino`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino)
-(**non testé** : à compiler et à valider sur la carte, voir plus bas).
+Le programme du C3 est dans [`Electronique/moteurs_esp32c3/moteurs_esp32c3.ino`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino).
+Il a été **compilé et simulé sur PC** (`scripts/essai_programme_moteurs.py` : fausse carte et deux rotors simulés, une journée de
+suivi), **pas encore essayé sur la vraie carte**. Cet essai a montré un défaut de la première version, corrigé :
+* **chaque moteur a maintenant son propre numéro de phase.** Avant, les deux moteurs partageaient le même : à chaque passage
+  de l'élévation à l'azimut, le rotor pouvait sauter jusqu'à 4 demi-pas sans que le programme le sache. En
+  simulation, l'azimut dérivait de 770 demi-pas (0,57°) en une journée ; il en perd maintenant 0 ;
+* la dernière phase est tenue 30 ms avant de couper les bobines, pour que le rotor finisse son pas ;
+* **réserve de couple** : la constante `PAS = 2` allume toujours deux bobines (pas entiers, même vitesse). Des mesures publiées donnent
+  27 à 37 % de couple en plus qu'en demi-pas. Le moteur vibre davantage et consomme 1,4 W au lieu de 1,1 W pendant les mouvements :
+  à n'utiliser que si l'essai du § 9 montre qu'il manque de couple.
 
 | GPIO | Connecteur | Signal | Vers |
 |---|---|---|---|
@@ -684,7 +715,7 @@ partagent le bus I²C de l'ADS1115 : aucune broche en plus.
     USB (5 V, 1,2 A) n'est pas utilisé.
   * Sur l'établi, avec un bloc secteur à la place du régulateur et de la batterie, A4 lit
     0 A. **Ne jamais brancher un régulateur de charge sur un bloc secteur.** En intérieur,
-    la batterie chargée tient 1,5 à 6 jours.
+    la batterie chargée tient 1 à 2 jours.
 * **Ce que lit A4.**
   * Un régulateur PWM relie le panneau à la batterie. Le panneau travaille alors à la
     tension de la batterie, environ 13 V, au lieu de ses 17,6 V : il donne ses 0,6 A, soit
@@ -1120,7 +1151,7 @@ tenu même sans lest** (basculement à 7,5 m/s : un vent 2,3 fois plus fort en e
 | ![Lest sous le trépied](../../docs%20%28extra%29/trepied_fourche_lest.png) | ![Sur un trépied](../../docs%20%28extra%29/trepied_fourche_iso.png) |
 
 Sans modifier le trépied, **seul le poids compte** : le vent qui renverse l'ensemble croît
-comme la racine carrée de la masse totale. **Un lest de 11 kg au lieu de 3 kg gagne 19 km/h** (38 → 57 km/h). Mettre le **panneau à plat** (élévation 90°) double environ le vent de basculement (chiffre de l'ancienne tête, **non recalculé** pour celle-ci). Les autres leviers (recentrer le centre de gravité, abaisser la tête, orienter une jambe, limiter la course) avaient été chiffrés sur l'ancienne tête : ils n'apportaient que 1 à 2 km/h, et n'ont pas été recalculés.
+comme la racine carrée de la masse totale. **Un lest de 11 kg au lieu de 3 kg gagne 18 km/h** (37 → 55 km/h). Mettre le **panneau à plat** (élévation 90°) double environ le vent de basculement (chiffre de l'ancienne tête, **non recalculé** pour celle-ci). Les autres leviers (recentrer le centre de gravité, abaisser la tête, orienter une jambe, limiter la course) avaient été chiffrés sur l'ancienne tête : ils n'apportaient que 1 à 2 km/h, et n'ont pas été recalculés.
 
 La tête imprimée reste donc telle qu'elle est. La version lestée ajoute seulement :
 
@@ -1139,7 +1170,7 @@ La tête imprimée reste donc telle qu'elle est. La version lestée ajoute seule
 
 | Rafales | Quoi faire |
 |---|---|
-| Jusqu'à 29 km/h (8 m/s) | Fonctionnement normal : marge d'au moins ×2 sur les moteurs |
+| Jusqu'à 29 km/h (8 m/s) | Fonctionnement normal, **une fois l'essai du § 9 réussi avec 270 g** ; sinon s'arrêter à 18 km/h (5 m/s) |
 | 29 à 70 km/h | Panneau à plat, moteurs coupés ; lest de 11 kg en place |
 | Plus de 70 km/h, ou toute vigilance | Rentrer le tracker |
 
@@ -1276,6 +1307,69 @@ retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne r
 
 ## 9. Couples, marges et tenue de la version PETG
 
+**En bref : oui, les deux 28BYJ-48 portent ce qu'ils font tourner.** Sans vent, l'élévation a environ **5 fois** le couple qu'il
+faut et l'azimut **9 fois** ; il en reste **2 et 3,5 fois** dans le cas le plus défavorable sur 100. Moteurs coupés, rien ne
+descend. Trois conditions : **graisser** les vis, **tester chaque moteur**, et bien faire les **méplats des tiges**. C'est le vent qui
+limite, pas le poids. Tout cela est **calculé** : rien n'a encore été mesuré sur une maquette (essais à faire plus bas).
+
+### Vérification indépendante : quand rien n'est favorable
+
+`scripts/verification_moteurs.py` refait le calcul autrement, à partir des volumes de la CAO, et tire au hasard 200 000 cas où
+tous les défauts jouent en même temps : batterie de 11,5 à 13,8 V, 0,75 à 1,1 V perdus dans l'ULN2003A, bobine plus chaude de 5 à
+45 °C et à ±7 %, moteur de 25 à 45 mN·m, frottement de 0,10 à 0,33, câbles raides (jusqu'à 0,05 N·m), centre de gravité
+décalé de quelques millimètres, trépied penché jusqu'à 5°.
+
+| Vent au niveau du panneau, rafales comprises | Élévation : cas courant | 1 cas sur 100 | décroche | Azimut : cas courant | 1 cas sur 100 | décroche |
+|---|---|---|---|---|---|---|
+| **Aucun : le poids seul** | **×4,8** | ×2,0 | 0 % | **×9,2** | ×3,5 | 0 % |
+| **5 m/s** (cahier des charges) | **×2,8** | ×1,3 | 0,15 % | **×4,1** | ×1,7 | 0 % |
+| 8 m/s | ×1,7 | ×0,8 | 5 % | ×2,2 | ×0,9 | 2 % |
+| 10 m/s | ×1,3 | ×0,6 | 24 % | ×1,5 | ×0,7 | 12 % |
+| *Sans graisse, sans vent* | ×1,8 | ×0,8 | 3 % | ×3,5 | ×1,5 | 0 % |
+| *Sans graisse, 5 m/s* | ×1,1 | ×0,5 | **38 %** | ×1,6 | ×0,7 | 8 % |
+
+(×2,8 : le moteur peut donner 2,8 fois le couple nécessaire. Sous ×1, il décroche. Détail : `docs (extra)/verification_moteurs/marges.csv`.)
+
+![Couple du poids et couple du moteur selon l'élévation](../../docs%20%28extra%29/verification_moteurs/poids.png)
+
+![Couple nécessaire et disponible selon le vent](../../docs%20%28extra%29/verification_moteurs/vent.png)
+
+* **Élévation : 1,32 kg, mais presque équilibré.** Le centre de gravité est à 8 mm devant l'axe et à 5 mm vers le capteur : le poids demande
+  **0,10 N·m au plus** (panneau presque vertical), s'annule vers 60°, puis change de côté. Le petit jeu de la denture se
+  reprend à cet endroit : le panneau peut y bouger de 0,5 à 1°, sans effet sur la production.
+* **Azimut : 2,4 kg, portés par les deux 6806**, pas par le moteur. Il ne vainc que le frottement, les câbles et la pente du trépied.
+* **Moteurs coupés, rien ne descend** : même avec une vis sans aucun frottement, le vent de 10 m/s ne ferait forcer que 5 mN·m
+  sur l'arbre du moteur, qui en retient au moins 44 à l'arrêt (450 gf·cm, fiche).
+* **Suivi prévu jusqu'à 5 m/s ; jusqu'à 8 m/s seulement si l'essai ci-dessous est réussi.** Au-delà, garer le panneau à plat.
+* **S'il manque de couple** : reprendre la graisse et le jeu de denture, puis essayer `PAS = 2` dans le programme du C3 (§ 6). Avec 30 % de couple
+  en plus, le cas le plus faible sur 100 passe à ×1,7 à 5 m/s et à ×1,0 à 8 m/s.
+* **Engrènement** contrôlé sur un pas complet : jeu régulier de 0,33 mm, sans point dur (contact à 4 µm près), alors que les dents
+  des roues sont droites. Il reste du jeu avec des dents 0,1 mm trop épaisses et un entraxe 0,15 mm trop court.
+* **Démarrage** : l'inertie du panneau et de la tête, vue à travers la vis sans fin et le réducteur, vaut moins de 2 % de celle d'un petit rotor.
+  Le moteur démarre donc directement à 120 demi-pas par seconde, comme sur sa fiche.
+
+Données relevées en ligne, à recouper : frottement du PETG imprimé [0,57 à 0,64](https://www.tribomat.net/archive/2026/2026-03/2026-03-02.html)
+à sec sur de l'acier, et [59 à 81 % de moins](https://www.researchgate.net/publication/348311609_Lubrication_of_plastic_worm_gears) pour des vis sans fin en
+plastique graissées ; couple mesuré de 28BYJ-48 de 5 V : [300 gf·cm en demi-pas, 380 en pas entiers](http://www.jangeox.be/2013/10/stepper-motor-28byj-48_25.html)
+et [598 et 821 gf·cm](https://www.solarbotics.com/product/22310) (350 gf·cm = 34,3 mN·m).
+
+### Chaque maillon, du moteur au panneau (élévation)
+
+| Maillon | Poids seul | 5 m/s | 10 m/s |
+|---|---|---|---|
+| Moteur (cas courant, tirage ci-dessus) | ×4,8 | ×2,8 | ×1,3 |
+| **Vis de pression sur le méplat des tiges**, serrées à 0,25 N·m (tiennent environ 0,75 N·m) | ×6 | ×3,5 | **×1,6** |
+| Dents de la roue en PETG : effort en tête d'une seule dent, sur 4 mm (13 MPa à 10 m/s, 50 admis) | ×14 | ×8 | ×4 |
+| Filet de la vis sans fin, entre couches (4 MPa à 10 m/s, 25 admis) | ×26 | ×15 | ×7 |
+| Tige Ø8, roulements 685 et 608, vis des ferrures | > ×80 | > ×50 | > ×20 |
+
+Après le moteur, **le maillon faible est la vis de pression** : d'où les consignes du § 5 (vrai méplat, 0,25 N·m, frein-filet). Un insert M3 court
+tient environ 800 N et un long 1250 N dans du [nylon imprimé](https://www.sculpteo.com/en/3d-learning-hub/design-guidelines/pull-out-resistance-of-threaded-inserts-testing-and-results/),
+un insert M3 environ 1170 N [dans du PETG](https://www.cnckitchen.com/blog/helicoils-threaded-insets-and-embedded-nuts-in-3d-prints-strength-amp-strength-assessment) :
+on compte 700 N pour un court dans du PETG. Une M3 serrée à 0,8 N·m pousse déjà 1300 N : elle l'arracherait.
+
+### Premier calcul : moteur de 25 mN·m, frottement de 0,15
+
 Calculés par `scripts/generate_fourche.py`, avec le modèle de couples du projet (mêmes vis sans fin,
 mêmes frottements, mêmes couples de vent) et la **partie qui bascule de cette tête : 1,32 kg,
 centre de gravité à 9,4 mm de l'axe**, soit 0,12 N·m de pesanteur résiduelle (0,13 N·m avec le frottement). Hypothèses :
@@ -1288,11 +1382,11 @@ le carré de la vitesse).
 | **Élévation** : 0,76 N·m disponibles | ×5,8 | **×3,0** | **×2,1** | **×1,6** |
 | **Azimut** : 0,91 N·m disponibles | ×30,5 | ×4,4 | **×2,6** | **×1,7** |
 
-Avec un moteur « nominal » (34,3 mN·m au lieu de 25), toutes les marges sont multipliées par 1,37.
+Avec un moteur « nominal » (34,3 mN·m au lieu de 25), toutes les marges sont multipliées par 1,37. La vérification indépendante, avec
+les mêmes hypothèses, trouve 0,70 et 0,84 N·m (elle compte aussi la pente du filet et le frottement des 685) : l'écart est de 8 %.
 
-* **Limite de suivi : 8 m/s (29 km/h).** On vise ×1,5 à ×2 pour un moteur pas à pas : c'est tenu
-  jusqu'à 8 m/s sur les deux axes, et encore ×1,6 à 10 m/s. Au-delà, **garer le panneau à plat**
-  (élévation 90°), où le vent pousse à peine.
+* **Limite de suivi : 8 m/s (29 km/h), une fois l'essai de l'axe réussi** ; 5 m/s sinon. On vise ×1,5 à ×2 pour un moteur pas à pas.
+  Au-delà, **garer le panneau à plat** (élévation 90°), où le vent pousse à peine.
 * **Le moteur qui décroche ne casse rien** : il perd des pas, la vis sans fin tient le panneau,
   les dents ne voient pas plus que le couple du réducteur du 28BYJ-48 (voir plus bas). Il faut
   alors re-référencer les axes (fin de course et capteur Hall, § 6).
@@ -1301,8 +1395,8 @@ Avec un moteur « nominal » (34,3 mN·m au lieu de 25), toutes les marges sont 
 ### Ce que change le PETG en fonctionnement
 
 * **Couples** : les vis et roues en PETG doivent être **graissées**.
-  * À sec (μ ≈ 0,30), le rendement tombe de 0,30 à 0,18 : l'élévation n'a plus que ×1,7 à 6 m/s, et **moins
-    de ×1 à 10 m/s** (×0,93) ; l'azimut ×2,5 à 6 m/s et environ ×1 à 10 m/s : **graisser**.
+  * À sec, avec un frottement de 0,6 (essais publiés sur du PETG imprimé), le rendement tombe de 0,29 à **0,09**. Le moteur
+    porte encore le poids dans 97 cas sur 100, mais **décroche dans 38 cas sur 100 dès 5 m/s** : **graisser**.
   * Ces marges sont celles des roulements **ZZ**. Avec des 2RS, les joints freinent : environ
     0,008 N·m pour la paire de 685 (à retirer du couple du moteur, soit le quart de celui-ci) et
     environ 0,15 N·m pour la paire de 6806 (à retirer à la roue d'azimut). À 10 m/s, la marge
@@ -1313,16 +1407,12 @@ Avec un moteur « nominal » (34,3 mN·m au lieu de 25), toutes les marges sont 
   même avec des vibrations.
 * **Dents en PETG** : au couple maximal que le moteur peut donner à la roue (environ 1 N·m en
   élévation, 1,2 N·m en azimut, moteur nominal), l'effort sur une dent est d'environ **25 N**, soit
-  une contrainte d'environ **7 MPa** en pied de dent (même méthode que pour la variante 28BYJ-48 : 6 à
-  8 MPa pour 27 N), à comparer à environ 50 MPa de résistance du PETG. **Les dents ne sont plus
-  le maillon faible** : le réducteur en plastique du 28BYJ-48 lâche bien avant elles.
-* **Chemin du couple de l'élévation** (ordres de grandeur, à confirmer par un essai au montage) :
-  la roue transmet son couple à la tige par une **vis de pression sur un méplat** (M3, rayon de la
-  tige 4 mm : environ 250 N pour 1 N·m), puis la tige le transmet à la ferrure par **sa propre vis de
-  pression** (et la colle si on en met : elle est facultative, pour rester démontable), puis la
-  ferrure au cadre par **4 vis M3** dans la paroi de 1,5 mm (environ 17 N par vis, 3 MPa d'appui
-  sur l'aluminium). Les **maillons à surveiller sont les deux vis de pression sur la tige** : limer
-  un vrai méplat et les freiner (Loctite 243, facultatif).
+  **7 MPa** en pied de dent si toute la largeur porte, et **27 MPa** dans le calcul le plus sévère (une seule dent, effort en tête,
+  4 mm de large), à comparer à environ 50 MPa de résistance du PETG. **Les dents ne sont pas le maillon faible.**
+* **Chemin du couple de l'élévation** : la roue transmet son couple à la tige par une **vis de pression sur un méplat**, la tige
+  à la ferrure par **sa propre vis de pression**, et la ferrure au cadre par **4 vis M3** dans la paroi de 1,5 mm. Les
+  **maillons à surveiller sont les deux vis de pression** (tableau ci-dessus). La roue peut aussi être **collée** sur la tige droite
+  (cyanoacrylate ou Loctite 641) : l'ensemble roue et tige se retire toujours par l'extérieur, en desserrant la ferrure.
 * **Tiges et roulements** : le panneau pèse 1,2 kg, soit 12 N répartis sur deux roulements 608
   dont la charge admissible dépasse le kilonewton : sans enjeu. Les bras sont hauts (225 mm) et
   minces (9 mm) : estimation par un calcul de poutre, à confirmer par la simulation demandée par le
@@ -1337,20 +1427,30 @@ Avec un moteur « nominal » (34,3 mN·m au lieu de 25), toutes les marges sont 
 ### À valider avant de commander et d'imprimer
 
 1. **Mesurer le couple réel de chaque 28BYJ-48**, avant tout montage : arbre horizontal, un bras de
-   100 mm fixé sur l'arbre, une masse accrochée au bout. À 12 V et 120 phases/s, le moteur doit lever
+   100 mm fixé sur l'arbre, une masse accrochée au bout. À 12 V et 120 demi-pas par seconde, le moteur doit lever
    **25 g** (prudent) et idéalement **35 g** (nominal) sans perdre de pas. S'il n'y arrive pas, le
-   changer : ils sont très dispersés.
+   changer : ils sont très dispersés. Mesurer aussi **200 Ω** entre le fil rouge et chaque autre fil, et compter les demi-pas d'un tour
+   complet : **environ 4076**. Certains moteurs sont vendus « 12 V » avec des bobines de 71 Ω, ou un réducteur d'exactement 64:1 (4096
+   demi-pas) : le noter dans le programme.
 2. **Mesurer le moteur reçu** avant d'imprimer les supports : arbre (10 mm au-dessus de la
    face, méplats de 3 mm), bossage (Ø9 × 1,5 mm), décentrage de 8 mm, entraxe des oreilles (35 mm),
    trous Ø4,2. Les supports sont modélisés sur ces cotes ; une différence de 0,5 mm se rattrape au
    lamage, pas davantage.
-3. **Vérifier l'équilibre** du panneau monté (§ 5, « Équilibrage ») et le couple à la roue : accrocher
-   une masse de 300 g à 100 mm de l'axe d'élévation (0,29 N·m) : le moteur doit encore faire tourner la roue.
-4. **Tester la fréquence maximale** : monter peu à peu de 120 à 300 phases/s. Le couple baisse avec la
-   fréquence : si le moteur décroche à 200, ne pas aller au-delà de 120.
+3. **Vérifier l'équilibre** du panneau monté (§ 5, « Équilibrage »), puis **l'axe d'élévation complet, sur la batterie** : panneau à plat (90°),
+   une masse accrochée au cadre **à 100 mm de l'axe, du côté du capteur**, et le moteur ramène le panneau de 90° à 75° : il soulève la
+   masse. Un trait de crayon sur la roue et son palier montre s'il a perdu des pas au retour. La plus grosse masse levée donne le vent que
+   *cette* machine supporte :
+
+   | Masse à 100 mm | 40 g | **130 g** | 170 g | **270 g** | 400 g |
+   |---|---|---|---|---|---|
+   | Suivi possible | en intérieur (le poids seul) | jusqu'à **5 m/s (18 km/h)** | 6 m/s | **8 m/s (29 km/h)** | 10 m/s |
+
+   Couper ensuite l'alimentation avec 400 g accrochés : le panneau ne doit pas bouger en 10 minutes.
+4. **Azimut** : un aller-retour de −180° à +180° avec tous les câbles branchés, sans point dur ni pas perdu (même trait de crayon).
+   Refaire l'essai 3 après une journée, une fois les vis de pression resserrées.
 5. **Le couple de vent est celui de la géométrie précédente** (0,35 et 0,50 N·m à 10 m/s) : avec le
    pivot au centre du panneau, il est sans doute un peu plus faible en élévation, mais les bras ajoutent
-   de la prise au vent. **À mesurer** avant de compter sur la marge de ×1,6 à 10 m/s.
+   de la prise au vent. **À mesurer** avant de compter sur les marges au-delà de 5 m/s.
 6. **Contrôler les ferrures et les semelles des bras à l'impression** : les trous d'insert horizontaux des semelles
    des bras sont le point à regarder en premier (§ 2 et § 4). `scripts/verifier_inserts.py` n'a pas été adapté à
    la fourche : la prise des vis est vérifiée par `scripts/generate_fourche.py`.
@@ -1361,9 +1461,9 @@ Avec un moteur « nominal » (34,3 mN·m au lieu de 25), toutes les marges sont 
 |---|---|
 | Structure ≤ 350 × 350 × 350 mm (panneau hors enveloppe) | ✅ **344 × 139 × 343 mm** mesuré sur la CAO (§ 1) |
 | Chaîne embase → azimut → fourche → élévation → cadre ; axe d'élévation au plus près du centre de gravité | ✅ Fourche étroite, centre de gravité à 9 mm de l'axe |
-| Réduction pour le 28BYJ-48, maintien moteur coupé | ✅ Vis sans fin irréversibles, marge ≥ ×2 jusqu'à 8 m/s (calcul) |
+| Réduction pour le 28BYJ-48, maintien moteur coupé | ✅ Vis sans fin irréversibles ; marge ×4,8 sur le poids, ×2,8 à 5 m/s, ×1,7 à 8 m/s (calcul, cas courant) |
 | Élévation 15° à 90°, azimut ≥ 180° | ✅ CAO contrôlée de 5° à 92° d'élévation ; azimut ±180° géré par le logiciel. **Butées mécaniques et fins de course : non modélisées** |
-| Vent de démonstration 5 m/s | ✅ Moteurs : marge ×3 ou plus. Trépied : basculement à 27 km/h sans lest |
+| Vent de démonstration 5 m/s | ✅ Moteurs : marge ×2,8 en élévation et ×4,1 en azimut (encore ×1,3 et ×1,7 dans le cas le plus faible sur 100). Trépied : basculement à 27 km/h sans lest |
 | Montage symétrique en élévation | ✅ Un 608 par bras |
 | Matériau PETG ou ASA ; pas de PLA | ✅ PETG |
 | Pièces FDM ≤ 200 × 200 × 200 mm, parois ≥ 1,6 mm | ⚠️ Parois vérifiées, toutes les pièces ≤ 200 mm **sauf les deux bras (225 mm de haut)** : ils sont à **découper en deux** (découpage justifié) ou à faire valider |
@@ -1383,6 +1483,8 @@ Avec un moteur « nominal » (34,3 mN·m au lieu de 25), toutes les marges sont 
 | `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/Eprouvette_Ajustements.stl` | Éprouvette à imprimer en premier pour régler les ajustements sur ton imprimante (§ 4) |
 | `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/Demo_Trepied.step` | La démonstration complète sur un trépied : tête PETG, panneau, capteur solaire, trépied et lest (§ 8) |
 | `scripts/generate_fourche.py` | **Génère tout ce qui précède** (CAO, STEP, STL, DXF) et fait les contrôles : interférences, prise des vis, garde, couples et marges, stabilité |
+| `scripts/verification_moteurs.py` | **Vérifie que les moteurs portent la tête** : poids, couple réel des moteurs, marges, engrènement, tenue de chaque maillon ; écrit `docs (extra)/verification_moteurs/` (§ 9) |
+| [`Electronique/moteurs_esp32c3/`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
 | `scripts/render_fourche.py` | Les images de ce document (`docs (extra)/fourche_*.png` et `trepied_fourche_*.png`) |
 | **[`Electronique/Schema_Electrique.qet`](../../Electronique/Schema_Electrique.qet)** | Schéma électrique, projet QElectroTech, **28BYJ-48 de 12 V, ULN2003 et ESP32-C3** (§ 6) |
 | [`Electronique/Schema_Electrique.pdf`](../../Electronique/Schema_Electrique.pdf) | Le même schéma en PDF, à imprimer en A3 ; images dans `docs (extra)/electronique/` (générés par `scripts/exporter_schema.py`) |
@@ -1399,6 +1501,8 @@ Régénération, depuis la racine du dépôt :
 
 ```
 python scripts/generate_fourche.py                 # CAO, STEP, STL, DXF, contrôles, tête sur le trépied
+python scripts/verification_moteurs.py             # les moteurs portent-ils la tête ? (1 minute)
+python scripts/essai_programme_moteurs.py          # programme de l'ESP32-C3, simulé sur PC
 xvfb-run -a python scripts/render_fourche.py       # images
 ```
 
@@ -1413,12 +1517,13 @@ la réponse courte et l'endroit où elle est détaillée.
 |---|---|
 | « Pourquoi des 28BYJ-48, si faibles ? » | **Ils sont imposés.** Ils donnent 34 mN·m (25 en valeur prudente) contre 340 pour un NEMA 17. On a donc redessiné la tête pour qu'ils suffisent (§ 1). |
 | « Pourquoi une fourche et pas un contrepoids ? » | **Un contrepoids ajoute 0,9 kg et ne laisse que ×1,3 de marge à 10 m/s.** La fourche met l'axe dans le plan médian du panneau : le centre de gravité tombe à 9 mm de l'axe, sans masse en plus, et la marge à 10 m/s est de ×1,6 (§ 1 et § 9). La variante à contrepoids est dans le document caché [Variante 28BYJ-48](../../.variante_28BYJ-48/README.md). |
-| « Les 28BYJ-48 suffisent-ils vraiment ? » | **Oui, jusqu'à 8 m/s (29 km/h), avec une marge d'au moins ×2,** moteur prudent, vis graissées. Au-delà, le panneau se gare à plat (§ 9). **Et à condition de tester chaque moteur :** ils sont très dispersés. |
+| « Les 28BYJ-48 suffisent-ils vraiment ? » | **Oui pour le poids** : ×4,8 en élévation et ×9 en azimut, et encore ×2 dans le cas le plus faible sur 100 (batterie basse, moteur chaud et faible, graisse médiocre). **À 5 m/s** : ×2,8. **À 8 m/s** : ×1,7, à confirmer par un essai ; au-delà, le panneau se gare à plat. Conditions : graisser, et tester chaque moteur, ils sont très dispersés (§ 9). |
+| « 1,3 kg de panneau pour un moteur de 30 g ? » | **Le moteur ne porte pas 1,3 kg.** Le panneau est équilibré à 9 mm près : son poids ne demande que 0,10 N·m, et la vis sans fin de 100 dents en donne environ 0,6. En azimut, ce sont les roulements qui portent (§ 9). |
 | « Que se passe-t-il si le moteur décroche dans une rafale ? » | **Rien de grave** : il perd des pas, la vis sans fin tient le panneau, les dents ne voient jamais plus que le couple du réducteur du 28BYJ-48. Il faut re-référencer les axes (§ 9). |
 | « Pourquoi ne pas piloter les moteurs directement par le Heltec ? » | **Il n'a que 9 broches libres** et il en faut 8 pour les moteurs en plus du reste. Un ESP32-C3, relié par deux fils (liaison série), pilote les moteurs à leur place (§ 6). |
 | « Pourquoi une plaque d'aluminium dans un modèle tout imprimé ? » | **Elle porte les deux bras sur 328 mm** : en PETG elle fléchirait et ne tiendrait pas sur beaucoup d'imprimantes. C'est, avec les tiges, les roulements et la visserie, ce qu'on ne peut pas imprimer (§ 2). |
 | « Pourquoi des tiges d'acier et pas des pivots imprimés ? » | **Les 608 demandent un axe Ø8 rectifié** : une tige imprimée n'aurait ni ce diamètre ni cet état de surface. L'acier encaisse sans souci le poids du panneau et le couple de la roue (§ 9). Les ferrures, elles, sont imprimées. |
-| « Tout cela est-il vérifié ? » | **En CAO oui** (interférences, prises de vis, garde, marges, stabilité) ; **rien n'est mesuré sur une pièce réelle**. Les points à valider avant impression sont au § 9. |
+| « Tout cela est-il vérifié ? » | **En CAO et par le calcul, oui** (interférences, prises de vis, garde, marges, engrènement, stabilité ; programme des moteurs simulé sur PC) ; **rien n'est mesuré sur une pièce réelle**. Les essais à faire sont au § 9. |
 
 ### Matériaux et impression 3D
 
@@ -1426,7 +1531,7 @@ la réponse courte et l'endroit où elle est détaillée.
 |---|---|
 | « Pourquoi du PETG et pas du PLA, plus facile à imprimer ? » | **Le PLA se ramollit vers 60 °C** : au soleil de La Réunion, une pièce sombre dépasse cette température. Le PETG tient jusqu'à environ 80 °C, il casse moins net et il supporte mieux l'humidité (§ 2). |
 | « Donc le PETG tient au soleil sans limite ? » | **Non.** Il faut une teinte claire : un PETG noir en plein soleil d'été approche sa température de ramollissement. Seul le boîtier du capteur solaire est noir, et il ne porte aucune charge. Les UV font aussi vieillir le PETG : c'est une démonstration, pas une installation permanente (§ 2 et § 7). |
-| « Des engrenages en plastique, c'est solide ? » | **Oui, parce que le moteur est faible.** Au couple maximal du 28BYJ-48, une dent travaille à environ 7 MPa pour environ 50 MPa de résistance : le réducteur du moteur lâche avant (§ 9). |
+| « Des engrenages en plastique, c'est solide ? » | **Oui, parce que le moteur est faible.** Au couple maximal du 28BYJ-48, une dent travaille entre 7 et 27 MPa selon la façon dont elle porte, pour environ 50 MPa de résistance (§ 9). |
 | « Une pièce imprimée sort aux cotes du dessin ? » | **Non.** Les trous sortent trop petits et le haut d'un trou horizontal s'affaisse. D'où les jeux d'ajustement (+0,15 mm sur les logements de roulements), les trous en goutte, et l'éprouvette à imprimer en premier (§ 4). |
 | « Peu importe le sens d'impression d'un bras ? » | **Non.** Les bras et les ferrures s'impriment couchés sur leur face intérieure : les efforts sont alors dans le plan des couches et jamais perpendiculaires à elles (§ 2). |
 | « Vous imprimez tout à 100 % de remplissage pour que ce soit solide ? » | **Non.** La résistance vient surtout des parois : 4 périmètres et 40 % de remplissage suffisent. Seuls les vis sans fin, les roues et les ferrures sont pleins (§ 2). |
@@ -1438,7 +1543,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | Question piège | Réponse |
 |---|---|
 | « Vous lubrifiez au MoS₂, comme sur la Lune ? » | **Non : sur Terre, une graisse suffit.** On prend une graisse PTFE, prévue pour les plastiques (§ 1). |
-| « Graisser les vis sans fin, c'est facultatif ? » | **Non, c'est obligatoire.** À sec, le rendement tombe de 0,30 à 0,18 : la marge d'élévation passe sous ×1 à 10 m/s (§ 9). |
+| « Graisser les vis sans fin, c'est facultatif ? » | **Non, c'est obligatoire.** À sec, le rendement tombe de 0,29 à 0,09 : dès 5 m/s de vent, le moteur d'élévation décroche dans 38 cas sur 100 (§ 9). |
 | « Si vous graissez, le frottement baisse : la vis n'est plus irréversible ? » | **Elle le reste.** PETG graissé : angle de frottement d'environ 8,5°, plus du double de la pente du filet (3,8°). Le panneau tient moteurs coupés, même avec des vibrations (§ 9). |
 | « Il faut aussi graisser les roulements ? » | **Non.** Les roulements ZZ sont graissés à vie : on ne les ouvre pas (§ 3). |
 | « ZZ ou 2RS, c'est pareil ? » | **Non, et avec des moteurs si faibles, c'est important.** Les joints des 2RS frottent : à 10 m/s, la marge de l'azimut passe sous ×1 (environ ×0,9) et celle de l'élévation à environ ×1,1 (§ 3 et § 9). |
@@ -1447,8 +1552,8 @@ la réponse courte et l'endroit où elle est détaillée.
 
 | Question piège | Réponse |
 |---|---|
-| « La vis sans fin bloque le panneau : il ne risque donc rien dans le vent ? » | **Le panneau ne tourne pas, mais l'ensemble peut se renverser.** Les pieds du trépied ne sont qu'à 23 cm de l'axe : sans lest, il bascule à 28 km/h (§ 8). |
-| « Il suffit de l'alourdir un peu ? » | **Il en faut beaucoup.** Le vent de basculement croît comme la racine carrée de la masse : 38 km/h avec 3 kg de lest, 57 km/h avec 11 kg. D'où les consignes : à plat au-dessus de 29 km/h, rentré au-dessus de 70 km/h (§ 8). |
+| « La vis sans fin bloque le panneau : il ne risque donc rien dans le vent ? » | **Le panneau ne tourne pas, mais l'ensemble peut se renverser.** Les pieds du trépied ne sont qu'à 23 cm de l'axe : sans lest, il bascule à 27 km/h (§ 8). |
+| « Il suffit de l'alourdir un peu ? » | **Il en faut beaucoup.** Le vent de basculement croît comme la racine carrée de la masse : 37 km/h avec 3 kg de lest, 55 km/h avec 11 kg. D'où les consignes : à plat au-dessus de 29 km/h, rentré au-dessus de 70 km/h (§ 8). |
 | « Un moteur pas à pas tient sa position : pourquoi le couper ? » | **Le maintenir alimenté coûterait environ 1 W par moteur** et chaufferait leur support en PETG. Les vis tiennent le panneau gratuitement (§ 6 et § 7). |
 | « En coupant les moteurs, vous perdez la position ? » | **Non.** La vis bloque le moteur : il repart d'où il s'est arrêté, à un demi-pas près (moins de 0,001° au panneau). |
 | « Sans codeur, comment savez-vous où est le panneau ? » | Par le **comptage des demi-pas** depuis deux origines : un micro-rupteur en élévation, un capteur Hall en azimut. Les marges de couple évitent les pas perdus, et les photodiodes corrigent sur la vraie cible, le Soleil (§ 6 et § 7). |
@@ -1460,7 +1565,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | Question piège | Réponse |
 |---|---|
 | « Votre panneau de 10 W produit 10 W ? » | **Non.** 10 W est une puissance de crête, à 25 °C sous 1000 W/m². Avec le régulateur PWM, le panneau travaille à la tension de la batterie (environ 13 V) : il donne environ 8 W en plein soleil, et environ 30 Wh par jour avec 4 heures de plein soleil (§ 6) ; à La Réunion, 43 à 70 Wh par jour selon la saison (§ 8 bis). |
-| « Le suivi deux axes rapporte donc plus d'énergie qu'il n'en coûte ? » | **Pas sur un panneau aussi petit.** Un suivi deux axes rapporte de l'ordre de 30 % de plus qu'un panneau fixe, soit une dizaine de Wh par jour ici. Or l'électronique, surtout la carte Heltec, consomme 5 à 20 Wh par jour. C'est un démonstrateur : le principe devient rentable sur de grands panneaux (§ 6, à confirmer avec les deux wattmètres). |
+| « Le suivi deux axes rapporte donc plus d'énergie qu'il n'en coûte ? » | **Oui, mais de peu.** Il rapporte environ 4 kWh par an de plus qu'un panneau fixe, et ce qui lui est propre (moteurs, ESP32-C3, capteurs) en consomme environ 1. Si on lui compte aussi la carte Heltec, qui envoie les mesures et consomme 3 à 22 Wh par jour, le gain peut disparaître. C'est un démonstrateur : le principe devient vraiment rentable sur de grands panneaux (§ 8 bis, à confirmer avec les deux wattmètres). |
 | « Une erreur de pointage de 5° fait perdre 5 % ? » | **Non : 0,4 %.** La perte suit le cosinus de l'erreur. À 1°, elle n'est que de 0,015 %. Le suivi à 0,25° près sert à éviter que le panneau oscille, pas à gagner de la puissance (README principal, § 4). |
 | « Pourquoi un régulateur PWM et pas un MPPT ? » | Un MPPT tirerait environ 10 W au lieu de 8. Le PWM est plus simple et moins cher ; on accepte de perdre 20 % (§ 6). |
 | « Une batterie au lithium serait mieux ? » | **Pas avec ce régulateur** : le SOL10UC3 ne charge que le plomb, le gel et l'EFB (§ 6). |

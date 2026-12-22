@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# mots de passe du WiFi : jamais dans ce dépôt, il est public (voir Electronique/tracker_heltec/reglages.h)
+wifi_prive.h

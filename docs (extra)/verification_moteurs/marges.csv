@@ -1,31 +1,33 @@
-axe,cas,vent_m_s,disponible_median,necessaire_median,marge_mediane,marge_1_sur_100,echecs_pour_cent
-élévation,"tirage, demi-pas",0,0.604,0.127,4.79,2.01,0.0
-élévation,"tirage, demi-pas",5,0.604,0.215,2.82,1.26,0.15
-élévation,"tirage, demi-pas",6,0.604,0.254,2.39,1.07,0.58
-élévation,"tirage, demi-pas",8,0.604,0.352,1.72,0.78,5.35
-élévation,"tirage, demi-pas",10,0.604,0.478,1.27,0.57,23.78
-élévation,"tirage, pas entiers (+30 %)",0,0.793,0.127,6.29,2.65,0.0
-élévation,"tirage, pas entiers (+30 %)",5,0.793,0.215,3.71,1.66,0.01
-élévation,"tirage, pas entiers (+30 %)",6,0.793,0.254,3.14,1.42,0.05
-élévation,"tirage, pas entiers (+30 %)",8,0.793,0.352,2.26,1.03,0.8
-élévation,"tirage, pas entiers (+30 %)",10,0.793,0.478,1.67,0.76,6.43
-élévation,"tirage, SANS graisse",0,0.233,0.127,1.84,0.85,3.15
-élévation,"tirage, SANS graisse",5,0.233,0.215,1.09,0.54,38.29
-élévation,"tirage, SANS graisse",6,0.233,0.253,0.92,0.46,61.91
-élévation,"tirage, SANS graisse",8,0.233,0.352,0.66,0.33,94.2
-élévation,"tirage, SANS graisse",10,0.233,0.478,0.49,0.24,99.8
-azimut,"tirage, demi-pas",0,0.724,0.081,9.21,3.45,0.0
-azimut,"tirage, demi-pas",5,0.724,0.18,4.06,1.74,0.01
-azimut,"tirage, demi-pas",6,0.724,0.225,3.26,1.41,0.06
-azimut,"tirage, demi-pas",8,0.724,0.337,2.18,0.94,1.55
-azimut,"tirage, demi-pas",10,0.724,0.481,1.53,0.65,12.07
-azimut,"tirage, pas entiers (+30 %)",0,0.951,0.081,12.09,4.55,0.0
-azimut,"tirage, pas entiers (+30 %)",5,0.951,0.18,5.33,2.3,0.0
-azimut,"tirage, pas entiers (+30 %)",6,0.951,0.225,4.28,1.87,0.0
-azimut,"tirage, pas entiers (+30 %)",8,0.951,0.337,2.86,1.25,0.17
-azimut,"tirage, pas entiers (+30 %)",10,0.951,0.481,2.0,0.87,2.63
-azimut,"tirage, SANS graisse",0,0.28,0.081,3.51,1.46,0.04
-azimut,"tirage, SANS graisse",5,0.28,0.18,1.56,0.74,7.76
-azimut,"tirage, SANS graisse",6,0.28,0.224,1.25,0.6,22.93
-azimut,"tirage, SANS graisse",8,0.28,0.336,0.84,0.4,72.18
-azimut,"tirage, SANS graisse",10,0.28,0.48,0.59,0.28,96.17
+tete,axe,cas,vent_m_s,disponible_median,necessaire_median,marge_mediane,marge_1_sur_100,decrochage_pour_cent,effort_moteur_median_mNm,effort_moteur_99_mNm
+nouvelle,élévation,graissée,0,1.136,0.055,21.09,7.45,0.0,2.9,5.0
+nouvelle,élévation,graissée,5,1.136,0.15,7.62,3.31,0.0,5.0,7.7
+nouvelle,élévation,graissée,8,1.136,0.299,3.83,1.7,0.01,8.3,12.6
+nouvelle,élévation,graissée,10,1.136,0.436,2.63,1.16,0.32,11.2,17.3
+nouvelle,élévation,SANS graisse,0,0.462,0.055,8.54,3.14,0.0,4.7,8.3
+nouvelle,élévation,SANS graisse,5,0.462,0.15,3.09,1.4,0.07,9.8,14.6
+nouvelle,élévation,SANS graisse,8,0.462,0.299,1.56,0.72,8.42,17.8,25.8
+nouvelle,élévation,SANS graisse,10,0.462,0.436,1.07,0.49,41.78,25.2,36.6
+nouvelle,azimut,graissée,0,1.136,0.085,13.57,5.08,0.0,3.6,6.1
+nouvelle,azimut,graissée,5,1.136,0.185,6.19,2.65,0.0,5.8,9.0
+nouvelle,azimut,graissée,8,1.136,0.342,3.36,1.45,0.05,9.2,14.4
+nouvelle,azimut,graissée,10,1.136,0.486,2.37,1.02,0.89,12.3,19.6
+nouvelle,azimut,SANS graisse,0,0.462,0.085,5.49,2.14,0.0,6.3,10.8
+nouvelle,azimut,SANS graisse,5,0.462,0.185,2.51,1.12,0.43,11.7,17.7
+nouvelle,azimut,SANS graisse,8,0.462,0.342,1.36,0.62,17.32,20.1,30.1
+nouvelle,azimut,SANS graisse,10,0.462,0.486,0.96,0.43,54.87,27.9,42.0
+première,élévation,graissée,0,0.604,0.127,4.8,2.01,0.0,6.5,11.0
+première,élévation,graissée,5,0.604,0.215,2.82,1.26,0.15,10.2,16.2
+première,élévation,graissée,8,0.604,0.352,1.72,0.78,5.34,15.9,25.3
+première,élévation,graissée,10,0.604,0.478,1.27,0.57,23.77,21.2,34.0
+première,élévation,SANS graisse,0,0.228,0.127,1.8,0.8,4.36,15.4,24.8
+première,élévation,SANS graisse,5,0.228,0.215,1.06,0.5,41.9,25.3,37.0
+première,élévation,SANS graisse,8,0.228,0.352,0.65,0.31,93.46,40.6,58.4
+première,élévation,SANS graisse,10,0.228,0.478,0.48,0.23,99.63,54.8,78.9
+première,azimut,graissée,0,0.724,0.081,9.21,3.45,0.0,3.9,7.2
+première,azimut,graissée,5,0.724,0.18,4.06,1.74,0.01,7.4,12.3
+première,azimut,graissée,8,0.724,0.337,2.18,0.94,1.55,12.9,21.5
+première,azimut,graissée,10,0.724,0.481,1.53,0.65,12.07,17.9,30.3
+première,azimut,SANS graisse,0,0.273,0.081,3.45,1.38,0.07,8.6,15.3
+première,azimut,SANS graisse,5,0.273,0.18,1.53,0.7,10.01,18.0,27.7
+première,azimut,SANS graisse,8,0.273,0.337,0.82,0.38,73.11,32.5,49.4
+première,azimut,SANS graisse,10,0.273,0.481,0.57,0.26,95.82,46.0,70.2

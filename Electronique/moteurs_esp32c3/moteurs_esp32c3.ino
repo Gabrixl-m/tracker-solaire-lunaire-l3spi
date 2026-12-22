@@ -12,12 +12,21 @@
 //   RN1 : réseau de 10 kΩ de chaque sortie vers le 0 V (bobines éteintes pendant le démarrage)
 //
 // Ordres reçus, en texte, terminés par un retour à la ligne :
-//   "E+570"  élévation de +570 demi-pas        "A-680"  azimut de -680 demi-pas
-//   "S"      arrêt immédiat                    "H"      « je suis là » (à envoyer pendant un mouvement)
+//   "E+747"  élévation de +747 demi-pas (0,5°)   "A-747"  azimut de -747 demi-pas
+//   "ZE"     l'élévation est sur son origine (fin de course, -2°)      "ZA"  l'azimut est sur la sienne (aimant)
+//   "S"      arrêt immédiat                      "H"      « je suis là » (à envoyer pendant un mouvement)
 //   "?"      état (répond "IDLE" ou "BUSY <axe> <restant>")
-// Réponses : "OK" (ordre accepté), "BUSY" (déjà en mouvement), "DONE <axe> <demi-pas faits>" à la fin ou à l'arrêt.
-// Sécurité : si le Heltec ne dit plus rien pendant SILENCE_MS en plein mouvement, tout s'arrête et les sorties
-// passent à 0 (une bobine alimentée en continu chaufferait le support en PETG).
+//   "P"      positions (répond "POS E <demi-pas> <origine connue : 0 ou 1> A <demi-pas> <0 ou 1>")
+// Réponses : "OK" (ordre accepté), "BUSY" (déjà en mouvement), "LIMIT" (hors de la course : refusé, rien ne bouge),
+//   "DONE <axe> <demi-pas faits>" à la fin ou à l'arrêt.
+//
+// Sécurités, pour qu'aucun moteur ne force :
+//   1. la course de chaque axe est écrite ici : un ordre qui en sortirait est refusé, même si le Heltec se trompe ;
+//   2. tant que l'origine d'un axe n'est pas connue (après une coupure), il ne peut faire qu'une course complète en tout ;
+//   3. si le Heltec ne dit plus rien pendant SILENCE_MS en plein mouvement, tout s'arrête et les sorties passent à 0
+//      (une bobine alimentée en continu chaufferait le support en PETG).
+//   Si tout cela échouait, les butées de la tête arrêtent le panneau et le moteur cale : il ne consomme pas plus, et
+//   les pièces sont calculées pour (README du cas terrestre, § 9).
 //
 // Un mouvement, étape par étape : la dernière phase de CET axe est remise une période (le rotor y est déjà, il se
 // recale), puis les phases avancent, puis la dernière est tenue MAINTIEN_MS avant de couper (le rotor finit son pas).
@@ -33,13 +42,20 @@ const uint8_t  PAS = 1;                // 1 = demi-pas. 2 = pas entier, deux bob
 const uint32_t MAINTIEN_MS = 30;       // dernière phase tenue avant de couper les bobines
 const uint32_t SILENCE_MS = 2000;
 
+constexpr float DEMI_PAS_PAR_DEGRE = 132 * 4075.77f / 360;     // roues de 132 dents, moteur de 4076 demi-pas par tour : 1494,4
+constexpr long degres(float d) { return (long)(d * DEMI_PAS_PAR_DEGRE); }
+
 struct Axe {
   char    nom;
   uint8_t pins[4];
+  long    mini, maxi;                  // course permise autour de l'origine, 1° à 2,5° avant les butées de la tête
+  long    course;                      // d'une butée à l'autre, 2° de plus : tout ce qu'il peut faire sans origine
   uint8_t phase;                       // propre à chaque moteur : son rotor reste là où son axe s'est arrêté
+  bool    origine;                     // la position ci-dessous compte depuis l'origine (sinon depuis l'allumage)
+  long    position;
 };
-Axe elevation = {'E', {0, 1, 3, 4}, 0};
-Axe azimut    = {'A', {5, 6, 7, 10}, 0};
+Axe elevation = {'E', {0, 1, 3, 4},  degres(-1),   degres(94),  degres(101), 0, false, 0};   // de -3° à 92° ; butées à -4,5° et 94,5°
+Axe azimut    = {'A', {5, 6, 7, 10}, degres(-168), degres(168), degres(343), 0, false, 0};   // butées à ±170,6° de l'aimant
 
 Axe     *axe = nullptr;                // axe en mouvement (nullptr : rien ne bouge)
 long     restant = 0, fait = 0;
@@ -64,6 +80,14 @@ void fin() {                           // fin normale, arrêt demandé ou silenc
   restant = 0;
 }
 
+bool permis(const Axe &a, long v) {
+  if (v > a.course || v < -a.course) return false;         // ordre absurde
+  long cible = a.position + v;
+  if (!a.origine) return cible >= -a.course && cible <= a.course;
+  if (cible >= a.mini && cible <= a.maxi) return true;
+  return (a.position < a.mini && v > 0 && cible <= a.maxi) || (a.position > a.maxi && v < 0 && cible >= a.mini);   // on peut toujours revenir
+}
+
 void traiter(const char *l) {
   switch (l[0]) {
     case 'S':
@@ -74,12 +98,26 @@ void traiter(const char *l) {
     case '?':
       if (axe) Serial1.printf("BUSY %c %ld\n", axe->nom, restant); else Serial1.println("IDLE");
       break;
+    case 'P':
+      Serial1.printf("POS E %ld %d A %ld %d\n", elevation.position, elevation.origine ? 1 : 0, azimut.position, azimut.origine ? 1 : 0);
+      break;
+    case 'Z': {
+      if (l[1] != 'E' && l[1] != 'A') break;
+      if (axe) { Serial1.println("BUSY"); break; }         // s'arrêter d'abord, puis déclarer l'origine
+      Axe &a = (l[1] == 'E') ? elevation : azimut;
+      a.origine = true;
+      a.position = 0;
+      Serial1.println("OK");
+      break;
+    }
     case 'E':
     case 'A': {
       if (axe) { Serial1.println("BUSY"); break; }
       long v = atol(l + 1);
       if (v == 0) { Serial1.println("OK"); break; }
-      axe = (l[0] == 'E') ? &elevation : &azimut;
+      Axe &a = (l[0] == 'E') ? elevation : azimut;
+      if (!permis(a, v)) { Serial1.println("LIMIT"); break; }
+      axe = &a;
       sens = (v > 0) ? 1 : -1;
       restant = labs(v);
       fait = 0;
@@ -127,6 +165,7 @@ void loop() {
   axe->phase = (axe->phase + sens * pas + 8) & 7;
   ecrire(*axe, PHASES[axe->phase]);
   fait += sens * pas;
+  axe->position += sens * pas;
   restant -= pas;
   dureePasUs = (restant == 0) ? MAINTIEN_MS * 1000UL : PERIODE_US * pas;
 }

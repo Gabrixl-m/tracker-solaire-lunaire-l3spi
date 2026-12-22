@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-Aperçus de la tête à fourche du cas terrestre (Fichiers 3D (CAO)/Cas Terrestre (démonstration)/), écrits dans docs (extra)/.
-Sur serveur : xvfb-run -a python scripts/render_fourche.py
+Images de la tête à fourche du cas terrestre, écrites dans docs (extra)/ :
+  - fourche_*.png et trepied_fourche_*.png : vues d'ensemble, de détail, pièces à imprimer, tête sur le trépied ;
+  - explications/fourche_*.png : vues éclatées et coupe annotées, pour le montage.
+Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [montage] [trepied]        (tout, si rien n'est précisé)
 """
 import math
 import os
@@ -12,106 +14,208 @@ import cadquery as cq
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate_fourche as F
 import generate_tracker as G
-import generate_tete_vis_sans_fin as T
 import render_apercu as RA
 from render_apercu import build_renderer, shoot
 
 SUN = tuple(v / math.sqrt(0.5 ** 2 + 0.8 ** 2 + 0.6 ** 2) for v in (0.5, 0.8, 0.6))
-os.makedirs(RA.OUT, exist_ok=True)
+JOUR = tuple(v / math.sqrt(0.45 ** 2 + 0.75 ** 2 + 0.6 ** 2) for v in (0.45, 0.75, -0.6))
+
+
+CIEL = (0.88, 0.92, 0.96)
 
 
 def cam(f, off, k):
     return tuple(f[i] + k * off[i] for i in range(3))
 
 
-def plateau():
-    """Pièces PETG à imprimer, dans leur orientation d'impression, rangées sur un plateau."""
-    orient = dict(T.ORIENTATION)
-    orient.update(F.ORIENT)
-    assy = cq.Assembly(name="plateau")
-    x = y = rang = 0.0
-    larg = 0.0
-    for n in F.IMPRIMEES:
-        wp = T.a_plat(G.PARTS[n][0], orient[n])
-        bb = wp.val().BoundingBox()
-        if x + bb.xlen > 520:
-            larg, x, y, rang = max(larg, x), 0.0, y + rang + 25, 0.0
-        assy.add(wp, name=n, loc=G.TO_YUP * G.trans(x + bb.xlen / 2, -(y + bb.ylen / 2), 0), color=cq.Color(0.95, 0.45, 0.10))
-        x += bb.xlen + 25
-        rang = max(rang, bb.ylen)
-    larg = max(larg, x)
-    prof = y + rang
+def scene(assy):
     r = build_renderer(assy, SUN, ground=False)
-    shoot(r, "fourche_pieces_a_imprimer.png", (larg / 2, 0.95 * larg, prof / 2 + 0.55 * larg), focal=(larg / 2, 0, prof / 2), angle=40)
+    r.SetBackground(*CIEL)
+    return r
 
 
-def tete(zv, zb, ph, el, panneau=True):
+def plateau():
+    """Pièces à imprimer, dans leur orientation d'impression, rangées côte à côte."""
+    assy = cq.Assembly(name="plateau")
+    x = y = rang = larg = 0.0
+    for n, q in sorted(F.IMPRIMEES.items(), key=lambda t: -cq.Compound.makeCompound(F.poser(G.PARTS[t[0]][0], F.ORIENT.get(t[0], ())).vals()).BoundingBox().ylen):
+        wp = F.poser(G.PARTS[n][0], F.ORIENT.get(n, ()))
+        bb = cq.Compound.makeCompound(wp.vals()).BoundingBox()
+        for i in range(q):
+            if x + bb.xlen > 660:
+                larg, x, y, rang = max(larg, x), 0.0, y + rang + 20, 0.0
+            noir = n == "Capteur_Solaire_Boitier"
+            assy.add(wp, name=f"{n}_{i}", loc=G.TO_YUP * G.trans(x + bb.xlen / 2, -(y + bb.ylen / 2), 0),
+                     color=cq.Color(0.16, 0.16, 0.18) if noir else cq.Color(0.95, 0.45, 0.10))
+            x += bb.xlen + 20
+            rang = max(rang, bb.ylen)
+    larg, prof = max(larg, x), y + rang
+    shoot(scene(assy), "fourche_pieces_a_imprimer.png", (larg / 2, 1.22 * larg, prof / 2 + 0.40 * larg), focal=(larg / 2, 0, prof / 2 + 5), angle=36)
+
+
+def tete(el, panneau=True):
     root = cq.Assembly(name="tete")
-    root.add(F.assembler(zv, zb, el, 0.0, panneau, True, ph), name="Tete", loc=G.TO_YUP)
+    root.add(F.assembler(el, 0.0, True, panneau), name="Tete", loc=G.TO_YUP)
     return root
 
 
-def main():
-    zb, zv, _xr = F.construire()
-    ph, _a, _b = F.calage(zv)
+def ensemble():
     zt = F.ZT
     plateau()
-    F0 = (0, zt - 40, 0)
-    r = build_renderer(tete(zv, zb, ph, 40.0), SUN, ground=False)
-    shoot(r, "fourche_iso.png", cam(F0, (900, 280, 1000), 0.55), focal=F0, angle=34)
-    shoot(r, "fourche_arriere.png", cam(F0, (-850, 240, -950), 0.55), focal=F0, angle=34)
-    shoot(r, "fourche_cote.png", cam(F0, (1300, 20, 80), 0.5), focal=F0, angle=34)
-    F1 = (165, zt - 50, -10)
-    shoot(r, "fourche_detail_elevation.png", cam(F1, (330, 60, 360), 0.8), focal=F1, angle=34, avec_legende=True)
-    F2 = (-45, 80, 45)
-    shoot(r, "fourche_detail_azimut.png", cam(F2, (-300, 70, 280), 0.8), focal=F2, angle=34, avec_legende=True)
-    r = build_renderer(tete(zv, zb, ph, 40.0, False), SUN, ground=False)
-    shoot(r, "fourche_structure.png", cam((0, zt - 90, 0), (780, 190, 900), 0.55), focal=(0, zt - 90, 0), angle=34, avec_legende=True)
-    for el, nom in ((-2.0, "vertical"), (92.0, "a_plat")):
-        r = build_renderer(tete(zv, zb, ph, el), SUN, ground=False)
-        shoot(r, f"fourche_{nom}.png", cam(F0, (900, 280, 1000), 0.55), focal=F0, angle=34)
-    trepied(zv, zb, ph)
+    f0 = (0, zt - 75, 0)
+    r = scene(tete(40.0))
+    shoot(r, "fourche_iso.png", cam(f0, (900, 330, 1000), 0.66), focal=f0, angle=34)
+    shoot(r, "fourche_arriere.png", cam(f0, (-850, 280, -950), 0.66), focal=f0, angle=34)
+    shoot(r, "fourche_cote.png", cam(f0, (1300, 20, 80), 0.68), focal=f0, angle=34)
+    f1 = (150, zt - 45, 0)
+    shoot(r, "fourche_detail_elevation.png", cam(f1, (330, 70, 360), 0.8), focal=f1, angle=34)
+    f2 = (0, 82, 55)
+    shoot(r, "fourche_detail_azimut.png", cam(f2, (-280, 70, 330), 0.85), focal=f2, angle=34)
+    r = scene(tete(40.0, False))
+    shoot(r, "fourche_structure.png", cam((0, zt - 120, 0), (780, 230, 900), 0.6), focal=(0, zt - 120, 0), angle=34)
+    for nom in ("detail_elevation", "detail_azimut", "structure"):
+        RA.legende(os.path.join(RA.OUT, f"fourche_{nom}.png"), fond=tuple(round(255 * v) for v in CIEL))
+    for el, nom in ((0.0, "vertical"), (92.0, "a_plat")):
+        shoot(scene(tete(el)), f"fourche_{nom}.png", cam(f0, (900, 330, 1000), 0.66), focal=f0, angle=34)
 
 
-def trepied(zv, zb, ph):
-    import generate_demo_trepied as D
-    noms = D.enregistrer_trepied()
-    D.enregistrer_lest()
+# ---------------------------------------------------------------------------
+# VUES ÉCLATÉES ET COUPE, ANNOTÉES
 
-    def assemblage(az, el, noms_, name="Demo_Trepied", lest=True):
-        root = cq.Assembly(name=name)
-        tr = cq.Assembly(name="SA_Trepied")
-        for n in noms_:
-            G.add(tr, n)
-        root.add(tr, name="SA_Trepied", loc=G.TO_YUP)
-        if lest and D.NOMS_LEST[0] in G.PARTS:
-            ls = cq.Assembly(name="SA_Lest")
-            for n in D.NOMS_LEST:
-                G.add(ls, n)
-            root.add(ls, name="SA_Lest", loc=G.TO_YUP)
-        root.add(F.assembler(zv, zb, el, az, True, True, ph), name="Tete", loc=G.TO_YUP * G.trans(0, 0, D.z_tete()))
-        return root
+def montage():
+    from render_explications import rendu
+    trans, rot = G.trans, G.rot
+    yup = lambda x, y, z: (x, z, -y)
 
-    D.assemblage = assemblage
-    bp0, pb0 = G.build_panel, G.P["pan_back"]
-    G.build_panel = lambda with_panel=True: F.panneau_assy(True, False)
-    G.P["pan_back"] = -G.P["pan_T"] / 2
-    try:
-        pre = "trepied_fourche_"
-        sun = tuple(v / math.sqrt(0.45 ** 2 + 0.75 ** 2 + 0.6 ** 2) for v in (0.45, 0.75, -0.6))
-        assy = assemblage(0.0, 40.0, noms)
-        r = build_renderer(assy, sun)
-        r.SetBackground(0.80, 0.86, 0.93)
-        f0 = (0, 520, 0)
-        shoot(r, pre + "iso.png", (1350, 1050, -1500), focal=f0, angle=34)
-        shoot(r, pre + "profil.png", (2300, 560, 0), focal=f0, angle=30)
-        shoot(r, pre + "arriere.png", (-1200, 1000, 1500), focal=f0, angle=34)
-        r = build_renderer(assy, sun, ground=False)
-        r.SetBackground(0.80, 0.86, 0.93)
-        shoot(r, pre + "detail.png", (-600, 960, 560), focal=(0, 780, 0), angle=30, avec_legende=True)
-        shoot(r, pre + "lest.png", (620, 420, -640), focal=(0, 90, 0), angle=30)
-    finally:
-        G.build_panel, G.P["pan_back"] = bp0, pb0
+    def ajouter(a, n, loc, nom=None):
+        a.add(G.PARTS[n][0], name=nom or n, loc=loc, color=G.PARTS[n][2])
+
+    # 1. un bloc d'entraînement : tout ce qui se monte sur la tige, dans l'ordre (repère du berceau : x le long de la tige, y vers la roue)
+    a, dz, m = cq.Assembly(name="berceau"), -78.0, G.MOT_28
+    ajouter(a, "Berceau", G.Location())
+    ajouter(a, "Tige_Tr10", trans(12, 0, dz))
+    s0 = F.U0
+    for nom, x, sens in (("Roulement_6800", -s0 - F.R6800["B"], 1), ("Roulement_6800", s0 + 44, 1)):
+        ajouter(a, nom, trans(x - (44 if x < 0 else 0), 0, dz), f"{nom}_{x:.0f}")
+    for i, (n, x) in enumerate((("Cale_10x16x05", -s0 - 34), ("Bague_Arret_10", -s0 - 26), ("Bague_Arret_10", s0 + 22), ("Cale_10x16x05", s0 + 38))):
+        ajouter(a, n, trans(x, 0, dz), f"{n}_{i}")
+    ajouter(a, "Accouplement_5x10", trans(-128, 0, dz))
+    ajouter(a, "Moteur_Azimut_28BYJ", trans(-158, 0, dz) * G.Location(cq.Plane(origin=(0, 0, 0), xDir=(0, -1, 0), normal=(1, 0, 0))))
+    for s in (-1, 1):
+        ajouter(a, "Vis_CHC_M3x10", G.loc_vis((-128, s * m["entraxe"] / 2, m["decal"] + dz), (-1, 0, 0)), f"vis_{s}")
+        ajouter(a, "Ecrou_M3", trans(-178, s * m["entraxe"] / 2, m["decal"] + dz) * rot((0, 1, 0), -90), f"ecrou_{s}")
+    rendu(a, "fourche_berceau_eclate.png", (-95, 165, -400), (-38, -14, -40), 33, [
+        ("Berceau imprimé : les deux 6800\net le moteur y sont alignés", (20, 15, 10), (640, 40)),
+        ("Moteur 28BYJ-48", (-168, 8, dz - 8), (1230, 330)),
+        ("Accouplement 5 × 10", (-115, 9, dz), (1200, 960)),
+        ("Roulement 6800ZZ", (-s0 - 47, 8, dz), (1010, 860)),
+        ("Cale 10 × 16 × 0,5", (-s0 - 34, 6, dz), (790, 980)),
+        ("Bague d'arrêt Ø10,\navec sa vis de serrage", (-s0 - 21, 8, dz), (520, 850)),
+        ("Tige Tr10 × 3 en acier,\n105 mm : la vis sans fin", (20, 4, dz), (60, 930)),
+        ("Bague, cale, 6800 : les\nmêmes, dans l'autre sens", (s0 + 38, 7, dz), (30, 330)),
+    ])
+
+    # 2. la base d'azimut, de haut en bas
+    a = cq.Assembly(name="base")
+    haut = {"Moyeu": 96.0, "Couronne_Azimut": 46.0, "Socle": 0.0, "Bague_Moyeu": -52.0, "Fond_Socle": -146.0}
+    for n, d in haut.items():
+        ajouter(a, n, G.TO_YUP * trans(0, 0, d))
+    ajouter(a, "Roulement_6806", G.TO_YUP * trans(0, 0, 58.0 + 26), "r_haut")
+    ajouter(a, "Roulement_6806", G.TO_YUP * trans(0, 0, F.Z_BAS - 42), "r_bas")
+    ajouter(a, "Ecrou_1_4_UNC", G.TO_YUP * trans(0, 0, -124.0))
+    for k, (x, y) in enumerate(F.TROUS_COURONNE):
+        ajouter(a, "Vis_FHC_M3x10", G.TO_YUP * G.loc_vis((x, y, F.Z_VOILE + 74), (0, 0, -1)), f"fhc_{k}")
+    for k, (x, y) in enumerate(F.TROUS_TUBE):
+        ajouter(a, "Vis_CHC_M4x60", G.TO_YUP * G.loc_vis((x, y, F.Z_BAS - 126), (0, 0, 1)), f"m4_{k}")
+        ajouter(a, "Ecrou_M4", G.TO_YUP * trans(x, y, F.ZP[0] + 108), f"em4_{k}")
+    for k in range(3):
+        c, sn = math.cos(math.radians(120 * k)), math.sin(math.radians(120 * k))
+        ajouter(a, "Vis_CHC_M3x10", G.TO_YUP * G.loc_vis((G.R_FOND * c, G.R_FOND * sn, -166.0), (0, 0, 1)), f"m3_{k}")
+    rendu(a, "fourche_base_eclatee.png", (330, 230, 520), (0, 10, 0), 39, [
+        ("4 écrous M4", yup(11.2, 0, F.ZP[0] + 109), (1050, 20)),
+        ("Moyeu : tourne\navec la tête", yup(46, 10, F.ZP[0] + 90), (1200, 100)),
+        ("6 vis fraisées\nM3 × 10", yup(27, 0, F.Z_VOILE + 74), (1200, 230)),
+        ("Couronne de 132 dents :\nfixe, vissée sur le socle", yup(-62, -8, F.ZA + 46), (40, 210)),
+        ("6806 haut : dépasse de\n1 mm, centre la couronne", yup(20, -5, 89), (1060, 370)),
+        ("Socle", yup(-31, 0, 40), (120, 400)),
+        ("6806 bas, 32 mm\nplus bas que l'autre", yup(-20, 0, -12), (60, 530)),
+        ("Bague du moyeu", yup(16, 0, -28), (1080, 580)),
+        ("4 vis M4 × 60 : serrent la\nbague contre le moyeu", yup(11.2, 0, -90), (1040, 710)),
+        ("Écrou 1/4\" du trépied,\npris dans le fond", yup(-5, 0, -121), (60, 730)),
+        ("Fond", yup(-28, -8, -142), (120, 900)),
+        ("3 vis M3 × 10", yup(G.R_FOND, 0, -164), (1100, 920)),
+    ])
+
+    # 3. la structure : tout est pris entre le moyeu et l'éclisse par des boulons M5
+    a = cq.Assembly(name="structure")
+    dx, dz = 55.0, 50.0
+    for n, d in (("Moyeu", (0, 0, -dz)), ("Potence", (0, 0, 0)), ("Bras_Droit", (dx, 0, 0)), ("Bras_Gauche", (-dx, 0, 0)), ("Eclisse", (0, 0, dz))):
+        ajouter(a, n, G.TO_YUP * trans(*d))
+    for i, (x, y) in enumerate(F.TROUS_COEUR + F.TROUS_PIED):
+        ajouter(a, "Vis_FHC_M5x40", G.TO_YUP * trans(x, y, F.Z_ECL + dz + 45), f"m5x40_{i}")
+        ajouter(a, "Ecrou_M5", G.TO_YUP * trans(x, y, F.ZP[0] - 11 - dz - 22), f"e_{i}")
+    for i, (x, y) in enumerate(F.TROUS_BOUT):
+        ajouter(a, "Vis_FHC_M5x25", G.TO_YUP * trans(x, y, F.Z_ECL + dz + 30), f"m5x25_{i}")
+        ajouter(a, "Ecrou_M5", G.TO_YUP * trans(x + math.copysign(dx, x), y, F.ZP[0] - 22), f"eb_{i}")
+    rendu(a, "fourche_structure_eclatee.png", (330, 330, 760), (10, 165, 0), 34, [
+        ("8 vis fraisées M5 × 40", yup(13, 13, F.Z_ECL + dz + 45), (900, 40)),
+        ("4 vis fraisées M5 × 25", yup(-62, -11, F.Z_ECL + dz + 30), (330, 40)),
+        ("Éclisse", yup(70, -20, F.ZP[1] + dz + 2), (1050, 250)),
+        ("Bras gauche", yup(F.XG - dx, -20, 230), (30, 170)),
+        ("Bras droit", yup(F.XD + dx, -20, 250), (1330, 120)),
+        ("Potence : porte le\nberceau d'azimut", yup(0, F.Y_POT, 92), (640, 950)),
+        ("Moyeu", yup(-44, -15, F.ZP[0] - dz - 6), (300, 800)),
+        ("8 écrous M5 noyés\ndans le moyeu", yup(32, -11, F.ZP[0] - dz - 32), (900, 860)),
+        ("2 × 2 écrous M5 noyés\nsous les bras", yup(62 + dx, -11, F.ZP[0] - 20), (1180, 720)),
+    ])
+
+    # 4. coupe par l'axe d'élévation, côté droit : ce qui tourne et ce qui est serré
+    zt = F.ZT
+    garde = cq.Solid.makeBox(90, 60, 62, cq.Vector(118, 0, zt - 30))
+    a = cq.Assembly(name="axe")
+    for i, (n, s) in enumerate(G.flatten(F.assembler(90.0, 0.0))):
+        b = s.BoundingBox()
+        if b.xmax < 118 or b.zmax < zt - 30 or b.ymax < 0:
+            continue
+        c = s if n.split("/")[-1].startswith(("Vis_H_M8", "Ecrou_Frein")) else s.intersect(garde)
+        if c.Volume() > 1e-3:
+            a.add(c, name=f"m{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
+    xf = F.HW + F.E_BASE + F.E_SECT
+    rendu(a, "fourche_axe_coupe.png", (100, zt + 45, 175), (155, zt, 0), 34, [
+        ("Vis M8 × 40, tête prise\ndans la ferrure", (F.HW + 3, zt - 4, 0), (30, 760)),
+        ("Ferrure et secteur\ndenté, d'une pièce", (F.XS, zt + 14, 0), (40, 200)),
+        ("Cale de 1 mm", (xf + 0.5, zt + 5.5, 0), (420, 60)),
+        ("Roulement 608", (xf + 4.5, zt + 9, 0), (690, 40)),
+        ("Lèvre du palier : retient\nla bague extérieure du 608", (xf + 9.3, zt + 10.5, 0), (980, 40)),
+        ("3 cales de 1 mm, au\ntravers de la lèvre", (xf + 9.5, zt - 6, 0), (560, 960)),
+        ("Rondelle large", (xf + 12, zt + 10.5, 0), (1220, 250)),
+        ("Écrou frein M8 : serre la bague\nintérieure, tout tourne librement", (xf + 17, zt + 2, 0), (1010, 560)),
+        ("Palier, boulonné\nsur le bras", (F.XD + 13, zt - 14, 0), (1150, 800)),
+    ], avec_legende=True)
+
+
+def trepied():
+    D, noms = F.sur_trepied()
+    pre, f0 = "trepied_fourche_", (0, 520, 0)
+    assy = D.assemblage(0.0, 40.0, noms)
+    r = build_renderer(assy, JOUR)
+    r.SetBackground(0.80, 0.86, 0.93)
+    shoot(r, pre + "iso.png", (1350, 1050, -1500), focal=f0, angle=34)
+    shoot(r, pre + "profil.png", (2300, 560, 0), focal=f0, angle=30)
+    shoot(r, pre + "arriere.png", (-1200, 1000, 1500), focal=f0, angle=34)
+    r = build_renderer(assy, JOUR, ground=False)
+    r.SetBackground(0.80, 0.86, 0.93)
+    shoot(r, pre + "detail.png", (-600, 960, 560), focal=(0, 770, 0), angle=32, avec_legende=True)
+    shoot(r, pre + "lest.png", (620, 420, -640), focal=(0, 90, 0), angle=30)
+
+
+def main():
+    os.makedirs(RA.OUT, exist_ok=True)
+    choix = sys.argv[1:] or ["ensemble", "montage", "trepied"]
+    F.construire()
+    for nom, vue in (("ensemble", ensemble), ("trepied", trepied), ("montage", montage)):
+        if nom in choix:
+            vue()
 
 
 if __name__ == "__main__":

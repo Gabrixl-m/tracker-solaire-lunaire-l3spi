@@ -723,7 +723,7 @@ def folio_schema():
         # liaison série avec le Heltec : TX du Heltec -> RX du C3, TX du C3 -> RX du Heltec (sans croisement)
         f.fil(a1, "TX_C3", mcp, "RX", via=[("x", 1050)], num="UART TX")
         f.fil(mcp, "TX", a1, "RX_C3", via=[("x", 1030)], num="UART RX")
-        f.texte(1090, 510, "Le Heltec envoie les ordres (« élévation +570 pas »)\n"
+        f.texte(1090, 510, "Le Heltec envoie les ordres (« élévation +747 demi-pas »)\n"
                            "en UART 115200 bauds (GPIO 47 et 48) ; le C3 écrit\n"
                            "les 8 phases à 120/s dans ses sorties, et les met à 0\n"
                            "si le Heltec ne donne plus de nouvelles (watchdog).\n"

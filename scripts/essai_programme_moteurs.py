@@ -8,7 +8,9 @@ aucun couple). On lui fait faire une journée de suivi : 300 corrections d'élé
 mouvement, le retour à zéro ; puis on compare son compte de demi-pas à la position des rotors.
 
 Vérifie aussi : une seule bobine de chaque paire à la fois, sorties à 0 à l'arrêt, arrêt si le Heltec se tait, refus d'un
-ordre pendant un mouvement. Deux modes : demi-pas (PAS = 1) et pas entiers (PAS = 2).
+ordre pendant un mouvement. Et les garde-fous de course : un ordre qui sort de la course est refusé sans rien bouger, un axe dont
+l'origine est inconnue ne fait qu'une course complète, et 20 000 ordres tirés au hasard ne le font jamais atteindre une butée.
+Deux modes : demi-pas (PAS = 1) et pas entiers (PAS = 2).
 
 Cela ne remplace pas l'essai sur la vraie carte : ni le couple, ni l'électronique, ni la liaison série réelle ne sont testés.
 
@@ -29,6 +31,7 @@ CARTE = r"""
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <algorithm>
 #include <deque>
 #include <string>
 #define OUTPUT 1
@@ -129,7 +132,50 @@ int main() {
   verifier("le Heltec se tait : arrêt en 2 s, sorties à 0", arret > 1900000 && arret < 2100000 && E.lire() == 0);
   rep.clear(); envoi("A+100"); attendre(50); envoi("E+10"); attendre(20);
   verifier("un ordre pendant un mouvement est refusé (BUSY)", rep.size() == 2 && rep[0] == "OK" && rep[1] == "BUSY" && E.lire() == 0);
+
+  // --- garde-fous de course ---------------------------------------------------------------------------------------
+  const double DP = 132 * 4075.77 / 360;                    // demi-pas par degré
+  attendre(1500);                                           // l'azimut finit le mouvement refusé plus haut
+  auto demande = [](const std::string &s) { rep.clear(); envoi(s); for (int k = 0; k < 400 && rep.empty(); k++) tour(); return rep.empty() ? std::string("rien") : rep[0]; };
+  auto refuse = [&](char a, double d) { char b[32]; snprintf(b, sizeof b, "%c%+ld", a, (long)(d * DP)); long x = E.x + A.x; bool r = demande(b) == "LIMIT"; attendre(30); return r && x == E.x + A.x; };
+  verifier("sans origine : un ordre plus long que la course est refusé, rien ne bouge", refuse('E', 102) && refuse('E', -102) && refuse('A', 344) && refuse('A', -344));
+  verifier("origines déclarées (ZE, ZA)", demande("ZE") == "OK" && demande("ZA") == "OK" && demande("P") == "POS E 0 1 A 0 1");
+  verifier("élévation : 94,1° et -1,1° refusés", refuse('E', 94.1) && refuse('E', -1.1));
+  verifier("azimut : 168,1° et -168,1° refusés", refuse('A', 168.1) && refuse('A', -168.1));
+  ordre('E', (long)(1.0 * DP)); ordre('A', (long)(-1.0 * DP));
+  verifier("après 1° de chaque côté, la limite se rapproche d'autant", refuse('E', 93.1) && refuse('A', -167.1));
+  long avant = E.x, c = ordre('E', 4000, 800000);           // arrêt en plein mouvement, puis on repart
+  c += ordre('E', 50);
+  char att[80]; snprintf(att, sizeof att, "POS E %ld 1 A %ld 1", (long)(1.0 * DP) + c, (long)(-1.0 * DP));
+  verifier("un arrêt en plein mouvement ne fausse pas la position", demande("P") == att && E.x - avant == c);
   return ok ? 0 : 1;
+}
+"""
+
+# Le même programme, sans attendre les moteurs : 20 000 ordres au hasard, comptés tout de suite, contre les butées de la tête.
+HASARD = r"""
+#include "Arduino.h"
+#include <random>
+uint64_t T_US = 0;
+Lien Serial1;
+void digitalWrite(uint8_t, int) {}
+#include "programme.cpp"
+int main() {
+  setup();
+  std::mt19937 h(11);
+  const double DP = 132 * 4075.77 / 360;
+  long refus = 0, faits = 0; double eMin = 0, eMax = 0, aMin = 0, aMax = 0;
+  traiter("ZE"); traiter("ZA");
+  for (int i = 0; i < 20000; i++) {
+    bool el = h() & 1; double amp = (h() % 4 == 0) ? 400 : 40;                   // un ordre sur quatre est absurde
+    long v = (long)((((double)(h() % 20001) - 10000) / 10000.0) * amp * DP); char b[32]; snprintf(b, sizeof b, "%c%+ld", el ? 'E' : 'A', v); traiter(b);
+    if (axe) { axe->position += sens * restant; restant = 0; axe = nullptr; faits++; } else refus++;
+    eMin = std::min(eMin, elevation.position / DP); eMax = std::max(eMax, elevation.position / DP); aMin = std::min(aMin, azimut.position / DP); aMax = std::max(aMax, azimut.position / DP);
+  }
+  bool bon = eMin >= -1.01 && eMax <= 94.01 && aMin >= -168.01 && aMax <= 168.01;
+  printf("  20 000 ordres au hasard : %ld exécutés, %ld refusés ; élévation de %.1f à %.1f° (butées à -4,5 et 94,5), azimut de %.1f à %.1f° (butées à -170,6 et 170,6)\n", faits, refus, eMin - 2, eMax - 2, aMin, aMax);
+  printf("  %s jamais une butée touchée\n", bon ? "bon  " : "FAUX ");
+  return bon ? 0 : 1;
 }
 """
 
@@ -138,7 +184,7 @@ def main():
     source = open(PROGRAMME, encoding="utf-8").read()
     code = 0
     with tempfile.TemporaryDirectory() as d:
-        for nom, texte in (("Arduino.h", CARTE), ("essai.cpp", ESSAI)):
+        for nom, texte in (("Arduino.h", CARTE), ("essai.cpp", ESSAI), ("hasard.cpp", HASARD)):
             with open(os.path.join(d, nom), "w", encoding="utf-8") as f:
                 f.write(texte)
         for pas, nom in ((1, "demi-pas"), (2, "pas entiers, deux bobines")):
@@ -154,6 +200,11 @@ def main():
             r = subprocess.run([sortie], capture_output=True, text=True)
             print(r.stdout.rstrip())
             code = code or r.returncode
+        subprocess.run(["g++", "-std=c++17", "-O2", "-Wall", "-I", d, os.path.join(d, "hasard.cpp"), "-o", sortie], check=True)
+        r = subprocess.run([sortie], capture_output=True, text=True)
+        print("garde-fous de course")
+        print(r.stdout.rstrip())
+        code = code or r.returncode
     print("programme : tout est bon" if code == 0 else "programme : AU MOINS UN DÉFAUT")
     sys.exit(code)
 

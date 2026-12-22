@@ -5,3 +5,7 @@ venv/
 
 # mots de passe du WiFi : jamais dans ce dépôt, il est public (voir Electronique/tracker_heltec/reglages.h)
 wifi_prive.h
+
+# carte des questions : images, 3D et outils, refaits par scripts/carte_des_questions/refaire.py
+scripts/carte_des_questions/sortie*/
+scripts/carte_des_questions/visionneuse/node_modules/

@@ -1,0 +1,14 @@
+{
+  "name": "carte-des-questions-3d",
+  "private": true,
+  "type": "module",
+  "description": "Navigation 3D de la carte des questions (WebGL 2)",
+  "scripts": {
+    "construire": "esbuild src/page.js --bundle --format=iife --global-name=NAV3D --target=es2020 --legal-comments=inline"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "fflate": "0.8.2",
+    "meshoptimizer": "1.3.0"
+  }
+}

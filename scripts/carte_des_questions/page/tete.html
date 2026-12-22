@@ -1,0 +1,256 @@
+<title>Carte des questions</title>
+<meta name="claude:search" content="Carte interactive de questions et réponses sur un tracker solaire à deux axes, en deux versions : une pour la Lune, une pour la Terre. On choisit un cas, puis un thème, puis une question posée autour du tracker. Un bouton Naviguer ouvre la scène en 3D : tourner, zoomer, monter et descendre autour du modèle. Fond de nuit étoilée, planète géante, sol lunaire ou prairie. Autres noms : mind map, FAQ visuelle, visite 3D.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Une seule scène photo, toujours sombre (ciel, planète, rendus Blender) : la page garde la même palette en thème clair.
+   Accueil : deux scènes côte à côte. Exploration : la caméra se rapproche du tracker choisi, les thèmes deviennent des
+   points de part et d'autre du tracker, reliés à la pièce qu'ils concernent ; un thème ouvert montre ses questions. */
+:root {
+  --bg: #04050a; --panel: rgba(9, 13, 26, .82); --line: rgba(255, 255, 255, .16); --fg: #eef1f8; --muted: #9ba7c2;
+  --lun: #8db4ff; --lun2: #d3e2ff; --ter: #4fe0b5; --ter2: #b9f6e1; --accent: #ffd166;
+  --font-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #04050a; color-scheme: dark; } }
+:root[data-theme="dark"], :root[data-theme="light"] { --bg: #04050a; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); overflow: hidden; margin: 0; }
+#app { position: relative; height: 100%; overflow: hidden; }
+#scene { position: absolute; inset: 0; background: #04050a; overflow: hidden; }
+#hcv, #hgl, #xseq, #xlines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#xfin { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; opacity: 0; will-change: opacity; }
+
+/* ---------- accueil */
+.hero-half {
+  position: absolute; left: 0; top: 0; margin: 0; padding: 0; border: 0; background: transparent; color: #fff;
+  text-align: left; font: inherit; cursor: pointer; overflow: hidden; -webkit-tap-highlight-color: transparent;
+}
+.hero-half:focus-visible { outline: 2px solid var(--accent); outline-offset: -6px; }
+.hero-half[disabled] { cursor: default; }
+.hfg { position: absolute; left: 0; top: 0; max-width: none; z-index: 2; pointer-events: none; user-select: none; opacity: 0; transition: opacity 1.2s ease; }
+.hfg.on { opacity: 1; }
+.hfg.on.now { transition: none; }
+.hh {
+  position: absolute; z-index: 1; left: 8%; top: 24%; font-family: "Inter", "Segoe UI", system-ui, sans-serif; font-weight: 800;
+  font-size: clamp(46px, 7.4vw, 140px); line-height: .86; letter-spacing: -.05em; color: #fff; text-shadow: 0 2px 40px rgba(0,0,0,.35);
+  animation: rise 1.1s cubic-bezier(.2,.7,.2,1) both; pointer-events: none;
+}
+.hh span { display: block; }
+.hp {
+  position: absolute; z-index: 3; right: 6%; top: 47%; width: min(24%, 290px); margin: 0; font-size: clamp(12px, 1.12vw, 17px); line-height: 1.5; color: #f2f4fa;
+  text-shadow: 0 1px 3px rgba(0,0,0,.7), 0 1px 18px rgba(0,0,0,.85); animation: rise 1.3s .12s cubic-bezier(.2,.7,.2,1) both; pointer-events: none;
+  padding: 12px 14px; border-radius: 12px; background: rgba(4,6,14,.34); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+}
+.hp b { display: block; margin-top: 10px; font-weight: 600; font-size: .86em; letter-spacing: .06em; text-transform: uppercase; }
+.hl .hp b { color: var(--lun2); } .hr .hp b { color: var(--ter2); }
+.hcta {
+  position: absolute; z-index: 3; left: 50%; bottom: 3.2%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 18px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; font-size: .85rem; letter-spacing: .04em; white-space: nowrap;
+  background: rgba(4,5,10,.5); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background .25s, border-color .25s, transform .25s; pointer-events: none;
+  animation: rise2 1.5s .25s cubic-bezier(.2,.7,.2,1) both;
+}
+.hero-half:hover .hcta, .hero-half:focus-visible .hcta { background: rgba(255,255,255,.18); border-color: #fff; transform: translateX(-50%) translateY(-3px); }
+.htx { transition: opacity .35s ease; }
+.hcred {
+  position: absolute; z-index: 4; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); margin: 0;
+  max-width: 46%; font-size: 10px; line-height: 1.35; color: rgba(255,255,255,.55); text-align: right; text-shadow: 0 1px 4px rgba(0,0,0,.9); pointer-events: none; transition: opacity .4s;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(34px); } to { opacity: 1; transform: none; } }
+@keyframes rise2 { from { opacity: 0; transform: translate(-50%, 34px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* ---------- exploration : points, traits, fiche */
+#xui { position: absolute; inset: 0; pointer-events: none; }
+/* vue dégagée : on cache points, traits, aide et fiche pour ne voir que le tracker */
+#xui, #xlines { transition: opacity .45s ease; }
+#app.clean #xui, #app.clean #xlines, #app.clean .xhint { opacity: 0; }
+#app.clean #xui .dot { pointer-events: none !important; }
+#app.clean #sheet { visibility: hidden; }
+.dot {
+  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 10px; margin: 0; padding: 3px 0; border: 0; background: none;
+  color: #fff; font: inherit; text-align: left; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; will-change: transform, opacity;
+}
+.dot.l { flex-direction: row-reverse; text-align: right; }
+.dot .c { flex: none; width: 18px; height: 18px; border-radius: 50%; position: relative; }
+.dot .c::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, var(--c2), var(--c)); box-shadow: 0 0 14px var(--c); }
+.dot .c::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px dashed color-mix(in srgb, var(--c2) 70%, transparent); transition: transform .3s, border-color .3s; }
+.dot .t {
+  display: block; max-width: var(--lw, 250px); padding: 5px 11px; border-radius: 12px; font-family: var(--font-head); font-weight: 700; font-size: 15px; line-height: 1.2;
+  background: rgba(6, 9, 20, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: 0 1px 3px rgba(0,0,0,.6);
+  border: 1px solid rgba(255,255,255,.08); transition: background .2s, border-color .2s;
+}
+.dot:hover .t, .dot:focus-visible .t { background: rgba(6, 9, 20, .8); border-color: rgba(255,255,255,.35); }
+.dot:focus-visible { outline: none; }
+.dot:focus-visible .c::after { border-color: var(--accent); border-style: solid; }
+.dot.open .c::after { border-style: solid; border-color: var(--c2); transform: scale(1.12); }
+.dot.q { gap: 8px; }
+.dot.q .c { width: 12px; height: 12px; }
+.dot.q .c::before { inset: 1px; box-shadow: 0 0 9px var(--c); }
+.dot.q .c::after { inset: -3px; border-style: solid; border-width: 1px; border-color: rgba(255,255,255,.25); }
+.dot.q .t { font-family: var(--font-body); font-weight: 500; font-size: 13.5px; padding: 4px 9px; background: rgba(6, 9, 20, .62); }
+.dot.q.sel .c::after { border-color: var(--accent); border-width: 2px; transform: scale(1.25); }
+.dot.q.sel .t { border-color: var(--accent); }
+.lun-k { --c: var(--lun); --c2: var(--lun2); } .ter-k { --c: var(--ter); --c2: var(--ter2); }
+.xhint {
+  position: absolute; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: fit-content; margin: 0 auto; max-width: 620px; box-sizing: border-box; text-wrap: balance;
+  padding: 8px 16px; border-radius: 22px; font-size: .84rem; color: #dfe5f3; background: rgba(6, 9, 20, .6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--line); opacity: 0; transition: opacity .5s; pointer-events: none; text-align: center;
+}
+.xhint.on { opacity: 1; }
+
+/* ---------- navigation 3D : la même scène, en temps réel */
+#nav3d { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s ease; touch-action: none; cursor: grab; outline: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+#nav3d.on { opacity: 1; } #nav3d.tenu { cursor: grabbing; }
+#nav3d:focus-visible { outline: 1px solid rgba(255, 209, 102, .4); outline-offset: -1px; }
+#app.en3d #xui, #app.en3d #xlines { opacity: 0; } #app.en3d #xui .dot { pointer-events: none !important; }
+#app.en3d .search, #app.en3d #bPres { display: none; }
+#npad { position: absolute; z-index: 3; right: max(16px, env(safe-area-inset-right, 0px)); top: 54%; transform: translateY(-50%); display: grid; gap: 7px; opacity: 0; transition: opacity .4s ease .2s; }
+#npad.on { opacity: 1; } #npad[hidden] { display: none; }
+#npad button {
+  width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line); color: var(--fg); cursor: pointer;
+  background: rgba(9, 13, 26, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+#npad button:hover { border-color: var(--muted); } #npad button:active { background: rgba(255, 255, 255, .18); } #npad button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#npad button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#npad svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#npad .ecart { margin-top: 9px; }
+#nload {
+  position: absolute; z-index: 4; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(330px, calc(100% - 32px)); box-sizing: border-box; margin: 0; padding: 11px 16px 13px;
+  border-radius: 14px; border: 1px solid var(--line); background: rgba(6, 9, 20, .82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); font-size: .86rem; color: #dfe5f3; text-align: center;
+}
+#nload[hidden] { display: none; } #nload b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#nload i { display: block; height: 4px; margin-top: 8px; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent)) no-repeat rgba(255, 255, 255, .16); background-size: var(--p, 0%) 100%; }
+.pres #npad button { width: 54px; height: 54px; }
+
+.bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 5; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  padding: 12px max(16px, env(safe-area-inset-left, 0px)) 8px max(16px, env(safe-area-inset-right, 0px)); pointer-events: none; color: var(--fg);
+}
+.bar > * { pointer-events: auto; }
+.brand { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; letter-spacing: .01em; margin-right: auto; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.brand small { display: block; font-family: var(--font-body); font-weight: 400; font-size: .74rem; color: var(--muted); letter-spacing: 0; }
+.search { position: relative; flex: 0 1 340px; min-width: 200px; }
+.search input {
+  width: 100%; box-sizing: border-box; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: rgba(9, 13, 26, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: var(--fg); font: inherit; font-size: .9rem;
+}
+.search input::placeholder { color: var(--muted); }
+.search input:focus-visible, button:focus-visible, .chip:focus-visible, .res:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: rgba(9, 13, 26, .96); border: 1px solid var(--line); border-radius: 8px; max-height: 50vh; overflow: auto; z-index: 8; }
+.res { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--fg); font: inherit; font-size: .86rem; padding: 9px 12px; cursor: pointer; }
+.res:hover, .res:focus-visible { background: rgba(255,255,255,.07); }
+.res span { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; }
+button.b {
+  border: 1px solid var(--line); background: rgba(9, 13, 26, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: var(--fg);
+  border-radius: 8px; padding: 8px 11px; font: inherit; font-size: .82rem; cursor: pointer;
+}
+button.b:hover { border-color: var(--muted); }
+#bNav svg { width: 16px; height: 16px; margin: -3px 6px -3px 0; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+button.b[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+
+.sheet {
+  position: absolute; z-index: 6; top: 74px; right: max(18px, env(safe-area-inset-right, 0px)); width: min(430px, 32vw);
+  max-height: calc(100% - 110px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  padding: 18px 18px 14px; box-sizing: border-box; box-shadow: 0 24px 60px rgba(0,0,0,.5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  animation: sheetin .35s cubic-bezier(.2,.7,.2,1) both;
+}
+.sheet[hidden] { display: none; }
+.sheet.left { right: auto; left: max(18px, env(safe-area-inset-left, 0px)); }
+@keyframes sheetin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.crumb { font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.crumb i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.sheet h2 { font-family: var(--font-head); font-size: 1.22rem; line-height: 1.25; margin: 10px 30px 12px 0; text-wrap: balance; }
+.sheet p { font-size: .95rem; line-height: 1.58; margin: 0 0 10px; }
+.src { font-size: .76rem; color: var(--muted); margin-top: 6px; }
+.close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--fg); cursor: pointer; font-size: 1.1rem; line-height: 1; }
+.nav { display: flex; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.nav button { flex: 1; min-width: 0; border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: .8rem; cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav button:last-child { text-align: right; }
+.nav button:hover { border-color: var(--muted); }
+.nav button[disabled] { opacity: .35; cursor: default; }
+.pres .dot .t { font-size: 18px; --lw: 300px; } .pres .dot.q .t { font-size: 16px; }
+.pres .sheet { width: min(520px, 38vw); } .pres .sheet p { font-size: 1.1rem; } .pres .sheet h2 { font-size: 1.45rem; }
+
+@media (max-width: 1099px) { .lg, .brand small { display: none; } .search { flex: 1 1 140px; min-width: 140px; max-width: 340px; } }
+@media (max-width: 899px) {
+  .hh { left: 6%; top: 13%; font-size: clamp(38px, 12vw, 84px); }
+  .hp { left: 4%; right: auto; top: 45%; width: 48%; font-size: 11.5px; line-height: 1.4; padding: 8px 10px; }
+  .hp b { display: none; }
+  .hcta { left: 6%; bottom: 9.5%; transform: none; padding: 6px 14px; font-size: .78rem; animation-name: rise; }
+  .hero-half:hover .hcta, .hero-half:focus-visible .hcta { transform: translateY(-3px); }
+  .hcred { left: 12px; right: 12px; max-width: none; text-align: center; font-size: 8.5px; bottom: calc(2px + env(safe-area-inset-bottom, 0px)); }
+  .dot .t { font-size: 12.5px; padding: 4px 8px; }
+  .dot.q .t { font-size: 12px; }
+  .sheet, .sheet.left { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 56%; border-radius: 16px 16px 0 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-height: 470px) { #npad { grid-template-columns: 1fr 1fr; } #npad .ecart { margin-top: 0; } }
+@media (max-width: 700px) {
+  .brand small { display: none; }
+  .search { flex: 1 1 100%; max-width: none; order: 3; }
+}
+@media (prefers-reduced-motion: reduce) { .hh, .hp, .hcta, .sheet { animation: none; } .hfg, #nav3d, #npad { transition: none; } }
+</style>
+
+<div id="app">
+  <div id="scene" aria-label="Tracker solaire : choisir le cas lunaire ou le cas terrestre, puis un thème et une question">
+    <canvas id="hcv" aria-hidden="true"></canvas>
+    <canvas id="hgl" aria-hidden="true"></canvas>
+    <canvas id="xseq" aria-hidden="true"></canvas>
+    <img id="xfin" alt="" decoding="async" draggable="false">
+    <button class="hero-half hl" id="hLun" aria-label="Explorer les questions du cas lunaire">
+      <span class="hh htx"><span>Cas</span><span>lunaire</span></span>
+      <img class="hfg" id="fgLun" src="img/accueil_lune.webp" alt="" width="2000" height="1800" decoding="async" draggable="false">
+      <p class="hp htx">Maquette de conception pour la Lune : vide, poussière de régolithe, de −173 °C à +127 °C. Tout en métal, lubrification sèche, aucun plastique.<b id="nLun"></b></p>
+      <span class="hcta htx">Explorer les questions <span aria-hidden="true">→</span></span>
+    </button>
+    <button class="hero-half hr" id="hTer" aria-label="Explorer les questions du cas terrestre">
+      <span class="hh htx"><span>Cas</span><span>terrestre</span></span>
+      <img class="hfg" id="fgTer" src="img/accueil_terre.webp" alt="" width="2000" height="1800" decoding="async" draggable="false">
+      <p class="hp htx">Tête à fourche entièrement imprimée en PETG, sur trépied : deux 28BYJ-48 de 12 V, vent, énergie et électronique, sur un toit de l'Université de La Réunion.<b id="nTer"></b></p>
+      <span class="hcta htx">Explorer les questions <span aria-hidden="true">→</span></span>
+    </button>
+    <svg id="xlines" aria-hidden="true"></svg>
+    <div id="xui" role="group" aria-label="Thèmes et questions"></div>
+    <div id="npad" role="group" aria-label="Commandes de la caméra" hidden>
+      <button data-a="plus" title="Zoomer (molette, ou touche +)" aria-label="Zoomer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button data-a="moins" title="Dézoomer (molette, ou touche −)" aria-label="Dézoomer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+      <button data-a="monter" class="ecart" title="Monter (clic droit et glisser, ou Page précédente)" aria-label="Monter"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button data-a="descendre" title="Descendre (clic droit et glisser, ou Page suivante)" aria-label="Descendre"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+      <button data-a="tour" class="ecart" title="Tourner tout seul" aria-label="Tourner tout seul" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3v4.5H16"/></svg></button>
+      <button data-a="ensemble" title="Revoir tout le tracker (touche Début)" aria-label="Revoir tout le tracker"><svg viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+    </div>
+    <p id="nload" role="status" hidden>Chargement de la scène 3D… <b id="npc">0 %</b><i></i></p>
+    <p class="xhint" id="xhint">Choisis un thème : ses questions apparaissent, clique sur l'une d'elles pour lire la réponse.</p>
+    <p class="hcred" id="hcred">Sol et trackers : rendus Blender Cycles des maillages de la CAO du dépôt. Lune : NASA / LRO (SVS 4720), domaine public. Terre : Solar System Scope, CC BY 4.0.</p>
+  </div>
+
+  <div class="bar">
+    <div class="brand">Carte des questions<small>Tracker solaire deux axes : cas lunaire et cas terrestre</small></div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Chercher une question (moteur, vent, graisse…)" autocomplete="off" aria-label="Chercher une question">
+      <div id="res" class="results" hidden></div>
+    </div>
+    <div class="btns">
+      <button class="b" id="bHome" hidden title="Revenir aux deux scènes">← Accueil</button>
+      <button class="b" id="bOther" hidden></button>
+      <button class="b" id="bNav" hidden title="Tourner, zoomer, monter et descendre autour du tracker, en 3D"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.2"/><path d="M12 3v18M9 5.6 12 3l3 2.6"/></svg><span id="bNavT">Naviguer</span></button>
+      <button class="b" id="bHide" hidden aria-pressed="false" title="Cacher les points et les traits pour ne voir que le tracker"><span id="bHideT">Masquer</span><span class="lg"> les questions</span></button>
+      <button class="b" id="bPres" aria-pressed="false" title="Textes plus grands pour la salle">Présentation</button>
+    </div>
+  </div>
+
+  <aside class="sheet" id="sheet" hidden aria-live="polite">
+    <button class="close" id="cl" aria-label="Fermer la réponse">×</button>
+    <div class="crumb" id="crumb"></div>
+    <h2 id="sq"></h2>
+    <div id="sa"></div>
+    <div class="src" id="ss"></div>
+    <div class="nav"><button id="prevQ"></button><button id="nextQ"></button></div>
+  </aside>
+</div>
+
+<script>

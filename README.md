@@ -317,6 +317,7 @@ Electronique/                      schéma électrique (QElectroTech, PDF) et im
   tracker_heltec/                  programme du Heltec : origines, suivi du Soleil, pannes, énergie, LoRa (cas terrestre)
   moteurs_esp32c3/                 programme de l'ESP32-C3 : fait tourner les deux 28BYJ-48 (cas terrestre)
 scripts/                           scripts Python qui génèrent la CAO, les contrôles et les rendus, et qui essaient les programmes
+  carte_des_questions/             fabrique la page web « Carte des questions » : images, questions et 3D (bouton « Naviguer »)
 Liste-composants.md                liste des composants à acheter pour le cas terrestre (fourche, 28BYJ-48)
 Liste-visserie.pdf                 la mécanique et la visserie du cas terrestre, en une page à cocher
 .modele_terrestre_v1/              première tête à fourche du cas terrestre, archivée (fichiers, listes, scripts)
@@ -350,6 +351,7 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | `scripts/exporter_schema.py` | Exporte le schéma .qet en PDF et en PNG (sans QElectroTech) |
 | `scripts/bilan_energie_reunion.py` | Bilan d'énergie sur un an à La Réunion (production du panneau, consommation, rapport) : graphiques dans `docs (extra)/energie_reunion/` |
 | `scripts/render_apercu.py`, `scripts/render_tete_vis_sans_fin.py`, `scripts/render_explications.py`, `scripts/render_visserie.py` | Génèrent les rendus PNG, les images annotées et les vues de la visserie |
+| **`scripts/carte_des_questions/`** | **Fabrique la page web « Carte des questions »** : images réalistes (Blender), questions et réponses, 3D du bouton « Naviguer » ; mode d'emploi dans [son README](scripts/carte_des_questions/README.md) |
 | [`tracker_solaire_composants.pdf`](tracker_solaire_composants.pdf) | Liste des composants à commander, telle qu'elle a été envoyée au professeur (15 références Gotronic) |
 | `requirements.txt` | Dépendances Python (CadQuery) |
 | `LICENSE` | Licence du projet : CC BY-NC-SA 4.0 (voir plus bas) |
@@ -429,6 +431,7 @@ xvfb-run -a python scripts/render_tete_vis_sans_fin.py             # rendus de l
 xvfb-run -a python scripts/render_tete_vis_sans_fin.py --plateau   # pièces à imprimer sur le plateau
 xvfb-run -a python scripts/render_explications.py                  # images annotées (docs (extra)/explications/)
 xvfb-run -a python scripts/render_visserie.py                      # visserie : planche et vues éclatées (docs (extra)/visserie/)
+python scripts/carte_des_questions/refaire.py page    # carte des questions : la page seule (images et 3D : voir le README du dossier)
 ```
 
 ### Licence

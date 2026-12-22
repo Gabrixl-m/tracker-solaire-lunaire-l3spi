@@ -1,9 +1,9 @@
 // ESP32-C3 (SuperMini) : pilote les deux 28BYJ-48 de 12 V, en demi-pas, par deux puces ULN2003A,
 // sur les ordres du Heltec WiFi LoRa 32 V4 (liaison série, 115200 bauds).
 //
-// ATTENTION : programme PAS ENCORE ESSAYÉ sur une vraie carte. Il a été compilé et simulé sur PC, avec une fausse
-// carte et deux rotors simulés (scripts/essai_programme_moteurs.py). Reste à le compiler dans l'Arduino IDE (carte
-// « ESP32C3 Dev Module », USB CDC On Boot : Enabled) et à le valider moteurs débranchés, puis moteur par moteur.
+// ATTENTION : programme PAS ENCORE ESSAYÉ sur une vraie carte. Il a été compilé pour elle (Arduino IDE : carte « ESP32C3 Dev
+// Module », USB CDC On Boot : Enabled) et simulé sur PC, seul (scripts/essai_programme_moteurs.py) puis avec le programme du
+// Heltec (scripts/essai_programme_heltec.py). Reste à le valider moteur par moteur : commande M du programme du Heltec.
 //
 // Câblage (voir Electronique/Schema_Electrique.pdf, folio 1) :
 //   GPIO 0, 1, 3, 4   -> IN1 à IN4 de l'ULN2003A d'élévation   (moteur M1)
@@ -14,7 +14,7 @@
 // Ordres reçus, en texte, terminés par un retour à la ligne :
 //   "E+747"  élévation de +747 demi-pas (0,5°)   "A-747"  azimut de -747 demi-pas
 //   "ZE"     l'élévation est sur son origine (fin de course, -2°)      "ZA"  l'azimut est sur la sienne (aimant)
-//   "S"      arrêt immédiat                      "H"      « je suis là » (à envoyer pendant un mouvement)
+//   "S"      arrêt immédiat                      "H"      « je suis là » (pendant un mouvement ; n'importe quel ordre convient)
 //   "?"      état (répond "IDLE" ou "BUSY <axe> <restant>")
 //   "P"      positions (répond "POS E <demi-pas> <origine connue : 0 ou 1> A <demi-pas> <0 ou 1>")
 // Réponses : "OK" (ordre accepté), "BUSY" (déjà en mouvement), "LIMIT" (hors de la course : refusé, rien ne bouge),
@@ -42,9 +42,6 @@ const uint8_t  PAS = 1;                // 1 = demi-pas. 2 = pas entier, deux bob
 const uint32_t MAINTIEN_MS = 30;       // dernière phase tenue avant de couper les bobines
 const uint32_t SILENCE_MS = 2000;
 
-constexpr float DEMI_PAS_PAR_DEGRE = 132 * 4075.77f / 360;     // roues de 132 dents, moteur de 4076 demi-pas par tour : 1494,4
-constexpr long degres(float d) { return (long)(d * DEMI_PAS_PAR_DEGRE); }
-
 struct Axe {
   char    nom;
   uint8_t pins[4];
@@ -54,6 +51,10 @@ struct Axe {
   bool    origine;                     // la position ci-dessous compte depuis l'origine (sinon depuis l'allumage)
   long    position;
 };
+
+constexpr float DEMI_PAS_PAR_DEGRE = 132 * 4075.77f / 360;     // roues de 132 dents, moteur de 4076 demi-pas par tour : 1494,4
+constexpr long degres(float d) { return (long)(d * DEMI_PAS_PAR_DEGRE); }
+
 Axe elevation = {'E', {0, 1, 3, 4},  degres(-1),   degres(94),  degres(101), 0, false, 0};   // de -3° à 92° ; butées à -4,5° et 94,5°
 Axe azimut    = {'A', {5, 6, 7, 10}, degres(-168), degres(168), degres(343), 0, false, 0};   // butées à ±170,6° de l'aimant
 

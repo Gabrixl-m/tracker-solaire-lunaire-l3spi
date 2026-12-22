@@ -75,8 +75,9 @@ def ensemble():
     shoot(r, "fourche_structure.png", cam((0, zt - 120, 0), (780, 230, 900), 0.6), focal=(0, zt - 120, 0), angle=34)
     for nom in ("detail_elevation", "detail_azimut", "structure"):
         RA.legende(os.path.join(RA.OUT, f"fourche_{nom}.png"), fond=tuple(round(255 * v) for v in CIEL))
-    for el, nom in ((0.0, "vertical"), (92.0, "a_plat")):
-        shoot(scene(tete(el)), f"fourche_{nom}.png", cam(f0, (900, 330, 1000), 0.66), focal=f0, angle=34)
+    for el, nom, haut, recul in ((0.0, "vertical", 45, 0.78), (92.0, "a_plat", 0, 0.66)):
+        f3 = (0, f0[1] + haut, 0)
+        shoot(scene(tete(el)), f"fourche_{nom}.png", cam(f3, (900, 330, 1000), recul), focal=f3, angle=34)
 
 
 # ---------------------------------------------------------------------------

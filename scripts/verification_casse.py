@@ -7,7 +7,9 @@ Calcul par éléments finis (maillage gmsh, solveur CalculiX) sur la CAO de gene
   - pieces    : palier, secteur, moyeu et couronne quand un moteur force à fond contre une butée ;
   - structure : bras, potence, éclisse, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg.
 Efforts : un moteur courant bloqué (2,85 N·m à la roue), et le plus fort imaginable (6,45 N·m : voir verification_moteurs.py).
-Matière : PETG imprimé, 1900 MPa (1250 pour les bras remplis à 40 %) ; limites : 45 MPa en traction, 16 en travers des couches.
+Matière : PETG imprimé, 1900 MPa. Les roues, les ferrures, les paliers et les berceaux sont pleins (README, § 2). Les autres pièces, remplies
+à 40 %, ont une paroi pleine (4 périmètres, 5 et 4 couches) et un cœur cinq fois plus souple ; la contrainte donnée est celle du plastique
+lui-même. Limites : 45 MPa en traction, 16 en travers des couches.
 
 Tout est calculé, rien n'a été mesuré sur une pièce imprimée.
 Besoins en plus : pip install gmsh ; CalculiX (« ccx », paquet calculix-ccx).
@@ -15,6 +17,7 @@ Besoins en plus : pip install gmsh ; CalculiX (« ccx », paquet calculix-ccx).
 """
 import csv
 import math
+import multiprocessing
 import os
 import subprocess
 import sys
@@ -23,6 +26,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import cadquery as cq
 import numpy as np
+from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate_fourche as F
@@ -30,28 +34,51 @@ import generate_tracker as G
 import verification_moteurs as VM
 from generate_tracker import box_span, rot, trans
 
-E_PLEIN, E_BRAS, POISSON = 1900.0, 1250.0, 0.38               # MPa
+E_PLEIN, E_COEUR, POISSON = 1900.0, 380.0, 0.38               # MPa : matière pleine ; cœur en gyroïde à 40 % (un cinquième)
+PEAU, PEAU_DESSUS = 1.8, 0.9                                   # mm : 4 périmètres de 0,45 ; couches pleines dessus et dessous
 LIMITE, LIMITE_COUCHES = 45.0, 16.0                            # MPa : traction dans les couches, et en travers
 COUPLE = {"courant": VM.CALE_COURANT / 1000 * F.ZR * float(VM.rendement(0.18)), "fort": VM.CALE_FORT / 1000 * F.ZR * float(VM.rendement(0.10))}
+MAILLE = 2.0                                                   # mm, taille des éléments d'une pièce seule
 TMP = os.path.join(tempfile.gettempdir(), "verification_casse")
 
 
 # ---------------------------------------------------------------------------
 # CALCUL PAR ÉLÉMENTS FINIS
 
+def modules(X, q, couches):
+    """Module de chaque élément d'une pièce remplie à 40 % : mélange de la paroi et du cœur, selon la part de l'élément qui est dans la paroi.
+    couches : axe (0, 1, 2) dans lequel les couches sont empilées."""
+    faces = np.concatenate([q[:, [1, 2, 3]], q[:, [0, 2, 3]], q[:, [0, 1, 3]], q[:, [0, 1, 2]]])
+    _u, premier, nombre = np.unique(np.sort(faces, axis=1), axis=0, return_index=True, return_counts=True)
+    a, b, c = (X[faces[premier[nombre == 1]][:, i]] for i in range(3))                 # facettes de la peau
+    n = np.cross(b - a, c - a)
+    n /= np.linalg.norm(n, axis=1)[:, None]
+    k = int(np.ceil(np.sqrt(np.median(np.linalg.norm(np.cross(b - a, c - a), axis=1))) / 0.8))
+    w = np.array([(i, j, k - i - j) for i in range(k + 1) for j in range(k + 1 - i)]) / k
+    semis = np.concatenate([u * a + v * b + t * c for u, v, t in w])
+    numero = np.tile(np.arange(len(a)), len(w))
+    w = np.array([(i, j, l, 4 - i - j - l) for i in range(5) for j in range(5 - i) for l in range(5 - i - j)]) * 0.8 / 4 + 0.05
+    points = np.concatenate([sum(u[i] * X[q[:, i]] for i in range(4)) for u in w])      # 35 points par élément
+    f = numero[cKDTree(semis).query(points)[1]]
+    profondeur = np.abs(np.einsum("ij,ij->i", points - a[f], n[f]))
+    part = (profondeur < np.where(np.abs(n[f][:, couches]) > 0.7, PEAU_DESSUS, PEAU)).reshape(len(w), -1).mean(0)
+    return np.round(E_COEUR + np.round(part * 20) / 20 * (E_PLEIN - E_COEUR), 1)
+
+
 def calculer(nom, corps, maille, appuis, cas, zone=None):
-    """corps : [(forme, module en MPa)] ; appuis(x, y, z) : [(noeuds, (bloqué x, y, z))] ; cas : {nom : efforts(x, y, z) -> [(noeuds, (N, N, N))]} ;
-    zone : (taille fine, x0, x1, y0, y1, z0, z1). Renvoie (positions, numéros des noeuds de chaque corps, noeuds tenus ou chargés, {cas : (U, S)})."""
+    """corps : [(forme, None si elle est pleine, ou l'axe d'empilement des couches si elle est remplie à 40 %)] ; appuis(x, y, z) : [(noeuds, (bloqué x, y, z))] ; cas : {nom : efforts(x, y, z) -> [(noeuds, (N, N, N))]} ;
+    zone : (taille fine, x0, x1, y0, y1, z0, z1). Renvoie (positions, numéros des noeuds de chaque corps, noeuds tenus ou chargés, {cas : (U, S)}),
+    S : contrainte du plastique, tirée de la déformation avec le module de la matière pleine."""
     import gmsh
     fic = os.path.join(TMP, nom)
     gmsh.initialize()
     gmsh.option.setNumber("General.Terminal", 0)
     volumes, module = [], []
-    for i, (forme, e) in enumerate(corps):
+    for i, (forme, couches) in enumerate(corps):
         cq.Workplane().add(forme).val().exportBrep(f"{fic}_{i}.brep")
         v = gmsh.model.occ.importShapes(f"{fic}_{i}.brep")
         volumes += v
-        module += [(i, e)] * len(v)
+        module += [(i, couches)] * len(v)
     gmsh.model.occ.synchronize()
     par = {t: m for (_d, t), m in zip(volumes, module)}
     if len(volumes) > 1:                                            # pièces boulonnées : maillage commun aux surfaces de contact
@@ -82,6 +109,11 @@ def calculer(nom, corps, maille, appuis, cas, zone=None):
         q = np.concatenate(elements[m])
         v = np.einsum("ij,ij->i", np.cross(X[q[:, 1]] - X[q[:, 0]], X[q[:, 2]] - X[q[:, 0]]), X[q[:, 3]] - X[q[:, 0]]) / 6
         elements[m] = q[v > 2e-7]                                   # écarte les rares éléments plats
+    decoupes, elements = elements, {}
+    for (i, couches), q in decoupes.items():
+        e = np.full(len(q), E_PLEIN) if couches is None else modules(X, q, couches)
+        for v in np.unique(e):
+            elements[i, float(v)] = q[e == v]
     util = np.unique(np.concatenate([q.ravel() for q in elements.values()]))
     x, y, z = X[util].T
     touches = set()
@@ -89,8 +121,9 @@ def calculer(nom, corps, maille, appuis, cas, zone=None):
         h.write("*NODE,NSET=NALL\n" + "".join(f"{n},{X[n, 0]:.6f},{X[n, 1]:.6f},{X[n, 2]:.6f}\n" for n in util))
         k = 0
         for (i, e), q in elements.items():
-            h.write(f"*ELEMENT,TYPE=C3D10,ELSET=E{i}\n" + "".join(f"{k + j + 1}," + ",".join(map(str, l)) + "\n" for j, l in enumerate(q)))
-            h.write(f"*MATERIAL,NAME=M{i}\n*ELASTIC\n{e},{POISSON}\n*SOLID SECTION,ELSET=E{i},MATERIAL=M{i}\n")
+            c = f"{i}_{e:.0f}"
+            h.write(f"*ELEMENT,TYPE=C3D10,ELSET=E{c}\n" + "".join(f"{k + j + 1}," + ",".join(map(str, l)) + "\n" for j, l in enumerate(q)))
+            h.write(f"*MATERIAL,NAME=M{c}\n*ELASTIC\n{e},{POISSON}\n*SOLID SECTION,ELSET=E{c},MATERIAL=M{c}\n")
             k += len(q)
         h.write("*BOUNDARY\n")
         for masque, bloque in appuis(x, y, z):
@@ -107,7 +140,7 @@ def calculer(nom, corps, maille, appuis, cas, zone=None):
                 for n in util[masque]:
                     cumul[int(n)] = cumul.get(int(n), 0) + np.array(force, float) / masque.sum()
             touches |= set(cumul)
-            h.write("".join(f"{n},{i + 1},{f[i]:.6e}\n" for n, f in cumul.items() for i in range(3) if f[i]) + "*NODE FILE\nU\n*EL FILE\nS\n*END STEP\n")
+            h.write("".join(f"{n},{i + 1},{f[i]:.6e}\n" for n, f in cumul.items() for i in range(3) if f[i]) + "*NODE FILE\nU\n*EL FILE\nE\n*END STEP\n")
     o = subprocess.run(["ccx", "-i", fic], cwd=TMP, capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS="2"))
     assert "*ERROR" not in o.stdout, o.stdout[-1500:]
     blocs, cours = [], None
@@ -119,7 +152,9 @@ def calculer(nom, corps, maille, appuis, cas, zone=None):
             cours = None
         elif l.startswith(" -1") and cours is not None:
             cours[1][int(l[3:13])] = np.array([float(l[13 + 12 * i:25 + 12 * i]) for i in range((len(l.rstrip("\n")) - 13) // 12)])
-    U, S = ([b[1] for b in blocs if b[0] == t] for t in ("DISP", "STRESS"))
+    U, S = ([b[1] for b in blocs if b[0] == t] for t in ("DISP", "TOSTRAIN"))
+    mu, lame = E_PLEIN / (2 + 2 * POISSON), E_PLEIN * POISSON / ((1 + POISSON) * (1 - 2 * POISSON))
+    S = [{n: 2 * mu * e[:6] + np.array([1, 1, 1, 0, 0, 0]) * lame * e[:3].sum() for n, e in s.items()} for s in S]
     noeuds = {}
     for (i, _e), q in elements.items():
         noeuds.setdefault(i, set()).update(map(int, q[:, :4].ravel()))
@@ -167,7 +202,7 @@ def une_dent(ou):
         return (z >= bornes[0]) & (z <= bornes[1]) & (r < F.RT + 1e-3) & (np.hypot(z, F.C - r) < F.RC_V) & (np.abs(a - (bord - pa / 2)) * r < 0.02)
     d = np.array([-math.sin(al), math.cos(al), 0.0])
     fixe = lambda x, y, z: [((np.hypot(x, y) < F.RP - 7.95) | (np.arctan2(y, x) < -2 * pa + 1e-6) | (np.arctan2(y, x) > 3 * pa - 1e-6), (1, 1, 1))]
-    X, _n, touches, r = calculer(f"dent_{ou}", [(forme_dents(), E_PLEIN)], 1.1, fixe, {"1 N": lambda x, y, z: [(contact(x, y, z), d)]},
+    X, _n, touches, r = calculer(f"dent_{ou}", [(forme_dents(), None)], 1.1, fixe, {"1 N": lambda x, y, z: [(contact(x, y, z), d)]},
                                  (0.19, F.C - F.R_CREUX - 0.3, F.RT + 1, -F.PAS / 2, F.PAS / 2, -4.5, 4.5))
     U, S = r["1 N"]
     rho, ang = np.hypot(X[:, 0], X[:, 1]), np.arctan2(X[:, 1], X[:, 0])
@@ -230,6 +265,15 @@ def piece(cas):
             loge = (np.abs(h(y, z) - F.D608 / 2) < 0.03) & (x < F.XD - 3.3)
             return [((np.abs(y + F.L_DOIGT) < 0.02) & (z > 20.4) & (z < 29.6) & (x < F.XS + F.E_SECT / 2 + 0.1), (0, f, 0)),
                     (loge & (y < -8), (0, -(f + FT), 0)), (loge & (z > 8), (0, 0, FR))]
+    elif cas == "berceau et ses joues":                              # repère du berceau : x le long de la tige, y vers la roue, z = dehors
+        forme, couches = P("Berceau"), 2
+
+        def appuis(x, y, z):
+            return [(np.any([(h(x - vx, y - vy) < 7.5) & (z > F.W_EXT - 0.02) for vx in (-10, 10) for vy in F.V_M5], axis=0), (1, 1, 1))]
+
+        def efforts(x, y, z):
+            loge = lambda s: (np.abs(h(y, z) - F.D6800 / 2) < 0.06) & (s * x > F.U0 - 0.01) & (s * x < F.U0 + 5.11)
+            return [(loge(1), (FT, -FR / 2, 0)), (loge(-1), (0, -FR / 2, 0))]
     else:
         f, couches = T * 1000 / 50.7, 2
         if cas == "moyeu contre la butée":
@@ -240,20 +284,21 @@ def piece(cas):
             forme = P("Couronne_Azimut").intersect(box_span(-20, 20, -62, -30, F.Z_SOCLE - 1, F.ZA + 6).val())
             appuis = lambda x, y, z: [((y > -30.02) | (np.abs(np.abs(x) - 20) < 0.02), (1, 1, 1))]
             efforts = lambda x, y, z: [((np.abs(x - 4.0) < 0.02) & (y > -54.2) & (z > F.Z_VOILE + 1.6), (-f, 0, 0))]
-    _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, E_PLEIN)], 2.0, appuis, {"bloqué": efforts})
+    _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, couches if cas.startswith("moyeu") else None)], MAILLE, appuis, {"bloqué": efforts})
     S = r["bloqué"][1]
     libres = [n for n in S if n not in touches]
     return maximum(traction(S[n]) for n in libres), maximum(float(S[n][couches]) for n in libres)
 
 
-PIECES = ("secteur", "secteur contre la butée", "palier et son doigt de butée", "moyeu contre la butée", "couronne contre la butée")
+PIECES = ("secteur", "secteur contre la butée", "palier et son doigt de butée", "berceau et ses joues", "moyeu contre la butée", "couronne contre la butée")
 
 
 # ---------------------------------------------------------------------------
 # 3. LA STRUCTURE
 
 def corps_structure():
-    """Pièces de structure sans leurs trous de vis, posées à leur place, avec les cales qui les collent là où elles sont boulonnées."""
+    """Pièces de structure (nom, forme, axe des couches, remplie à 40 % ?) sans leurs trous de vis, à leur place, avec les cales qui les collent là où elles sont
+    boulonnées ; et l'étendue de ces cales (x0, x1, z0, z1), larges de 40 mm en y."""
     garde = {k: getattr(F, k) for k in ("trou_insert", "TROUS_COEUR", "TROUS_PIED", "TROUS_BOUT", "TROUS_TUBE", "V_M5", "Z_M5")}
     F.regler()
     F.trou_insert = lambda wp, *a, **k: wp
@@ -261,23 +306,30 @@ def corps_structure():
     F.V_M5 = F.Z_M5 = ()
     try:
         palier = F.p_palier_axe().val()
-        l = [("bras droit", F.p_bras(1).val(), E_BRAS), ("bras gauche", F.p_bras(-1).val(), E_BRAS), ("potence", F.p_potence().val(), E_PLEIN),
-             ("éclisse", F.p_eclisse().val(), E_PLEIN), ("moyeu", F.p_moyeu().val(), E_PLEIN), ("palier droit", palier, E_PLEIN),
-             ("palier gauche", palier.moved(trans(F.XG + F.XD, 0, 0) * rot((0, 0, 1), 180)), E_PLEIN),
-             ("berceau d'élévation", F.p_berceau().val().moved(cq.Location(F.PLAN_EL)), E_PLEIN)]
+        l = [("bras droit", F.p_bras(1).val(), 1, True), ("bras gauche", F.p_bras(-1).val(), 1, True), ("potence", F.p_potence().val(), 2, True),
+             ("éclisse", F.p_eclisse().val(), 2, True), ("moyeu", F.p_moyeu().val(), 2, True), ("palier droit", palier, 0, False),
+             ("palier gauche", palier.moved(trans(F.XG + F.XD, 0, 0) * rot((0, 0, 1), 180)), 0, False),
+             ("berceau d'élévation", F.p_berceau().val().moved(cq.Location(F.PLAN_EL)), 0, False)]
     finally:
         for k, v in garde.items():
             setattr(F, k, v)
     zt, ze, xd, xg = F.ZT, F.ZT - F.C, F.XD, F.XG
-    for b in ((20.0, 20.3, 82, 106), (-20.3, -20.0, 82, 106), (xd + 10, xd + 10.1, zt - F.Z_JUPE, zt - 17), (xg - 10.1, xg - 10, zt - F.Z_JUPE, zt - 17),
-              (xd + 10, xd + 10.1, ze + F.V0, ze + F.V1)):
-        l.append(("cale", box_span(b[0], b[1], -20, 20, b[2], b[3]).val(), E_PLEIN))
-    return l
+    cales = ((20.0, 20.3, 82, 106), (-20.3, -20.0, 82, 106), (xd + 10, xd + 10.1, zt - F.Z_JUPE, zt - 17), (xg - 10.1, xg - 10, zt - F.Z_JUPE, zt - 17),
+             (xd + 10, xd + 10.1, ze + F.V0, ze + F.V1))
+    return l + [("cale", box_span(x0, x1, -20, 20, z0, z1).val(), 0, False) for x0, x1, z0, z1 in cales], cales
+
+
+def bord_colle(X, cale, rayon=3.0):
+    """Points à moins de rayon mm du bord d'une cale : pointe de calcul due au collage, qui n'existe pas avec des boulons."""
+    (x0, x1, z0, z1), (x, y, z) = cale, X.T
+    dx, dy, dz = np.maximum(np.maximum(x0 - x, x - x1), 0), np.abs(y) - 20, np.maximum(z0 - z, z - z1)
+    au_bord = np.where((dy < 0) & (dz < 0), np.minimum(-dy, -dz), np.hypot(np.maximum(dy, 0), np.maximum(dz, 0)))
+    return np.hypot(dx, au_bord) < rayon
 
 
 def structure():
-    """{cas : (déplacement de l'axe droit en mm, {pièce : contrainte de von Mises})}."""
-    corps, h = corps_structure(), np.hypot
+    """{cas : (déplacement de l'axe droit, écartement de la tige et de la roue en mm, {pièce : (von Mises, traction en travers des couches) en MPa})}."""
+    (corps, cales), h = corps_structure(), np.hypot
     zt, ze, r608 = F.ZT, F.ZT - F.C, F.D608 / 2
     tube = lambda x, y, z: [((np.abs(h(x, y) - (30 + G.AJ["moyeu"]) / 2) < 0.05) & (((z > F.Z_BAS - 0.01) & (z < F.Z_BAS + 7.01)) | ((z > 57.99) & (z < 65.01))), (1, 1, 1))]
     axe = lambda sg, x, y, z: (np.abs(h(y, z - zt) - r608) < 0.06) & ((x > F.XD - 10.51) & (x < F.XD - 3.49) if sg > 0 else (x > F.XG + 3.49) & (x < F.XG + 10.51))
@@ -290,13 +342,18 @@ def structure():
     vent = lambda x, y, z: [(axe(1, x, y, z), (0, -12.6, 0)), (axe(-1, x, y, z), (0, -12.6, 0))] + chaine(4 * VM.VENT_10["élévation"])(x, y, z)      # 20 m/s
     cas = {"vent de 20 m/s, panneau vertical": vent, "moteur le plus fort, panneau bloqué": chaine(COUPLE["fort"]),
            "5 kg poussés sur le haut d'un bras": lambda x, y, z: [(axe(1, x, y, z), (-50.0, 0, 0))]}
-    X, noeuds, touches, r = calculer("structure", [(f, e) for _n, f, e in corps], 7.0, tube, cas)
+    X, noeuds, touches, r = calculer("structure", [(f, c if creuse else None) for _n, f, c, creuse in corps], 5.0, tube, cas)
     vm = lambda s: math.sqrt(0.5 * ((s[0] - s[1]) ** 2 + (s[1] - s[2]) ** 2 + (s[2] - s[0]) ** 2) + 3 * (s[3] ** 2 + s[4] ** 2 + s[5] ** 2))
-    droit = [int(n) for n in np.nonzero(axe(1, *X.T))[0]]
+    ecartes = touches | set(map(int, np.nonzero(np.any([bord_colle(X, c) for c in cales], axis=0))[0]))
+    m_axe, m_tige = axe(1, *X.T), joue(1, *X.T) | joue(-1, *X.T)
     sortie = {}
     for nom, (U, S) in r.items():
-        dep = float(np.linalg.norm(np.mean([U[n][:3] for n in droit if n in U], axis=0)))
-        sortie[nom] = dep, {corps[i][0]: maximum(vm(S[n]) for n in ns if n in S and n not in touches) for i, ns in noeuds.items() if corps[i][0] != "cale"}
+        u, v = (np.mean([U[n][:3] for n in map(int, np.nonzero(m)[0]) if n in U], axis=0) for m in (m_axe, m_tige))
+        sortie[nom] = float(np.linalg.norm(u)), float(u[2] - v[2]), {}
+        for i, ns in noeuds.items():
+            n, (piece_, _f, couches, _c) = [n for n in ns if n in S and n not in ecartes], corps[i]
+            if piece_ != "cale":
+                sortie[nom][2][piece_] = maximum(vm(S[k]) for k in n), maximum(float(S[k][couches]) for k in n)
     return sortie
 
 
@@ -335,10 +392,11 @@ def graphique(lignes):
 def main():
     os.makedirs(TMP, exist_ok=True)
     F.construire()
-    for n in ("Ferrure_Secteur", "Palier_Axe", "Moyeu", "Couronne_Azimut"):
+    for n in ("Ferrure_Secteur", "Palier_Axe", "Berceau", "Moyeu", "Couronne_Azimut"):
         G.PARTS[n][0].val().exportBrep(os.path.join(TMP, n + ".brep"))
     taches = [("structure", "")] + [("dent", o) for o in ("ligne", "bout")] + [("piece", c) for c in PIECES]
-    with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as p:
+    # « spawn » : un processus simplement copié après la construction de la CAO peut rester bloqué (fils d'exécution d'OpenCascade)
+    with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) // 2), mp_context=multiprocessing.get_context("spawn"), initializer=F.regler) as p:
         r = dict(zip(taches, p.map(tache, taches)))
     part = COUPLE["courant"] / COUPLE["fort"]
     print(f"moteur bloqué : courant {COUPLE['courant']:.2f} N·m à la roue ({COUPLE['courant'] / F.RP * 1000:.0f} N sur la denture), le plus fort {T:.2f} N·m ({FT:.0f} N)")
@@ -359,11 +417,12 @@ def main():
         print(f"   {c:30s} {t * part:5.1f} ; {t:5.1f} ; {q:5.1f}")
     print(f"   limites : {LIMITE:.0f} MPa, et {LIMITE_COUCHES:.0f} en travers des couches")
     print("3. STRUCTURE")
-    for nom, (dep, c) in r["structure", ""].items():
-        print(f"   {nom} : l'axe bouge de {dep:.1f} mm ; contraintes (MPa) : " + ", ".join(f"{k} {v:.1f}" for k, v in c.items()))
+    prise = F.RT - (F.C - F.RC_V)
+    for nom, (dep, ecart, c) in r["structure", ""].items():
+        print(f"   {nom} : l'axe bouge de {dep:.1f} mm ; la tige et la roue s'écartent de {ecart:.2f} mm (en prise sur {prise:.1f}) ; contraintes (MPa ; en travers des couches) : " + ", ".join(f"{k} {v:.1f} ; {q:.1f}" for k, (v, q) in c.items()))
         if nom.startswith("moteur"):
-            v = max(c.values())
-            lignes.append(("Bras, potence, moyeu, berceau", v * part, v, None))
+            v, q = (max(l) for l in zip(*(x for k, x in c.items() if not k.startswith(("palier", "berceau")))))      # ces deux-là ont leur propre calcul
+            lignes.append(("Bras, potence, moyeu", v * part, v, q))
     if "--rien-ecrire" not in sys.argv:
         os.makedirs(VM.SORTIE, exist_ok=True)
         graphique(lignes)

@@ -20,7 +20,7 @@ C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour
 > NEMA du cas lunaire : toute la tête est dessinée pour qu'ils forcent le moins possible (§ 1 et § 9).
 >
 > **Nouvelle tête (décembre 2026).** Elle remplace la première tête à fourche, dont les vis sans fin étaient imprimées et la base en
-> aluminium : à l'élévation, le moteur force **deux fois moins**, poussée de côté, la structure plie **six fois moins**, et un moteur bloqué ne
+> aluminium : à l'élévation, le moteur force **deux fois moins**, poussée de côté, la structure plie **cinq fois moins**, et un moteur bloqué ne
 > casse rien (§ 9). La première tête est archivée, avec ses fichiers, dans [`.modele_terrestre_v1/`](../../.modele_terrestre_v1/README.md).
 > Les modèles plus anciens sont dans le [modèle idéal personnel](../../.modele_ideal_personnel/README.md) (NEMA) et la
 > [variante à contrepoids](../../.variante_28BYJ-48/README.md).
@@ -85,14 +85,14 @@ mise en position (0,08°/s), sans importance pour le suivi, qui ne fait que des 
 | Centre de gravité de ce qui bascule | à 9,3 mm de l'axe | **à 0,2 mm** |
 | Vis sans fin | imprimée en PETG | **acier** |
 | Couple transmis au panneau par | une vis de pression sur un méplat limé | **la matière : secteur et ferrure en une pièce** |
-| Haut d'un bras poussé de côté avec 5 kg | plie de 27 mm (26 MPa) | **4,5 mm (5,5 MPa)** |
+| Haut d'un bras poussé de côté avec 5 kg | plie de 35 mm (23 MPa) | **7 mm (10 MPa)** |
 | Butées mécaniques | aucune | **sur les deux axes** |
 | Course d'azimut | ±180° | ±168° (butées à ±170,6°) |
 | Pièces hors imprimante | plateau d'aluminium découpé, 4 tiges à limer | **une tige à couper en deux** |
 | Inserts à chaud | 32 | **13** |
-| Impression | 18 pièces, 41 h, 560 g | 18 pièces, 87 h, 1130 g |
+| Impression | 18 pièces, 41 h, 560 g | 18 pièces, 89 h, 1200 g |
 
-En contrepartie, elle est plus longue à imprimer, plus lourde (3,0 kg contre 2,5 avec le panneau) et un peu plus lente
+En contrepartie, elle est plus longue à imprimer, plus lourde (3,1 kg contre 2,5 avec le panneau) et un peu plus lente
 (0,080 °/s contre 0,106 et 0,088).
 
 ### Tenir dans 350 × 350 × 350 mm
@@ -158,18 +158,19 @@ plateau (z = 0). **Aucun support n'est nécessaire** : le trancheur n'a que de p
 | `Couronne_Azimut` | 1 | 7 h 20, 132 g | **100 % de remplissage.** 132 dents, Ø128 ; trou de l'aimant et ergot de butée dessus |
 | `Ferrure_Secteur` | 1 | 5 h 00, 81 g | **100 %.** Ferrure droite du panneau et secteur denté, d'une seule pièce ; ergots de butée d'élévation |
 | `Ferrure_Gauche` | 1 | 1 h 20, 20 g | **100 %.** Ferrure gauche du panneau |
-| `Berceau_x2` | 2 | 2 × 4 h 50, 2 × 59 g | **À imprimer 2 fois.** Porte le moteur, la tige et ses deux 6800. Le même pour l'azimut et l'élévation |
-| `Palier_Axe_x2` | 2 | 2 × 2 h 50, 2 × 36 g | **À imprimer 2 fois.** Coiffe le haut d'un bras : logement du 608, doigt de butée. Le même des deux côtés |
+| `Berceau_x2` | 2 | 2 × 5 h 40, 2 × 77 g | **À imprimer 2 fois, à 100 %.** Porte le moteur, la tige et ses deux 6800. Le même pour l'azimut et l'élévation |
+| `Palier_Axe_x2` | 2 | 2 × 3 h 20, 2 × 48 g | **À imprimer 2 fois, à 100 %.** Coiffe le haut d'un bras : logement du 608, doigt de butée. Le même des deux côtés |
 | `Support_Fin_Course` | 1 | 50 min, 11 g | Patte du micro-rupteur, sur le palier droit |
 | `Capteur_Solaire_Boitier` | 1 | 1 h 20, 18 g | **PETG noir, 100 %** : il doit être opaque (§ 7). Croix en haut |
 | `Capteur_Solaire_Support` | 1 | 40 min, 8 g | Équerre du capteur, sur le petit côté haut du cadre |
 
-**87 heures et 1130 g au total** (PrusaSlicer, avec les réglages ci-dessous, sur une imprimante courante ; une machine rapide
+**89 heures et 1200 g au total** (PrusaSlicer, avec les réglages ci-dessous, sur une imprimante courante ; une machine rapide
 divise ce temps par deux ou trois). La plus grande pièce fait 200 mm : elle tient sur un plateau de 210 × 210 mm.
 
 **Réglages** :
 * PETG, buse de 0,4 mm, couches de 0,2 mm, **4 périmètres**, 5 couches pleines dessus et 4 dessous ;
-* **40 %** de remplissage gyroïde ; **100 %** pour la couronne, les deux ferrures et le boîtier du capteur solaire ;
+* **100 % de remplissage pour les pièces qui portent l'effort des moteurs** : la couronne, les deux ferrures, les deux berceaux, les deux
+  paliers ; et pour le boîtier du capteur solaire, qui doit être opaque. **40 %**, en gyroïde, pour toutes les autres ;
 * compensation de la patte d'éléphant (≈ 0,2 mm) ; bordure (brim) sous les bras, qui sont longs ;
 * teinte **claire** : un PETG noir en plein soleil d'été peut approcher sa température de ramollissement (≈ 80 °C). Seul le boîtier du
   capteur solaire est noir, et il ne porte rien.
@@ -1038,7 +1039,7 @@ colonne Ø50.
 * **Orienter la tête** avant de serrer : l'**aimant de la couronne vers le sud** (à La Réunion). Au milieu de sa course, le panneau regarde
   alors le nord (§ 5, étape 24).
 * **Bloquer la rotule** du trépied (panoramique et inclinaison) et la mettre **de niveau**.
-  La tête et le panneau pèsent 3,0 kg : vérifier la charge maximale du trépied.
+  La tête et le panneau pèsent 3,1 kg : vérifier la charge maximale du trépied.
 * **Stabilité** : un trépied léger bascule bien plus tôt que le trépied du projet.
   Le calcul est fait ci-dessous pour un trépied courant.
 
@@ -1061,8 +1062,8 @@ Le reste (tubes, corps, rotule) est estimé sur les photos.
 * l'axe d'élévation est à **901 mm** du sol. Panneau vertical, son
   bord haut est à environ 1,08 m et son point le plus bas à environ 0,72 m ;
 * **aucune interférence**. Rien de ce qui tourne ne passe à moins de **15 mm** du trépied ;
-* charge sur la rotule : tête et panneau font **3,0 kg** (pièces imprimées comptées à leur vraie masse,
-  remplies à 40 %). Leur centre de gravité s'écarte jusqu'à 17 mm de l'axe, ce qui fait 0,5 N·m que les blocages de la rotule doivent tenir ;
+* charge sur la rotule : tête et panneau font **3,1 kg** (pièces imprimées comptées à leur vraie masse,
+  remplies à 40 %). Leur centre de gravité s'écarte jusqu'à 18 mm de l'axe, ce qui fait 0,5 N·m que les blocages de la rotule doivent tenir ;
 * masse du trépied estimée à 0,9 kg (à peser : plus lourd, il serait un peu plus stable).
 
 **Stabilité.** C'est le point faible : les pieds ne sont qu'à 23 cm de l'axe. Les bords du
@@ -1076,12 +1077,12 @@ cette tête.)
 
 | Lest sous le trépied | Pente de basculement (pire orientation) | Vent de basculement (pire orientation) |
 |---|---|---|
-| Aucun | 8,3° | **7,2 m/s (26 km/h)** |
-| Boîtier électronique seul (3 kg) | 14,5° | 9,8 m/s (35 km/h) |
-| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 26,8° | **14,5 m/s (52 km/h)** |
+| Aucun | 8,2° | **7,3 m/s (26 km/h)** |
+| Boîtier électronique seul (3 kg) | 14,3° | 9,8 m/s (35 km/h) |
+| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 26,5° | **14,5 m/s (52 km/h)** |
 
 **Le trépied est maintenant le point faible, avant les moteurs** : c'est lui qu'il faut lester. **Le vent de démonstration du cahier des charges, 5 m/s (18 km/h), est
-tenu même sans lest** (basculement à 7,2 m/s : un vent deux fois plus fort en effort).
+tenu même sans lest** (basculement à 7,3 m/s : un vent deux fois plus fort en effort).
 
 ### Version lestée, sans toucher au trépied
 
@@ -1115,7 +1116,7 @@ La tête imprimée reste donc telle qu'elle est. La version lestée ajoute seule
 | Plus de 70 km/h, ou toute vigilance | Rentrer le tracker |
 
 * **À vérifier sur le vrai trépied** : la charge qu'il supporte. Une forte rafale lui fait
-  porter jusqu'à 11 kg de lest en plus des 3,0 kg de la tête. Faire l'essai : soulever le
+  porter jusqu'à 11 kg de lest en plus des 3,1 kg de la tête. Faire l'essai : soulever le
   trépied lesté par sa colonne, les verrous des jambes ne doivent pas glisser. Rentrer les
   tubes du bas à fond si possible.
 * **Sur un toit** : placer l'ensemble à 2 m au moins du bord (le vent y accélère) et
@@ -1316,6 +1317,7 @@ plastique s'use, et moins il risque de perdre des pas.
 | Ce qui arrive | Ce qui se passe | Ce qui protège |
 |---|---|---|
 | Une branche, une main, un câble bloque le panneau | Le moteur **cale** : il bourdonne et perd des pas. Il ne chauffe pas plus et ne consomme pas plus (60 mA par bobine, tourné ou bloqué : c'est la résistance de 200 Ω qui fixe le courant) | Les pièces tiennent tout ce qu'un moteur bloqué peut donner (tableau suivant) |
+| Un moteur tourne longtemps (37 minutes pour le retour du soir) | Il tiédit : les fiches annoncent 35 à 40 °C de plus que l'air, au bobinage | Le retour se fait le soir, presque sans effort. Le jour, les moteurs sont coupés 94 % du temps |
 | Le programme se trompe et demande d'aller trop loin | L'ordre est **refusé** (« LIMIT »), rien ne bouge | La course de chaque axe est écrite dans l'ESP32-C3 (§ 6) |
 | La position est fausse après une coupure | Le panneau arrive sur une **butée** et le moteur cale contre elle | Butées dans les pièces imprimées, calculées pour |
 | Le Heltec plante en plein mouvement | Tout s'arrête en 2 secondes, bobines coupées | Sécurité « silence » du C3, et son chien de garde |
@@ -1331,14 +1333,16 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 
 | Moteur bloqué | Couple à la roue | Dent la plus chargée | Pièce la plus chargée | Limite du PETG |
 |---|---|---|---|---|
-| Courant | 2,9 N·m | 15 MPa (**×2,9**) | 7 MPa, palier (×6) | 45 MPa |
-| Le plus fort | 6,5 N·m | 26 MPa (**×1,8**) | 16 MPa, palier (×2,7) | 45 MPa |
+| Courant | 2,9 N·m | 15 MPa (**×2,9**) | 8 MPa, berceau (×5,6) | 45 MPa |
+| Le plus fort | 6,5 N·m | 26 MPa (**×1,8**) | 18 MPa, berceau (×2,5) | 45 MPa |
 
-* En travers des couches, le point faible du PETG imprimé, le maximum est de 8,6 MPa pour 16 admis.
+* En travers des couches, le point faible du PETG imprimé, le maximum est de 9 MPa pour 16 admis.
+* **Les berceaux et les paliers s'impriment pleins, et cela compte** : rempli à 40 %, un berceau monterait à 13 MPa, et à 29 dans le cas
+  extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.
 * **Le seul cas limite** : le moteur le plus fort, contre une dent mal imprimée qui porte d'un seul côté, une combinaison sur cent. La dent monte
   à 51 MPa : elle peut se marquer. Elle ne ferait pas tomber le panneau, trois autres dents sont en prise.
-* **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 2 mm et rien ne dépasse 9 MPa. Le trépied, lui, aurait basculé bien avant (§ 8).
-* **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 4,5 mm, à 5,5 MPa. La première tête pliait de 27 mm.
+* **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 3 mm et rien ne dépasse 9 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
+* **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 10 MPa. La première tête pliait de 35 mm.
 
 ### À valider avant de laisser la tête seule dehors
 
@@ -1452,7 +1456,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Des dents en plastique, c'est solide ? » | **Oui : elles sont grosses, tenues sur trois côtés, et quatre portent ensemble.** Moteur bloqué, la plus chargée travaille à 15 MPa pour 45 admis (§ 9). |
 | « Une pièce imprimée sort aux cotes du dessin ? » | **Non.** Les trous sortent trop petits et le haut d'un trou horizontal s'affaisse. D'où les jeux d'ajustement (+0,15 mm sur les logements de roulements, 0,3 mm dans les dentures), les trous en goutte, et l'éprouvette à imprimer en premier (§ 4). |
 | « Peu importe le sens d'impression d'un bras ? » | **Non.** Une pièce résiste trois fois moins quand on écarte ses couches. Les bras, les paliers et les ferrures s'impriment couchés : les efforts restent dans le plan des couches (§ 2). |
-| « Vous imprimez tout à 100 % de remplissage pour que ce soit solide ? » | **Non.** La résistance vient surtout des parois : 4 périmètres et 40 % de remplissage suffisent. Seuls la couronne, les ferrures et le boîtier du capteur sont pleins (§ 2). |
+| « Vous imprimez tout à 100 % de remplissage pour que ce soit solide ? » | **Seulement les pièces qui portent l'effort des moteurs** : roues, ferrures, berceaux et paliers. Rempli à 40 %, un berceau travaillerait 60 % de plus. Pour les bras et le reste, 4 périmètres et 40 % suffisent : la résistance vient surtout des parois (§ 2 et § 9). |
 | « Vous vissez directement dans le plastique ? » | **Jamais.** Les gros efforts passent par des boulons M5 traversants ; les petites vis M3 se vissent dans des écrous, ou dans 13 **inserts en laiton posés à chaud** (§ 4). On démonte autant qu'on veut. |
 | « Le plastique garde sa forme sous charge ? » | **Non, il flue** : sous une charge permanente, il se déforme lentement. Le panneau est équilibré, donc les dents ne portent presque rien au repos ; on resserre les M5 après une journée (§ 5 et § 9). |
 

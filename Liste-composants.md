@@ -189,7 +189,7 @@ Les parois ne font que 1,5 mm : les écrous se posent **dans** le cadre, par le 
 
 | Article | Qté | À chercher | ≈ Prix |
 |---|---|---|---|
-| **Filament PETG 1,75 mm**, teinte claire | **1,5 kg** : 1,15 kg utilisé, et une marge pour l'éprouvette et les ratés (2 bobines de 1 kg, ou 1 kg + un reste) | `PETG filament 1.75mm 1kg` | 20 € le kilo |
+| **Filament PETG 1,75 mm**, teinte claire | **2 bobines de 1 kg** : 1,2 kg utilisé, le reste pour l'éprouvette et les ratés | `PETG filament 1.75mm 1kg` | 20 € le kilo |
 | **PETG noir** pour le boîtier du capteur solaire, qui doit être opaque | Environ 20 g | `black PETG filament` | — |
 | **Graisse PTFE** (tiges et roues : **obligatoire** ; pas les roulements, graissés d'origine) | 1 tube | `PTFE grease` | 8 € |
 | **Frein-filet moyen** (Loctite 243) | 1 | `Loctite 243` | 8 € |

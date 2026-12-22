@@ -5,7 +5,7 @@
 > vis sans fin en acier et roues de 132 dents ([README du cas terrestre](../Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)).
 >
 > **Pourquoi elle a été remplacée** : à 10 m/s de vent, le moteur d'élévation décrochait dans 24 cas sur 100 ; tout le couple du panneau
-> passait par une vis de pression de 3 mm ; un bras poussé de côté avec 5 kg pliait de 27 mm ; il n'y avait pas de butées.
+> passait par une vis de pression de 3 mm ; un bras poussé de côté avec 5 kg pliait de 35 mm ; il n'y avait pas de butées.
 >
 > Le texte ci-dessous est resté tel quel. Les chemins des fichiers y sont ceux d'avant : les fichiers 3D, les images et les scripts de cette
 > tête sont maintenant dans ce dossier (`a_imprimer/`, `pieces_metal/`, `apercus/`, `scripts/`). Les parties sur l'électronique, l'énergie et les

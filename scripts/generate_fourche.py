@@ -563,7 +563,7 @@ IMPRIMEES = {"Fond_Socle": 1, "Socle": 1, "Couronne_Azimut": 1, "Moyeu": 1, "Bag
              "Palier_Axe": 2, "Bras_Droit": 1, "Bras_Gauche": 1, "Potence": 1, "Eclisse": 1, "Ferrure_Secteur": 1, "Ferrure_Gauche": 1, "Support_Fin_Course": 1, "Capteur_Solaire_Boitier": 1, "Capteur_Solaire_Support": 1}
 # Masse réelle d'une pièce imprimée (g), d'après PrusaSlicer avec les réglages du README § 2 (4 périmètres, 40 % ou 100 %). Les contrôles
 # prennent les pièces pleines, plus lourdes (prudent pour les moteurs) ; le basculement prend celles-ci (plus légère, la tête bascule plus tôt).
-MASSE_IMPRIMEE = {"Fond_Socle": 17.3, "Socle": 78.5, "Couronne_Azimut": 131.5, "Moyeu": 80.9, "Bague_Moyeu": 3.2, "Berceau": 59.2, "Palier_Axe": 35.5,
+MASSE_IMPRIMEE = {"Fond_Socle": 17.3, "Socle": 78.5, "Couronne_Azimut": 131.5, "Moyeu": 80.9, "Bague_Moyeu": 3.2, "Berceau": 77.3, "Palier_Axe": 48.5,
                   "Bras_Droit": 210.1, "Bras_Gauche": 192.7, "Potence": 66.2, "Eclisse": 25.1, "Ferrure_Secteur": 81.2, "Ferrure_Gauche": 20.5,
                   "Support_Fin_Course": 11.2, "Capteur_Solaire_Boitier": 18.3, "Capteur_Solaire_Support": 7.5}
 BOUTS_TIGE = (-60.0, 45.0)                    # 105 mm : deux morceaux dans une tige de 250 mm ; 11,5 mm dans l'accouplement

@@ -1419,7 +1419,7 @@ Régénération, depuis la racine du dépôt :
 python scripts/generate_fourche.py                 # pièces, assemblages, contrôles, trépied (un quart d'heure)
 python scripts/generate_fourche.py pieces          # seulement les STL et STEP à imprimer (2 minutes)
 python scripts/verification_moteurs.py             # effort et marges des moteurs (2 minutes)
-python scripts/verification_casse.py               # moteur bloqué : contrainte dans chaque pièce (5 minutes ; gmsh et CalculiX)
+python scripts/verification_casse.py               # moteur bloqué : contrainte dans chaque pièce (7 minutes ; gmsh et CalculiX)
 python scripts/essai_programme_moteurs.py          # programme de l'ESP32-C3, simulé sur PC
 python scripts/generate_liste_visserie.py          # Liste-visserie.pdf, comparée à la CAO
 xvfb-run -a python scripts/render_fourche.py       # images

@@ -13,7 +13,7 @@ lui-même. Limites : 45 MPa en traction, 16 en travers des couches.
 
 Tout est calculé, rien n'a été mesuré sur une pièce imprimée.
 Besoins en plus : pip install gmsh ; CalculiX (« ccx », paquet calculix-ccx).
-Écrit « docs (extra)/verification_moteurs/ » : casse.csv et casse.png.      Utilisation : python scripts/verification_casse.py   (environ 5 minutes)
+Écrit « docs (extra)/verification_moteurs/ » : casse.csv et casse.png.      Utilisation : python scripts/verification_casse.py   (environ 7 minutes)
 """
 import csv
 import math

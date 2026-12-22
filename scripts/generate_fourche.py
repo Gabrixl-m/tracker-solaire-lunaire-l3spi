@@ -561,6 +561,11 @@ def p_eclisse():
 
 IMPRIMEES = {"Fond_Socle": 1, "Socle": 1, "Couronne_Azimut": 1, "Moyeu": 1, "Bague_Moyeu": 1, "Berceau": 2,
              "Palier_Axe": 2, "Bras_Droit": 1, "Bras_Gauche": 1, "Potence": 1, "Eclisse": 1, "Ferrure_Secteur": 1, "Ferrure_Gauche": 1, "Support_Fin_Course": 1, "Capteur_Solaire_Boitier": 1, "Capteur_Solaire_Support": 1}
+# Masse réelle d'une pièce imprimée (g), d'après PrusaSlicer avec les réglages du README § 2 (4 périmètres, 40 % ou 100 %). Les contrôles
+# prennent les pièces pleines, plus lourdes (prudent pour les moteurs) ; le basculement prend celles-ci (plus légère, la tête bascule plus tôt).
+MASSE_IMPRIMEE = {"Fond_Socle": 17.3, "Socle": 78.5, "Couronne_Azimut": 131.5, "Moyeu": 80.9, "Bague_Moyeu": 3.2, "Berceau": 59.2, "Palier_Axe": 35.5,
+                  "Bras_Droit": 210.1, "Bras_Gauche": 192.7, "Potence": 66.2, "Eclisse": 25.1, "Ferrure_Secteur": 81.2, "Ferrure_Gauche": 20.5,
+                  "Support_Fin_Course": 11.2, "Capteur_Solaire_Boitier": 18.3, "Capteur_Solaire_Support": 7.5}
 BOUTS_TIGE = (-60.0, 45.0)                    # 105 mm : deux morceaux dans une tige de 250 mm ; 11,5 mm dans l'accouplement
 PLAN_EL = cq.Plane(origin=(XS, 0, ZT - C), xDir=(0, 1, 0), normal=(1, 0, 0))
 PLAN_AZ = cq.Plane(origin=(0, -C, ZA), xDir=(1, 0, 0), normal=(0, 0, 1))
@@ -1015,8 +1020,12 @@ def trepied(ecrire=True):
         ecrire_step(D.assemblage(0.0, 40.0, noms), "Demo_Trepied.step")
     g = D.garde(noms)
     print(f"  garde mini entre ce qui tourne et le trépied : {g[0]:.1f} mm ({court(g[1])} / {court(g[2])}, azimut {g[3]:g}°, élévation {g[4]:g}°)", flush=True)
+    pleine = D.stabilite(noms)["m_charge"]
+    G.MASS_TARGET.update({n: g_ / 1000 for n, g_ in MASSE_IMPRIMEE.items()})
     s = D.stabilite(noms)
-    print(f"  trépied {s['m_trepied']:.2f} kg, charge sur la rotule {s['m_charge']:.2f} kg, axe d'élévation à {s['z_axe']:.0f} mm du sol ; "
+    for n in MASSE_IMPRIMEE:
+        del G.MASS_TARGET[n]
+    print(f"  trépied {s['m_trepied']:.2f} kg, charge sur la rotule {s['m_charge']:.2f} kg (pièces imprimées à leur masse réelle ; {pleine:.2f} kg pleines), axe d'élévation à {s['z_axe']:.0f} mm du sol ; "
           f"centre de gravité de la tête à {s['e_max']:.0f} mm de l'axe au plus")
     for lest, ((ang, _a, _e), (v, _b, _c, _d), _f) in s["res"].items():
         print(f"  lest {lest:.0f} kg : bascule à {ang:.1f}° de pente sans vent ; vent de basculement {v:.1f} m/s = {v * 3.6:.0f} km/h", flush=True)
@@ -1030,6 +1039,7 @@ def main():
           f"rapport {ZR} : 1 sur les deux axes", flush=True)
     for n in IMPRIMEES:
         assert G.PARTS[n][0].val().isValid() and len(G.PARTS[n][0].solids().vals()) == 1, f"{n} : solide à revoir"
+        assert n in MASSE_IMPRIMEE, f"{n} : masse imprimée à ajouter"
     if "pieces" in choix:
         ecrire_pieces()
     if "assemblage" in choix:

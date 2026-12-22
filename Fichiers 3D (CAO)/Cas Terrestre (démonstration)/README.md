@@ -1061,8 +1061,8 @@ Le reste (tubes, corps, rotule) est estimé sur les photos.
 * l'axe d'élévation est à **901 mm** du sol. Panneau vertical, son
   bord haut est à environ 1,08 m et son point le plus bas à environ 0,72 m ;
 * **aucune interférence**. Rien de ce qui tourne ne passe à moins de **15 mm** du trépied ;
-* charge sur la rotule : tête et panneau font **3,0 kg** (3,6 dans le calcul, qui suppose toutes les pièces pleines). Leur centre de
-  gravité s'écarte jusqu'à 16 mm de l'axe, ce qui fait 0,6 N·m que les blocages de la rotule doivent tenir ;
+* charge sur la rotule : tête et panneau font **3,0 kg** (pièces imprimées comptées à leur vraie masse,
+  remplies à 40 %). Leur centre de gravité s'écarte jusqu'à 17 mm de l'axe, ce qui fait 0,5 N·m que les blocages de la rotule doivent tenir ;
 * masse du trépied estimée à 0,9 kg (à peser : plus lourd, il serait un peu plus stable).
 
 **Stabilité.** C'est le point faible : les pieds ne sont qu'à 23 cm de l'axe. Les bords du
@@ -1076,12 +1076,12 @@ cette tête.)
 
 | Lest sous le trépied | Pente de basculement (pire orientation) | Vent de basculement (pire orientation) |
 |---|---|---|
-| Aucun | 8,2° | **7,7 m/s (28 km/h)** |
-| Boîtier électronique seul (3 kg) | 13,7° | 10,1 m/s (36 km/h) |
-| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 25,0° | **14,7 m/s (53 km/h)** |
+| Aucun | 8,3° | **7,2 m/s (26 km/h)** |
+| Boîtier électronique seul (3 kg) | 14,5° | 9,8 m/s (35 km/h) |
+| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 26,8° | **14,5 m/s (52 km/h)** |
 
 **Le trépied est maintenant le point faible, avant les moteurs** : c'est lui qu'il faut lester. **Le vent de démonstration du cahier des charges, 5 m/s (18 km/h), est
-tenu même sans lest** (basculement à 7,7 m/s : un vent 2,4 fois plus fort en effort).
+tenu même sans lest** (basculement à 7,2 m/s : un vent deux fois plus fort en effort).
 
 ### Version lestée, sans toucher au trépied
 
@@ -1090,7 +1090,7 @@ tenu même sans lest** (basculement à 7,7 m/s : un vent 2,4 fois plus fort en e
 | ![Lest sous le trépied](../../docs%20%28extra%29/trepied_fourche_lest.png) | ![Sur un trépied](../../docs%20%28extra%29/trepied_fourche_iso.png) |
 
 Sans modifier le trépied, **seul le poids compte** : le vent qui renverse l'ensemble croît
-comme la racine carrée de la masse totale. **Un lest de 11 kg au lieu de 3 kg gagne 17 km/h** (36 → 53 km/h). Mettre le **panneau à plat** (élévation 90°) double environ le vent de basculement (chiffre d'une tête plus ancienne, **non recalculé** pour celle-ci).
+comme la racine carrée de la masse totale. **Un lest de 11 kg au lieu de 3 kg gagne 17 km/h** (35 → 52 km/h). Mettre le **panneau à plat** (élévation 90°) double environ le vent de basculement (chiffre d'une tête plus ancienne, **non recalculé** pour celle-ci).
 
 La tête imprimée reste donc telle qu'elle est. La version lestée ajoute seulement :
 
@@ -1218,7 +1218,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
   de 1,2 à 1,4 jour en mode 1, de 2,6 à 3,6 jours en mode 2 et de **4,6 à 8,7 jours** en mode 3 (le plus long en novembre, le plus court en juillet).
 * C'est **la saison des pluies et des cyclones (janvier à mars)** qui compte : beaucoup de rayonnement en
   moyenne, mais des séries de jours couverts. **Le vrai danger n'est pas l'énergie, c'est le vent** : en cas
-  d'alerte cyclonique, il faut rentrer le tracker : le trépied lesté bascule à 53 km/h (§ 8), bien en dessous des rafales d'un cyclone.
+  d'alerte cyclonique, il faut rentrer le tracker : le trépied lesté bascule à 52 km/h (§ 8), bien en dessous des rafales d'un cyclone.
 
 ### 5. Le suivi deux axes vaut-il le coup ici ?
 
@@ -1377,7 +1377,7 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 | Chaîne embase → azimut → fourche → élévation → cadre ; axe d'élévation au plus près du centre de gravité | ✅ Centre de gravité à 0,2 mm de l'axe |
 | Réduction pour le 28BYJ-48, maintien moteur coupé | ✅ 132 : 1 ; marge ×7,6 à 5 m/s ; le panneau tient moteurs coupés |
 | Élévation 15° à 90°, azimut ≥ 180° | ✅ Élévation de −3° à 92°, azimut ±168° ; **butées mécaniques** dans les pièces et fin de course modélisés |
-| Vent de démonstration 5 m/s | ✅ Moteurs : ×2,6 dans le cas le plus faible sur 100. Trépied : basculement à 28 km/h sans lest |
+| Vent de démonstration 5 m/s | ✅ Moteurs : ×2,6 dans le cas le plus faible sur 100. Trépied : basculement à 26 km/h sans lest |
 | Montage symétrique en élévation | ✅ Le même palier et un 608 de chaque côté |
 | Matériau PETG ou ASA ; pas de PLA | ✅ PETG, **y compris toute la structure** |
 | Pièces FDM ≤ 200 × 200 × 200 mm, parois ≥ 1,6 mm | ✅ La plus grande fait 200 mm. Parois : § 4 |
@@ -1470,8 +1470,8 @@ la réponse courte et l'endroit où elle est détaillée.
 
 | Question piège | Réponse |
 |---|---|
-| « La tige bloque le panneau : il ne risque donc rien dans le vent ? » | **Le panneau ne tourne pas, mais l'ensemble peut se renverser.** Les pieds du trépied ne sont qu'à 23 cm de l'axe : sans lest, il bascule à 28 km/h (§ 8). |
-| « Il suffit de l'alourdir un peu ? » | **Il en faut beaucoup.** Le vent de basculement croît comme la racine carrée de la masse : 36 km/h avec 3 kg de lest, 53 km/h avec 11 kg. D'où les consignes : à plat au-dessus de 29 km/h, rentré au-dessus de 70 km/h (§ 8). |
+| « La tige bloque le panneau : il ne risque donc rien dans le vent ? » | **Le panneau ne tourne pas, mais l'ensemble peut se renverser.** Les pieds du trépied ne sont qu'à 23 cm de l'axe : sans lest, il bascule à 26 km/h (§ 8). |
+| « Il suffit de l'alourdir un peu ? » | **Il en faut beaucoup.** Le vent de basculement croît comme la racine carrée de la masse : 35 km/h avec 3 kg de lest, 52 km/h avec 11 kg. D'où les consignes : à plat au-dessus de 29 km/h, rentré au-dessus de 70 km/h (§ 8). |
 | « Un moteur pas à pas tient sa position : pourquoi le couper ? » | **Le maintenir alimenté coûterait environ 1 W par moteur** et chaufferait leur support en PETG. Les tiges tiennent le panneau gratuitement (§ 6 et § 7). |
 | « En coupant les moteurs, vous perdez la position ? » | **Non.** La tige ne bouge pas : le moteur repart d'où il s'est arrêté, à un demi-pas près (moins de 0,001° au panneau). Après une coupure de courant, on refait les origines (§ 6). |
 | « Sans codeur, comment savez-vous où est le panneau ? » | Par le **comptage des demi-pas** depuis deux origines : un micro-rupteur en élévation, un capteur Hall en azimut. Les marges de couple évitent les pas perdus, et les photodiodes corrigent sur la vraie cible, le Soleil (§ 6 et § 7). |

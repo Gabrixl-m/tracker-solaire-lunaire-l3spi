@@ -1,1 +1,6 @@
 cadquery>=2.4
+matplotlib>=3.5
+# en plus, selon le script :
+#   verification_casse.py         : gmsh, et CalculiX (paquet calculix-ccx)
+#   generate_liste_visserie.py    : reportlab
+#   verifier_parois.py            : scipy, pillow

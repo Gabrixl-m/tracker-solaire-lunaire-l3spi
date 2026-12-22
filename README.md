@@ -3,7 +3,8 @@
 **➜ [Cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md) · [Cas terrestre, à construire](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md) ·
 [Liste des composants](Liste-composants.md) ·
 [Modèle idéal personnel](.modele_ideal_personnel/README.md) ·
-[Variante 28BYJ-48](.variante_28BYJ-48/README.md)**
+[Variante 28BYJ-48](.variante_28BYJ-48/README.md) ·
+[Première tête à fourche](.modele_terrestre_v1/README.md)**
 
 Un **tracker solaire à deux axes** : une tête rotative oriente un panneau photovoltaïque vers le
 Soleil, en azimut et en élévation, grâce à deux petits moteurs pas à pas et à un **capteur
@@ -33,10 +34,10 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 
 | | 🌙 **Cas lunaire** | 🌍 **Cas terrestre** (démonstration en PETG) |
 |---|---|---|
-| **Ce que c'est** | L'étude de conception du tracker pour la Lune : pôle Sud (programme Artemis) ou sites Apollo | Une tête **à fourche** à moteurs 28BYJ-48, imprimée en PETG (avec un plateau d'aluminium et des tiges d'acier), vissée sur un trépied : **c'est celui qu'on construit** |
-| **Matériaux** | Aluminium, bronze, inox, titane ; roulements secs (MoS₂) pour le vide | PETG imprimé, plateau d'aluminium, tiges d'acier, roulements et visserie du commerce |
-| **Support** | Trépied déployable du projet, axe d'élévation à 700 mm | Trépied (vis 1/4"), axe à 902 mm |
-| **On y trouve** | Conditions lunaires, choix de l'angle, trépied, matériaux, couples et marges, vérifications, limites | Principe de la fourche, pièces à imprimer et à acheter, réglages, montage pas à pas, électronique complète, boîtier étanche, énergie, LoRa |
+| **Ce que c'est** | L'étude de conception du tracker pour la Lune : pôle Sud (programme Artemis) ou sites Apollo | Une tête **à fourche** à moteurs 28BYJ-48, **entièrement imprimée en PETG** (sauf les roulements, les deux tiges des vis sans fin et la visserie), vissée sur un trépied : **c'est celui qu'on construit** |
+| **Matériaux** | Aluminium, bronze, inox, titane ; roulements secs (MoS₂) pour le vide | PETG imprimé ; tiges trapézoïdales en acier, roulements et visserie du commerce |
+| **Support** | Trépied déployable du projet, axe d'élévation à 700 mm | Trépied (vis 1/4"), axe à 901 mm |
+| **On y trouve** | Conditions lunaires, choix de l'angle, trépied, matériaux, couples et marges, vérifications, limites | Principe de la fourche, pièces à imprimer et à acheter, montage pas à pas, électronique complète, boîtier étanche, énergie, LoRa, effort des moteurs, pannes possibles et essais |
 | **Fichiers** | `Fichiers 3D (CAO)/Cas Lunaire/` (STEP) | `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/` (STL et STEP), `Electronique/`, `Liste-composants.md` |
 | **Documentation** | **➜ [README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)** | **➜ [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)** |
 
@@ -44,15 +45,16 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 
 | Grandeur | Cas lunaire | Cas terrestre |
 |---|---|---|
-| Support du panneau | Chape et chapeau en U, panneau sur deux rails | **Fourche étroite** : panneau tourné de 90°, pivotant autour de son plan médian sur deux tiges d'acier Ø8 ; structure de 344 × 139 × 343 mm |
-| Pivots d'élévation | Inox Ø8 sur roulements 608 | Tiges d'acier Ø8, un roulement 608 par bras |
+| Support du panneau | Chape et chapeau en U, panneau sur deux rails | **Fourche** : panneau tourné de 90°, pivotant autour de son centre de gravité entre deux bras imprimés ; structure de 348 × 160 × 348 mm |
+| Pivots d'élévation | Inox Ø8 sur roulements 608 | Vis M8, un roulement 608 par bras |
+| Vis sans fin | Inox, un filet | **Tiges trapézoïdales Tr10 × 3** en acier, un filet |
 | Moteurs | NEMA 17 (élévation) et NEMA 11 (azimut) | **2 × 28BYJ-48** (12 V), cartes ULN2003 et ESP32-C3 |
-| Roues des vis sans fin | Bronze, 50 et 60 dents | PETG, **100 et 120 dents** |
-| Masse de la tête (hors panneau) | 1,86 kg | 1,51 kg |
-| Partie qui bascule (panneau, ferrures, tiges, roue, capteur) | 1,73 kg, centre de gravité à 55,7 mm de l'axe | 1,32 kg, centre de gravité à **9,4 mm** de l'axe |
+| Roues des vis sans fin | Bronze, 50 et 60 dents | PETG, **132 dents** sur les deux axes |
+| Masse de la tête (hors panneau) | 1,86 kg | 1,91 kg |
+| Partie qui bascule (panneau, ferrures, roue, capteur) | 1,73 kg, centre de gravité à 55,7 mm de l'axe | 1,37 kg, centre de gravité à **0,2 mm** de l'axe |
 | Alimentation des moteurs | 12 V, 1,0 A (NEMA 17) | 12 V, environ 0,12 A, un seul moteur à la fois |
-| Marge d'élévation, vent de 10 m/s | ×2,7 | ×1,6 (moteur prudent) ; suivi limité à 8 m/s (×2,2) |
-| Marge d'azimut, vent de 10 m/s | ×2,3 | ×1,7 (moteur prudent) |
+| Marge d'élévation, vent de 10 m/s | ×2,7 | ×2,6 (cas courant) ; ×7,6 à 5 m/s |
+| Marge d'azimut, vent de 10 m/s | ×2,3 | ×2,4 (cas courant) ; ×6,2 à 5 m/s |
 | Lubrification des vis et des roues | MoS₂ sec | Graisse PTFE (obligatoire) |
 | Roulements | Acier 440C, ZZ, MoS₂ | Acier standard, ZZ (ou 2RS), graissés d'origine |
 
@@ -61,9 +63,9 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 ## 2. La tête rotative à vis sans fin (cas lunaire ; principe commun aux deux modèles)
 
 > Ce paragraphe décrit la tête du **cas lunaire**, à chape en U. La tête du **cas terrestre** est
-> une **fourche** : mêmes vis sans fin, mêmes paliers, même socle et mêmes roulements d'azimut,
-> mais le panneau pivote autour de son plan médian sur deux tiges d'acier, et les roues sont plus
-> grandes (100 et 120 dents). Voir le [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 1.
+> une **fourche** : même principe (une vis sans fin par axe) et mêmes roulements d'azimut, mais le
+> panneau pivote autour de son centre de gravité, les vis sans fin sont des tiges d'acier du commerce et les
+> roues sont bien plus grandes (132 dents). Voir le [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 1.
 
 | Tête seule | Coupe : vis et roue d'élévation |
 |---|---|
@@ -91,23 +93,21 @@ tourner (azimut), un axe horizontal porté par lui pour incliner (élévation), 
 | **Fixations** | Vis CHC M3 (M2,5 pour le NEMA 11), toutes modélisées. Chaque tête de vis est accessible, et aucune n'est sur le passage d'une pièce mobile. Le palier et le support du moteur d'azimut sont vissés à travers des **lumières** de la chape, avec une rondelle sous chaque tête : on règle l'engrènement de la vis d'azimut en les faisant glisser |
 
 **Le cahier des charges L3 impose une structure de 350 × 350 × 350 mm au plus** (panneau excepté) : la fourche du cas
-terrestre mesure 344 × 139 × 343 mm, parce que le panneau y est monté dans le sens de sa largeur (axe
+terrestre mesure 348 × 160 × 348 mm, parce que le panneau y est monté dans le sens de sa largeur (axe
 d'élévation le long du côté de 253 mm).
 
-Le cas terrestre garde le socle, la roue d'azimut fixe, le moyeu, les paliers et les vis sans
-fin, imprimés en PETG et fixés sur la vis 1/4" d'un trépied, mais **remplace la chape, le chapeau
-et les rails par une fourche** (plateau d'aluminium, deux bras imprimés, panneau sur deux tiges
-d'acier) : le panneau y est équilibré par sa géométrie, ce qui permet d'utiliser des moteurs
-28BYJ-48
+Le cas terrestre garde l'architecture (roue d'azimut fixe sur un socle, moyeu creux, une vis sans fin par
+axe), mais **remplace la chape, le chapeau et les rails par une fourche entièrement imprimée en PETG** : le
+panneau y est équilibré par sa géométrie, ce qui permet d'utiliser des moteurs 28BYJ-48
 ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)).
 
-**Roulements** : deux **6806** en azimut, deux **608** (lunaire) ou trois **608** (terrestre, fourche) en
-élévation, quatre **685** sur les arbres des vis. Tous sont protégés (**ZZ**), et aucune pièce
+**Roulements** : deux **6806** en azimut, deux **608** en
+élévation, quatre **685** sur les arbres des vis (cas terrestre : quatre **6800**). Tous sont protégés (**ZZ**), et aucune pièce
 ne touche leurs flasques : le détail est dans chaque README de modèle.
 
 **Pourquoi une vis sans fin.** Sans contrepoids, le panneau est forcément décentré : il doit
 passer devant la chape pour devenir vertical. Son poids crée donc un couple sur l'axe
-d'élévation, jusqu'à 0,95 N·m sur Terre (la fourche du cas terrestre supprime ce décentrage : 0,13 N·m). La vis sans fin est **irréversible** :
+d'élévation, jusqu'à 0,95 N·m sur Terre (la fourche du cas terrestre supprime ce décentrage : moins de 0,05 N·m). La vis sans fin est **irréversible** :
 * le moteur fait tourner la roue ;
 * la roue ne peut pas faire tourner la vis, parce que la pente du filet (3,6°) est plus
   faible que l'angle de frottement (environ 6°). C'est le principe du cric de voiture à vis.
@@ -126,9 +126,10 @@ Ce sont des moteurs du commerce : ils donnent la taille et le couple de référe
 vol, il faut leur équivalent en version vide ou spatiale, de même taille
 ([README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md), § 9).
 
-**Cas terrestre : deux 28BYJ-48** (12 V, réducteur intégré 63,68:1, 34,3 mN·m à l'arbre, 25
-retenu par prudence, environ 30 g), un par axe. Ils sont imposés, et c'est pour eux que la tête
-a été refaite en fourche ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 1, § 3 et § 9).
+**Cas terrestre : deux 28BYJ-48** (12 V, réducteur intégré 63,68:1, 34,3 mN·m à l'arbre, environ 30 g), un
+par axe. Ils sont imposés, et c'est pour eux que la tête est une fourche équilibrée. Au vent du cahier des
+charges (5 m/s), ils n'utilisent qu'environ un sixième de leur couple, et un moteur bloqué ne casse rien, par le
+calcul ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 1, § 3 et § 9).
 
 ### Résolution et vitesses (cas lunaire : moteurs à 200 pas/tour, 1/16 de pas)
 
@@ -142,9 +143,9 @@ a été refaite en fourche ([README du cas terrestre](Fichiers%203D%20%28CAO%29/
 Le Soleil se déplace d'environ 0,5°/h sur la Lune et 15°/h sur Terre : un retour à plat ou
 une remise en position prend quelques secondes avec les NEMA du cas lunaire.
 
-**Cas terrestre** (28BYJ-48 : 4076 demi-pas par tour, roues de 100 et 120 dents, 120 demi-pas
-par seconde) : 0,0009° et 0,0007° par demi-pas, 0,5° en 5 à 6 s, **90° en 14 min (élévation) et
-17 min (azimut)**. C'est lent, sans importance pour le suivi.
+**Cas terrestre** (28BYJ-48 : 4076 demi-pas par tour, roues de 132 dents, 120 demi-pas par seconde) :
+0,0007° par demi-pas, 0,5° en 6 s, **90° en 19 min** sur les deux axes. C'est lent, sans importance pour le
+suivi. Course : élévation de −3° à 92°, azimut ±168°, avec des butées mécaniques sur les deux axes.
 
 **Plages de mouvement** :
 * élévation de −2° à +92° (butées). Le panneau peut ainsi passer à la verticale au lever et
@@ -189,8 +190,8 @@ par seconde) : 0,0009° et 0,0007° par demi-pas, 0,5° en 5 à 6 s, **90° en 1
 
 Pour un tracker posé sur le **campus du Moufia (Saint-Denis, 20,9° S)** : le panneau suiveur produit de **≈ 43 Wh/jour
 (juin-juillet) à ≈ 70 Wh/jour (novembre)**, soit **≈ 20 kWh par an**, **24 % de plus qu'un panneau fixe**. L'électronique
-consomme de **≈ 13 à ≈ 31 Wh/jour** selon le mode du Heltec (le Heltec et l'ESP32-C3 pèsent bien plus que les moteurs, ≈ 2 Wh/jour). Le
-système produit plus qu'il ne consomme **tous les mois** (×1,4 à ×5,4), avec le **meilleur rapport en novembre** et le moins
+consomme de **≈ 13,5 à ≈ 32 Wh/jour** selon le mode du Heltec (le Heltec et l'ESP32-C3 pèsent plus que les moteurs, ≈ 3 Wh/jour). Le
+système produit plus qu'il ne consomme **tous les mois** (×1,4 à ×5,0), avec le **meilleur rapport en novembre** et le moins
 bon en juillet. Estimations à confirmer avec PVGIS et les wattmètres : détail, hypothèses et graphiques dans le
 [README du cas terrestre, § 8 bis](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#8-bis-bilan-dénergie-sur-un-an--toit-de-luniversité-de-la-réunion).
 
@@ -306,11 +307,13 @@ le même principe.
 ```
 Fichiers 3D (CAO)/
   Cas Lunaire/                     cas lunaire : assemblages et pièces seules (STEP), et son README
-  Cas Terrestre (démonstration)/   cas terrestre (fourche, 28BYJ-48) : pièces à imprimer (STL + STEP), plateau d'aluminium (DXF), assemblages, et son README
+  Cas Terrestre (démonstration)/   cas terrestre (fourche, 28BYJ-48) : pièces à imprimer (STL + STEP), assemblages, et son README
 docs (extra)/                      rendus, images annotées, guide de la visserie, bilan de masse, optimisation des jambes
 Electronique/                      schéma électrique (QElectroTech, PDF) et implantation du boîtier (Fritzing)
 scripts/                           scripts Python qui génèrent la CAO, les contrôles et les rendus
 Liste-composants.md                liste des composants à acheter pour le cas terrestre (fourche, 28BYJ-48)
+Liste-visserie.pdf                 la mécanique et la visserie du cas terrestre, en une page à cocher
+.modele_terrestre_v1/              première tête à fourche du cas terrestre, archivée (fichiers, listes, scripts)
 tracker_solaire_composants.pdf     liste des composants à commander, telle qu'elle a été envoyée au professeur
 requirements.txt                   dépendances Python
 LICENSE                            licence CC BY-NC-SA 4.0
@@ -326,8 +329,12 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | `docs (extra)/optimisation_angle_jambes.md` | Optimisation de l'angle φ des jambes : exigences, résultats angle par angle, sensibilité |
 | `scripts/generate_tracker.py` | Script paramétrique qui génère toute la CAO, le bilan de masse et les contrôles |
 | `scripts/generate_tete_vis_sans_fin.py` | Exporte la tête seule du cas lunaire, cale les vis, calcule les couples et la tenue moteurs coupés ; écrit aussi la tête NEMA en PETG du modèle idéal personnel (`.modele_ideal_personnel/`) |
-| **`scripts/generate_fourche.py`** | **Génère le cas terrestre** (tête à fourche, 28BYJ-48) : CAO complète avec tiges, visserie et inserts, pièces à imprimer, plateau d'aluminium (DXF), éprouvette, contrôles (interférences, prise des vis, garde, couples, stabilité), et sa tête sur le trépied |
-| `scripts/render_fourche.py` | Rendus du cas terrestre (`docs (extra)/fourche_*.png`, `trepied_fourche_*.png`) |
+| **`scripts/generate_fourche.py`** | **Génère le cas terrestre** (tête à fourche, 28BYJ-48) : CAO complète avec sa visserie, pièces à imprimer, éprouvette, contrôles (interférences, garde, engrènement, butées, montage pas à pas, masses, stabilité), et la tête sur le trépied |
+| **`scripts/verification_moteurs.py`** | **Les 28BYJ-48 portent-ils la tête terrestre, et avec quel effort ?** 200 000 tirages de toutes les incertitudes ; graphiques dans `docs (extra)/verification_moteurs/` |
+| **`scripts/verification_casse.py`** | **Qu'est-ce qui casse si un moteur force ?** Éléments finis (gmsh, CalculiX) sur les dents, les pièces et la structure du cas terrestre |
+| `scripts/essai_programme_moteurs.py` | Compile et essaie sur PC le programme de l'ESP32-C3 (`Electronique/moteurs_esp32c3/`), avec une fausse carte et deux rotors simulés |
+| `scripts/generate_liste_visserie.py` | Écrit `Liste-visserie.pdf` et compare ses quantités à la CAO |
+| `scripts/render_fourche.py` | Rendus du cas terrestre (`docs (extra)/fourche_*.png`, `trepied_fourche_*.png`) et vues éclatées du montage (`docs (extra)/explications/fourche_*.png`) |
 | `scripts/generate_demo_trepied.py` | Trépied et lest de la démonstration, vérification des interférences et calcul de la stabilité (basculement, vent) ; utilisé par `generate_fourche.py`, et seul pour la tête du modèle idéal personnel |
 | `scripts/verification_stabilite.py` | Vérifie par un calcul indépendant la stabilité sur le trépied de la tête du modèle idéal personnel (vent de toutes les directions, glissement, planche lestée, incertitudes) ; **non relancé pour la fourche** |
 | `scripts/optimisation_angle.py` | Calcule l'angle φ optimal des jambes à partir des masses de la CAO |
@@ -350,8 +357,7 @@ Code couleur de la visserie dans les assemblages (`Tracker_Lunaire_*.step`,
 `Tete_Rotative_*.step`, `Demo_Trepied.step`) :
 * **orange** : toutes les vis (CHC et FHC M3, vis sans tête M3×4 de blocage des vis sans
   fin, vis 1/4"-20 du plateau du trépied) ;
-* **vert clair** : les rondelles et les écrous qui vont avec (rondelles M3, écrous M3,
-  écrou 1/4"-20).
+* **vert clair** : les rondelles et les écrous qui vont avec (rondelles, cales, écrous, écrou 1/4"-20).
 
 Les rendus PNG suivent le même code. La visserie y est éclairée plus fort et cernée de noir,
 et un bandeau en bas de l'image rappelle les deux couleurs.
@@ -375,8 +381,8 @@ Repère : **Y vertical**, c'est-à-dire que le plan de dessus de SolidWorks corr
   Le sommet de la colonne, sur lequel repose la tête, est à Y = 544 mm.
 * Les pièces arrivent fixes, sans contraintes. Pour animer le tracker :
   * libérer `SA_Tete_Orientable` et ajouter une contrainte coaxiale entre le moyeu de la `Chape` et les `Roulement_6806` ;
-  * libérer `SA_Panneau` et ajouter une contrainte coaxiale entre les pivots (`Pivot_Entraine`, `Pivot_Libre`) et les `Roulement_608` (cas terrestre : `Tige_Gauche` et `Tige_Droite`) ;
-  * ajouter des contraintes d'engrenage entre `Vis_Azimut` et `Roue_Azimut_Fixe` (rapport 1:60), puis entre `Vis_Elevation` et `Roue_Elevation` (1:50 ; cas terrestre : 1:120 et 1:100).
+  * libérer `SA_Panneau` et ajouter une contrainte coaxiale entre les pivots (`Pivot_Entraine`, `Pivot_Libre`) et les `Roulement_608` (cas terrestre : `Vis_H_M8x40` et `Vis_H_M8x30`) ;
+  * ajouter des contraintes d'engrenage entre `Vis_Azimut` et `Roue_Azimut_Fixe` (rapport 1:60), puis entre `Vis_Elevation` et `Roue_Elevation` (1:50) ; cas terrestre : `Tige_Tr10` avec `Couronne_Azimut` et avec `Ferrure_Secteur`, 1:132.
 
 L'arborescence des assemblages est dans chaque README de modèle.
 
@@ -400,7 +406,10 @@ pip install -r requirements.txt
 python scripts/generate_tracker.py                    # STEP + bilan de masse + contrôle d'interférences
 python scripts/generate_tracker.py --balayage         # + garde sur toute la plage az/él
 python scripts/generate_tete_vis_sans_fin.py          # tête seule (réel + PETG), fichiers à imprimer, couples, contrôles
-python scripts/generate_fourche.py                    # cas terrestre (fourche, 28BYJ-48) : CAO, STEP, STL, DXF, contrôles, tête sur trépied
+python scripts/generate_fourche.py                    # cas terrestre (fourche, 28BYJ-48) : CAO, STEP, STL, contrôles, tête sur trépied
+python scripts/verification_moteurs.py                # cas terrestre : effort et marges des moteurs
+python scripts/verification_casse.py                  # cas terrestre : contraintes quand un moteur force (gmsh, CalculiX)
+python scripts/generate_liste_visserie.py             # Liste-visserie.pdf, comparée à la CAO
 python scripts/generate_demo_trepied.py               # tête NEMA (modèle idéal personnel) sur trépied : STEP, contrôles, stabilité
 xvfb-run -a python scripts/render_fourche.py                       # rendus du cas terrestre (fourche)
 python scripts/verification_stabilite.py              # stabilité de la tête NEMA (modèle idéal personnel), calcul indépendant
@@ -483,7 +492,7 @@ mécanisme léger, peu coûteux et sobre en énergie.
 | Schéma **azimut-élévation** plutôt que X-Y, pour le débattement | Azimut sur ±180° et élévation de −2° à +92° : tout le ciel est couvert. Au pôle Sud lunaire, le Soleil fait le tour de l'horizon en un jour lunaire : l'azimut le suit naturellement |
 | Un axe par coordonnée de la cible | Les deux coordonnées du Soleil (azimut, hauteur), calculées par l'ESP32, donnent directement les angles des deux moteurs : commande simple. Les deux erreurs du capteur solaire (haut / bas, gauche / droite) corrigent chacune un moteur (§ 4) |
 | Boucle de câble plutôt qu'un collecteur tournant | Câbles par le moyeu creux de la chape, boucle dans le socle, azimut limité à ±180° puis retour |
-| Composants du commerce | Moteurs NEMA 17 et 11 (cas lunaire) ou 28BYJ-48 (cas terrestre), roulements standard (6806, 608, 685), accouplements, ESP32 |
+| Composants du commerce | Moteurs NEMA 17 et 11 (cas lunaire) ou 28BYJ-48 (cas terrestre), roulements standard (6806, 608, 685, 6800), tiges trapézoïdales, accouplements, ESP32 |
 | Même module d'entraînement sur les deux axes | Chaque axe : moteur, accouplement, vis sans fin sur 2 roulements 685 dans un palier, roue |
 | Orientation mécanique pour la faible consommation | Moteurs coupés entre deux corrections |
 

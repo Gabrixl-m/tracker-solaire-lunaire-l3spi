@@ -634,13 +634,13 @@ MOT_EL = dict(c=42.3, L=34.0, pilot=22.0, holes=31.0, hole_d=3.0, prof=4.5, shaf
 MOT_AZ = dict(c=28.2, L=45.0, pilot=22.0, holes=23.0, hole_d=2.5, prof=2.5, shaft=20.0, hold=0.095,
               detent=0.005, amp=0.67, ohm=6.8, masse=0.18, conn=None,
               nom="NEMA 11 28 x 28 x 45 mm (11HS18-0674S, 0,10 N·m, 0,67 A)")
-# Variante terrestre à moteurs 28BYJ-48 (5 V, réducteur 1/64 intégré), voir .variante_28BYJ-48/README.md.
+# Moteur 28BYJ-48 du cas terrestre (12 V, réducteur 1/64 intégré) ; variante à contrepoids : .variante_28BYJ-48/README.md.
 # Repère du moteur : origine sur l'axe de l'arbre, sur la face avant ; arbre vers +Z, corps vers -Z ; oreilles
 # selon X ; le corps est décentré de `decal` vers -Y (l'arbre est excentré de 8 mm). Cotes de fiches techniques
 # courantes, à vérifier au pied à coulisse sur les moteurs reçus.
 MOT_28 = dict(d=28.0, L=19.0, decal=8.0, boss_d=9.0, boss_h=1.5, arbre=10.0, meplat=3.0, l_meplat=6.0,
               entraxe=35.0, oreille_l=7.0, oreille_ep=0.8, oreille_trou=4.2, conn=(17.0, 5.0, 8.0),
-              nom="28BYJ-48 5 V (couple de sortie 34,3 mN·m, réducteur 63,68:1)")
+              nom="28BYJ-48 12 V (couple de sortie 34,3 mN·m, réducteur 63,68:1)")
 VAR28 = False                        # variante 28BYJ-48 : voir set_variante()
 COUPLEUR = dict(d=19.0, L=25.0)      # accouplement flexible Ø5 / Ø5 (variante : Ø14 x 19, arbre de moteur court)
 # contrepoids de la variante (même étude que le commit 3cdd766, adaptée aux inserts) : bloc d'acier derrière

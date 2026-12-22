@@ -1,0 +1,33 @@
+tete,axe,cas,vent_m_s,disponible_median,necessaire_median,marge_mediane,marge_1_sur_100,decrochage_pour_cent,effort_moteur_median_mNm,effort_moteur_99_mNm
+nouvelle,élévation,graissée,0,1.136,0.055,21.09,7.45,0.0,2.9,5.0
+nouvelle,élévation,graissée,5,1.136,0.15,7.62,3.31,0.0,5.0,7.7
+nouvelle,élévation,graissée,8,1.136,0.299,3.83,1.7,0.01,8.3,12.6
+nouvelle,élévation,graissée,10,1.136,0.436,2.63,1.16,0.32,11.2,17.3
+nouvelle,élévation,SANS graisse,0,0.462,0.055,8.54,3.14,0.0,4.7,8.3
+nouvelle,élévation,SANS graisse,5,0.462,0.15,3.09,1.4,0.07,9.8,14.6
+nouvelle,élévation,SANS graisse,8,0.462,0.299,1.56,0.72,8.42,17.8,25.8
+nouvelle,élévation,SANS graisse,10,0.462,0.436,1.07,0.49,41.78,25.2,36.6
+nouvelle,azimut,graissée,0,1.136,0.085,13.57,5.08,0.0,3.6,6.1
+nouvelle,azimut,graissée,5,1.136,0.185,6.19,2.65,0.0,5.8,9.0
+nouvelle,azimut,graissée,8,1.136,0.342,3.36,1.45,0.05,9.2,14.4
+nouvelle,azimut,graissée,10,1.136,0.486,2.37,1.02,0.89,12.3,19.6
+nouvelle,azimut,SANS graisse,0,0.462,0.085,5.49,2.14,0.0,6.3,10.8
+nouvelle,azimut,SANS graisse,5,0.462,0.185,2.51,1.12,0.43,11.7,17.7
+nouvelle,azimut,SANS graisse,8,0.462,0.342,1.36,0.62,17.32,20.1,30.1
+nouvelle,azimut,SANS graisse,10,0.462,0.486,0.96,0.43,54.87,27.9,42.0
+première,élévation,graissée,0,0.604,0.127,4.8,2.01,0.0,6.5,11.0
+première,élévation,graissée,5,0.604,0.215,2.82,1.26,0.15,10.2,16.2
+première,élévation,graissée,8,0.604,0.352,1.72,0.78,5.34,15.9,25.3
+première,élévation,graissée,10,0.604,0.478,1.27,0.57,23.77,21.2,34.0
+première,élévation,SANS graisse,0,0.228,0.127,1.8,0.8,4.36,15.4,24.8
+première,élévation,SANS graisse,5,0.228,0.215,1.06,0.5,41.9,25.3,37.0
+première,élévation,SANS graisse,8,0.228,0.352,0.65,0.31,93.46,40.6,58.4
+première,élévation,SANS graisse,10,0.228,0.478,0.48,0.23,99.63,54.8,78.9
+première,azimut,graissée,0,0.724,0.081,9.21,3.45,0.0,3.9,7.2
+première,azimut,graissée,5,0.724,0.18,4.06,1.74,0.01,7.4,12.3
+première,azimut,graissée,8,0.724,0.337,2.18,0.94,1.55,12.9,21.5
+première,azimut,graissée,10,0.724,0.481,1.53,0.65,12.07,17.9,30.3
+première,azimut,SANS graisse,0,0.273,0.081,3.45,1.38,0.07,8.6,15.3
+première,azimut,SANS graisse,5,0.273,0.18,1.53,0.7,10.01,18.0,27.7
+première,azimut,SANS graisse,8,0.273,0.337,0.82,0.38,73.11,32.5,49.4
+première,azimut,SANS graisse,10,0.273,0.481,0.57,0.26,95.82,46.0,70.2

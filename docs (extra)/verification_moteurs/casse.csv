@@ -1,0 +1,9 @@
+piece,moteur_courant_bloque_MPa,moteur_le_plus_fort_bloque_MPa,en_travers_des_couches_MPa,limite_MPa
+Dent la plus chargée,15.5,25.6,,45.0
+"Secteur denté, panneau bloqué",3.0,6.7,2.7,45.0
+Secteur contre la butée,5.0,11.3,3.5,45.0
+Palier et son doigt de butée,7.2,16.4,8.6,45.0
+Berceau et ses joues,8.0,18.1,9.0,45.0
+Moyeu contre la butée,3.5,8.0,1.7,45.0
+Couronne contre la butée,1.7,3.9,1.7,45.0
+"Bras, potence, moyeu",2.4,5.5,5.8,45.0

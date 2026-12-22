@@ -11,7 +11,8 @@ MODÈLE (tout est estimé : à confirmer avec les deux wattmètres A4 et A5, voi
   sur Weather Spark (réanalyse) pour Saint-Denis : à confirmer avec PVGIS (inaccessible depuis l'environnement de calcul).
   La courbe de la journée suit un ciel clair (Haurwitz) mis à l'échelle pour retrouver la moyenne du mois.
 * Séparation direct / diffus : corrélation d'Erbs ; panneau suiveur : plan toujours perpendiculaire au Soleil,
-  avec les limites de vitesse des moteurs (0,088 °/s en azimut, 0,106 °/s en élévation) et le seuil de correction ;
+  avec la vitesse des moteurs (0,080 °/s sur les deux axes), le seuil de correction et la course d'azimut (±168° autour de
+  CENTRE_AZ, à cause des butées de la tête : il reste 24° que le panneau ne peut pas viser, tournés vers le sud) ;
   panneau fixe de comparaison : incliné de 20°, plein nord ; albédo 0,2.
 * Panneau Velleman SOL10P : 0,61 A sous 1000 W/m², courant proportionnel au rayonnement, tension de la batterie
   (13 V, régulateur PWM), rendement régulateur et câbles 95 %.
@@ -40,7 +41,9 @@ I_1000 = 0.61            # A sous 1000 W/m² (Velleman SOL10P)
 V_BAT = 13.0             # V : tension de travail imposée par la batterie (régulateur PWM)
 RENDEMENT = 0.95         # régulateur PWM et câbles
 ALBEDO = 0.2
-VIT_AZ, VIT_EL = 0.088, 0.106       # °/s : vitesses des moteurs à 120 phases/s (roues de 120 et 100 dents)
+VIT_AZ = VIT_EL = 120 / (132 * 4075.77 / 360)       # 0,0803 °/s : moteurs à 120 demi-pas par seconde, roues de 132 dents
+CENTRE_AZ, COURSE_AZ = 0.0, 168.0    # ° : azimut visé au milieu de la course (0 = nord : la perte est alors de 0,01 % par an, contre
+                                     # 1,1 à 1,8 % avec le milieu à l'est, au sud ou à l'ouest) ; course de chaque côté (programme du C3)
 SEUIL = 0.25                         # °, écart qui déclenche une correction (README § 7)
 
 # --- consommation, en W (moyennes), sur 12 V -------------------------------------------------
@@ -114,9 +117,18 @@ def poa(ghi, dhi, dni, cos_zen, v_soleil, v_plan, tilt_deg):
     return direct + dhi * (1 + math.cos(b)) / 2 + ALBEDO * ghi * (1 - math.cos(b)) / 2, cos_aoi
 
 
-def jour(n, ghi_jour, pas_s=60, suiveur=True):
+def dans_la_course(az, ici):
+    """Position d'azimut (° depuis le milieu de la course) qui vise az, la plus proche d'ici ; en butée si aucune ne convient."""
+    c = (az - CENTRE_AZ + 180) % 360 - 180
+    permis = [x for x in (c - 360, c, c + 360) if abs(x) <= COURSE_AZ]
+    if permis:
+        return min(permis, key=lambda x: abs(x - ici))
+    return min((-COURSE_AZ, COURSE_AZ), key=lambda x: abs((x - c + 180) % 360 - 180) + 1e-3 * abs(x - ici))
+
+
+def jour(n, ghi_jour, pas_s=60, fin=None):
     """Simule une journée : retourne les tableaux (heure, puissance panneau suiveur W, puissance panneau fixe W,
-    écart de pointage °, moteur allumé s) sur le pas de temps demandé."""
+    écart de pointage °, moteur allumé s) sur le pas de temps demandé. fin : liste où ranger le retour d'azimut du soir (°)."""
     t = np.arange(0, 24 * 3600, pas_s) / 3600.0
     el_s = np.array([position_soleil(n, h)[0] for h in t])
     cs = np.array([ghi_ciel_clair(e) for e in el_s])
@@ -137,10 +149,11 @@ def jour(n, ghi_jour, pas_s=60, suiveur=True):
         dhi = min(erbs(kt) * ghi[i], ghi[i])
         dni = (ghi[i] - dhi) / cos_zen
         v_s = vecteur(el, az)
-        if plan_el is None:                                                       # au lever : le panneau était rangé à l'est
-            plan_el, plan_az = max(5.0, el), 90.0
+        if plan_el is None:                                                       # au lever : le panneau est déjà tourné vers le Soleil
+            plan_el, plan_az = max(5.0, el), dans_la_course(az, 0.0)
+            matin = plan_az
         # le suiveur : corrige quand l'écart dépasse le seuil, à vitesse limitée, un axe après l'autre
-        d_az = (az - plan_az + 540) % 360 - 180
+        d_az = dans_la_course(az, plan_az) - plan_az
         d_el = el - plan_el
         reste = pas_s
         for axe, ecart, vit in (("el", d_el, VIT_EL), ("az", d_az, VIT_AZ)):
@@ -152,15 +165,18 @@ def jour(n, ghi_jour, pas_s=60, suiveur=True):
                 if axe == "el":
                     plan_el += math.copysign(depl, ecart)
                 else:
-                    plan_az = (plan_az + math.copysign(depl, ecart)) % 360
+                    plan_az += math.copysign(depl, ecart)
         plan_el = min(max(plan_el, 5.0), 92.0)
-        v_p = vecteur(min(plan_el, 90.0) if plan_el <= 90 else 180 - plan_el, plan_az if plan_el <= 90 else plan_az + 180)
+        vise = CENTRE_AZ + plan_az
+        v_p = vecteur(min(plan_el, 90.0) if plan_el <= 90 else 180 - plan_el, vise if plan_el <= 90 else vise + 180)
         tilt = 90 - plan_el if plan_el <= 90 else plan_el - 90
         g_suiv, cos_aoi = poa(ghi[i], dhi, dni, cos_zen, v_s, v_p, tilt)
         erreur[i] = math.degrees(math.acos(max(-1, min(1, cos_aoi))))
         g_fixe, _ = poa(ghi[i], dhi, dni, cos_zen, v_s, v_fixe, 20.0)
         p_suiv[i] = I_1000 * g_suiv / 1000 * V_BAT * RENDEMENT
         p_fixe[i] = I_1000 * g_fixe / 1000 * V_BAT * RENDEMENT
+    if fin is not None:
+        fin.append(abs(plan_az - matin))
     return t, p_suiv, p_fixe, erreur, moteur, ghi
 
 
@@ -182,11 +198,12 @@ def vitesse_az_max(n):
 def calculer():
     res = []
     for m in range(12):
-        t, p_suiv, p_fixe, err, mot, ghi = jour(JOUR_TYPE[m], GHI_MOIS[m])
+        retour = []
+        t, p_suiv, p_fixe, err, mot, ghi = jour(JOUR_TYPE[m], GHI_MOIS[m], fin=retour)
         e_suiv = p_suiv.sum() / 60
         e_fixe = p_fixe.sum() / 60
-        # un jour sur deux, rangement à l'est : retour de 180° en azimut et de l'élévation de fin de journée
-        retour_s = 180 / VIT_AZ + 85 / VIT_EL
+        # chaque soir : panneau garé à plat, puis retour vers l'azimut du lever ; le matin, il se redresse
+        retour_s = retour[0] / VIT_AZ + 2 * 85 / VIT_EL
         res.append(dict(mois=m, e_suiv=e_suiv, e_fixe=e_fixe, mot_s=mot.sum() + retour_s,
                         p_suiv=p_suiv, p_fixe=p_fixe, err=err, t=t, ghi=ghi))
     return res

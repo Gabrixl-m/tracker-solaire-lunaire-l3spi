@@ -321,9 +321,9 @@ def calcul(c):
     ], [70, 100])
     d.h2("L'exception : midi, en été")
     d.image(S.midi(), 146, "Le 21 décembre. À gauche, le ciel vu de dessus, zénith au centre. À droite, l'écart de pointage : programme actuel, et demi-tour commencé en avance.")
-    d.p("**Pourquoi.** Du 26 novembre au 17 janvier, le Soleil de midi passe au sud du zénith (à 2,5° le 21 décembre). Or l'azimut ne fait pas un tour complet : à cause des câbles et des butées, il s'arrête 12° avant le sud, de chaque côté. "
-        "Le Soleil traverse cette zone en quelques minutes ; la tête, elle, doit repasser par le nord, 270° environ. À 0,080°/s, cela prend trois quarts d'heure. Pendant ce temps, le Soleil s'écarte jusqu'à 14°, plus de 5° pendant 44 minutes au plus.",
-        "**Conséquence.** 53 jours par an sont touchés. L'énergie perdue est négligeable (0,2 % ces jours-là), mais la limite de 5° est dépassée. La soutenance de mai n'est pas concernée : le Soleil passe alors au nord, à 50° de hauteur.",
+    d.p("**Pourquoi.** De fin novembre à mi-janvier, le Soleil de midi passe au sud du zénith (à 2,5° le 21 décembre). Or l'azimut ne fait pas un tour complet : à cause des câbles et des butées, il s'arrête 12° avant le sud, de chaque côté. "
+        "Le Soleil traverse cette zone en quelques minutes ; la tête, elle, doit repasser par le nord, 270° environ. À 0,080°/s, cela prend près d'une heure. Pendant ce temps, l'écart monte jusqu'à 14° ; il dépasse 5° pendant 44 minutes au plus.",
+        "**Conséquence.** 53 jours par an sont touchés, du 26 novembre au 17 janvier à un jour près. L'énergie perdue est négligeable (0,2 % ces jours-là), mais la limite de 5° est dépassée. La soutenance de mai n'est pas concernée : le Soleil passe alors au nord, à 50° de hauteur.",
         "**Solution.** Un changement de programme suffit, sans toucher à la mécanique : partir 25 minutes environ avant midi et choisir, pendant le demi-tour, la meilleure hauteur pour l'azimut où est la tête. La simulation donne alors 4,5° au pire sur toute l'année.")
     d.h1("9. D'où viennent les calculs")
     d.tableau(["Calcul", "Programme (dossier « scripts »)"], [

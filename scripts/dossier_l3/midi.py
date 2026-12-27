@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Le passage de midi en été, à La Réunion : pourquoi le panneau quitte le Soleil trois quarts d'heure, et ce qu'y gagnerait un demi-tour commencé en avance.
+"""Le passage de midi en été, à La Réunion : pourquoi le panneau quitte le Soleil près d'une heure, et ce qu'y gagnerait un demi-tour commencé en avance.
 
-Du 26 novembre au 17 janvier, le Soleil passe à midi au sud du zénith, là où l'azimut s'arrête (butées à ± 168° du nord). La tête doit alors changer
+De fin novembre à mi-janvier, le Soleil passe à midi au sud du zénith, là où l'azimut s'arrête (butées à ± 168° du nord). La tête doit alors changer
 de côté par le nord : 270° environ, à 0,080°/s. Simulation indépendante du programme du Heltec, avec sa règle : un moteur à la fois, une correction
 dès 0,25° d'écart sur le ciel.
 

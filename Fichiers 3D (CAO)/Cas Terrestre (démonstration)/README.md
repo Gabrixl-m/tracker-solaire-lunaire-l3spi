@@ -1314,7 +1314,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 * **Le Soleil passe presque au zénith** : sa déclinaison atteint −23,4° au solstice de décembre alors que la
   latitude est de −20,9°. Il passe à **2,5° du zénith** le 21 décembre, et **tout près (0,2°) le 26 novembre et
   le 16 janvier**. Du 26 novembre au 16 janvier, il passe à midi **au sud**, du côté que l'azimut n'atteint pas
-  (24° autour du sud, à cause des butées) : le panneau change alors de côté **par le nord**, en trois quarts d'heure.
+  (24° autour du sud, à cause des butées) : le panneau change alors de côté **par le nord**, en près d'une heure.
   L'écart de pointage monte à 14° et dépasse 0,5° pendant une heure : **0,2 % de la production de ces journées**, et 0,01 % sur
   l'année. Tourner la zone interdite vers l'est ou vers l'ouest coûterait cent fois plus : d'où la consigne « aimant au sud » (§ 5).
 

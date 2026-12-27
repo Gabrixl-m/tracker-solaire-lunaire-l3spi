@@ -13,8 +13,12 @@ C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour
 électronique. Le panneau, le capteur solaire et le principe de la commande, communs aux deux cas, sont décrits dans le
 [README principal](../../README.md).
 
-> **Cahier des charges L3 : la structure tient dans 350 × 350 × 350 mm** (le panneau, lui, peut déborder). La CAO mesure
-> **348 × 160 × 348 mm** hors panneau, et aucune pièce imprimée ne dépasse 200 mm.
+> **Cahier des charges L3 : la tête tient dans 350 × 350 × 350 mm** (le panneau, lui, peut déborder). La CAO mesure
+> **348 × 160 × 348 mm** hors panneau, et aucune pièce imprimée ne dépasse 200 mm. Le trépied n'y est pas compté : avec lui, on
+> monte à 948 mm. C'est l'un des 13 écarts à faire valider (§ 9).
+>
+> **Le dossier du projet est prêt** : plans, analyse fonctionnelle, note de calcul, justification DFAM, fiches d'interface, contrôle et essais, dans
+> **[`Dossier L3/`](../../Dossier%20L3/README.md)**. Il reste à y mettre les noms, les signatures, les mesures et les essais.
 >
 > **Moteurs imposés : deux 28BYJ-48** de 12 V, un pour l'azimut et un pour l'élévation. Ils sont 15 à 20 fois moins forts que les
 > NEMA du cas lunaire : toute la tête est dessinée pour qu'ils forcent le moins possible (§ 1 et § 9).
@@ -286,8 +290,10 @@ Les roulements doivent entrer **en forçant légèrement**, et ne pas ressortir 
 fer descendre sous son poids jusqu'à ce que l'insert affleure, retirer le fer, puis dresser avec une surface plane avant refroidissement.
 
 **Épaisseurs de paroi** : `scripts/verifier_parois.py` a mesuré les pièces sans denture (`FOURCHE=1 python scripts/verifier_parois.py 0.3 1.6 Berceau Potence`,
-par exemple) : **aucune paroi de moins de 1,6 mm**, soit 4 périmètres. La couronne et le secteur ne sont pas contrôlés ainsi : leurs dents
-sont minces par nature, et leur tenue est calculée au § 9.
+par exemple) : les parois font **1,6 mm au moins**, soit 4 périmètres, sauf en quatre endroits qui ne portent aucun effort : le plancher du capteur solaire
+(1,0 mm), le fond de 2 trous d'insert du palier (1,25 mm) et de 3 trous du socle (1,5 mm), et de fines lamelles dans le socle. La couronne et le secteur ne
+sont pas contrôlés ainsi : le bord de leurs dents ne fait que 0,9 mm, et leur tenue est calculée au § 9. **On les garde telles quelles** : le trancheur y pose 5 à 7
+couches pleines (détail dans la [justification DFAM](../../Dossier%20L3/Justification_DFAM.pdf), § 4).
 
 ## 5. Ordre de montage
 
@@ -375,7 +381,9 @@ endroits. Pour chaque axe :
 22. **Capteur solaire** (§ 7) : coller les 4 BPW34 dans le boîtier et les câbler, visser le boîtier sur son équerre (2 × M3 × 10), puis l'équerre
     contre le **petit côté haut** du cadre (2 × M3 × 10, écrous dans le cadre).
 23. Faire passer tous les câbles par le trou central de la potence et du moyeu, puis par le passe-câble du socle. Laisser une boucle de 15 à 20 cm près
-    de l'axe d'élévation, et **une boucle libre dans le socle** : l'azimut fait près d'un tour complet.
+    de l'axe d'élévation, et **une boucle libre dans le socle** : l'azimut fait près d'un tour complet. **Les six câbles avec leur gaine ne passent pas ensemble dans la
+    sortie Ø13 du socle** (il leur faut Ø14 environ) : enlever la gaine extérieure de la tête jusqu'au socle et réunir les fils dans une gaine tressée. Les connecteurs se
+    montent après le passage.
 24. **Poser la tête sur le trépied en orientant l'aimant vers le sud** (à La Réunion) : au milieu de sa course, le panneau regarde alors le nord. Les
     24° que l'azimut ne peut pas atteindre tombent au sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith (§ 8 bis). Dans
     l'hémisphère nord, c'est l'inverse.
@@ -1415,7 +1423,9 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
   extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.
 * **Le seul cas limite** : le moteur le plus fort, contre une dent mal imprimée qui porte d'un seul côté, une combinaison sur cent. La dent monte
   à 51 MPa : elle peut se marquer. Elle ne ferait pas tomber le panneau, trois autres dents sont en prise.
-* **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 3 mm et rien ne dépasse 9 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
+* **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 26 fois en dessous de sa limite, et l'axe bouge de 0,5 mm
+  (`scripts/dossier_l3/poids_et_vent.py`).
+* **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 4 mm et rien ne dépasse 9 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
 * **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 10 MPa. La première tête pliait de 35 mm.
 
 ### À valider avant de laisser la tête seule dehors
@@ -1453,19 +1463,25 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 
 | Exigence | État de cette tête |
 |---|---|
-| Structure ≤ 350 × 350 × 350 mm (panneau hors enveloppe) | ✅ **348 × 160 × 348 mm** mesuré sur la CAO |
+| Structure ≤ 350 × 350 × 350 mm (panneau hors enveloppe) | ⚠️ La tête : **348 × 160 × 348 mm** mesuré sur la CAO. Avec le trépied : 948 mm de haut |
+| Erreur de pointage ≤ 5° | ⚠️ 0,3° le plus souvent ; jusqu'à 14° autour de midi (44 minutes au plus), du 26 novembre au 17 janvier (§ 8 bis) |
 | Chaîne embase → azimut → fourche → élévation → cadre ; axe d'élévation au plus près du centre de gravité | ✅ Centre de gravité à 0,2 mm de l'axe |
 | Réduction pour le 28BYJ-48, maintien moteur coupé | ✅ 132 : 1 ; marge ×7,6 à 5 m/s ; le panneau tient moteurs coupés |
 | Élévation 15° à 90°, azimut ≥ 180° | ✅ Élévation de −3° à 92°, azimut ±168° ; **butées mécaniques** dans les pièces et fin de course modélisés |
-| Vent de démonstration 5 m/s | ✅ Moteurs : ×2,6 dans le cas le plus faible sur 100. Trépied : basculement à 26 km/h sans lest |
+| Vent de démonstration 5 m/s | ✅ Moteurs : ×2,6 dans le cas le plus faible sur 100. Pièces : coefficient de 26. Trépied : basculement à 26 km/h sans lest |
 | Montage symétrique en élévation | ✅ Le même palier et un 608 de chaque côté |
 | Matériau PETG ou ASA ; pas de PLA | ✅ PETG, **y compris toute la structure** |
-| Pièces FDM ≤ 200 × 200 × 200 mm, parois ≥ 1,6 mm | ✅ La plus grande fait 200 mm. Parois : § 4 |
-| Démontable : vis, inserts, pas de collage irréversible | ✅ Collés : l'aimant, le capteur Hall et les photodiodes |
+| Pièces FDM ≤ 200 × 200 × 200 mm, parois ≥ 1,6 mm | ✅ La plus grande fait 200 mm. ⚠️ Cinq zones plus minces, sans risque (§ 4) |
+| Démontable : vis, inserts, pas de collage irréversible | ✅ Collés : l'aimant, le capteur Hall et les photodiodes (à la colle chaude, ils se décollent) |
+| Butées et fins de course | ⚠️ Butées des deux côtés sur les deux axes ; **un seul capteur d'origine par axe, et il suffit** : avec une position fausse de 8 à 10°, la tête s'arrête sur la butée sans rien casser (simulé avec le vrai programme) |
 | Roulement d'azimut 6202 recommandé | ⚠️ Deux 6806 (30 × 42 × 7), écartés de 32 mm : à justifier (passage des câbles au centre) |
 | Composants du commerce pris dans le kit du FabLab | ⚠️ La tige Tr10 × 3, les 6800 et les accouplements 5 × 10 n'en font peut-être pas partie : à vérifier |
 | Interfaces : aimants AS5600, 4 LDR, batterie dans l'embase | ❌ Non faites : micro-rupteur et capteur Hall, photodiodes BPW34, batterie dans un boîtier sous le trépied |
-| Livrables : plans ISO 128 / 1101, simulation SolidWorks (SF ≥ 2), contrôle dimensionnel, fiches d'interface, maquette testée | ❌ Non faits. Le calcul de casse est fait avec CalculiX, pas avec SolidWorks |
+| Livrables : dossier de conception, note de calcul, DFAM, plans ISO 128 / 1101, fiches d'interface, contrôle | ✅ Écrits, dans [`Dossier L3/`](../../Dossier%20L3/README.md). Restent les noms, les signatures, les mesures et les essais |
+| Livrables : fichiers et simulation SolidWorks, maquette testée | ❌ À faire. L'étude SolidWorks est préparée : données et résultats attendus dans la [note de calcul](../../Dossier%20L3/Note_de_calcul.pdf), § 6.2 |
+
+**Les 13 écarts, avec leur raison et ce qu'il faudrait changer en cas de refus**, sont dans le [dossier de conception](../../Dossier%20L3/Dossier_de_conception.pdf), § 6 : à montrer à
+l'enseignant avant de commander et d'imprimer.
 
 ## 10. Fichiers de ce dossier et du boîtier électronique
 
@@ -1478,7 +1494,9 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 | `scripts/generate_fourche.py` | **Génère tout ce qui précède** et fait les contrôles : interférences, garde, engrènement, butées, montage, masses, stabilité |
 | `scripts/verification_moteurs.py` | **Les moteurs portent-ils la tête, et avec quel effort ?** Marges, comparaison avec la première tête, jeu des dentures (§ 9) |
 | `scripts/verification_casse.py` | **Qu'est-ce qui casse si un moteur force ?** Éléments finis sur les dents, les pièces et la structure (§ 9) |
-| `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces deux calculs |
+| `scripts/dossier_l3/poids_et_vent.py` | L'étude statique du cahier des charges : poids et vent sur la structure, puis sur le moyeu seul |
+| `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces trois calculs |
+| **[`Dossier L3/`](../../Dossier%20L3/README.md)** et `scripts/dossier_l3/` | **Les documents du projet** : 24 plans et la nomenclature, dossier de conception, note de calcul, justification DFAM, fiches d'interface, contrôle et essais |
 | [`Electronique/moteurs_esp32c3/`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
 | **[`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/tracker_heltec.ino)** | **Le programme du Heltec** : origines, suivi du Soleil, pannes, énergie, LoRa, écran (§ 6) |
 | `scripts/essai_programme_heltec.py`, `scripts/essai_heltec/` | Les deux programmes ensemble, dans un monde simulé : journées entières, pannes, coupures |
@@ -1498,6 +1516,8 @@ python scripts/generate_fourche.py                 # pièces, assemblages, contr
 python scripts/generate_fourche.py pieces          # seulement les STL et STEP à imprimer (2 minutes)
 python scripts/verification_moteurs.py             # effort et marges des moteurs (2 minutes)
 python scripts/verification_casse.py               # moteur bloqué : contrainte dans chaque pièce (7 minutes ; gmsh et CalculiX)
+python scripts/dossier_l3/poids_et_vent.py         # poids et vent de 5 m/s (3 minutes ; gmsh et CalculiX)
+python scripts/dossier_l3/plans.py                 # les 24 plans (3 minutes), puis documents.py pour le reste du dossier L3
 python scripts/essai_programme_moteurs.py          # programme de l'ESP32-C3, simulé sur PC
 python scripts/essai_programme_heltec.py           # les deux programmes ensemble : journées, pannes, coupures (une minute)
 python scripts/generate_liste_visserie.py          # Liste-visserie.pdf, comparée à la CAO

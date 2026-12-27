@@ -35,6 +35,7 @@ import verification_moteurs as VM
 from generate_tracker import box_span, rot, trans
 
 E_PLEIN, E_COEUR, POISSON = 1900.0, 380.0, 0.38               # MPa : matière pleine ; cœur en gyroïde à 40 % (un cinquième)
+MASSE_VOL = 1.27e-9                                            # t/mm³ : PETG plein ; le cœur en pèse 40 %
 PEAU, PEAU_DESSUS = 1.8, 0.9                                   # mm : 4 périmètres de 0,45 ; couches pleines dessus et dessous
 LIMITE, LIMITE_COUCHES = 45.0, 16.0                            # MPa : traction dans les couches, et en travers
 COUPLE = {"courant": VM.CALE_COURANT / 1000 * F.ZR * float(VM.rendement(0.18)), "fort": VM.CALE_FORT / 1000 * F.ZR * float(VM.rendement(0.10))}
@@ -65,9 +66,9 @@ def modules(X, q, couches):
     return np.round(E_COEUR + np.round(part * 20) / 20 * (E_PLEIN - E_COEUR), 1)
 
 
-def calculer(nom, corps, maille, appuis, cas, zone=None):
+def calculer(nom, corps, maille, appuis, cas, zone=None, pesanteur=None):
     """corps : [(forme, None si elle est pleine, ou l'axe d'empilement des couches si elle est remplie à 40 %)] ; appuis(x, y, z) : [(noeuds, (bloqué x, y, z))] ; cas : {nom : efforts(x, y, z) -> [(noeuds, (N, N, N))]} ;
-    zone : (taille fine, x0, x1, y0, y1, z0, z1). Renvoie (positions, numéros des noeuds de chaque corps, noeuds tenus ou chargés, {cas : (U, S)}),
+    zone : (taille fine, x0, x1, y0, y1, z0, z1) ; pesanteur : {cas : mm/s²}, si les pièces pèsent (vers -z). Renvoie (positions, numéros des noeuds de chaque corps, noeuds tenus ou chargés, {cas : (U, S)}),
     S : contrainte du plastique, tirée de la déformation avec le module de la matière pleine."""
     import gmsh
     fic = os.path.join(TMP, nom)
@@ -123,7 +124,7 @@ def calculer(nom, corps, maille, appuis, cas, zone=None):
         for (i, e), q in elements.items():
             c = f"{i}_{e:.0f}"
             h.write(f"*ELEMENT,TYPE=C3D10,ELSET=E{c}\n" + "".join(f"{k + j + 1}," + ",".join(map(str, l)) + "\n" for j, l in enumerate(q)))
-            h.write(f"*MATERIAL,NAME=M{c}\n*ELASTIC\n{e},{POISSON}\n*SOLID SECTION,ELSET=E{c},MATERIAL=M{c}\n")
+            h.write(f"*MATERIAL,NAME=M{c}\n*ELASTIC\n{e},{POISSON}\n*DENSITY\n{MASSE_VOL * (0.4 + 0.6 * (e - E_COEUR) / (E_PLEIN - E_COEUR)):.4e}\n*SOLID SECTION,ELSET=E{c},MATERIAL=M{c}\n")
             k += len(q)
         h.write("*BOUNDARY\n")
         for masque, bloque in appuis(x, y, z):
@@ -132,8 +133,8 @@ def calculer(nom, corps, maille, appuis, cas, zone=None):
             for i in range(3):
                 if bloque[i]:
                     h.write("".join(f"{n},{i + 1},{i + 1}\n" for n in util[masque]))
-        for efforts in cas.values():
-            h.write("*STEP\n*STATIC\n*CLOAD,OP=NEW\n")
+        for k, efforts in cas.items():
+            h.write("*STEP\n*STATIC\n*DLOAD,OP=NEW\n" + "".join(f"E{i}_{e:.0f},GRAV,{pesanteur[k]},0.,0.,-1.\n" for i, e in elements if pesanteur) + "*CLOAD,OP=NEW\n")
             cumul = {}
             for masque, force in efforts(x, y, z):
                 assert masque.sum() > 3, f"{nom} : effort introuvable"

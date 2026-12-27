@@ -145,7 +145,8 @@ une remise en position prend quelques secondes avec les NEMA du cas lunaire.
 
 **Cas terrestre** (28BYJ-48 : 4076 demi-pas par tour, roues de 132 dents, 120 demi-pas par seconde) :
 0,0007° par demi-pas, 0,5° en 6 s, **90° en 19 min** sur les deux axes. C'est lent, sans importance pour le
-suivi. Course : élévation de −3° à 92°, azimut ±168°, avec des butées mécaniques sur les deux axes.
+suivi. Course : élévation de −3° à 92°, azimut ±168°, avec des butées mécaniques sur les deux axes. Viser aussi
+les 24° autour du sud est l'[amélioration prévue pour la V2](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#12-amélioration-prévue-pour-la-v2--viser-aussi-le-sud).
 
 **Plages de mouvement** :
 * élévation de −2° à +92° (butées). Le panneau peut ainsi passer à la verticale au lever et

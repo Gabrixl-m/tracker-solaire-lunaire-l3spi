@@ -91,7 +91,7 @@ const DATA = [
    ["Des boulons M5", "Pourquoi de si grosses vis ?",
     "Parce qu'elles traversent les pièces et serrent le plastique entre une tête et un écrou, au lieu de tirer sur un petit insert. Il y a 28 boulons M5. Les vis M3 ne tiennent que de petites pièces.", "README terrestre § 5"],
    ["C'est rigide, du plastique ?", "Des bras en plastique ne vont-ils pas plier ?",
-    "Les bras sont des caissons de 40 mm d'épaisseur, imprimés couchés. Avec 5 kg poussés sur le haut d'un bras, il plie de 7 mm (35 mm dans la première version). Avec un vent de 20 m/s, l'axe bouge de 3 mm.", "README terrestre § 9"]
+    "Les bras sont des caissons de 40 mm d'épaisseur, imprimés couchés. Avec 5 kg poussés sur le haut d'un bras, il plie de 7 mm (35 mm dans la première version). Avec un vent de 20 m/s, l'axe bouge de 4 mm.", "README terrestre § 9"]
   ]],
   ["Moteurs 28BYJ-48", [
    ["Pourquoi si faibles ?", "Pourquoi des 28BYJ-48, si faibles ?",
@@ -199,7 +199,7 @@ const DATA = [
    ["Capteur noir", "Pourquoi le boîtier du capteur est-il en PETG noir ?",
     "Un PETG clair laisse passer la lumière à travers les murs et fausse la mesure. Il chauffe au soleil, mais il ne porte aucune charge.", "README terrestre § 7"],
    ["Pas un tour complet ?", "Pourquoi l'azimut ne fait-il pas un tour complet ?",
-    "À cause des câbles et des butées : ±168°. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith. Perte : 0,01 % par an.", "README terrestre § 5 et § 8 bis"]
+    "À cause des câbles et des butées : ±168°. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith. Perte : 0,01 % par an. On l'accepte pour cette V1 ; la V2 devra viser aussi le sud.", "README terrestre § 5, § 8 bis et § 12"]
   ]],
   ["Énergie", [
    ["10 W produit 10 W ?", "Un panneau de 10 W produit-il 10 W ?",
@@ -221,7 +221,7 @@ const DATA = [
    ["Qui consomme le plus ?", "Qu'est-ce qui consomme le plus dans le système ?",
     "Le Heltec, pas les moteurs : de 3 à 22 Wh par jour selon son mode (WiFi, écran, sommeil), puis l'ESP32-C3 (3 Wh par jour) et les deux moteurs (3 Wh par jour), qui tournent 6 % du temps pour suivre le Soleil (11 % avec le retour de la nuit). Le programme du Heltec le fait donc dormir 80 % de la journée, WiFi et écran éteints.", "README terrestre § 8 bis"],
    ["Passage au zénith", "À La Réunion, le Soleil passe presque au zénith : le tracker suit-il ?",
-    "Oui, sauf une heure autour de midi, de fin novembre à mi-janvier. Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord en trois quarts d'heure, avec un écart qui monte à 14°. C'est 0,2 % de la production de ces journées.", "README terrestre § 8 bis"],
+    "Oui, sauf une heure autour de midi, de fin novembre à mi-janvier. Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord en près d'une heure, avec un écart qui monte à 14°. C'est 0,2 % de la production de ces journées. On l'accepte pour cette V1 ; la V2 devra suivre le Soleil par le sud.", "README terrestre § 8 bis et § 12"],
    ["Saison des cyclones", "La saison des cyclones pose-t-elle un problème ?",
     "Pas pour l'énergie : janvier à mars donne encore 54 à 61 Wh par jour. Le problème est le vent : même lesté, le trépied bascule à 52 km/h, très en dessous des rafales d'un cyclone. En cas d'alerte, il faut rentrer le tracker.", "README terrestre § 8 et § 8 bis"],
    ["Fiabilité des chiffres", "Ces chiffres sont-ils mesurés ?",
@@ -229,10 +229,12 @@ const DATA = [
   ]],
   ["Cahier des charges", [
    ["Conformité L3", "Le cahier des charges est-il respecté ?",
-    "Respecté : enveloppe de 350 mm (348 × 160 × 348), pièces de 200 mm au plus, axe au centre de gravité, réduction pour le 28BYJ-48, vent de 5 m/s, PETG, montage symétrique, butées mécaniques.\nÉcarts : roulement d'azimut 6806 au lieu du 6202 recommandé, tige et roulements 6800 peut-être hors du kit, aimants AS5600 non utilisés, livrables (plans ISO, simulation SolidWorks) à produire.", "README terrestre § 9"],
+    "En grande partie : la tête tient dans 350 mm (348 × 160 × 348), pièces de 200 mm au plus, axe au centre de gravité, réduction pour le 28BYJ-48, vent de 5 m/s, PETG, montage symétrique, butées mécaniques.\nTreize écarts sont à faire valider. Les principaux : un trépied au lieu d'une embase avec la batterie dedans (948 mm de haut avec lui), le comptage des pas au lieu des aimants AS5600, deux roulements 6806 au lieu du 6202 recommandé, et jusqu'à 14° d'écart autour de midi, l'été.\nReste à faire : les fichiers et la simulation SolidWorks, les signatures, les mesures et les essais.", "README terrestre § 9 et Dossier L3"],
+   ["Améliorer dans une V2 ?", "Qu'amélioreriez-vous dans une V2 ?",
+    "Les 24° autour du sud que l'azimut ne peut pas viser. De fin novembre à mi-janvier, le Soleil de midi passe là : la tête fait le tour par le nord, et l'écart monte à 14°. On l'accepte pour la V1.\nLa V2 demande deux changements ensemble : donner à l'azimut un peu plus d'un tour (385° au lieu de 336°), et partir un peu avant midi. En simulation, l'écart ne dépasserait plus 2° de toute l'année.", "README terrestre § 12"],
    ["Réel ou supposé ?", "Vos calculs reposent-ils sur des données réelles ?",
     "En partie. Réel : la fiche du moteur, le panneau pesé, les cotes des roulements et de la tige, la résistance du PETG publiée, les volumes de la CAO.\nSupposé : le frottement de la graisse, l'effort du vent, le couple d'un moteur bloqué, les défauts d'impression. Ces valeurs sont prises larges exprès, et tirées au hasard toutes ensemble.", "README terrestre § 9"],
-   ["Pourquoi une 2e version ?", "Pourquoi avoir redessiné la première tête à fourche ?",
+   ["Pourquoi l'avoir redessinée ?", "Pourquoi avoir redessiné la première tête à fourche ?",
     "Parce qu'elle était juste : à 10 m/s, le moteur d'élévation décrochait dans 24 cas sur 100, un bras poussé avec 5 kg pliait de 35 mm, et tout l'effort passait par une vis de 3 mm. Avec la nouvelle, le moteur force deux fois moins, et un moteur bloqué ne casse rien.", "README terrestre § 1 et § 9"],
    ["Testé en vrai ?", "Est-ce validé par un essai réel ?",
     "Non. Rien n'a été fabriqué : tout repose sur la CAO et sur des calculs. À faire : le couple de chaque moteur, la tige sur l'éprouvette, puis l'axe monté avec une masse à 100 mm (150 g imitent un vent de 5 m/s, 300 g un vent de 8 m/s), et un essai de blocage.", "README terrestre § 9"],

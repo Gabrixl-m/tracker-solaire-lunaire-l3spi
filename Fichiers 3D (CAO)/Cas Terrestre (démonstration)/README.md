@@ -45,6 +45,7 @@ C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour
 9. [Couples, marges et tenue de la version PETG](#9-couples-marges-et-tenue-de-la-version-petg)
 10. [Fichiers de ce dossier et du boîtier électronique](#10-fichiers-de-ce-dossier-et-du-boîtier-électronique)
 11. [Questions pièges et leurs réponses](#11-questions-pièges-et-leurs-réponses)
+12. [Amélioration prévue pour la V2 : viser aussi le sud](#12-amélioration-prévue-pour-la-v2--viser-aussi-le-sud)
 
 ## 1. Pourquoi une fourche, et ce qui change
 
@@ -1317,6 +1318,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
   (24° autour du sud, à cause des butées) : le panneau change alors de côté **par le nord**, en près d'une heure.
   L'écart de pointage monte à 14° et dépasse 0,5° pendant une heure : **0,2 % de la production de ces journées**, et 0,01 % sur
   l'année. Tourner la zone interdite vers l'est ou vers l'ouest coûterait cent fois plus : d'où la consigne « aimant au sud » (§ 5).
+  **On garde ce comportement pour la V1** ; la V2 devra viser aussi le sud (§ 12).
 
 ### 6. Ce qu'il faut retenir pour la soutenance
 1. **Meilleure production : octobre à janvier, pic en novembre (≈ 70 Wh/jour).** Plus faible : juin et juillet (≈ 43).
@@ -1464,7 +1466,7 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 | Exigence | État de cette tête |
 |---|---|
 | Structure ≤ 350 × 350 × 350 mm (panneau hors enveloppe) | ⚠️ La tête : **348 × 160 × 348 mm** mesuré sur la CAO. Avec le trépied : 948 mm de haut |
-| Erreur de pointage ≤ 5° | ⚠️ 0,3° le plus souvent ; jusqu'à 14° autour de midi (44 minutes au plus), du 26 novembre au 17 janvier (§ 8 bis) |
+| Erreur de pointage ≤ 5° | ⚠️ 0,3° le plus souvent ; jusqu'à 14° autour de midi (44 minutes au plus), du 26 novembre au 17 janvier (§ 8 bis). Accepté pour la V1, à résoudre dans la V2 (§ 12) |
 | Chaîne embase → azimut → fourche → élévation → cadre ; axe d'élévation au plus près du centre de gravité | ✅ Centre de gravité à 0,2 mm de l'axe |
 | Réduction pour le 28BYJ-48, maintien moteur coupé | ✅ 132 : 1 ; marge ×7,6 à 5 m/s ; le panneau tient moteurs coupés |
 | Élévation 15° à 90°, azimut ≥ 180° | ✅ Élévation de −3° à 92°, azimut ±168° ; **butées mécaniques** dans les pièces et fin de course modélisés |
@@ -1601,8 +1603,32 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Quel est le meilleur mois de l'année pour votre tracker à La Réunion ? » | **Novembre** : ≈ 70 Wh/jour produits (suiveur), et le meilleur rapport production / consommation (×2,2 à ×5,0 selon le programme du Heltec). Le moins bon est **juillet** (≈ 43 Wh/jour, ×1,4 à ×3,3). Estimations à confirmer avec PVGIS et les wattmètres (§ 8 bis). |
 | « Le tracker consomme-t-il plus qu'il ne produit ? » | **Non** : même avec le Heltec éveillé en continu (32 Wh/jour tout compris), la production moyenne reste 1,4 à 2,2 fois plus grande. Avec WiFi coupé et sommeil léger, ×2,4 à ×5 (§ 8 bis). |
 | « Qu'est-ce qui consomme le plus ? » | **Le Heltec**, pas les moteurs : 3 à 22 Wh/jour selon son mode, puis l'ESP32-C3 (3 Wh/jour), et 3 Wh/jour pour les moteurs (§ 8 bis). |
-| « Le Soleil passe au zénith à La Réunion : le tracker suit-il ? » | **Oui, sauf une heure autour de midi, de fin novembre à mi-janvier.** Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord, avec un écart qui monte à 14°. C'est 0,2 % de la production de ces journées (§ 8 bis). |
+| « Le Soleil passe au zénith à La Réunion : le tracker suit-il ? » | **Oui, sauf une heure autour de midi, de fin novembre à mi-janvier.** Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord, avec un écart qui monte à 14°. C'est 0,2 % de la production de ces journées (§ 8 bis). On l'accepte pour la V1 ; la V2 suivra le Soleil par le sud (§ 12). |
 | « Le capteur solaire marche par temps couvert ? » | **Non.** Quand le signal est trop faible, le tracker suit la position calculée du Soleil (§ 7). |
-| « Pourquoi l'azimut ne fait-il pas un tour complet ? » | **Les câbles et les butées l'interdisent** : ±168°. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith : 0,01 % de perte par an (§ 8 bis). |
+| « Pourquoi l'azimut ne fait-il pas un tour complet ? » | **Les câbles et les butées l'interdisent** : ±168°. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith : 0,01 % de perte par an (§ 8 bis). La V2 aura un peu plus d'un tour (§ 12). |
+| « Qu'amélioreriez-vous dans une V2 ? » | **Les 24° autour du sud que l'azimut n'atteint pas.** Avec une course de 385° au lieu de 336° et un départ un peu avant midi, l'écart ne dépasserait plus 2°, toute l'année (§ 12). |
 | « À La Réunion, le Soleil est au sud à midi ? » | **Non, au nord presque toute l'année** (21° de latitude sud). En été austral, il passe presque au zénith : l'azimut doit alors tourner vite, mais un retard coûte très peu (bibliographie du README principal). |
 | « IP65, donc le boîtier peut aller sous l'eau ? » | **Non.** IP65 veut dire étanche à la poussière et aux jets d'eau, pas à l'immersion. L'aérateur à membrane évite la condensation (§ 6). |
+
+## 12. Amélioration prévue pour la V2 : viser aussi le sud
+
+**Dans la V1, le modèle décrit ici, l'azimut ne peut pas viser 24° autour du sud** : à cause des câbles et des butées, il s'arrête à ±168° du nord. De fin
+novembre à mi-janvier, le Soleil de midi passe justement là. La tête doit alors faire le tour par le nord, en près d'une heure, et l'écart monte à 14° (§ 8 bis).
+
+**On l'accepte pour la V1.** Cela coûte 0,01 % de la production de l'année, et la soutenance de mai n'est pas concernée. Mais ces jours-là, la limite de 5° du cahier
+des charges est dépassée : c'est l'un des 13 écarts à faire valider.
+
+**Pour la V2, deux changements à faire ensemble :**
+
+1. **Donner à l'azimut un peu plus d'un tour : 385° au lieu de 336°.** La tête suit alors le Soleil par le sud, sans jamais faire le tour. Il faut une butée
+   flottante (une petite pièce entre les deux ergots, qui recule d'un cran avant de bloquer) et une boucle de câbles plus longue dans le socle.
+2. **Partir un peu avant midi**, de 20 minutes au plus : quand le Soleil frôle le zénith, il change de côté plus vite que la tête ne tourne.
+
+| Sur un an, en simulation (`scripts/dossier_l3/midi.py`) | Pire écart | Jours à plus de 5° |
+|---|---|---|
+| V1 | 14,1° | 53 |
+| Course de 385° seule | 6,3° | 3 |
+| Départ avant midi seul, sans toucher à la mécanique | 3,8° | 0 |
+| **Les deux ensemble (V2)** | **1,8°** | **0** |
+
+Un contact tournant (*slip ring*) au centre de l'azimut supprimerait les butées et la torsion des câbles, mais il faudrait y faire passer les 22 fils.

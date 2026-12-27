@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Le passage de midi en été, à La Réunion : pourquoi le panneau quitte le Soleil près d'une heure, et ce qu'y gagnerait un demi-tour commencé en avance.
+"""Le passage de midi en été, à La Réunion : pourquoi le panneau quitte le Soleil près d'une heure, et ce qui l'éviterait.
 
-De fin novembre à mi-janvier, le Soleil passe à midi au sud du zénith, là où l'azimut s'arrête (butées à ± 168° du nord). La tête doit alors changer
-de côté par le nord : 270° environ, à 0,080°/s. Simulation indépendante du programme du Heltec, avec sa règle : un moteur à la fois, une correction
-dès 0,25° d'écart sur le ciel.
+De fin novembre à mi-janvier, le Soleil passe à midi au sud du zénith, là où l'azimut s'arrête (à ± 168° du nord). La tête doit alors changer
+de côté par le nord : 270° environ, à 0,080°/s. La V1 garde ce comportement. Deux pistes pour la V2, à combiner : donner à l'azimut un peu plus d'un
+tour, pour suivre le Soleil par le sud, et commencer à tourner avant midi. Simulation indépendante du programme du Heltec, avec sa règle : un moteur
+à la fois, une correction dès 0,25° d'écart sur le ciel.
 
-    python scripts/dossier_l3/midi.py      pire écart et durée, jour par jour, avec la règle actuelle et avec le demi-tour en avance"""
+    python scripts/dossier_l3/midi.py      pire écart et durée sur l'année, pour la V1 et pour les pistes de la V2"""
 import math
 
 LATITUDE = math.radians(-20.9)
-VITESSE, COURSE, SEUIL = 0.080, 168.0, 0.25              # °/s ; ° de part et d'autre du nord ; °
+VITESSE, SEUIL = 0.080, 0.25                             # °/s ; °
+V1, V2 = (-168.0, 168.0), (-115.0, 270.0)                # course d'azimut, en degrés depuis le nord, vers l'est : 336°, et 385° pour la V2
 R, D = math.radians, math.degrees
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 JOURS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
@@ -37,30 +39,39 @@ def ecart(e1, a1, e2, a2):
     return D(math.acos(max(-1, min(1, math.sin(e1) * math.sin(e2) + math.cos(e1) * math.cos(e2) * math.cos(a1 - a2)))))
 
 
-def demi_tour(j):
-    """(début, fin) du demi-tour centré sur midi, ou None si le Soleil ne passe pas derrière les butées ce jour-là."""
-    if not any(abs(soleil(j, 9 + i / 360)[1]) > COURSE for i in range(2160)):
+def vise(j, h, course=V1):
+    """Azimut à donner à la tête pour viser le Soleil. Avec plus d'un tour, les après-midi d'été se suivent par le sud (de 180 à 270°)."""
+    a = soleil(j, h)[1]
+    if course[1] > 180 and a < 0 and abs(soleil(j, 12)[1]) > 90:
+        a += 360
+    return max(course[0], min(course[1], a))
+
+
+def demi_tour(j, course=V1):
+    """(début, fin) d'un changement de côté centré sur midi, ou None les jours où le Soleil ne tourne jamais plus vite que la tête."""
+    a = [vise(j, 11 + i / 60, course) for i in range(121)]
+    if max(abs(q - p) for p, q in zip(a, a[1:])) < VITESSE * 60:
         return None
     for k in range(1, 120):
         d = k / 120
-        if soleil(j, 12 - d)[1] - soleil(j, 12 + d)[1] <= VITESSE * 3600 * 2 * d:
+        if abs(vise(j, 12 - d, course) - vise(j, 12 + d, course)) <= VITESSE * 3600 * 2 * d:
             break
     return 12 - d * 1.06, 12 + d * 1.06
 
 
-def journee(j, avance=False, dt=5.0):
+def journee(j, avance=False, dt=5.0, course=V1):
     """[(heure, hauteur et azimut du Soleil, hauteur et azimut de la tête, écart)] tant que le Soleil est levé."""
-    tour, h, trace = demi_tour(j) if avance else None, 5.0, []
-    el, az = 15.0, max(-COURSE, min(COURSE, soleil(j, 7.0)[1]))
+    tour, h, trace = demi_tour(j, course) if avance else None, 5.0, []
+    el, az = 15.0, vise(j, 7.0, course)
     while h < 19:
         es, as_ = soleil(j, h)
         if es > 0:
             en_tour = False
             if tour and tour[0] <= h <= tour[1] + 0.25:
-                va = max(-COURSE, min(COURSE, soleil(j, max(h, tour[1]))[1]))
+                va = vise(j, max(h, tour[1]), course)
                 en_tour = abs(va - az) > 3
             else:
-                va = max(-COURSE, min(COURSE, as_))
+                va = vise(j, h, course)
             ve = D(math.atan2(math.sin(R(es)), math.cos(R(es)) * math.cos(R(as_ - az)))) if avance and es > 70 else es     # la hauteur la plus juste pour l'azimut où est la tête
             ve, reste = max(-2, min(92, ve)), dt
             for axe in "EA":
@@ -77,19 +88,20 @@ def journee(j, avance=False, dt=5.0):
     return trace
 
 
-def bilan(avance=False, dt=20.0):
+def bilan(avance=False, dt=20.0, course=V1):
     """[(jour, pire écart entre 7 h 30 et 17 h, minutes à plus de 5°)] sur l'année."""
     r = []
     for j in range(1, 366):
-        t = [x[5] for x in journee(j, avance, dt) if 7.5 < x[0] < 17]
+        t = [x[5] for x in journee(j, avance, dt, course) if 7.5 < x[0] < 17]
         r.append((j, max(t), sum(x > 5 for x in t) * dt / 60))
     return r
 
 
 if __name__ == "__main__":
-    for avance, nom in ((False, "règle actuelle"), (True, "demi-tour en avance")):
-        r = bilan(avance)
-        pire, dehors = max(r, key=lambda x: x[1]), [x for x in r if x[2]]
+    for nom, avance, course in (("V1, programme actuel", False, V1), ("V1, demi-tour commencé avant midi", True, V1),
+                                ("V2, course de 385°", False, V2), ("V2, course de 385° et départ avant midi", True, V2)):
+        r = bilan(avance, course=course)
+        pire, dehors, reste = max(r, key=lambda x: x[1]), [x for x in r if x[2]], sorted(x[1] for x in r if not x[2])
         print(f"{nom} : pire écart {pire[1]:.1f}° le {date(pire[0])} ; {len(dehors)} jours à plus de 5°" +
-              (f", du {date(min(x[0] for x in dehors if x[0] > 180))} au {date(max(x[0] for x in dehors if x[0] < 180))}, {max(x[2] for x in dehors):.0f} minutes par jour au plus ; "
-               f"les autres jours, {max(x[1] for x in r if not x[2]):.1f}° au pire, {sorted(x[1] for x in r if not x[2])[len(r) // 2 - 27]:.1f}° le plus souvent" if dehors else ""))
+              (f", du {date(min(x[0] for x in dehors if x[0] > 180))} au {date(max(x[0] for x in dehors if x[0] < 180))}, {max(x[2] for x in dehors):.0f} minutes par jour au plus" if dehors else "") +
+              f" ; les autres jours, {reste[-1]:.1f}° au pire, {reste[len(reste) // 2]:.1f}° le plus souvent")

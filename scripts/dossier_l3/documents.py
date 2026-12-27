@@ -94,7 +94,7 @@ ECARTS = [
     ("Panneau SOL10P fourni", "10 trous Ø3,4 à percer dans son cadre", "Fixation par vis, démontable ; les parois du cadre font 1,5 mm", "Des pinces sur le cadre, sans perçage"),
     ("Parois de 1,6 mm, ou 1,2 mm ailleurs", "Cinq zones plus minces : 1,5, 1,25, 1,0, 0,9 et 0,3 mm", "Aucune ne porte d'effort, sauf le bord des dents, calculé (justification DFAM, § 4)", "Épaissir le palier, le socle et le capteur"),
     ("Pas de collage irréversible", "L'aimant, le capteur Hall et les photodiodes sont collés", "Ils ne portent rien", "Colle chaude, qui se décolle, au lieu de l'époxy"),
-    ("Erreur de pointage de 5° au plus", "0,3° le plus souvent ; jusqu'à 14° autour de midi, 44 minutes au plus, du 26 novembre au 17 janvier", "Le Soleil passe au sud du zénith, derrière les butées (note de calcul, § 8)", "Commencer le demi-tour en avance : 4,5° au pire sur l'année"),
+    ("Erreur de pointage de 5° au plus", "0,3° le plus souvent ; jusqu'à 14° autour de midi, 44 minutes au plus, du 26 novembre au 17 janvier", "Le Soleil passe au sud du zénith, derrière les butées (note de calcul, § 8). Accepté pour la V1, à résoudre dans la V2 (§ 7)", "Commencer le demi-tour avant midi, par le programme seul : 3,8° au pire sur l'année"),
     ("Composants pris dans le kit du FabLab", "Tige Tr10 × 3, 6800, 6806, bagues d'arrêt et accouplements 5 × 10", "Pièces courantes, 30 à 60 € en tout", "Vérifier ce que contient le kit"),
 ]
 
@@ -170,7 +170,12 @@ def conception(c):
     d.p("L'architecture et les achats se décident avec l'enseignant. Chaque ligne demande une réponse. Les trois premières vont ensemble : elles dépendent du choix de l'embase.")
     d.tableau(["Nº", "Demandé", "Dans la conception actuelle", "Raison", "Si c'est refusé", "Accepté ?"], [(str(i + 1), *e, "oui  ☐\nnon  ☐") for i, e in enumerate(ECARTS)], [7, 29, 38, 40, 39, 17], taille=7.8, centre=(0, 5))
     d.signatures("Pour le groupe", "L'enseignant", hauteur=16, titre="Visa du § 6")
-    d.h1("7. Livrables")
+    d.h1("7. Amélioration prévue pour la V2 : viser aussi le sud")
+    d.p("La tête décrite ici est la **V1**. Son azimut s'arrête à ± 168° du nord : il ne peut pas viser **24° autour du sud**. De fin novembre à mi-janvier, le Soleil de midi passe là, et la tête doit faire le tour par le nord. "
+        "On l'accepte pour la V1 : la production n'en souffre pas (0,01 % sur l'année), et la soutenance de mai n'est pas concernée.",
+        "**La V2 devra résoudre ce point**, avec deux changements : donner à l'azimut un peu plus d'un tour (385° au lieu de 336°), et partir un peu avant midi quand le Soleil frôle le zénith. "
+        "En simulation, le pire écart de l'année passe de 14,1° à 1,8° (note de calcul, § 8).")
+    d.h1("8. Livrables")
     d.tableau(["Livrable demandé", "Où il est", "Ce qu'il reste à faire"], [
         ("Dossier de conception", "Ce document", "Noms du groupe, décisions du § 6"),
         ("Note de calcul", "Note_de_calcul", "La reprendre avec les moteurs mesurés (essai 1)"),
@@ -320,15 +325,19 @@ def calcul(c):
         ("**Écart total, en simulation**", "**0,3° le plus souvent ; 4,7° au pire les jours où le Soleil frôle le zénith**"),
     ], [70, 100])
     d.h2("L'exception : midi, en été")
-    d.image(S.midi(), 146, "Le 21 décembre. À gauche, le ciel vu de dessus, zénith au centre. À droite, l'écart de pointage : programme actuel, et demi-tour commencé en avance.")
+    d.image(S.midi(), 140, "Le 21 décembre. À gauche, le ciel vu de dessus, zénith au centre. À droite, l'écart de pointage : programme actuel, et demi-tour commencé en avance.")
     d.p("**Pourquoi.** De fin novembre à mi-janvier, le Soleil de midi passe au sud du zénith (à 2,5° le 21 décembre). Or l'azimut ne fait pas un tour complet : à cause des câbles et des butées, il s'arrête 12° avant le sud, de chaque côté. "
         "Le Soleil traverse cette zone en quelques minutes ; la tête, elle, doit repasser par le nord, 270° environ. À 0,080°/s, cela prend près d'une heure. Pendant ce temps, l'écart monte jusqu'à 14° ; il dépasse 5° pendant 44 minutes au plus.",
         "**Conséquence.** 53 jours par an sont touchés, du 26 novembre au 17 janvier à un jour près. L'énergie perdue est négligeable (0,2 % ces jours-là), mais la limite de 5° est dépassée. La soutenance de mai n'est pas concernée : le Soleil passe alors au nord, à 50° de hauteur.",
-        "**Solution.** Un changement de programme suffit, sans toucher à la mécanique : partir 25 minutes environ avant midi et choisir, pendant le demi-tour, la meilleure hauteur pour l'azimut où est la tête. La simulation donne alors 4,5° au pire sur toute l'année.")
-    d.h1("9. D'où viennent les calculs")
-    d.tableau(["Calcul", "Programme (dossier « scripts »)"], [
-        ("Couples, marges, balourd, rendement", "verification_moteurs.py"), ("Poids et vent, moyeu seul", "dossier_l3/poids_et_vent.py"), ("Moteur bloqué, butées, dents", "verification_casse.py"), ("Basculement", "generate_demo_trepied.py"),
-        ("Passage de midi", "dossier_l3/midi.py"), ("Position du Soleil, arrivée sur les butées", "essai_programme_heltec.py")], [70, 100])
+        "**Décision.** La V1 garde ce comportement. La V2 devra viser aussi le sud, avec deux changements : une course de **385°** au lieu de 336° (butée flottante, boucle de câbles plus longue), "
+        "et un départ un peu avant midi, car près du zénith le Soleil change de côté plus vite que la tête.")
+    d.tableau(["Sur un an, en simulation", "Pire écart", "Jours à plus de 5°"], [
+        ("V1", "14,1°", "53"), ("Course de 385° seule", "6,3°", "3"), ("Départ avant midi seul, sans toucher à la mécanique", "3,8°", "0"), ("**Les deux ensemble (V2)**", "**1,8°**", "**0**")], [100, 35, 35], centre=(1, 2))
+    d.h1("9. D'où viennent les calculs (dossier « scripts »)")
+    d.tableau(["Calcul", "Programme", "Calcul", "Programme"], [
+        ("Couples, marges, balourd", "verification_moteurs.py", "**Moteur bloqué, butées, dents**", "verification_casse.py"),
+        ("Poids et vent, moyeu seul", "dossier_l3/poids_et_vent.py", "**Basculement**", "generate_demo_trepied.py"),
+        ("Passage de midi", "dossier_l3/midi.py", "**Soleil, arrivée sur les butées**", "essai_programme_heltec.py")], [40, 43, 46, 41])
     return d.fermer()
 
 

@@ -10,7 +10,7 @@ les plans.
 
 | Document | Livrable du cahier des charges | Ce qu'il reste à faire |
 |---|---|---|
-| [`Dossier_de_conception.pdf`](Dossier_de_conception.pdf) · [Word](Dossier_de_conception.docx) | Analyse fonctionnelle (bête à cornes, pieuvre, FAST), architecture, choix justifiés | **Faire valider les 13 écarts du § 6 par l'enseignant** |
+| [`Dossier_de_conception.pdf`](Dossier_de_conception.pdf) · [Word](Dossier_de_conception.docx) | Analyse fonctionnelle (bête à cornes, pieuvre, FAST), architecture, choix justifiés, amélioration prévue pour la V2 | **Faire valider les 13 écarts du § 6 par l'enseignant** |
 | [`Note_de_calcul.pdf`](Note_de_calcul.pdf) · [Word](Note_de_calcul.docx) | Vent, balourd, couple par axe, réduction, marge, résistance, basculement, pointage | Faire dans SolidWorks l'étude du moyeu : tout est donné au § 6.2 |
 | [`Justification_DFAM.pdf`](Justification_DFAM.pdf) · [Word](Justification_DFAM.docx) | Matériau, orientation, remplissage, parois, jeux | Imprimer l'éprouvette, remplir la fiche des coupons (§ 6) |
 | [`Plans_et_nomenclature.pdf`](Plans_et_nomenclature.pdf) | 24 feuilles A3 : ensembles, pièces du fil rouge, nomenclature (ISO 128, ISO 1101) | Noms et visas dans les cartouches |

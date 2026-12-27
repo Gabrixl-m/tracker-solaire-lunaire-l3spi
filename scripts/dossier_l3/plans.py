@@ -15,6 +15,7 @@ sys.path[:0] = [ICI, os.path.dirname(ICI)]
 import cadquery as cq
 import generate_fourche as F
 import generate_tracker as G
+import generate_trepied as TR
 import numpy as np
 from mise_en_plan import Dossier, Feuille, Projection, nombre
 
@@ -26,10 +27,10 @@ EPROUVETTE = "d'après l'éprouvette"
 LOGEMENT = "Logements de roulement : cote du fichier à imprimer, à ajuster d'après l'éprouvette. Sur la pièce, le roulement doit entrer en forçant légèrement."
 
 
-def piece(nom, dx=0.0, dy=0.0, dz=0.0):
-    """Forme d'une pièce, déplacée pour que ses cotes partent d'un point utile."""
+def piece(nom, dx=0.0, dy=0.0, dz=0.0, tour=0.0):
+    """Forme d'une pièce, tournée autour de l'azimut puis déplacée pour que ses cotes partent d'un point utile."""
     v = [s for x in G.PARTS[nom][0].vals() for s in x.Solids()]
-    return [s.translate(cq.Vector(dx, dy, dz)) for s in v]
+    return [s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), tour).translate(cq.Vector(dx, dy, dz)) for s in v]
 
 
 def masse(nom):
@@ -37,7 +38,7 @@ def masse(nom):
     return f"{g:.0f} g ({'100' if nom.startswith(PLEINES) else '40'} %)"
 
 
-PLEINES = ("Couronne", "Ferrure", "Berceau", "Palier", "Capteur_Solaire_Boitier")
+PLEINES = ("Couronne", "Ferrure", "Berceau", "Palier", "Fond", "Mors", "Capteur_Solaire_Boitier")
 
 
 def sans_dents(fabrique):
@@ -52,63 +53,124 @@ def sans_dents(fabrique):
 
 
 # ------------------------------------------------------------------------------------------------ axe d'azimut
+def polaire(r, a):
+    return r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
+
+
 def socle(dos):
-    p, zb, d = piece("Socle", dz=-5), F.Z_BAS - 5, 42 + G.AJ["roulement"]
+    zf, sortie = F.Z_FOND, G.P["phi_box"]
+    p, zb, d = piece("Socle", dz=-zf, tour=-sortie), F.Z_BAS - zf, 42 + G.AJ["roulement"]         # la sortie des câbles à droite
+    H, haut, enc = F.Z_SOCLE - zf, 58 - zf, F.Z_BAS - 7 - zf - 0.6
     f = Feuille(dos, "TS-10", "Socle", "1:1", "PETG, 40 %", masse("Socle"), "1", modele="Socle",
                 notes=[LOGEMENT, "Inserts M3 posés à chaud (220 à 250 °C), à fleur. Imprimer debout, ouverture en bas."])
-    a = f.vue(Projection(p, "face", coupe=0), 112, 218, (0, 29.5), nom=("A-A", 276))
-    a.axe(0, 0, 0, 59, 6)
-    a.axe(20, 0, 20, 8, 3)
-    a.h(-d / 2, d / 2, 1, "haut", va=59, vb=59, pre="Ø", ctrl=("Logement du 6806 haut", None, None, EPROUVETTE), dec=2, geo=[("coaxialite", "Ø0,2", "A")])
+    a = f.vue(Projection(p, "face", coupe=0), 112, 218, (0, H / 2), nom=("A-A", 274))
+    a.axe(0, 0, 0, H, 6)
+    a.axe(-F.R_VIS_FOND, 0, -F.R_VIS_FOND, 7, 3)
+    a.h(-d / 2, d / 2, 1, "haut", va=H, vb=H, pre="Ø", ctrl=("Logement du 6806 haut", None, None, EPROUVETTE), dec=2, geo=[("coaxialite", "Ø0,2", "A")])
     a.h(-d / 2, d / 2, 1, "bas", va=zb, vb=zb, pre="Ø", ctrl=("Logement du 6806 bas", None, None, EPROUVETTE), dec=2, ref="A", decal=0)
     a.v(0, zb, 1, "gauche", ub=-d / 2)
     a.v(zb, zb + 7, 1, "gauche", ua=-d / 2, ub=-d / 2)
-    a.v(0, 59, 2, "gauche")
-    a.v(53, 59, 1, "droite", ua=d / 2, ctrl=("Profondeur du logement haut",))
-    a.v(zb, 53, 2, "droite", ua=d / 2, ub=d / 2, ctrl=("Écart entre les deux appuis",))
-    a.geo(-28, 59, -10, 14, [("perpendicularite", "0,2", "A")], "Dessus du socle")
+    a.v(0, H, 2, "gauche")
+    a.v(haut, H, 1, "droite", ua=d / 2, ctrl=("Profondeur du logement haut",))
+    a.v(zb, haut, 2, "droite", ua=d / 2, ub=d / 2, ctrl=("Écart entre les deux appuis",))
+    a.v(0, enc, 1, "droite", dehors="g", ctrl=("Hauteur de la sortie des câbles",))
+    a.geo(-28, H, -10, 14, [("perpendicularite", "0,2", "A")], "Dessus du socle")
     h = f.vue(Projection(p, "dessus"), 112, 88, (0, 0))
+    couronne_ = [polaire(27.0, 60 * k + 30 - sortie) for k in range(6)]
     h.croix((0, 0), 62)
     h.cercle_axe((0, 0), 54)
-    for x, y in F.TROUS_COURONNE:
-        h.croix((x, y), 4, 1)
+    for q in couronne_:
+        h.croix(q, 4, 1)
     h.trace_coupe("A", v=0, sens=1)
-    h.dia(F.TROUS_COURONNE[0], 4.0, 40, 16, pre="6 × ", plus=["profondeur 3,8, insert M3 court", "également répartis sur Ø54"])
+    h.dia(couronne_[1], 4.0, 40, 16, pre="6 × ", plus=["profondeur 3,8, insert M3 court", "également répartis sur Ø54"])
     h.dia((0, 0), 62, 215, 9)
-    c = f.vue(Projection(p, "dessous"), 235, 218, (0, 0), nom=("C", 262))
+    c = f.vue(Projection(p, "dessous"), 235, 214, (0, 0), nom=("C", 258))
     a.fleche_vue("C", -26, 0, 0, -1, 24)
     c.croix((0, 0), 62)
-    c.cercle_axe((0, 0), 40)
-    for k in range(3):
-        c.croix((20 * math.cos(math.radians(120 * k)), 20 * math.sin(math.radians(120 * k))), 4, 1)
-    c.dia((20, 0), 4.0, 30, 24, pre="3 × ", plus=["profondeur 6,5, insert M3 long", "à 120° sur Ø40"])
-    c.dia((0, 0), 56, 235, 9)
-    f.vue(Projection(p, "iso"), 360, 130, ech=0.8)
+    c.cercle_axe((0, 0), 2 * F.R_VIS_FOND)
+    trous = [(x, -y) for x, y in (polaire(F.R_VIS_FOND, a_ + F.A_BASE - sortie) for a_ in F.A_VIS_FOND)]          # vus de dessous
+    for q in trous:
+        c.croix(q, 4, 1)
+    bas = min(trous, key=lambda q: q[1])
+    c.dia(bas, 4.0, 300, 16, pre="3 × ", plus=["profondeur 6,5, insert M3 long", f"sur Ø{nombre(2 * F.R_VIS_FOND)}, à 94°, 94° et 172°"])
+    c.dia((0, 0), 56, 145, 14)
+    c.v(-F.L_ENCOCHE / 2, F.L_ENCOCHE / 2, 1, "droite", ctrl=("Largeur de la sortie des câbles",))
+    c.note(*polaire(30.8, 42), ["2 fentes 3,2 × 5,5", "pour attacher les câbles"], 12, 13)
+    f.vue(Projection(p, "iso_b"), 362, 130, ech=0.8)
     f.fermer()
 
 
 def fond(dos):
-    t, zb = G.TREPIED_1_4, G.z_fond_1_4()
-    p, s = piece("Fond_Socle", dz=-zb), t["ecrou_s"] + t["jeu"]
-    f = Feuille(dos, "TS-11", "Fond du socle", "1:1", "PETG, 40 %", masse("Fond_Socle"), "1", modele="Fond_Socle",
-                notes=["Un écrou 1/4\"-20 UNC (11,1 sur plats) se pose dans l'hexagone : la vis du trépied le tire contre le plancher."])
-    a = f.vue(Projection(p, "face", coupe=0), 112, 220, (0, 3.7), nom=("A-A", 243))
-    a.axe(0, 0, 0, t["ep"], 5)
-    a.axe(20, 0, 20, t["ep"], 3)
-    a.h(-31, 31, 1, "haut", pre="Ø")
-    a.v(0, t["ep"], 2, "droite")
-    a.v(0, 3.5, 1, "droite", ub=23.25, dehors="g")
-    a.v(0, t["plancher"], 1, "gauche", ub=-s / 2 / math.cos(math.radians(30)), ctrl=("Plancher sous l'écrou 1/4\"",), dehors="g")
-    h = f.vue(Projection(p, "dessus"), 112, 120, (0, 0))
-    h.croix((0, 0), 62)
-    h.cercle_axe((0, 0), 40)
-    h.trace_coupe("A", v=0, sens=1)
-    for k in range(3):
-        h.croix((20 * math.cos(math.radians(120 * k)), 20 * math.sin(math.radians(120 * k))), 3.5, 1)
-    h.dia((20 * math.cos(math.radians(120)), 20 * math.sin(math.radians(120))), 3.5, 140, 22, pre="3 × ", plus=["lamage Ø6,5 × 3,5 dessous", "à 120° sur Ø40"])
-    h.dia((0, 0), t["vis_d"] + 0.4, 50, 34, dec=2)
-    h.v(-s / 2, s / 2, 1, "droite", ctrl=("Hexagone de l'écrou 1/4\", sur plats",))
-    f.vue(Projection(p, "iso"), 300, 210)
+    zb, m = F.Z_COLL, TR.MANCHON
+    p = piece("Fond_Socle", dz=-zb, tour=-F.A_BASE)                                             # boulons vers le haut de la feuille
+    H, toit, zv, db = F.Z_FOND - zb, F.Z_FOND - F.EP_TOIT - zb, F.ZM - zb, m["d_bas"] + F.JEU_MANCHON
+    f = Feuille(dos, "TS-11", "Fond du socle", "1:1", "PETG, 100 %", masse("Fond_Socle"), "1", modele="Fond_Socle",
+                notes=["Alésage : le manchon du trépied est relevé sur photos, à 0,3 mm près. Le mesurer au pied à coulisse avant d'imprimer (TS-07).", "Imprimer le toit en bas, sans support."])
+    a = f.vue(Projection(p, "droite", coupe=0), 112, 243, (0, H / 2), nom=("A-A", 268))
+    a.axe(0, 0, 0, H, 5)
+    a.axe(F.R_VIS_FOND, 0, F.R_VIS_FOND, H, 3)
+    a.v(0, H, 1, "droite")
+    a.v(toit, H, 1, "gauche", ua=-25.9, dehors="d", ctrl=("Toit",))
+    a.v(0, F.Z_FOND - 5.8 - zb, 2, "droite", ub=F.R_VIS_FOND + 3.1, ctrl=("Profondeur des lamages",))
+    a.note(15, 0.5, ["gorge Ø36,2", "profondeur 0,5"], 9, -13)
+    c = f.vue(Projection(p, "dessous"), 112, 152, (0, 0), nom=("C", 212))
+    a.fleche_vue("C", -8, 0, 0, -1, 9)
+    c.croix((0, 0), 62)
+    c.trace_coupe("A", u=0, sens=-1, ext=(8, 17))
+    c.dia((0, 0), db, 215, 34, ctrl=("Alésage du manchon, en bas", "pied à coulisse", None, "à ajuster au manchon"), plus=[f"conique : Ø{nombre(m['d_haut'] + F.JEU_MANCHON)} en haut"])
+    c.dia((0, 0), 62, 140, 10)
+    c.h(-21.5, 21.5, 1, "haut", ctrl=("Logement du mors",))
+    x, y = polaire(F.R_VIS_FOND, 356)
+    c.dia((x, -y), 3.5, 20, 16, pre="3 × ", plus=["lamage Ø6,2 dessous", f"sur Ø{nombre(2 * F.R_VIS_FOND)}, à 94°, 94° et 172°"])
+    b = f.vue(Projection(p, "dessus", coupe=zv), 262, 220, (0, 0), nom=("B-B", 276))
+    b.croix((0, 0), 62)
+    for s_ in (-1, 1):
+        b.axe(s_ * F.X_SERRE, -31, s_ * F.X_SERRE, 31, 3)
+    b.v(0, F.Y_TETE, 1, "droite", ua=21.5, ctrl=("Appui des rondelles",))
+    b.v(-25.9, 0, 1, "gauche", ub=-21.5)
+    d = f.vue(Projection(p, "arriere"), 262, 142, (0, H / 2), nom=("D", 164))
+    b.fleche_vue("D", 0, 31, 0, 1, 12)
+    d.axe(0, 0, 0, H, 4)
+    for s_ in (-1, 1):
+        d.croix((s_ * F.X_SERRE, zv), 5.6, 2)
+    d.trace_coupe("B", v=zv, sens=-1, ext=(19, 8))
+    d.h(-F.X_SERRE, F.X_SERRE, 1, "bas", va=zv, vb=zv, ctrl=("Entraxe des boulons M5",))
+    d.v(0, zv, 1, "gauche", ub=-F.X_SERRE, ctrl=("Hauteur des boulons M5",))
+    d.dia((F.X_SERRE, zv), 5.6, 330, 26, pre="2 × ")
+    f.vue(Projection(p, "iso_b"), 360, 205, ech=0.9)
+    f.fermer()
+
+
+def mors(dos):
+    zb, m = F.Z_COLL + 0.2, TR.MANCHON
+    p, zv = piece("Mors_Trepied", dz=-zb, tour=-F.A_BASE), F.ZM - zb
+    H = F.Z_FOND - F.EP_TOIT - 0.3 - zb
+    f = Feuille(dos, "TS-28", "Mors du trépied", "2:1", "PETG, 100 %", masse("Mors_Trepied"), "1", modele="Mors_Trepied",
+                notes=["Alésage : comme celui du fond (TS-11), à ajuster au manchon mesuré.", "Imprimer les logements d'écrou vers le haut, sans support. Rondelles et écrous freins M5 s'y glissent par-dessous."])
+    c = f.vue(Projection(p, "dessous"), 108, 222, (0, 13), ech=2, nom=("C", 262))
+    c.axe(0, -4, 0, 25.4, 5)
+    c.h(-21, 21, 1, "bas", ctrl=("Largeur du mors",))
+    c.v(1.2, 25.4, 1, "gauche")
+    d_bas = m["d_bas"] + (m["d_haut"] - m["d_bas"]) * 0.2 / m["h"] + F.JEU_MANCHON
+    c.dia((0, 0), d_bas, 50, 72, ctrl=("Alésage du manchon, en bas", "pied à coulisse", None, "à ajuster au manchon"), plus=[f"conique : Ø{nombre(m['d_haut'] + F.JEU_MANCHON)} en haut"])
+    c.trace_coupe("A", u=F.X_SERRE, sens=-1, ext=(12, 8))
+    c.h(-F.X_SERRE - 4.15, -F.X_SERRE + 4.15, 1, "haut", ctrl=("Logement des écrous M5",))
+    d = f.vue(Projection(p, "arriere"), 108, 118, (0, H / 2), ech=2, nom=("D", 152))
+    c.fleche_vue("D", -14, 1.2, 0, -1, 10)
+    d.axe(0, 0, 0, H, 4)
+    for s_ in (-1, 1):
+        d.croix((s_ * F.X_SERRE, zv), 5.6, 2)
+    d.h(-F.X_SERRE, F.X_SERRE, 1, "bas", va=zv, vb=zv, ctrl=("Entraxe des boulons M5",))
+    d.v(0, zv, 1, "gauche", ub=-F.X_SERRE, ctrl=("Hauteur des boulons M5",))
+    d.v(0, H, 1, "droite")
+    d.dia((F.X_SERRE, zv), 5.6, 40, 26, pre="2 × ")
+    a = f.vue(Projection(p, "droite", coupe=F.X_SERRE), 268, 215, (-12, H / 2), ech=2, nom=("A-A", 246))
+    a.axe(-25, zv, 0, zv, 3)
+    a.h(F.Y_ECROU, -1.2, 1, "haut", ctrl=("Appui des rondelles, depuis le joint",))
+    a.h(F.Y_ECROU - 1.2, F.Y_ECROU, 1, "bas", dehors="d")
+    a.h(F.Y_ECROU - 6.2, F.Y_ECROU, 2, "bas")
+    a.v(0, zv + 4.9, 1, "gauche", ub=F.Y_ECROU - 6.2)
+    f.vue(Projection(p, "iso_b"), 350, 150, ech=1.4)
     f.fermer()
 
 
@@ -163,7 +225,6 @@ def bague(dos):
     h.dia((0, 0), G.ROULEMENTS["6806"]["bi"], 320, 14)
     h.dia((0, 0), F.D_CABLES, 200, 48)
     h.dia((0, F.R_M4), 4.4, 40, 36, pre="4 × ", plus=["à 90° sur Ø22,3"])
-    h.note(-6.4, 14.6, ["3 encoches R4,5", "axes à 120° sur Ø40"], -12, 12)
     f.vue(Projection(p, "iso"), 300, 200, ech=2)
     f.fermer()
 
@@ -683,7 +744,7 @@ BASCULE = ("Cadre", "Lamine", "Cellules", "Boite_Jonction", "Capteur_Solaire", "
 def vues_exterieures(dos):
     E = [q for q in ensemble(40.0) if not q[0].startswith("Cellules")]
     tout = [x for _n, S in E for x in S]
-    ech, zb = 0.2, G.z_fond_1_4()
+    ech, zb = 0.2, F.Z_COLL
     fixe = [x.BoundingBox() for n, S in E if not n.startswith(BASCULE) for x in S]             # la structure, sans ce qui bascule avec le panneau
     y0, y1, zh = min(b.ymin for b in fixe), max(b.ymax for b in fixe), max(b.zmax for b in fixe)
     f = Feuille(dos, "TS-01", "Tête du tracker, vues extérieures", "1:5", "voir nomenclature", "3,1 kg avec le panneau", "1", type_doc="Plan d'ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
@@ -727,7 +788,7 @@ def coupe_ensemble(dos):
     v.trace_coupe("B", u=0, sens=-1, ext=(9, 3))
     v.geo(66, F.ZT, 0, 28, [("perpendicularite", "Ø0,5", "A")], "Axe d'élévation")
     v.axe(-170, F.ZT, 181, F.ZT, 6)
-    for n, u, z, x, y in [(1, -24, 1, 40, 62), (2, -29.5, 30, 28, 78), (24, -18, 61, 40, 94), (3, -50, 67, 28, 108), (4, -40, 76.5, 40, 122), (9, -120, 95, 28, 138), (31, -146, F.ZT, 28, 214), (11, -152, 322, 40, 236), (13, -132, 286, 28, 186), (20, -60, 304.8, 100, 236),
+    for n, u, z, x, y in [(1, -14, 1, 40, 62), (17, 14, 1, 206, 62), (2, -29.5, 30, 28, 78), (24, -18, 61, 40, 94), (3, -50, 67, 28, 108), (4, -40, 76.5, 40, 122), (9, -120, 95, 28, 138), (31, -146, F.ZT, 28, 214), (11, -152, 322, 40, 236), (13, -132, 286, 28, 186), (20, -60, 304.8, 100, 236),
                           (5, 14, 23, 246, 92), (39, 11.15, 50, 258, 104), (6, 15, 95, 246, 117), (7, 30, 108.5, 258, 130), (8, 140, 96, 246, 144), (10, 131, 232, 258, 160), (22, 144, F.ZT - F.C, 246, 175), (12, 138, 262, 258, 190), (30, 143, F.ZT, 246, 206),
                           (25, 153.5, 307, 258, 221), (32, 170, F.ZT, 246, 236)]:
         v.bulle(u, z, n, x, y)
@@ -742,7 +803,7 @@ def axe_azimut(dos):
     f = Feuille(dos, "TS-03", "Axe d'azimut, coupe B-B", "1:1", "voir nomenclature", "", "1", type_doc="Plan de sous-ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
                 notes=["Bras et panneau non représentés. Repères : nomenclature TS-06.", "Les bagues extérieures des 6806 sont fixes dans le socle, les bagues intérieures tournent avec le moyeu.",
                        "La poussée du vent est reprise par les deux 6806, écartés de 32 mm entre appuis.", "Régler le jeu de la denture en faisant coulisser le berceau sur la potence (0,15 mm de papier)."])
-    zb = G.z_fond_1_4()
+    zb = F.Z_COLL
     v = f.vue(Projection(a, "droite", coupe=0, entieres=b), 150, 190, (-20, 54), nom=("B-B", 262))
     v.axe(0, zb, 0, 111, 9)
     d = 42 + G.AJ["roulement"]
@@ -750,7 +811,7 @@ def axe_azimut(dos):
     v.h(-F.C, 0, 1, "haut", va=F.ZA, vb=111, libre=True, ctrl=("Entraxe de la tige et de la couronne", None, None, "réglé au montage"))
     v.v(zb, 111, 2, "droite", libre=True)
     v.trace_coupe("C", u=-F.C, sens=1, ext=(6, 26))
-    for n, u, z, X, Y in [(1, -26, 2, 60, 128), (51, -3, 2, 78, 118), (2, -29.5, 40, 48, 144), (24, -18, 29.5, 60, 160), (39, -11.15, 45, 48, 176), (3, -45, 67, 36, 192), (44, -27, 66, 48, 206), (22, -F.C, F.ZA, 36, 222), (10, -F.C - 5, 105, 48, 238), (36, -84.4, 109, 36, 253),
+    for n, u, z, X, Y in [(1, -14, 4, 60, 124), (17, 14, 4, 216, 113), (2, -29.5, 40, 48, 144), (24, -18, 29.5, 60, 160), (39, -11.15, 45, 48, 176), (3, -45, 67, 36, 192), (44, -27, 66, 48, 206), (22, -F.C, F.ZA, 36, 222), (10, -F.C - 5, 105, 48, 238), (36, -84.4, 109, 36, 253),
                           (6, -45, 92, 88, 262), (4, 44, 77, 266, 222), (7, 17, 108.5, 266, 246), (5, 14, 23, 266, 138)]:
         v.bulle(u, z, n, X, Y)
     f.vue(Projection([x for n, S in E for x in S], "iso"), 345, 165, ech=0.55)
@@ -801,16 +862,55 @@ def bloc_moteur(dos):
     f.fermer()
 
 
+def base_trepied(dos):
+    """La base serrée sur le manchon du trépied : coupe par l'axe du serrage, coupe par les boulons, et le manchon seul avec ses cotes à mesurer."""
+    def local(formes):
+        return [s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -F.A_BASE) for s in formes]
+    bas = garder(ensemble(90.0), "Fond_Socle", "Mors_Trepied", "Socle", "Moyeu", "Bague_Moyeu", "Roulement_6806_2", "Vis_CHC_M4", "Vis_CHC_M3x12_fond", "Insert_M3_L_fond", "Vis_CHC_M5x40", "Rondelle_M5", "Ecrou_M5_serrage")
+    bas = [(n, local(S)) for n, S in restreindre(bas, z=(-30, 44))]
+    pose = cq.Vector(0, 0, F.Z_COLL - TR.H_COLLERETTE)
+    manchon = [s.translate(pose) for s in TR.p_manchon().vals()]
+    corps = local([k for x in TR.p_corps().vals() for s in x.Solids() for k in s.translate(pose).intersect(G.box_span(-90, 90, -90, 90, -36, 0).val()).Solids()])
+    a, b = separer(bas)
+    f = Feuille(dos, "TS-07", "Base serrée sur le trépied", "1:1", "voir nomenclature", "", "1", type_doc="Plan de sous-ensemble", modele="Demo_Trepied", tolerances=False,
+                notes=["Manchon du trépied : cotes relevées sur photos (± 0,3 mm), à mesurer au pied à coulisse avant d'imprimer le fond et le mors.",
+                       "Poser la base sur la collerette, mors desserré, puis serrer les deux vis M5 en alternance : 0,8 N·m, clé de 4.", "Le mors tire le manchon contre le fond ; la collerette porte le poids. Repères : nomenclature TS-06."])
+    manchon = [k for s in manchon for k in s.intersect(G.box_span(-90, 90, -90, 90, -42, 20).val()).Solids()]
+    v = f.vue(Projection(a + manchon + corps, "droite", coupe=0, entieres=b), 110, 205, (0, 6), nom=("A-A", 262))
+    v.axe(0, -42, 0, 44, 5)
+    v.v(F.Z_FOND, F.Z_BAS - F.EP_BAGUE - 4.0, 1, "gauche", libre=True, ua=-20, ub=-8, ctrl=("Passage des fils sous les vis M4", None, None, "≥ 6"))
+    v.v(F.Z_COLL, F.Z_FOND, 1, "droite", libre=True, ua=31, ub=31)
+    for n, u, z, x, y in [(1, 17, -4, 185, 196), (17, -18, 3, 40, 200), (2, 29.5, 34, 185, 252), (24, 18, 29, 185, 241.5), (5, -14, 23.5, 40, 239), (4, -10, 35, 40, 252), (39, 5.7, 19.5, 185, 231), (46, 26.2, 14.3, 185, 220), (43, 26.2, 3, 185, 209)]:
+        v.bulle(u, z, n, x, y)
+    v.note(-10, -2, ["manchon du trépied"], -34, -14)
+    v.note(18.6, F.Z_COLL - 0.6, ["collerette"], 40, -9)
+    v.note(-38, -23.2, ["corps du trépied"], -16, -11.5)
+    h = f.vue(Projection(a + manchon, "dessus", coupe=F.ZM, entieres=b), 262, 215, (0, 0), nom=("B-B", 258))
+    h.croix((0, 0), 62)
+    h.h(-F.X_SERRE, F.X_SERRE, 1, "bas", libre=True, va=-31, vb=-31)
+    for n, u, z, x, y in [(51, F.X_SERRE, 21.5, 318, 246), (52, F.X_SERRE + 3.6, F.Y_TETE + 0.5, 326, 234), (38, F.X_SERRE + 2.5, F.Y_ECROU - 3.5, 326, 200)]:
+        h.bulle(u, z, n, x, y)
+    m = f.vue(Projection([x.intersect(G.box_span(-30, 30, -30, 30, F.Z_COLL - 10, 20).val()) for x in manchon], "face"), 110, 86, (0, -3), nom=("Manchon du trépied, seul", 124))
+    M, z0, z1 = TR.MANCHON, F.Z_COLL, F.Z_COLL + TR.MANCHON["h"]
+    m.axe(0, -17, 0, z1, 4)
+    m.h(-M["d_haut"] / 2, M["d_haut"] / 2, 1, "haut", pre="Ø", dec=2, libre=True, va=z1 - 0.3, vb=z1 - 0.3, ctrl=("Manchon, en haut", "pied à coulisse", None, "± 0,3"))
+    m.v(z0, z1, 1, "droite", ua=19.4, ub=10, ctrl=("Hauteur du manchon", "pied à coulisse", None, "± 0,3"))
+    m.h(-M["collerette"] / 2, M["collerette"] / 2, 1, "bas", pre="Ø", libre=True, va=z0 - 1, vb=z0 - 1, ctrl=("Collerette", "pied à coulisse", None, "± 0,5"))
+    m.note(-M["d_bas"] / 2, z0 + 0.6, [f"Ø{nombre(M['d_bas'])} en bas"], -22, 8, vers=-1, ctrl=("Manchon, en bas", "pied à coulisse", f"Ø{nombre(M['d_bas'])}", "± 0,3"))
+    f.vue(Projection([x for n, S in bas for x in S] + manchon + corps, "iso_b"), 330, 130, ech=0.6)
+    f.fermer()
+
+
 # (repère, désignation, matière ou norme, plan, quantité, débuts des noms à compter dans la CAO)
 NOMENCLATURE = (
     ("Pièces imprimées", (
-        (1, "Fond du socle", "PETG 40 %", "TS-11", 1, "Fond_Socle"), (2, "Socle", "PETG 40 %", "TS-10", 1, "Socle"), (3, "Couronne d'azimut", "PETG 100 %", "TS-14", 1, "Couronne_Azimut"),
+        (1, "Fond du socle", "PETG 100 %", "TS-11", 1, "Fond_Socle"), (2, "Socle", "PETG 40 %", "TS-10", 1, "Socle"), (3, "Couronne d'azimut", "PETG 100 %", "TS-14", 1, "Couronne_Azimut"),
         (4, "Moyeu tournant", "PETG 40 %", "TS-12", 1, "Moyeu"), (5, "Bague du moyeu", "PETG 40 %", "TS-13", 1, "Bague_Moyeu"), (6, "Potence", "PETG 40 %", "TS-15", 1, "Potence"),
         (7, "Éclisse", "PETG 40 %", "TS-16", 1, "Eclisse"), (8, "Bras droit", "PETG 40 %", "TS-17", 1, "Bras_Droit"), (9, "Bras gauche", "PETG 40 %", "TS-18", 1, "Bras_Gauche"),
         (10, "Berceau du moteur", "PETG 100 %", "TS-19", 2, "Berceau_"), (11, "Palier de l'axe d'élévation", "PETG 100 %", "TS-20", 2, "Palier_Axe"),
         (12, "Ferrure droite et secteur d'élévation", "PETG 100 %", "TS-21", 1, "Ferrure_Secteur"), (13, "Ferrure gauche", "PETG 100 %", "TS-22", 1, "Ferrure_Gauche"),
         (14, "Support du fin de course", "PETG 40 %", "TS-25", 1, "Support_Fin_Course"), (15, "Capteur solaire, boîtier", "PETG noir 100 %", "TS-26", 1, "Capteur_Solaire_Boitier"),
-        (16, "Capteur solaire, équerre", "PETG 40 %", "TS-27", 1, "Capteur_Solaire_Support"))),
+        (16, "Capteur solaire, équerre", "PETG 40 %", "TS-27", 1, "Capteur_Solaire_Support"), (17, "Mors du trépied", "PETG 100 %", "TS-28", 1, "Mors_Trepied"))),
     ("Moteurs, transmission, roulements", (
         (20, "Panneau solaire SOL10P, 10 W, percé", "Velleman, fourni", "TS-24", 1, "Cadre_Panneau"), (21, "Moteur pas à pas 28BYJ-48, 12 V", "réducteur 63,68 : 1", "", 2, "Moteur_"),
         (22, "Tige Tr10 × 3, 1 filet, longueur 105", "acier", "TS-23", 2, "Tige_Tr10"), (23, "Accouplement flexible 5 × 10, Ø20 × 25", "aluminium", "", 2, "Accouplement"),
@@ -818,14 +918,15 @@ NOMENCLATURE = (
         (26, "Roulement 6800ZZ, 10 × 19 × 5", "ISO 15", "", 4, "Roulement_6800"), (27, "Bague d'arrêt Ø10", "DIN 705 A", "", 4, "Bague_Arret"))),
     ("Rondelles et cales", (
         (28, "Rondelle de calage 10 × 16 × 0,5", "DIN 988", "", 4, "Cale_10x16"), (29, "Rondelle de calage 8 × 14 × 1", "DIN 988", "", 8, "Cale_8x14"),
-        (33, "Rondelle large M8", "DIN 9021", "", 2, "Rondelle_Large_M8"), (37, "Rondelle large M5", "DIN 9021", "", 16, "Vis_M5x25"))),
+        (33, "Rondelle large M8", "DIN 9021", "", 2, "Rondelle_Large_M8"), (37, "Rondelle large M5", "DIN 9021", "", 16, "Vis_M5x25"),
+        (52, "Rondelle M5, 10 × 1", "ISO 7089", "", 4, "Rondelle_M5"))),
     ("Vis, écrous, inserts", (
         (30, "Vis H M8 × 40", "ISO 4017", "", 1, "Vis_H_M8x40"), (31, "Vis H M8 × 30", "ISO 4017", "", 1, "Vis_H_M8x30"), (32, "Écrou frein M8", "DIN 985", "", 2, "Ecrou_Frein_M8"),
         (34, "Vis fraisée M5 × 40", "ISO 10642", "", 8, "Vis_FHC_M5x40"), (35, "Vis fraisée M5 × 25", "ISO 10642", "", 4, "Vis_FHC_M5x25"), (36, "Vis à tête bombée M5 × 25", "ISO 7380", "", 16, "Vis_M5x25"),
-        (38, "Écrou frein M5", "DIN 985", "", 28, "Ecrou_M5"), (39, "Vis CHC M4 × 60", "ISO 4762", "", 4, "Vis_CHC_M4x60"), (40, "Écrou M4", "ISO 4032", "", 4, "Ecrou_M4"),
-        (41, "Vis CHC M3 × 8", "ISO 4762", "", 2, "Vis_CHC_M3x8"), (42, "Vis CHC M3 × 10", "ISO 4762", "", 11, "Vis_CHC_M3x10"), (43, "Vis CHC M3 × 12", "ISO 4762", "", 8, "Vis_CHC_M3x12"),
+        (38, "Écrou frein M5", "DIN 985", "", 30, "Ecrou_M5"), (39, "Vis CHC M4 × 60", "ISO 4762", "", 4, "Vis_CHC_M4x60"), (40, "Écrou M4", "ISO 4032", "", 4, "Ecrou_M4"),
+        (41, "Vis CHC M3 × 8", "ISO 4762", "", 2, "Vis_CHC_M3x8"), (42, "Vis CHC M3 × 10", "ISO 4762", "", 8, "Vis_CHC_M3x10"), (43, "Vis CHC M3 × 12", "ISO 4762", "", 11, "Vis_CHC_M3x12"),
         (44, "Vis fraisée M3 × 10", "ISO 10642", "", 6, "Vis_FHC_M3x10"), (45, "Écrou M3", "ISO 4032", "", 14, "Ecrou_M3"), (46, "Insert M3 long (5,7 mm)", "laiton, à chaud", "", 5, "Insert_M3_L"),
-        (47, "Insert M3 court (3 mm)", "laiton, à chaud", "", 8, "Insert_M3_C"), (51, "Écrou 1/4\"-20 UNC", "ASME B18.2.2", "", 1, "Ecrou_1_4"))),
+        (47, "Insert M3 court (3 mm)", "laiton, à chaud", "", 8, "Insert_M3_C"), (51, "Vis CHC M5 × 40", "ISO 4762", "", 2, "Vis_CHC_M5x40"))),
     ("Capteurs", (
         (48, "Micro-rupteur à levier, 2 vis M2 × 12 et écrous", "SPS75GCC ou KW12-3", "", 1, "Micro_Rupteur"), (49, "Aimant Ø5 × 2 et capteur Hall A3144", "origine d'azimut", "", 1, None),
         (50, "Photodiode BPW34", "capteur solaire", "", 4, "Photodiode"))))
@@ -854,7 +955,7 @@ def nomenclature(dos):
     f.fermer()
 
 
-FEUILLES = dict(vues_exterieures=vues_exterieures, coupe_ensemble=coupe_ensemble, axe_azimut=axe_azimut, axe_elevation=axe_elevation, bloc_moteur=bloc_moteur, nomenclature=nomenclature, socle=socle, fond=fond, moyeu=moyeu, bague=bague, couronne=couronne, potence=potence, eclisse=eclisse, bras_droit=bras_droit,
+FEUILLES = dict(vues_exterieures=vues_exterieures, coupe_ensemble=coupe_ensemble, axe_azimut=axe_azimut, axe_elevation=axe_elevation, bloc_moteur=bloc_moteur, nomenclature=nomenclature, base_trepied=base_trepied, socle=socle, fond=fond, mors=mors, moyeu=moyeu, bague=bague, couronne=couronne, potence=potence, eclisse=eclisse, bras_droit=bras_droit,
                 bras_gauche=bras_gauche, berceau=berceau, palier=palier, ferrure_secteur=ferrure_secteur, ferrure_gauche=ferrure_gauche,
                 tige=tige, cadre=cadre, support=support, capteur_boitier=capteur_boitier, capteur_support=capteur_support)
 

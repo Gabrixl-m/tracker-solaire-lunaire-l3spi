@@ -16,6 +16,7 @@ sys.path[:0] = [ICI, os.path.dirname(ICI)]
 import cadquery as cq
 import generate_fourche as F
 import generate_tracker as G
+import generate_trepied as TR
 from generate_tracker import box_span
 from mise_en_plan import FIN, MOYEN, Feuille, Projection
 from plans import ensemble, garder, piece, restreindre
@@ -241,21 +242,54 @@ def boitier():
 
 def cables():
     """Le chemin des câbles à travers l'axe d'azimut."""
-    f = Croquis("cables", 165, 96)
-    E = garder(ensemble(90.0, 0.0), "Couronne_Azimut", "Potence", "Moyeu", "Socle", "Fond_Socle", "Roulement_6806", "Bague_Moyeu", "Eclisse")
-    tourne = [x.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 90 - G.P["phi_box"]) for _n, q in E for x in q]      # coupe par la sortie des câbles du socle
-    p = Projection(tourne, "droite", coupe=0)
-    v = f.vue(p, 52, 46, (0, 55), ech=0.66)
-    v.axe(0, G.z_fond_1_4(), 0, 111, 6)
-    q = [(0, 116), (0, 24), (3, 16), (12, 12.6), (24, 13.1), (44, 13.1), (54, 8)]
+    f = Croquis("cables", 165, 98)
+    E = garder(ensemble(90.0, 0.0), "Couronne_Azimut", "Potence", "Moyeu", "Socle", "Fond_Socle", "Mors_Trepied", "Roulement_6806", "Bague_Moyeu", "Eclisse", "Vis_CHC_M4")
+    tour = 90 - G.P["phi_box"]                                       # coupe par la sortie des câbles du socle
+    a, b = ([x.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), tour) for n, q in E for x in q if n.startswith("Vis_") == vis] for vis in (False, True))
+    v = f.vue(Projection(a, "droite", coupe=0, entieres=b), 52, 48, (0, 52), ech=0.66)
+    v.axe(0, F.Z_COLL, 0, 111, 6)
+    zf = F.Z_FOND + 3.6
+    q = [(0, 116), (0, 26), (2, zf + 3), (7, zf), (24, zf), (35, zf), (40.5, zf - 3), (42, zf - 8), (42, -16)]
     f.c.setLineCap(1)
     f.trait([v.S(*t) for t in q], 1.6, couleur=0.45)
-    f.fleche(*v.S(58, 5.6), math.atan2(2.4, -4) , 4)
-    v.note(7.3, 42, ["Ø14,6 dans le moyeu"], 32, 6)
-    v.note(30.5, 18, ["Ø13 dans le socle"], 17, 5)
-    f.etiquette(126, 63, "6 câbles : moteurs M1 et M2,\nmicro-rupteur, capteur Hall,\ncapteur solaire, panneau", 2.5)
-    f.etiquette(118, 86, "vers la fourche : boucle de 15 à 20 cm\nprès de l'axe d'élévation", 2.5)
-    f.etiquette(118, 12, "vers le boîtier, au pied du trépied", 2.5)
+    f.fleche(*v.S(42, -20), math.pi / 2, 4)
+    v.note(7.3, 42, ["Ø14,6 dans le moyeu"], 34, 8)
+    v.note(29.5, F.Z_BAS - 7.6, ["sortie du socle : 32 × 8,", "ouverte par-dessous"], 19, 5)
+    v.note(-22, F.Z_FOND, ["fond plat"], -7, -9, vers=-1)
+    f.etiquette(128, 66, "6 câbles : moteurs M1 et M2,\nmicro-rupteur, capteur Hall,\ncapteur solaire, panneau", 2.5)
+    f.etiquette(118, 89, "vers la fourche : boucle de 15 à 20 cm\nprès de l'axe d'élévation", 2.5)
+    f.etiquette(122, 12, "le long d'une jambe du trépied,\npuis vers le boîtier", 2.5)
+    return f.enregistrer()
+
+
+def trepied():
+    """Le manchon du trépied, seul puis serré dans la base."""
+    f = Croquis("trepied", 165, 84)
+    pose = cq.Vector(0, 0, F.Z_COLL - TR.H_COLLERETTE)
+    man = [k for s in TR.p_manchon().vals() for k in s.translate(pose).intersect(box_span(-60, 60, -60, 60, -34, 20).val()).Solids()]
+    corps = [k for x in TR.p_corps().vals() for s in x.Solids() for k in s.translate(pose).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -F.A_BASE).intersect(box_span(-33, 33, -33, 33, -34, 0).val()).Solids()]
+    M, z0, z1 = TR.MANCHON, F.Z_COLL, F.Z_COLL + TR.MANCHON["h"]
+    haut = [k for s in man for k in s.intersect(box_span(-60, 60, -60, 60, z0 - 9, 20).val()).Solids()]
+    v = f.vue(Projection(haut, "face"), 40, 44, (0, z0 + 3), ech=1.1)
+    v.axe(0, z0 - 9, 0, z1, 4)
+    v.h(-M["d_haut"] / 2, M["d_haut"] / 2, 1, "haut", pre="Ø", dec=2, libre=True, va=z1 - 0.3, vb=z1 - 0.3)
+    v.v(z0, z1, 1, "gauche", libre=True, ua=-19.4, ub=-10)
+    v.h(-M["collerette"] / 2, M["collerette"] / 2, 1, "bas", pre="Ø", libre=True, va=z0 - 1, vb=z0 - 1)
+    f.etiquette(38, 79, "le manchon, relevé sur photos")
+    E = garder(ensemble(90.0, 0.0), "Socle", "Fond_Socle", "Mors_Trepied", "Vis_CHC_M5x40_serrage_0", "Rondelle_M5_serrage_0", "Ecrou_M5_serrage_0")
+    E = [(n, [x.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -F.A_BASE) for x in S]) for n, S in restreindre(E, z=(-30, 26))]
+    a = [x for n, S in E if n in ("Socle", "Fond_Socle", "Mors_Trepied") for x in S]
+    w = f.vue(Projection(a + man + corps, "droite", coupe=0), 95, 42, (0, -2), ech=0.72)
+    w.axe(0, -34, 0, 26, 3)
+    w.v(F.Z_COLL, F.Z_FOND, 1, "gauche", libre=True, ua=-31, ub=-31)
+    f.etiquette(95, 79, "la tête posée et serrée")
+    w.note(17, 4, ["fond"], 3, 26)
+    w.note(-17, 4, ["mors"], -5, 26, vers=-1)
+    b = [x for n, S in E if n not in ("Socle", "Fond_Socle", "Mors_Trepied") for x in S]
+    b += [x.mirror("YZ") for x in b]
+    u = f.vue(Projection([x for x in a if x.BoundingBox().zmin < 9] + man, "dessus", coupe=F.ZM, entieres=b), 142, 42, (0, 0), ech=0.68)
+    u.h(-F.X_SERRE, F.X_SERRE, 1, "bas", libre=True, va=-30, vb=-30)
+    f.etiquette(143, 79, "les deux vis")
     return f.enregistrer()
 
 
@@ -275,7 +309,7 @@ def eprouvette():
 
 
 TOUS = dict(batterie=batterie, regulateur=regulateur, convertisseur=convertisseur, fusibles=fusibles, panneau=panneau, moteur=moteur, solaire=solaire, positions=positions,
-            boitier=boitier, cables=cables, eprouvette=eprouvette)
+            boitier=boitier, cables=cables, trepied=trepied, eprouvette=eprouvette)
 
 if __name__ == "__main__":
     F.construire()

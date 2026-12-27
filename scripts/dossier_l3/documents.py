@@ -61,6 +61,7 @@ def chiffres():
     # contraintes
     c.pv = {(l["calcul"], l["piece"]): {k: float(l[k]) for k in l if k not in ("calcul", "piece")} for l in lire("poids_et_vent.csv")}
     c.casse = [l for l in lire("casse.csv")]
+    c.base = [l for l in lire("base_trepied.csv") if l["von_mises_MPa"]]              # la base serrée sur le trépied (verification_base.py)
     # le tube du moyeu, à la main
     w, x, y = 26.33, 17.3, 9.9                                              # N et mm : poids porté par le moyeu et son excentrage (poids_et_vent.py)
     i = math.pi / 64 * (29.95 ** 4 - 14.6 ** 4) - 2 * (math.pi * 4.4 ** 2 / 4) * F.R_M4 ** 2 - 4 * math.pi / 64 * 4.4 ** 4
@@ -79,9 +80,9 @@ def chiffres():
 # 1. DOSSIER DE CONCEPTION
 
 ECARTS = [
-    ("Embase lestée, avec la batterie dedans", "Trépied photo ; batterie dans un boîtier étanche posé dessous, qui sert de lest", "Trépied disponible, démontable ; la tête reste légère à transporter",
-     "Dessiner une embase basse. Il manque environ 1 cm sous la tête pour y glisser la batterie (74 mm utiles, 64,6 disponibles) : rehausser le socle d'autant"),
-    ("Structure dans 350 × 350 × 350 mm", "La tête seule : 348 × 160 × 348 mm. Avec le trépied : 948 mm de haut", "Le panneau vertical descend à 178 mm sous l'axe : la tête occupe déjà toute la hauteur",
+    ("Embase lestée, avec la batterie dedans", "Trépied du commerce, celui du groupe ; batterie dans un boîtier étanche posé dessous, qui sert de lest", "Trépied disponible, démontable ; la tête reste légère à transporter",
+     "Dessiner une embase basse. Il manque environ 5 mm sous la tête pour y glisser la batterie (74 mm utiles, 69,7 disponibles) : rehausser le socle d'autant"),
+    ("Structure dans 350 × 350 × 350 mm", "La tête seule : 348 × 160 × 349 mm. Avec le trépied : 889 mm de haut", "Le panneau vertical descend à 178 mm sous l'axe : la tête occupe déjà toute la hauteur",
      "Demander si l'enveloppe s'entend sans le support ; sinon, revoir toute l'architecture"),
     ("Logements batterie, régulateur, convertisseur et fusibles", "Aucun dans les pièces imprimées : tout est dans un boîtier étanche du commerce (IP65)", "Étanchéité, accès par une porte, électronique à l'ombre", "Les prévoir dans l'embase, avec un couvercle"),
     ("Aimant et capteur AS5600 au bout de chaque axe", "Une origine par axe, puis comptage des demi-pas (§ 5.2)", "Le centre de l'azimut est pris par les câbles ; un moteur pas à pas sait compter ; les origines sont revérifiées chaque soir",
@@ -92,7 +93,7 @@ ECARTS = [
     ("Roulement 6202 recommandé en azimut", "Deux 6806 (30 × 42 × 7), écartés de 32 mm", "Un 6202 n'a que 15 mm d'alésage : pas de place pour les câbles ; et seul, il tient mal le basculement", "Un 6202 et un second roulement plus haut, avec les câbles passés à l'extérieur"),
     ("28BYJ-48 en 5 V (0,03 N·m)", "28BYJ-48 en 12 V (0,034 N·m)", "Même couple, alimenté directement par la batterie, sans passer par le convertisseur", "Rien à changer en mécanique : même arbre, mêmes fixations. Prendre un convertisseur plus puissant"),
     ("Panneau SOL10P fourni", "10 trous Ø3,4 à percer dans son cadre", "Fixation par vis, démontable ; les parois du cadre font 1,5 mm", "Des pinces sur le cadre, sans perçage"),
-    ("Parois de 1,6 mm, ou 1,2 mm ailleurs", "Cinq zones plus minces : 1,5, 1,25, 1,0, 0,9 et 0,3 mm", "Aucune ne porte d'effort, sauf le bord des dents, calculé (justification DFAM, § 4)", "Épaissir le palier, le socle et le capteur"),
+    ("Parois de 1,6 mm, ou 1,2 mm ailleurs", "Trois zones plus minces : 1,25, 1,0 et 0,9 mm", "Aucune ne porte d'effort, sauf le bord des dents, calculé (justification DFAM, § 4)", "Épaissir le palier et le capteur"),
     ("Pas de collage irréversible", "L'aimant, le capteur Hall et les photodiodes sont collés", "Ils ne portent rien", "Colle chaude, qui se décolle, au lieu de l'époxy"),
     ("Erreur de pointage de 5° au plus", "0,3° le plus souvent ; jusqu'à 14° autour de midi, 44 minutes au plus, du 26 novembre au 17 janvier", "Le Soleil passe au sud du zénith, derrière les butées (note de calcul, § 8). Accepté pour la V1, à résoudre dans la V2 (§ 7)", "Commencer le demi-tour avant midi, par le programme seul : 3,8° au pire sur l'année"),
     ("Composants pris dans le kit du FabLab", "Tige Tr10 × 3, 6800, 6806, bagues d'arrêt et accouplements 5 × 10", "Pièces courantes, 30 à 60 € en tout", "Vérifier ce que contient le kit"),
@@ -118,10 +119,10 @@ def conception(c):
         ("FC2", "Être entraîné par les moteurs 28BYJ-48", "Marge ≥ 2 ; maintien moteur coupé justifié", f"Marge de {marge(e5['marge_mediane'])} en élévation et {marge(a5['marge_mediane'])} en azimut à 5 m/s ; la vis et le réducteur retiennent le panneau", "Tenu ; à confirmer par les essais 1 et 5"),
         ("FC3", "Résister à l'environnement extérieur", "ASA ou PETG, pas de PLA", "PETG clair partout, visserie inox ; moteurs et capteurs non étanches", "Tenu pour la matière ; à abriter de la pluie"),
         ("FC4", "S'interfacer avec Énergie et Information", "Logements, LDR, AS5600, fins de course, câbles", "Boîtier étanche séparé, 4 photodiodes, une origine par axe, passage des câbles au centre", "Écarts 1, 3, 4, 5 et 6"),
-        ("FC5", "Être fabricable en FDM", "200 mm au plus ; parois ; jeux par coupons", "200 mm au plus, sans support ; jeux à valider sur l'éprouvette", "Tenu, sauf cinq zones minces (écart 10)"),
-        ("FC6", "Rester stable", "Pas de basculement ; lest justifié", "Bascule à 7,3 m/s sans lest, 9,8 avec le boîtier (3 kg), 14,5 avec 11 kg", "Tenu"),
-        ("FC7", "Être démontable et transportable", "Vis, inserts ; pas de collage irréversible", "Boulons, vis et 13 inserts ; la tête se dévisse du trépied par une seule vis", "Tenu, sauf l'aimant (écart 11)"),
-        ("FC8", "Respecter les normes de dessin", "ISO 128 et ISO 1101", "24 plans et la nomenclature", "Tenu"),
+        ("FC5", "Être fabricable en FDM", "200 mm au plus ; parois ; jeux par coupons", "200 mm au plus, sans support ; jeux à valider sur l'éprouvette", "Tenu, sauf trois zones minces (écart 10)"),
+        ("FC6", "Rester stable", "Pas de basculement ; lest justifié", "Bascule à 7,4 m/s sans lest, 10,0 avec le boîtier (3 kg), 14,8 avec 11 kg ; la base, serrée sur le trépied, ne bouge pas avant", "Tenu"),
+        ("FC7", "Être démontable et transportable", "Vis, inserts ; pas de collage irréversible", "Boulons, vis et 13 inserts ; la tête se retire du trépied en desserrant deux vis", "Tenu, sauf l'aimant (écart 11)"),
+        ("FC8", "Respecter les normes de dessin", "ISO 128 et ISO 1101", "26 feuilles, nomenclature comprise", "Tenu"),
     ], [11, 33, 37, 56, 33], centre=(0,))
     d.image(S.fast(), 158, "Diagramme FAST de la fonction principale : de la fonction à la solution.")
     d.h1("3. Architecture")
@@ -130,7 +131,7 @@ def conception(c):
     d.image(img("fourche_iso.png"), 92, "La tête, panneau à 40° d'élévation (modèle 3D).")
     d.image(S.cinematique(), 150, "Schéma cinématique, vu de face. Deux mobilités, une par moteur.")
     d.tableau(["Ensemble", "Pièces", "Plans"], [
-        ("Base (fixe)", "Fond, socle, couronne d'azimut, deux roulements 6806 ; vissée sur le trépied par une vis 1/4\"", "TS-03, 10, 11, 14"),
+        ("Base (fixe)", "Fond, mors, socle, couronne d'azimut, deux roulements 6806 ; serrée sur le manchon du trépied par deux vis M5", "TS-03, 07, 10, 11, 14, 28"),
         ("Fourche (tourne en azimut)", "Moyeu, bague, potence, deux bras, éclisse, deux paliers", "TS-02, 12, 13, 15 à 18, 20"),
         ("Bloc moteur (deux fois le même)", "Berceau, tige Tr10 × 3, deux 6800, deux bagues d'arrêt, accouplement, moteur 28BYJ-48", "TS-05, 19, 23"),
         ("Panneau (bascule)", "Cadre du SOL10P, deux ferrures, secteur denté, capteur solaire", "TS-04, 21, 22, 24, 26, 27"),
@@ -142,6 +143,7 @@ def conception(c):
     d.h1("4. Les sous-ensembles en images")
     d.image(img("explications", "fourche_structure_eclatee.png"), 98, "La fourche éclatée : tout passe par des boulons M5 qui traversent les pièces.")
     d.image(img("explications", "fourche_berceau_eclate.png"), 104, "Un bloc moteur éclaté. Le même sert aux deux axes et coulisse pour régler le jeu de la denture.")
+    d.image(img("explications", "fourche_trepied_coupe.png"), 112, "La base serrée sur le trépied, en coupe. Le fond est posé sur la collerette ; deux vis M5 tirent le mors, qui serre le manchon contre le fond.")
     d.h1("5. Les choix et leurs raisons")
     d.h2("5.1. Mécanique")
     d.tableau(["Question", "Solutions comparées", "Choix", "Pourquoi"], [
@@ -152,6 +154,7 @@ def conception(c):
         ("Pivot d'azimut", "Un 6202 ; deux 6806", "Deux 6806", "Passage de 14,6 mm au centre pour les câbles, et 32 mm d'écart contre le basculement"),
         ("Pivot d'élévation", "Un ou deux 608", "Deux 608, symétriques", "Recommandé par le cahier des charges ; le même palier des deux côtés"),
         ("Assemblage", "Vis dans des inserts ; boulons traversants", "Boulons M5", "Ils serrent le plastique entre une tête et un écrou, sans l'arracher. Les 13 inserts M3 ne tiennent que de petites pièces"),
+        ("Tenir sur le trépied", "Vis dans le trou central ; serrage autour du manchon", "Serrage, deux vis M5", "Le manchon du trépied est relevé sur photos : ce serrage accepte quelques dixièmes d'écart et ne dépend d'aucun filetage. La tête est posée sur la collerette, sans rotule entre les deux"),
         ("Matière", "PLA ; PETG ; ASA", "PETG clair", "Autorisé dehors, et s'imprime sans caisson chauffé, même pour des pièces de 200 mm (justification DFAM, § 1)"),
         ("Moteurs", "5 V ; 12 V", "12 V", "Même couple, moins de courant, branchés directement sur la batterie"),
     ], [25, 36, 30, 79])
@@ -182,7 +185,7 @@ def conception(c):
         ("Simulation SolidWorks", "Note de calcul, § 6.2 : toutes les données et les résultats attendus", "Faire l'étude du moyeu dans SolidWorks et comparer"),
         ("Justification DFAM", "Justification_DFAM", "Imprimer l'éprouvette et remplir la fiche des coupons"),
         ("Fichiers SolidWorks", "Pièces et assemblage en STEP, dans « Fichiers 3D (CAO)/Cas Terrestre (démonstration) »", "Refaire les pièces paramétrées et l'assemblage avec ses mobilités"),
-        ("Plans et nomenclature", "Plans_et_nomenclature.pdf (24 feuilles A3)", "Noms et visas dans les cartouches"),
+        ("Plans et nomenclature", "Plans_et_nomenclature.pdf (26 feuilles A3)", "Noms et visas dans les cartouches"),
         ("Fiches d'interface", "Fiches_interface", "Mesurer les articles reçus, puis signer à trois équipes"),
         ("Contrôle dimensionnel", "Controle_et_essais, § 2", "Imprimer, mesurer, remplir"),
         ("Maquette et essais", "Controle_et_essais, § 3", "Fabriquer, essayer, remplir"),
@@ -207,7 +210,8 @@ def calcul(c):
         ("Maintien moteur coupé", "à justifier", "Le réducteur retient 44 mN·m ; il n'en reçoit que 12, même à 20 m/s", "oui"),
         ("Résistance, poids et vent de 5 m/s", "coefficient ≥ 2", f"{fr(pv5['securite_en_travers'], 0)} au point le plus faible (moyeu)", "oui"),
         ("Déformation visible", "aucune", f"L'axe d'élévation bouge de {fr(pv5['deplacement_mm'], 1)} mm", "oui"),
-        ("Basculement à 5 m/s", "aucun", "Coefficient de 2,1 sans lest, 3,8 avec le boîtier, 8,4 avec 11 kg", "oui"),
+        ("Basculement à 5 m/s", "aucun", "Coefficient de 2,2 sans lest, 4,0 avec le boîtier, 8,8 avec 11 kg", "oui"),
+        ("Tenue de la tête sur le trépied", "—", "Coefficient de 7,6 à 5 m/s ; la base ne glisse qu'à partir de 4,2 N·m", "oui"),
         ("Écart de pointage", "≤ 5°", "0,3° le plus souvent ; 14° au pire autour de midi, 53 jours par an", "non, ces midis-là"),
     ], [48, 26, 74, 22], centre=(1, 3))
     d.encadre("Tout est calculé, rien n'est encore mesuré. Les deux données les moins sûres sont le frottement de la tige sur le PETG et le couple réel de chaque moteur : les essais 1 et 5 les mesurent.")
@@ -303,7 +307,20 @@ def calcul(c):
               [66, 27, 22, 33, 22], centre=(1, 2, 3, 4))
     d.p("**Un seul capteur d'origine par axe suffit-il ?** Oui. Le vrai programme a été essayé dans un simulateur avec une position volontairement fausse : 8° vers le haut en élévation, 10° de chaque côté en azimut. Chaque fois, la tête arrive sur la butée imprimée "
         "(94,5° et ± 170,6°), le moteur cale 15 à 33 secondes puis se coupe, et l'erreur est vue le soir même au passage sur l'origine. Contre la butée, le coefficient reste d'au moins 2,9 avec un moteur courant, et de 1,8 (sur une dent) avec le plus fort imaginable.")
-    d.h2("6.4. Roulements")
+    d.h2("6.4. La base serrée sur le trépied")
+    d.p("Le fond est posé sur la collerette du trépied. Deux vis M5 tirent le mors et serrent le manchon entre les deux pièces, avec 500 N chacune (0,8 N·m à la clé, dont environ 0,3 pour l'écrou frein). "
+        "Les deux pièces sont imprimées pleines. Le calcul ne compte pas l'aide de la collerette : c'est prudent.")
+    noms_cas = {"serrage": "Serrage seul", "rafale, dans l'axe des boulons, serrage compris": "Rafale de 14,8 m/s, dans l'axe des vis", "rafale, en travers, serrage compris": "Rafale de 14,8 m/s, en travers",
+                "moteur courant bloqué, serrage compris": "Moteur courant bloqué", "moteur le plus fort bloqué, serrage compris": "Moteur le plus fort bloqué"}
+    val = {(l["calcul"], l["piece"]): l for l in c.base}
+    d.tableau(["Cas (serrage compris)", "Fond", "en travers des couches", "Mors", "en travers des couches", "Coefficient le plus faible"],
+              [(t, *(f"{fr(float(val[k, q][x]), 1)} MPa" for q in ("fond", "mors") for x in ("von_mises_MPa", "en_travers_des_couches_MPa")),
+                fr(min(float(val[k, q][x]) for q in ("fond", "mors") for x in ("securite", "securite_en_travers")), 1)) for k, t in noms_cas.items()], [50, 22, 28, 22, 28, 20], centre=(1, 2, 3, 4, 5))
+    d.p("**Glissement.** Chaque côté pousse le manchon avec 1000 N. Avec un frottement de 0,2, la base tourne à partir de 0,2 × 2000 × 0,0104 = **4,2 N·m**. Le vent de 5 m/s en demande 0,13 et un moteur courant bloqué 2,9 : elle ne bouge pas. "
+        "Avec le moteur le plus fort imaginable (6,5 N·m), elle glisserait avant de casser : il faudrait seulement refaire l'orientation.",
+        "**Basculement de la tête sur le trépied.** Pour la décoller de la collerette, il faut 8,5 N·m. Le vent de 5 m/s et le balourd en donnent 1,1 (coefficient de 7,6), et la rafale qui renverse le trépied lesté 5,6 (coefficient de 1,5) : le trépied bascule avant que la base ne bouge.",
+        "**Ce qui reste à vérifier.** Le plastique du manchon n'est pas connu ; il travaille à 20 MPa environ. Ne pas serrer plus que prévu, et faire l'essai 8 avant de monter la tête.")
+    d.h2("6.5. Roulements")
     d.tableau(["Roulement", "Effort à 5 m/s", "Pire cas", "Charge statique admise"], [
         ("6806, azimut", "27 N", f"{fr(c.roulement, 0)} N (vent de 20 m/s)", "2 900 N"),
         ("608, élévation", "7 N", "45 N (moteur bloqué)", "1 370 N"),
@@ -313,10 +330,12 @@ def calcul(c):
     d.h1("7. Stabilité au basculement")
     d.image(S.basculement(), 132, "Équilibre du trépied sans lest, dans l'orientation la plus défavorable.")
     d.tableau(["Lest sous le trépied", "Pente de basculement", "Vent de basculement", "Coefficient à 5 m/s"], [
-        ("Aucun", "8,2°", "7,3 m/s (26 km/h)", "2,1"), ("Boîtier électronique, 3 kg", "14,3°", "9,8 m/s (35 km/h)", "3,8"), ("Boîtier et deux sacs de sable, 11 kg", "26,5°", "14,5 m/s (52 km/h)", "8,4")],
+        ("Aucun", "8,8°", "7,4 m/s (27 km/h)", "2,2"), ("Boîtier électronique, 3 kg", "15,2°", "10,0 m/s (36 km/h)", "4,0"), ("Boîtier et deux sacs de sable, 11 kg", "27,9°", "14,8 m/s (53 km/h)", "8,8")],
         [62, 34, 42, 32], centre=(1, 2, 3))
     d.p("Le calcul est fait pour toutes les orientations du panneau. Le coefficient est le rapport des moments : (vent de basculement / 5)². Le lest de 3 kg, le boîtier lui-même, suffit pour la démonstration ; celui de 11 kg est conseillé dès que la tête reste dehors. "
-        "Le trépied n'est pas une embase dessinée par le groupe : si l'enseignant demande une embase, ce paragraphe est à refaire avec ses cotes.")
+        "Le trépied n'est pas une embase dessinée par le groupe : si l'enseignant demande une embase, ce paragraphe est à refaire avec ses cotes.",
+        "**Cotes du trépied.** Le haut est relevé sur photos. L'écart des pieds (230 mm de l'axe) a été mesuré ; la hauteur de la collerette (540 mm) et la masse (0,8 kg) sont estimées. "
+        "Les mesurer sur le vrai trépied, jambes ouvertes et colonne descendue : plus lourd ou plus large, il tiendrait mieux.")
     d.h1("8. Précision de pointage")
     d.tableau(["Source d'écart", "Valeur"], [
         ("Calcul de la position du Soleil, de 2026 à 2050", "0,02° au pire, comparé à l'algorithme de référence du NREL"),
@@ -336,8 +355,9 @@ def calcul(c):
     d.h1("9. D'où viennent les calculs (dossier « scripts »)")
     d.tableau(["Calcul", "Programme", "Calcul", "Programme"], [
         ("Couples, marges, balourd", "verification_moteurs.py", "**Moteur bloqué, butées, dents**", "verification_casse.py"),
-        ("Poids et vent, moyeu seul", "dossier_l3/poids_et_vent.py", "**Basculement**", "generate_demo_trepied.py"),
-        ("Passage de midi", "dossier_l3/midi.py", "**Soleil, arrivée sur les butées**", "essai_programme_heltec.py")], [40, 43, 46, 41])
+        ("Poids et vent, moyeu seul", "dossier_l3/poids_et_vent.py", "**Basculement**", "generate_fourche.py trepied"),
+        ("Base serrée sur le trépied", "verification_base.py", "**Soleil, arrivée sur les butées**", "essai_programme_heltec.py"),
+        ("Passage de midi", "dossier_l3/midi.py", "", "")], [40, 43, 46, 41])
     return d.fermer()
 
 
@@ -350,15 +370,16 @@ PIECES = [  # nom, fichier, dimensions du fichier STL (mm), remplissage, temps, 
     ("Potence", "40 × 116 × 24", "40 %", "5 h 40", 66, "À plat", "Bloc serré par les boulons : ses couches sont comprimées"),
     ("Éclisse", "150 × 40 × 5", "40 %", "2 h 00", 25, "À plat", "Plaque : elle est tirée dans le plan des couches"),
     ("Moyeu", "95 × 101 × 56", "40 %", "7 h 00", 81, "Bride en bas, tube vers le haut", "Les couches sont en travers du tube : quatre vis M4 × 60 les gardent comprimées"),
-    ("Bague du moyeu", "33 × 33 × 4,5", "40 %", "0 h 20", 3, "À plat", "Rondelle comprimée"),
-    ("Socle", "62 × 62 × 59", "40 %", "6 h 10", 78, "Debout, ouverture en bas", "Logements de roulement bien ronds ; cône à 45° au lieu d'un support"),
-    ("Fond du socle", "62 × 62 × 7,4", "40 %", "1 h 20", 17, "À plat", "L'écrou 1/4\" appuie sur un plancher plein de 1,6 mm"),
+    ("Bague du moyeu", "33 × 33 × 4,5", "40 %", "0 h 15", 3, "À plat", "Rondelle comprimée"),
+    ("Socle", "62 × 62 × 53,5", "40 %", "5 h 50", 74, "Debout, ouverture en bas", "Logements de roulement bien ronds ; cône à 45° au lieu d'un support"),
+    ("Fond du socle", "62 × 62 × 18", "100 %", "2 h 30", 36, "À l'envers, le toit sur le plateau", "Le serrage tire dans le plan des couches ; le logement du mors s'ouvre vers le haut"),
+    ("Mors du trépied", "42 × 24 × 16", "100 %", "0 h 55", 14, "À l'envers, logements d'écrou vers le haut", "Le même effort que le fond, dans le plan des couches"),
     ("Couronne d'azimut", "128 × 128 × 16,5", "100 %", "7 h 20", 132, "À plat, dents dans le plan des couches", "Une dent travaille en flexion : ses couches ne doivent pas s'ouvrir"),
     ("Ferrure et secteur", "93 × 93 × 22,5", "100 %", "5 h 00", 81, "À plat, dents dans le plan des couches", "Porte le couple du moteur d'élévation"),
     ("Ferrure gauche", "39 × 44 × 12", "100 %", "1 h 20", 20, "À plat", "Porte la moitié du poids du panneau"),
     ("Berceau (2)", "122 × 48 × 45", "100 %", "2 × 5 h 40", 154, "Sur la face extérieure", "La poussée de la tige reste dans le plan des couches ; trous horizontaux en goutte"),
     ("Palier (2)", "78 × 50 × 36", "100 %", "2 × 3 h 20", 97, "Sur la face extérieure, logement vers le haut", "Le doigt de butée est poussé dans le plan des couches"),
-    ("Support du fin de course", "87 × 49 × 24", "40 %", "0 h 50", 11, "Sur la semelle", "Ne porte que le micro-rupteur"),
+    ("Support du fin de course", "83 × 49 × 24", "40 %", "0 h 55", 11, "Sur la semelle", "Ne porte que le micro-rupteur"),
     ("Capteur solaire, boîtier", "32 × 32 × 29", "100 %, noir", "1 h 20", 18, "Croix vers le haut", "Il doit être opaque : plein, en PETG noir"),
     ("Capteur solaire, équerre", "36 × 32 × 19", "40 %", "0 h 40", 8, "Plaque sur le plateau", "Ne porte que le capteur"),
 ]
@@ -392,18 +413,16 @@ def dfam(c):
     d.h1("3. Pièce par pièce")
     d.p("Une pièce imprimée résiste trois fois moins quand on écarte ses couches que quand on tire dedans (16 MPa contre 45). L'orientation est donc choisie pour que l'effort principal reste dans le plan des couches.")
     d.tableau(["Pièce", "Dimensions (mm)", "Remplissage", "Temps", "Masse", "Posée", "Pourquoi"], [(n, dim, r, t, f"{m} g", p, q) for n, dim, r, t, m, p, q in PIECES], [26, 26, 22, 17, 12, 27, 44], taille=7.8, centre=(1, 2, 3, 4))
-    d.p("**Total : 18 pièces, 89 heures, 1,2 kg.** La plus grande fait 200 mm : elle tient dans la limite du cahier des charges et sur un plateau de 210 × 210 mm. Temps et masses : PrusaSlicer, imprimante courante.")
+    d.p("**Total : 19 pièces, 91 heures, 1,2 kg.** La plus grande fait 200 mm : elle tient dans la limite du cahier des charges et sur un plateau de 210 × 210 mm. Temps et masses : PrusaSlicer, imprimante courante.")
     d.image(img("fourche_pieces_a_imprimer.png"), 150, "Les pièces dans leur sens d'impression.")
     d.h1("4. Parois")
-    d.p("Règle : 1,6 mm sur les pièces structurelles, 1,2 mm ailleurs. Elle est tenue partout, sauf dans cinq zones, mesurées sur les fichiers STL :")
+    d.p("Règle : 1,6 mm sur les pièces structurelles, 1,2 mm ailleurs. Elle est tenue partout, sauf dans trois zones, mesurées sur les fichiers STL :")
     d.tableau(["Où", "Épaisseur", "Règle", "Pourquoi c'est suffisant"], [
         ("Bord des dents, couronne et secteur", "0,9 mm", "1,6 mm", "Forme imposée par le filet de la tige. C'est la seule zone mince qui force : 15 MPa moteur bloqué, coefficient de 2,9"),
         ("Plancher du capteur solaire, au-dessus des photodiodes", "1,0 mm", "1,2 mm", "Ne porte rien. Plus épais, il ferait de l'ombre aux photodiodes. Le trancheur y pose 5 couches pleines"),
         ("Fond de 2 trous d'insert du palier", "1,25 mm", "1,6 mm", "Ces vis M3 ne tiennent que le micro-rupteur. Le trancheur remplit la zone à 96 %"),
-        ("Fond de 3 trous d'insert du socle", "1,5 mm", "1,6 mm", "Vis du fond ; 7 couches pleines, zone remplie à 99 %"),
-        ("Lamelles dans le socle", "0,3 mm, sur 0,5 mm de haut", "1,6 mm", "Restes de forme sans rôle"),
     ], [52, 24, 18, 76], centre=(1, 2))
-    d.p("Ces cinq zones sont à montrer à l'enseignant (dossier de conception, écart 10).")
+    d.p("Le toit du fond, qui sépare les fils du manchon, fait 1,2 mm : il ne porte rien. Les trois zones du tableau sont à montrer à l'enseignant (dossier de conception, écart 10).")
     d.h1("5. Jeux et ajustements")
     d.p("Aucun axe ne tourne plastique contre plastique : tout tourne sur des roulements. Les jeux ne concernent que la denture, les pièces qui coulissent au réglage et les logements de roulement. Pas de tolérance ISO de type H7 : les cotes se règlent sur l'éprouvette.")
     d.tableau(["Ajustement", "Cote imprimée", "Jeu", "Pourquoi"], [
@@ -413,6 +432,7 @@ def dfam(c):
         ("Tube du moyeu dans les 6806", "Ø29,95 pour 30", "serré léger", "Un arbre imprimé sort plus gros"),
         ("Logements d'écrou M5", "8,25 mm sur plats pour 8", "0,25 mm", "L'écrou entre à la main et ne tourne pas"),
         ("Trous de passage", "M3 : 3,5 ; M4 : 4,4 ; M5 : 5,6 ; M8 : 8,3", "0,3 à 0,6 mm", "Pas de perçage après impression"),
+        ("Fond et mors sur le manchon du trépied", "diamètre du manchon + 0,3 mm (Ø21,3 en bas, Ø20,95 en haut)", "0,3 mm, puis serré", "Le manchon est relevé sur photos : le mesurer avant d'imprimer. Le serrage rattrape 1 mm"),
         ("Trous d'insert M3", "Ø4,0 × 6,5 ou 3,8 mm", "0,6 mm de serrage", "Le plastique fond autour du laiton"),
     ], [44, 56, 26, 44])
     d.h1("6. Coupons d'essai, à remplir", page=True)
@@ -443,7 +463,7 @@ def fiches():
             ("Raccordement", "Deux cosses, fil AWG 18 ; fusible F2 à moins de 10 cm du +"),
             ("Contraintes", "Étanche, jamais tête en bas ; à l'ombre ; aérateur dans le boîtier pour les gaz de fin de charge"),
         ], ["Longueur × largeur × hauteur, bornes comprises", "Masse", "Type et largeur des cosses"],
-         "Le cahier des charges demande la batterie **dans l'embase**. Avec le trépied, elle est dans le boîtier. Si une embase est exigée, il manque environ 1 cm de hauteur sous la tête."),
+         "Le cahier des charges demande la batterie **dans l'embase**. Avec le trépied, elle est dans le boîtier. Si une embase est exigée, il manque environ 5 mm de hauteur sous la tête."),
         ("Régulateur de charge", "E fournit · M fixe", K.regulateur, [
             ("Encombrement, masse", "110 × 80 × 25 mm (Velleman SOL10UC3, 10 A) ; masse à peser"),
             ("Place", "Vissé sous la porte du boîtier ; jamais devant la batterie (70 + 35 mm dépassent les 80 mm de profondeur)"),
@@ -497,14 +517,15 @@ def fiches():
         ], ["Dimensions intérieures, porte fermée", "Place libre entre les vis et les charnières", "Diamètre des perçages (PG7, S1, SMA, aérateur)"],
          "Le cahier des charges demande des **logements** pour ces composants dans la structure. Ils sont ici dans un boîtier du commerce, séparé de la tête."),
         ("Passage des câbles", "E et I fournissent · M prévoit le chemin", K.cables, [
-            ("Chemin", "Fourche, trou de la potence, moyeu (Ø14,6), sortie du socle (Ø13), puis boîtier"),
+            ("Chemin", "Fourche, trou de la potence, moyeu (Ø14,6), sortie du socle, une jambe du trépied, puis boîtier"),
             ("Câbles", "M1 et M2 : 5 × AWG 24 · S2 et Hall : 4 × AWG 26 · capteur solaire : 6 × AWG 26 blindé · panneau : 2 × AWG 20"),
-            ("Torsion", "± 168° en service, limitée à ± 170,6° par les butées : une boucle libre dans le socle suffit"),
+            ("Torsion", "± 168° en service, limitée à ± 170,6° par les butées : une boucle libre dans le socle suffit. Les fils glissent sur un fond plat, 7 mm sous les vis qui tournent"),
+            ("Sortie", "Encoche de 32 × 8 mm, ouverte par-dessous : on y pose les câbles avant de visser le fond. Une fente de chaque côté reçoit un collier"),
             ("Élévation", "Boucle souple de 15 à 20 cm près de l'axe. Un câble raide pèse plus qu'un mauvais équilibre"),
             ("Connecteurs", "À monter après le passage : ils n'entrent pas dans le trou"),
         ], ["Diamètre de chaque câble", "Diamètre du faisceau complet", "Longueur de chaque câble, de la tête au boîtier"],
-         "**Les six câbles gainés ne passent pas ensemble dans la sortie de Ø13.** Avec des diamètres courants (5,8 · 5 · 5 · 4,8 · 3,8 · 3,8 mm), il faut Ø13,9 au moins. Solution simple : enlever la gaine extérieure de la tête jusqu'au socle et réunir "
-         "les 22 fils dans une gaine tressée ; ils n'occupent alors qu'un quart du trou. Autre solution : ouvrir davantage le trou du socle."),
+         "**Enlever la gaine extérieure des câbles, de la fourche jusqu'à la sortie du socle.** Avec leur gaine (5,8 · 5 · 5 · 4,8 · 3,8 · 3,8 mm), les six câbles demandent Ø13,9 : ils rempliraient le trou du moyeu (Ø14,6) et ne pourraient plus se tordre. "
+         "Sans elle, les 22 fils, réunis dans une gaine tressée, n'occupent qu'un quart du trou. La sortie du socle, elle, laisse passer les six gaines."),
         ("Panneau SOL10P", "E fournit · M perce et fixe", K.panneau, [
             ("Encombrement, masse", "356 × 253 × 30 mm, 1,16 kg"),
             ("Fixation", "Deux ferrures imprimées, 4 vis M3 × 12 chacune, écrous dans le cadre. Le panneau se démonte par ces 8 vis"),
@@ -513,6 +534,14 @@ def fiches():
             ("Contraintes", "L'axe d'élévation passe à 8 mm du plan médian du cadre, au centre de gravité : ne rien ajouter sur le panneau sans refaire l'équilibrage"),
         ], ["Masse du panneau", "Longueur × largeur × épaisseur", "Tension à vide au soleil"],
          "Le panneau est **fourni par l'université** : demander l'accord de l'enseignant avant de percer les 10 trous."),
+        ("Trépied", "M mesure, imprime et serre · E et I y posent le boîtier", K.trepied, [
+            ("Ce qu'il offre", "Un manchon lisse et une collerette, en haut de la colonne. La rotule d'origine est enlevée"),
+            ("Fixation", "Fond posé sur la collerette ; mors tiré par 2 vis CHC M5 × 40 et écrous freins, 0,8 N·m, clé de 4 (plan TS-07). Rien n'est percé ni collé"),
+            ("Orientation", "Une jambe au sud, sous l'aimant de la couronne ; la sortie des câbles au-dessus d'une autre jambe, entre la manivelle et la molette orange"),
+            ("Réglage", "Mettre de niveau avec la bulle du trépied, jambes ouvertes et colonne descendue ; bloquer la colonne"),
+            ("Charge", "Tête et panneau : 3,1 kg. Lest conseillé dehors : 11 kg, sanglés à la colonne"),
+        ], ["Diamètre du manchon, en haut et en bas (pied à coulisse)", "Hauteur de la collerette au-dessus du sol", "Distance de l'axe au bout des pieds, et masse du trépied"],
+         "Les cotes du croquis viennent de **photos**, à 0,3 mm près. Mesurer le manchon **avant** d'imprimer le fond et le mors : si le diamètre change, corriger MANCHON dans « generate_trepied.py » et régénérer les deux pièces."),
     ]
 
 
@@ -549,6 +578,8 @@ ESSAIS = [
     ("Le couple en vrai", "La marge calculée existe", "Tête montée, sur batterie ; masses de 50, 150, 300 et 440 g", "Panneau à plat, masse accrochée au cadre à 100 mm de l'axe, côté capteur. Le moteur ramène le panneau de 90° à 75° : il la soulève", "150 g au moins (vent de 5 m/s), 300 g pour suivre jusqu'à 8 m/s ; pas de pas perdu au trait de crayon"),
     ("Le maintien, moteurs coupés", "Le panneau reste en place sans courant", "Masse de 500 g, au même endroit", "Couper l'alimentation, attendre 10 minutes", "Le panneau n'a pas bougé"),
     ("Le blocage", "Un moteur qui force ne casse rien", "Peson", "Retenir le panneau pendant que le moteur pousse, une fois sur chaque axe", "Le moteur cale ; aucune trace sur les dents ni les butées"),
+    ("La base sur le trépied", "La tête ne glisse pas, et le manchon ne casse pas", "Trépied, fond et mors imprimés, 2 vis M5 × 40, clé de 4, barre de 200 mm et peson",
+     "Serrer le fond et le mors seuls sur le manchon, à 0,8 N·m. Visser la barre dans les trous du fond et tirer au bout avec le peson, à 200 mm de l'axe", "Jusqu'à 15 N (3 N·m), la base ne tourne pas sur le manchon, ni le manchon dans le trépied ; ni fissure, ni marque"),
     ("L'azimut, câbles branchés", "Les câbles laissent tourner la tête", "Tête câblée sur le trépied", "Aller de –168° à + 168° et revenir", "Ni point dur, ni câble tendu, ni pas perdu"),
     ("Le vent de 5 m/s", "FC1 et FC6 : ni déformation visible, ni basculement", "Banc ventilateur, anémomètre", "Panneau vertical, face au vent puis de dos ; suivre une lampe pendant l'essai", "Le suivi continue ; rien ne bouge à l'œil ; le trépied reste posé"),
     ("Le pointage dehors", "FP1 : écart de 5° au plus", "Soleil, tige fine perpendiculaire au panneau (son ombre donne l'écart), montre", "Relever la longueur de l'ombre toutes les heures : écart = arctan (ombre / hauteur de la tige)", "5° au plus à chaque relevé"),
@@ -587,8 +618,8 @@ def controle(c):
         d.tableau(None, [("But", but), ("Matériel", materiel), ("Méthode", methode), ("Réussi si", critere), ("Résultat", ""), ("Date, visa", "")], [24, 146], taille=8.5)
     d.h1("4. Bilan")
     d.tableau(["Fonction du cahier des charges", "Essais", "Tenue ?", "Remarque"], [
-        ("FP1 : orienter le panneau", "8, 10, 11", "☐ oui   ☐ non", ""), ("FC1 : porter, résister au vent", "9", "☐ oui   ☐ non", ""), ("FC2 : être entraîné par les 28BYJ-48", "1, 4, 5, 6, 7", "☐ oui   ☐ non", ""),
-        ("FC4 : s'interfacer", "3, 8", "☐ oui   ☐ non", ""), ("FC5 : être fabricable", "2 et contrôle dimensionnel", "☐ oui   ☐ non", ""), ("FC6 : rester stable", "9", "☐ oui   ☐ non", "")], [56, 36, 32, 46], centre=(1, 2), hauteur=9)
+        ("FP1 : orienter le panneau", "9, 11, 12", "☐ oui   ☐ non", ""), ("FC1 : porter, résister au vent", "8, 10", "☐ oui   ☐ non", ""), ("FC2 : être entraîné par les 28BYJ-48", "1, 4, 5, 6, 7", "☐ oui   ☐ non", ""),
+        ("FC4 : s'interfacer", "3, 8, 9", "☐ oui   ☐ non", ""), ("FC5 : être fabricable", "2 et contrôle dimensionnel", "☐ oui   ☐ non", ""), ("FC6 : rester stable", "8, 10", "☐ oui   ☐ non", "")], [56, 36, 32, 46], centre=(1, 2), hauteur=9)
     return d.fermer()
 
 

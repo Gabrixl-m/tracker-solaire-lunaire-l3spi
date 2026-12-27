@@ -154,8 +154,8 @@ const DATA = [
     "Jusqu'à 18 km/h (5 m/s) : fonctionnement normal. Jusqu'à 29 km/h (8 m/s) : avec le lest de 11 kg, une fois l'axe essayé avec 300 g accrochés à 100 mm. De 29 à 70 km/h : panneau à plat, moteurs coupés, lest en place. Au-delà de 70 km/h, ou en vigilance météo : rentrer le tracker.", "README terrestre § 8"],
    ["Lester le trépied", "Il suffit d'alourdir un peu le trépied ?",
     "Il en faut beaucoup : le vent de basculement croît comme la racine carrée de la masse. 3 kg de lest donnent 36 km/h, 11 kg donnent 53 km/h.", "README terrestre § 8 et § 11"],
-   ["Tenir sur le trépied", "Comment la tête tient-elle sur le trépied ?",
-    "Elle est serrée dessus : posée sur la collerette, elle pince le manchon du trépied entre deux pièces imprimées, avec deux vis M5. D'après le calcul, il faut 4,2 N·m pour la faire tourner ; un moteur bloqué n'en donne que 2,9.\nLa tête et le panneau pèsent 3,1 kg, à 17 mm de l'axe au plus : l'ensemble est presque équilibré. L'axe d'élévation est à 846 mm du sol.", "README terrestre § 8"]
+   ["Tenir sur le trépied", "Qu'est-ce qui tient la tête sur le trépied ?",
+    "Deux vis M5. La tête est posée sur la collerette du trépied, et elle pince son manchon entre deux pièces imprimées. D'après le calcul, il faut 4,2 N·m pour la faire tourner ; un moteur bloqué n'en donne que 2,9.\nLa tête et le panneau pèsent 3,1 kg, à 17 mm de l'axe au plus : l'ensemble est presque équilibré. L'axe d'élévation est à 846 mm du sol.", "README terrestre § 8"]
   ]],
   ["Électronique", [
    ["Pourquoi un ESP32-C3", "Pourquoi ne pas piloter les moteurs directement par le Heltec ?",

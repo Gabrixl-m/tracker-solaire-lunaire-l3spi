@@ -1064,7 +1064,7 @@ TER_A = [
     (["Moteur_Elevation", "Berceau_Elevation"], 0.5, 0.5),
     (["Couronne_Azimut", "Ferrure_Secteur"], 0.5, 0.5),
     (["Palier_Axe", "Berceau_"], 0.5, 0.5),
-    (["Trepied_Tube_Haut", "Trepied_Rotule", "Trepied_Plateau", "Trepied_Colonne", "Socle"], 0.5, 0.4),
+    (["Trepied_Corps", "Trepied_Tube_Haut", "Trepied_Colonne", "Socle"], 0.5, 0.4),
     (["Moteur_Azimut", "Socle"], 0.5, 0.5),
     (["Socle"], 0.5, 0.72),
     (["Capteur_Solaire_Boitier"], 0.5, 0.5),

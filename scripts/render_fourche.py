@@ -2,8 +2,8 @@
 """
 Images de la tête à fourche du cas terrestre, écrites dans docs (extra)/ :
   - fourche_*.png et trepied_fourche_*.png : vues d'ensemble, de détail, pièces à imprimer, tête sur le trépied ;
-  - explications/fourche_*.png : vues éclatées et coupe annotées, pour le montage.
-Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [montage] [trepied]        (tout, si rien n'est précisé)
+  - explications/fourche_*.png : vues éclatées et coupes annotées, pour le montage et la pose sur le trépied.
+Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [montage] [serrage] [trepied]        (tout, si rien n'est précisé)
 """
 import math
 import os
@@ -14,6 +14,7 @@ import cadquery as cq
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate_fourche as F
 import generate_tracker as G
+import generate_trepied as TR
 import render_apercu as RA
 from render_apercu import build_renderer, shoot
 
@@ -118,20 +119,22 @@ def montage():
 
     # 2. la base d'azimut, de haut en bas
     a = cq.Assembly(name="base")
-    haut = {"Moyeu": 96.0, "Couronne_Azimut": 46.0, "Socle": 0.0, "Bague_Moyeu": -52.0, "Fond_Socle": -146.0}
+    haut = {"Moyeu": 96.0, "Couronne_Azimut": 46.0, "Socle": 0.0, "Bague_Moyeu": -52.0, "Fond_Socle": -136.0, "Mors_Trepied": -164.0}
     for n, d in haut.items():
         ajouter(a, n, G.TO_YUP * trans(0, 0, d))
     ajouter(a, "Roulement_6806", G.TO_YUP * trans(0, 0, 58.0 + 26), "r_haut")
     ajouter(a, "Roulement_6806", G.TO_YUP * trans(0, 0, F.Z_BAS - 42), "r_bas")
-    ajouter(a, "Ecrou_1_4_UNC", G.TO_YUP * trans(0, 0, -124.0))
+    t = math.radians(90 + F.A_BASE)
+    for nom, piece, loc in F.serrage():                              # vis et rondelles côté tête, tirées ; écrous et rondelles au-dessous du mors
+        dehors = nom.endswith(("serrage_0", "serrage_1")) and piece.startswith("Vis") or nom.endswith("a")
+        ajouter(a, piece, G.TO_YUP * trans(*((48 * math.cos(t), 48 * math.sin(t), -136.0) if dehors else (0, 0, -194.0))) * loc, nom)
     for k, (x, y) in enumerate(F.TROUS_COURONNE):
         ajouter(a, "Vis_FHC_M3x10", G.TO_YUP * G.loc_vis((x, y, F.Z_VOILE + 74), (0, 0, -1)), f"fhc_{k}")
     for k, (x, y) in enumerate(F.TROUS_TUBE):
         ajouter(a, "Vis_CHC_M4x60", G.TO_YUP * G.loc_vis((x, y, F.Z_BAS - 126), (0, 0, 1)), f"m4_{k}")
         ajouter(a, "Ecrou_M4", G.TO_YUP * trans(x, y, F.ZP[0] + 108), f"em4_{k}")
-    for k in range(3):
-        c, sn = math.cos(math.radians(120 * k)), math.sin(math.radians(120 * k))
-        ajouter(a, "Vis_CHC_M3x10", G.TO_YUP * G.loc_vis((G.R_FOND * c, G.R_FOND * sn, -166.0), (0, 0, 1)), f"m3_{k}")
+    for k, (x, y) in enumerate(F.vis_fond(F.A_BASE)):
+        ajouter(a, "Vis_CHC_M3x12", G.TO_YUP * G.loc_vis((x, y, -168.0), (0, 0, 1)), f"m3_{k}")
     rendu(a, "fourche_base_eclatee.png", (330, 230, 520), (0, 10, 0), 39, [
         ("4 écrous M4", yup(11.2, 0, F.ZP[0] + 109), (1050, 20)),
         ("Moyeu : tourne\navec la tête", yup(46, 10, F.ZP[0] + 90), (1200, 100)),
@@ -142,9 +145,11 @@ def montage():
         ("6806 bas, 32 mm\nplus bas que l'autre", yup(-20, 0, -12), (60, 530)),
         ("Bague du moyeu", yup(16, 0, -28), (1080, 580)),
         ("4 vis M4 × 60 : serrent la\nbague contre le moyeu", yup(11.2, 0, -90), (1040, 710)),
-        ("Écrou 1/4\" du trépied,\npris dans le fond", yup(-5, 0, -121), (60, 730)),
-        ("Fond", yup(-28, -8, -142), (120, 900)),
-        ("3 vis M3 × 10", yup(G.R_FOND, 0, -164), (1100, 920)),
+        ("2 vis CHC M5 × 40\net rondelles : clé de 4", yup(-55, -45, -135), (60, 740)),
+        ("Fond, posé sur la\ncollerette du trépied", yup(16.4, -26.3, -138), (1080, 830)),
+        ("3 vis M3 × 12", yup(*F.vis_fond(F.A_BASE)[0], -164), (420, 1000)),
+        ("Mors : glissé dans\nle fond par-dessous", yup(22, -1, -168), (1130, 930)),
+        ("2 écrous freins M5\net rondelles", yup(22, -5, -193), (860, 1020)),
     ])
 
     # 3. la structure : tout est pris entre le moyeu et l'éclisse par des boulons M5
@@ -195,6 +200,68 @@ def montage():
     ], avec_legende=True)
 
 
+def serrage():
+    """La tête sur le vrai trépied : ce qui se serre, puis la coupe par l'axe du serrage."""
+    from render_explications import rendu
+    TR.enregistrer()
+    trans, z0 = G.trans, F.Z_COLL - TR.H_COLLERETTE
+    yup = lambda x, y, z: (x, z, -y)
+    sur = lambda r, angle, z: yup(r * math.cos(math.radians(angle)), r * math.sin(math.radians(angle)), z)
+
+    def ajouter(a, n, loc, nom=None, forme=None):
+        a.add(cq.Workplane().add(forme) if forme is not None else G.PARTS[n][0], name=nom or n, loc=G.TO_YUP * loc, color=G.PARTS[n][2])
+    haut_trepied = [n for n in G.PARTS if n.startswith("Trepied_") and not any(k in n for k in ("Verrou", "Clip", "Bas_", "Embout", "Entretoise", "Moyeu"))]
+    coupe = G.box_span(-120, 120, -120, 120, TR.H_COLLERETTE - 110, 700).val()
+
+    # 1. éclaté : la tête descend sur le manchon, le mors est dans le fond, les vis arrivent par le côté libre
+    a, dz = cq.Assembly(name="serrage"), 58.0
+    for n in haut_trepied:
+        f = cq.Compound.makeCompound(G.PARTS[n][0].vals()).intersect(coupe)
+        if f.Volume() > 1:
+            ajouter(a, n, trans(0, 0, z0), None, f)
+    ajouter(a, "Fond_Socle", trans(0, 0, dz))
+    ajouter(a, "Socle", trans(0, 0, dz))
+    ajouter(a, "Mors_Trepied", trans(0, 0, dz - 27))
+    t = math.radians(90 + F.A_BASE)
+    for nom, piece, loc in F.serrage():
+        dehors = piece.startswith("Vis") or nom.endswith("a")
+        ajouter(a, piece, trans(*((42 * math.cos(t), 42 * math.sin(t), dz) if dehors else (0, 0, dz - 27))) * loc, nom)
+    rendu(a, "fourche_trepied_serrage.png", sur(345, 240, 170), (0, 14, 0), 36, [
+        ("Socle de la tête", sur(31, 250, dz + 45), (980, 60)),
+        ("Fond", sur(31, 262, dz + 2), (1080, 250)),
+        ("Mors : serre le manchon\ncontre le fond", sur(24, 285, dz - 27), (1080, 380)),
+        ("Manchon du trépied", sur(10.4, 250, F.Z_COLL + 9), (1100, 540)),
+        ("Collerette : elle\nporte la tête", sur(19, 262, F.Z_COLL), (1120, 650)),
+        ("Corps du trépied", sur(44, 262, F.Z_COLL - 28), (1130, 800)),
+        ("2 vis M5 × 40, serrées\npar le côté libre, clé de 4", sur(66, 197.5, dz + F.ZM), (30, 330)),
+        ("Jambe tournée\nvers le sud", sur(54, 270, F.Z_COLL - 72), (1080, 960)),
+    ])
+
+    # 2. coupe par l'axe du serrage, vue du sud-est
+    a = cq.Assembly(name="coupe")
+    garde = G.box_span(-75, 75, 0, 75, -45, 66).rotate((0, 0, 0), (0, 0, 1), 30).val()
+    fixes = [(n, s) for n, s in G.flatten(F.assembler(90.0, 0.0, True, False)) if "/SA_Tete_Fixe/" in n or any(k in n for k in ("Moyeu", "Vis_CHC_M4"))]
+    fixes += [(n, cq.Compound.makeCompound(G.PARTS[n][0].vals()).translate(cq.Vector(0, 0, z0))) for n in haut_trepied]
+    for i, (n, s) in enumerate(fixes):
+        if s.BoundingBox().zmin < 64 and "Couronne" not in n and not ("Vis_FHC" in n or "Insert_M3_C" in n):
+            if "Vis_Molette" in n:
+                continue
+            c = s.intersect(G.cyl_z(80, 110, z=-45).val()) if "Vis_CHC_M4" in n else s.intersect(garde)
+            if c.Volume() > 1e-2:
+                a.add(cq.Workplane().add(c), name=f"c{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
+    rendu(a, "fourche_trepied_coupe.png", sur(250, 300, 75), (0, 10, 0), 27, [
+        ("Socle", sur(29.5, 210, 52), (60, 60)),
+        ("Moyeu et ses vis M4 :\nils tournent", sur(12, 240, 30), (40, 220)),
+        ("Fond", sur(27, 210, 5), (60, 420)),
+        ("Collerette : elle\nporte la tête", sur(18.5, 210, F.Z_COLL - 0.5), (60, 640)),
+        ("7 mm libres pour les fils,\nsur un fond plat", sur(20, 30, F.Z_FOND + 3.5), (1080, 230)),
+        ("Manchon du trépied,\nserré sur toute sa hauteur", sur(9.3, 30, 4), (1120, 400)),
+        ("Mors, tiré par\nles 2 vis M5", sur(18, 30, 2), (1160, 600)),
+        ("Colonne", sur(12, 210, -24), (420, 960)),
+        ("Corps du trépied", sur(38, 30, -26), (1150, 860)),
+    ], avec_legende=True)
+
+
 def trepied():
     D, noms = F.sur_trepied()
     pre, f0 = "trepied_fourche_", (0, 520, 0)
@@ -206,15 +273,15 @@ def trepied():
     shoot(r, pre + "arriere.png", (-1200, 1000, 1500), focal=f0, angle=34)
     r = build_renderer(assy, JOUR, ground=False)
     r.SetBackground(0.80, 0.86, 0.93)
-    shoot(r, pre + "detail.png", (-600, 960, 560), focal=(0, 770, 0), angle=32, avec_legende=True)
+    shoot(r, pre + "detail.png", (-470, 860, 440), focal=(0, 665, 0), angle=34, avec_legende=True)
     shoot(r, pre + "lest.png", (620, 420, -640), focal=(0, 90, 0), angle=30)
 
 
 def main():
     os.makedirs(RA.OUT, exist_ok=True)
-    choix = sys.argv[1:] or ["ensemble", "montage", "trepied"]
+    choix = sys.argv[1:] or ["ensemble", "montage", "serrage", "trepied"]
     F.construire()
-    for nom, vue in (("ensemble", ensemble), ("trepied", trepied), ("montage", montage)):
+    for nom, vue in (("ensemble", ensemble), ("trepied", trepied), ("montage", montage), ("serrage", serrage)):
         if nom in choix:
             vue()
 

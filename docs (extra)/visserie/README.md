@@ -2,14 +2,15 @@
 
 Guide détaillé de la visserie de la tête rotative du **cas lunaire** (tête à chape), et quantités des deux cas.
 
-> **Cas terrestre (tête à fourche, 28BYJ-48)** : tout est dans son [README](../../Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 5 : quatre **vues éclatées**
+> **Cas terrestre (tête à fourche, 28BYJ-48)** : tout est dans son [README](../../Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 5 et 8 : cinq **vues éclatées**
 > ([un berceau](../explications/fourche_berceau_eclate.png), [la base d'azimut](../explications/fourche_base_eclatee.png),
-> [la structure](../explications/fourche_structure_eclatee.png), [l'axe d'élévation en coupe](../explications/fourche_axe_coupe.png)),
+> [la structure](../explications/fourche_structure_eclatee.png), [l'axe d'élévation en coupe](../explications/fourche_axe_coupe.png),
+> [le serrage sur le trépied](../explications/fourche_trepied_serrage.png)),
 > l'ordre de montage et les couples de serrage. La feuille à cocher pour commander est
 > [`Liste-visserie.pdf`](../../Liste-visserie.pdf).
 >
 > Les vues éclatées ci-dessous montrent la tête à chape du cas lunaire et du
-> [modèle idéal personnel](../../.modele_ideal_personnel/README.md). Dans le cas terrestre, seuls le fond et le capteur solaire se montent
+> [modèle idéal personnel](../../.modele_ideal_personnel/README.md). Dans le cas terrestre, seul le capteur solaire se monte
 > pareil.
 
 **Code couleur**, le même que dans les fichiers STEP et les rendus : les **vis sont en
@@ -28,8 +29,8 @@ sortie de son trou le long de son axe (trait gris) ; chaque rondelle et chaque �
 | Vis CHC M2,5×6 | NEMA 11 d'azimut sur son support | 4 | 0 |
 | Vis CHC M3×6 | Arrêt en rotation de la tête, à travers la colonne du trépied | 1 | 0 |
 | Vis CHC M3×8 | Cas lunaire : NEMA 17 (4) et bague d'arrêt (2). Cas terrestre : support du fin de course (2) | 6 | 2 |
-| Vis CHC M3×10 | Capteur solaire (4). Cas terrestre : aussi le fond (3) et les moteurs (4) | 4 | 11 |
-| Vis CHC M3×12 | Cas lunaire : paliers et supports sur la chape. Cas terrestre : ferrures sur le cadre du panneau | 8 | 8 |
+| Vis CHC M3×10 | Capteur solaire (4). Cas terrestre : aussi les moteurs (4) | 4 | 8 |
+| Vis CHC M3×12 | Cas lunaire : paliers et supports sur la chape. Cas terrestre : ferrures sur le cadre du panneau (8), fond sous le socle (3) | 8 | 11 |
 | Vis CHC M3×14 | Rails sur le chapeau (4) ; cadre du panneau sur les rails (4) | 8 | 0 |
 | Vis CHC M3×25 | Fond sous le socle, têtes dans la colonne | 3 | 0 |
 | Vis fraisée M3 (× 8 cas lunaire, × 10 cas terrestre) | Roue ou couronne d'azimut sur le socle, têtes affleurantes | 3 | 6 |
@@ -37,18 +38,16 @@ sortie de son trou le long de son axe (trait gris) ; chaque rondelle et chaque �
 | Vis CHC M4×60 | Tube du moyeu | 0 | 4 |
 | Vis fraisée M5×40 et M5×25 | Structure : éclisse, bras, potence, moyeu | 0 | 8 et 4 |
 | Vis à tête bombée M5×25, avec rondelle large | Berceaux et paliers sur les bras et la potence | 0 | 16 |
+| Vis CHC M5×40, avec 2 rondelles M5 ordinaires | Mors qui serre le manchon du trépied | 0 | 2 |
 | Vis à tête hexagonale M8×40 et M8×30 | Axe d'élévation | 0 | 1 et 1 |
 | Vis M2×12 | Micro-rupteur | 0 | 2 |
 | Rondelle M3 (3,2 × 7 × 0,5) | Sous les 4 vis posées sur les lumières de la chaîne d'azimut | 4 | 0 |
 | Rondelle large M8 ; cales 8×14×1 et 10×16×0,5 | Axe d'élévation ; bagues d'arrêt des tiges | 0 | 2 ; 8 et 4 |
 | Écrou M3 | Cas lunaire : rails (4) et capteur (2). Cas terrestre : ferrures (8), moteurs (4), capteur (2) | 6 | 14 |
-| Écrou frein M5 ; écrou M4 ; écrou frein M8 | Un par vis | 0 | 28 ; 4 ; 2 |
-| Écrou 1/4"-20 | Prisonnier dans le fond, pour le trépied | 0 | 1 |
+| Écrou frein M5 ; écrou M4 ; écrou frein M8 | Un par vis | 0 | 30 ; 4 ; 2 |
 | Insert à chaud M3 × 5,7 / M3 × 3 | Cas terrestre seulement | 0 | 5 / 8 |
 
 Les chiffres du cas terrestre sont comptés dans la CAO par `scripts/generate_liste_visserie.py`.
-
-La vis 1/4" n'est pas à acheter : c'est celle du plateau du trépied.
 
 ## Vue d'ensemble de la tête (cas lunaire, tête à chape)
 
@@ -56,9 +55,9 @@ La vis 1/4" n'est pas à acheter : c'est celle du plateau du trépied.
 
 ## Étapes 2 à 4 : roue d'azimut, moyeu, fond
 
-| Dessous de la tête (cas lunaire) | Fond de la démonstration, en demi-coupe |
+| Dessous de la tête (cas lunaire) | Fond du modèle idéal personnel, en demi-coupe |
 |---|---|
-| ![Tête, vue de dessous](tete_dessous_eclatee.png) | ![Fond de la démonstration](demo_fond_eclate.png) |
+| ![Tête, vue de dessous](tete_dessous_eclatee.png) | ![Fond du modèle idéal personnel](demo_fond_eclate.png) |
 
 * **Roue d'azimut** : 3 vis fraisées M3×8. Leurs têtes doivent affleurer, car la vis
   d'azimut passe juste au-dessus.
@@ -66,7 +65,7 @@ La vis 1/4" n'est pas à acheter : c'est celle du plateau du trépied.
 * **Fond** :
   * cas lunaire : 3 × M3×25 par-dessous, têtes dans la colonne, et une M3×6 à travers la
     colonne qui empêche la tête de tourner sur elle ;
-  * démonstration : poser l'écrou 1/4" dans son logement hexagonal, par le dessus, puis
+  * modèle idéal personnel : poser l'écrou 1/4" dans son logement hexagonal, par le dessus, puis
     visser le fond sous le socle (3 × M3×10, têtes noyées). L'écrou est alors prisonnier ;
     la vis 1/4" du trépied vient s'y visser par-dessous.
 

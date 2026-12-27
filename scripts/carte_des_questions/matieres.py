@@ -16,6 +16,9 @@ MATIERES = {
     "noir_anod": dict(base=(0.03, 0.03, 0.035), metallic=0.6, rough=0.36),
     "noir_plast": dict(base=(0.022, 0.022, 0.025), metallic=0, rough=0.45),
     "gris_plast": dict(base=(0.09, 0.09, 0.10), metallic=0, rough=0.5),
+    "bleu_plast": dict(base=(0.010, 0.075, 0.21), metallic=0, rough=0.42),
+    "orange_plast": dict(base=(0.86, 0.20, 0.012), metallic=0, rough=0.35),
+    "jaune_plast": dict(base=(0.62, 0.64, 0.24), metallic=0, rough=0.12),
     "caoutchouc": dict(base=(0.018, 0.018, 0.018), metallic=0, rough=0.75),
     "petg_blanc": dict(base=(0.80, 0.80, 0.78), metallic=0, rough=0.3, **{"Subsurface Weight": 0.15, "Subsurface Scale": 0.004}),
     "petg_orange": dict(
@@ -79,13 +82,19 @@ def matiere_de(p, LUN):
     if p.startswith(("Bras_", "Palier_Axe")):
         return "petg_orange"
     if p.startswith(
-        ("Socle", "Fond_Socle", "Berceau", "Potence", "Eclisse", "Moyeu", "Support_Fin_Course", "Capteur_Solaire_Support")
+        ("Socle", "Fond_Socle", "Mors_Trepied", "Berceau", "Potence", "Eclisse", "Moyeu", "Support_Fin_Course", "Capteur_Solaire_Support")
     ):
         return "petg_blanc"
     if p.startswith(("Trepied_Tube", "Trepied_Colonne", "Trepied_Entretoise")):
-        return "alu_brut"
+        return "alu_satin"
+    if p.startswith(("Trepied_Charniere", "Trepied_Verrou")):
+        return "bleu_plast"
+    if p in ("Trepied_Molette", "Trepied_Niveau_Repere"):
+        return "orange_plast"
+    if p == "Trepied_Niveau":
+        return "jaune_plast"
     if p.startswith("Trepied_Embout"):
         return "caoutchouc"
-    if p.startswith(("Trepied_Clip", "Trepied_Molettes", "Trepied_Moyeu")):
+    if p.startswith(("Trepied_Clip", "Trepied_Moyeu")):
         return "gris_plast"
     return "noir_plast"

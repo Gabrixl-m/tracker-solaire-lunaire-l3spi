@@ -1,7 +1,7 @@
 # Tracker solaire lunaire deux axes — maquette 3D à l'échelle 1:1
 
 **➜ [Cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md) · [Cas terrestre, à construire](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md) ·
-[Liste des composants](Liste-composants.md) ·
+[Dossier du projet L3](Dossier%20L3/README.md) · [Liste des composants](Liste-composants.md) ·
 [Modèle idéal personnel](.modele_ideal_personnel/README.md) ·
 [Variante 28BYJ-48](.variante_28BYJ-48/README.md) ·
 [Première tête à fourche](.modele_terrestre_v1/README.md)**
@@ -34,9 +34,9 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 
 | | 🌙 **Cas lunaire** | 🌍 **Cas terrestre** (démonstration en PETG) |
 |---|---|---|
-| **Ce que c'est** | L'étude de conception du tracker pour la Lune : pôle Sud (programme Artemis) ou sites Apollo | Une tête **à fourche** à moteurs 28BYJ-48, **entièrement imprimée en PETG** (sauf les roulements, les deux tiges des vis sans fin et la visserie), vissée sur un trépied : **c'est celui qu'on construit** |
+| **Ce que c'est** | L'étude de conception du tracker pour la Lune : pôle Sud (programme Artemis) ou sites Apollo | Une tête **à fourche** à moteurs 28BYJ-48, **entièrement imprimée en PETG** (sauf les roulements, les deux tiges des vis sans fin et la visserie), serrée sur le trépied du groupe : **c'est celui qu'on construit** |
 | **Matériaux** | Aluminium, bronze, inox, titane ; roulements secs (MoS₂) pour le vide | PETG imprimé ; tiges trapézoïdales en acier, roulements et visserie du commerce |
-| **Support** | Trépied déployable du projet, axe d'élévation à 700 mm | Trépied (vis 1/4"), axe à 901 mm |
+| **Support** | Trépied déployable du projet, axe d'élévation à 700 mm | Trépied du groupe, relevé sur photos : la tête serre son manchon ; axe à 846 mm |
 | **On y trouve** | Conditions lunaires, choix de l'angle, trépied, matériaux, couples et marges, vérifications, limites | Principe de la fourche, pièces à imprimer et à acheter, montage pas à pas, électronique complète, boîtier étanche, énergie, LoRa, effort des moteurs, pannes possibles et essais |
 | **Fichiers** | `Fichiers 3D (CAO)/Cas Lunaire/` (STEP) | `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/` (STL et STEP), `Electronique/`, `Liste-composants.md` |
 | **Documentation** | **➜ [README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)** | **➜ [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)** |
@@ -45,7 +45,7 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 
 | Grandeur | Cas lunaire | Cas terrestre |
 |---|---|---|
-| Support du panneau | Chape et chapeau en U, panneau sur deux rails | **Fourche** : panneau tourné de 90°, pivotant autour de son centre de gravité entre deux bras imprimés ; structure de 348 × 160 × 348 mm |
+| Support du panneau | Chape et chapeau en U, panneau sur deux rails | **Fourche** : panneau tourné de 90°, pivotant autour de son centre de gravité entre deux bras imprimés ; structure de 348 × 160 × 349 mm |
 | Pivots d'élévation | Inox Ø8 sur roulements 608 | Vis M8, un roulement 608 par bras |
 | Vis sans fin | Inox, un filet | **Tiges trapézoïdales Tr10 × 3** en acier, un filet |
 | Moteurs | NEMA 17 (élévation) et NEMA 11 (azimut) | **2 × 28BYJ-48** (12 V), cartes ULN2003 et ESP32-C3 |
@@ -93,7 +93,7 @@ tourner (azimut), un axe horizontal porté par lui pour incliner (élévation), 
 | **Fixations** | Vis CHC M3 (M2,5 pour le NEMA 11), toutes modélisées. Chaque tête de vis est accessible, et aucune n'est sur le passage d'une pièce mobile. Le palier et le support du moteur d'azimut sont vissés à travers des **lumières** de la chape, avec une rondelle sous chaque tête : on règle l'engrènement de la vis d'azimut en les faisant glisser |
 
 **Le cahier des charges L3 impose une structure de 350 × 350 × 350 mm au plus** (panneau excepté) : la fourche du cas
-terrestre mesure 348 × 160 × 348 mm, parce que le panneau y est monté dans le sens de sa largeur (axe
+terrestre, sans son trépied, mesure 348 × 160 × 349 mm, parce que le panneau y est monté dans le sens de sa largeur (axe
 d'élévation le long du côté de 253 mm).
 
 Le cas terrestre garde l'architecture (roue d'azimut fixe sur un socle, moyeu creux, une vis sans fin par
@@ -145,7 +145,8 @@ une remise en position prend quelques secondes avec les NEMA du cas lunaire.
 
 **Cas terrestre** (28BYJ-48 : 4076 demi-pas par tour, roues de 132 dents, 120 demi-pas par seconde) :
 0,0007° par demi-pas, 0,5° en 6 s, **90° en 19 min** sur les deux axes. C'est lent, sans importance pour le
-suivi. Course : élévation de −3° à 92°, azimut ±168°, avec des butées mécaniques sur les deux axes.
+suivi. Course : élévation de −3° à 92°, azimut ±168°, avec des butées mécaniques sur les deux axes. Viser aussi
+les 24° autour du sud est l'[amélioration prévue pour la V2](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#12-amélioration-prévue-pour-la-v2--viser-aussi-le-sud).
 
 **Plages de mouvement** :
 * élévation de −2° à +92° (butées). Le panneau peut ainsi passer à la verticale au lever et
@@ -312,12 +313,14 @@ le même principe.
 Fichiers 3D (CAO)/
   Cas Lunaire/                     cas lunaire : assemblages et pièces seules (STEP), et son README
   Cas Terrestre (démonstration)/   cas terrestre (fourche, 28BYJ-48) : pièces à imprimer (STL + STEP), assemblages, et son README
+Dossier L3/                        les documents du projet (cas terrestre) : plans, dossier de conception, note de calcul, DFAM, fiches d'interface, contrôle
 docs (extra)/                      rendus, images annotées, guide de la visserie, bilan de masse, optimisation des jambes
 Electronique/                      schéma électrique (QElectroTech, PDF) et implantation du boîtier (Fritzing)
   tracker_heltec/                  programme du Heltec : origines, suivi du Soleil, pannes, énergie, LoRa (cas terrestre)
   moteurs_esp32c3/                 programme de l'ESP32-C3 : fait tourner les deux 28BYJ-48 (cas terrestre)
 scripts/                           scripts Python qui génèrent la CAO, les contrôles et les rendus, et qui essaient les programmes
   carte_des_questions/             fabrique la page web « Carte des questions » : images, questions et 3D (bouton « Naviguer »)
+  dossier_l3/                      écrit les documents de « Dossier L3/ » à partir de la CAO et des calculs
 Liste-composants.md                liste des composants à acheter pour le cas terrestre (fourche, 28BYJ-48)
 Liste-visserie.pdf                 la mécanique et la visserie du cas terrestre, en une page à cocher
 .modele_terrestre_v1/              première tête à fourche du cas terrestre, archivée (fichiers, listes, scripts)
@@ -339,11 +342,14 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | **`scripts/generate_fourche.py`** | **Génère le cas terrestre** (tête à fourche, 28BYJ-48) : CAO complète avec sa visserie, pièces à imprimer, éprouvette, contrôles (interférences, garde, engrènement, butées, montage pas à pas, masses, stabilité), et la tête sur le trépied |
 | **`scripts/verification_moteurs.py`** | **Les 28BYJ-48 portent-ils la tête terrestre, et avec quel effort ?** 200 000 tirages de toutes les incertitudes ; graphiques dans `docs (extra)/verification_moteurs/` |
 | **`scripts/verification_casse.py`** | **Qu'est-ce qui casse si un moteur force ?** Éléments finis (gmsh, CalculiX) sur les dents, les pièces et la structure du cas terrestre |
+| **`scripts/verification_base.py`** | **La tête serrée sur le trépied tient-elle ?** Éléments finis sur le fond, le mors et le manchon ; glissement et basculement de la base |
 | `scripts/essai_programme_moteurs.py` | Compile et essaie sur PC le programme de l'ESP32-C3 (`Electronique/moteurs_esp32c3/`), avec une fausse carte et deux rotors simulés |
 | **`scripts/essai_programme_heltec.py`** | **Les deux programmes ensemble, dans un monde simulé** (`scripts/essai_heltec/`) : journées entières, nuages, pannes, coupures ; image dans `docs (extra)/programme_heltec/` |
+| **`scripts/dossier_l3/`** | **Écrit les documents du projet L3** : plans cotés sur la CAO, schémas, étude « poids et vent » (éléments finis), textes en Word et en PDF ; mode d'emploi dans [`Dossier L3/`](Dossier%20L3/README.md) |
 | `scripts/generate_liste_visserie.py` | Écrit `Liste-visserie.pdf` et compare ses quantités à la CAO |
 | `scripts/render_fourche.py` | Rendus du cas terrestre (`docs (extra)/fourche_*.png`, `trepied_fourche_*.png`) et vues éclatées du montage (`docs (extra)/explications/fourche_*.png`) |
-| `scripts/generate_demo_trepied.py` | Trépied et lest de la démonstration, vérification des interférences et calcul de la stabilité (basculement, vent) ; utilisé par `generate_fourche.py`, et seul pour la tête du modèle idéal personnel |
+| **`scripts/generate_trepied.py`** | Le trépied du groupe, relevé sur photos : manchon, corps, niveau, molette, manivelle, jambes ; utilisé par `generate_fourche.py` |
+| `scripts/generate_demo_trepied.py` | Lest et calcul de la stabilité (basculement, vent), utilisés par `generate_fourche.py` ; et un trépied simplifié, pour la tête du modèle idéal personnel |
 | `scripts/verification_stabilite.py` | Vérifie par un calcul indépendant la stabilité sur le trépied de la tête du modèle idéal personnel (vent de toutes les directions, glissement, planche lestée, incertitudes) ; **non relancé pour la fourche** |
 | `scripts/optimisation_angle.py` | Calcule l'angle φ optimal des jambes à partir des masses de la CAO |
 | `scripts/generate_schema_electrique.py` | Écrit le schéma électrique au format QElectroTech (symboles, composants, fils) |
@@ -364,9 +370,8 @@ avec les noms des pièces, les sous-assemblages et les couleurs.
 
 Code couleur de la visserie dans les assemblages (`Tracker_Lunaire_*.step`,
 `Tete_Rotative_*.step`, `Demo_Trepied.step`) :
-* **orange** : toutes les vis (CHC et FHC M3, vis sans tête M3×4 de blocage des vis sans
-  fin, vis 1/4"-20 du plateau du trépied) ;
-* **vert clair** : les rondelles et les écrous qui vont avec (rondelles, cales, écrous, écrou 1/4"-20).
+* **orange** : toutes les vis (la grosse molette du trépied terrestre est orange aussi : c'est sa vraie couleur) ;
+* **vert clair** : les rondelles, les cales et les écrous.
 
 Les rendus PNG suivent le même code. La visserie y est éclairée plus fort et cernée de noir,
 et un bandeau en bas de l'image rappelle les deux couleurs.
@@ -418,6 +423,8 @@ python scripts/generate_tete_vis_sans_fin.py          # tête seule (réel + PET
 python scripts/generate_fourche.py                    # cas terrestre (fourche, 28BYJ-48) : CAO, STEP, STL, contrôles, tête sur trépied
 python scripts/verification_moteurs.py                # cas terrestre : effort et marges des moteurs
 python scripts/verification_casse.py                  # cas terrestre : contraintes quand un moteur force (gmsh, CalculiX)
+python scripts/verification_base.py                   # cas terrestre : la base serrée sur le trépied (gmsh, CalculiX)
+python scripts/dossier_l3/plans.py                    # cas terrestre : les 26 feuilles de plans du dossier L3 (les autres documents : voir son README)
 python scripts/generate_liste_visserie.py             # Liste-visserie.pdf, comparée à la CAO
 python scripts/generate_demo_trepied.py               # tête NEMA (modèle idéal personnel) sur trépied : STEP, contrôles, stabilité
 xvfb-run -a python scripts/render_fourche.py                       # rendus du cas terrestre (fourche)
@@ -454,7 +461,9 @@ le contacter par GitHub.
 
 Les marques et références de produits citées (moteurs, roulements, photodiodes, magasins)
 appartiennent à leurs propriétaires. Les logiciels utilisés par les scripts, comme CadQuery
-(licence Apache 2.0), ne sont pas inclus dans ce dépôt et gardent leur propre licence.
+(licence Apache 2.0), ne sont pas inclus dans ce dépôt et gardent leur propre licence. La police des plans,
+**osifont**, est incluse : elle reste sous licence GNU LGPL v3 avec exception pour les documents
+([son texte](scripts/dossier_l3/osifont-LICENCE.txt)).
 
 ---
 

@@ -2,19 +2,23 @@
 
 [⬅ Retour au README principal](../../README.md) · [Cas lunaire ➜](../Cas%20Lunaire/README.md)
 
-Une tête à **fourche** entièrement imprimée en PETG, avec le panneau et le capteur solaire, vissée sur un trépied (§ 8) :
+Une tête à **fourche** entièrement imprimée en PETG, avec le panneau et le capteur solaire, serrée sur le trépied du groupe (§ 8) :
 
 | Vue d'ensemble, panneau à 40° | Côté moteurs |
 |---|---|
 | ![Sur un trépied](../../docs%20%28extra%29/trepied_fourche_iso.png) | ![Côté moteurs](../../docs%20%28extra%29/trepied_fourche_arriere.png) |
-| ![De profil](../../docs%20%28extra%29/trepied_fourche_profil.png) | ![La tête sur la rotule du trépied](../../docs%20%28extra%29/trepied_fourche_detail.png) |
+| ![De profil](../../docs%20%28extra%29/trepied_fourche_profil.png) | ![La tête serrée sur le trépied](../../docs%20%28extra%29/trepied_fourche_detail.png) |
 
 C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour le fabriquer, de l'impression au boîtier
 électronique. Le panneau, le capteur solaire et le principe de la commande, communs aux deux cas, sont décrits dans le
 [README principal](../../README.md).
 
-> **Cahier des charges L3 : la structure tient dans 350 × 350 × 350 mm** (le panneau, lui, peut déborder). La CAO mesure
-> **348 × 160 × 348 mm** hors panneau, et aucune pièce imprimée ne dépasse 200 mm.
+> **Cahier des charges L3 : la tête tient dans 350 × 350 × 350 mm** (le panneau, lui, peut déborder). La CAO mesure
+> **348 × 160 × 349 mm** hors panneau, et aucune pièce imprimée ne dépasse 200 mm. Le trépied n'y est pas compté : avec lui, on
+> monte à 889 mm. C'est l'un des 13 écarts à faire valider (§ 9).
+>
+> **Le dossier du projet est prêt** : plans, analyse fonctionnelle, note de calcul, justification DFAM, fiches d'interface, contrôle et essais, dans
+> **[`Dossier L3/`](../../Dossier%20L3/README.md)**. Il reste à y mettre les noms, les signatures, les mesures et les essais.
 >
 > **Moteurs imposés : deux 28BYJ-48** de 12 V, un pour l'azimut et un pour l'élévation. Ils sont 15 à 20 fois moins forts que les
 > NEMA du cas lunaire : toute la tête est dessinée pour qu'ils forcent le moins possible (§ 1 et § 9).
@@ -41,6 +45,7 @@ C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour
 9. [Couples, marges et tenue de la version PETG](#9-couples-marges-et-tenue-de-la-version-petg)
 10. [Fichiers de ce dossier et du boîtier électronique](#10-fichiers-de-ce-dossier-et-du-boîtier-électronique)
 11. [Questions pièges et leurs réponses](#11-questions-pièges-et-leurs-réponses)
+12. [Amélioration prévue pour la V2 : viser aussi le sud](#12-amélioration-prévue-pour-la-v2--viser-aussi-le-sud)
 
 ## 1. Pourquoi une fourche, et ce qui change
 
@@ -90,7 +95,7 @@ mise en position (0,08°/s), sans importance pour le suivi, qui ne fait que des 
 | Course d'azimut | ±180° | ±168° (butées à ±170,6°) |
 | Pièces hors imprimante | plateau d'aluminium découpé, 4 tiges à limer | **une tige à couper en deux** |
 | Inserts à chaud | 32 | **13** |
-| Impression | 18 pièces, 41 h, 560 g | 18 pièces, 89 h, 1200 g |
+| Impression | 18 pièces, 41 h, 560 g | 19 pièces, 91 h, 1220 g |
 
 En contrepartie, elle est plus longue à imprimer, plus lourde (3,1 kg contre 2,5 avec le panneau) et un peu plus lente
 (0,080 °/s contre 0,106 et 0,088).
@@ -103,9 +108,9 @@ L'axe d'élévation est parallèle au petit côté du panneau (253 mm) : les bra
 |---|---|---|
 | Largeur (axe d'élévation) | **348 mm** | 350 |
 | Profondeur | **160 mm** | 350 |
-| Hauteur | **348 mm** | 350 |
+| Hauteur | **349 mm** | 350 |
 
-Le panneau, long de 356 mm, pend de 178 mm sous l'axe quand il est vertical : l'axe est donc à 299 mm au-dessus du trépied. Il reste
+Le panneau, long de 356 mm, pend de 178 mm sous l'axe quand il est vertical : l'axe est donc à 306 mm au-dessus de la collerette du trépied. Il reste
 **au moins 3 mm** entre le panneau et la structure sur toute la course. Une cale ou un câble mal placé peut suffire à les faire toucher :
 **faire parcourir toute la course à la main avant de brancher les moteurs** (§ 5).
 
@@ -129,18 +134,18 @@ Le cas lunaire, lui, **n'est pas modifié**.
 
 ### Ce qui a été vérifié sur la CAO
 
-`scripts/generate_fourche.py` assemble la tête complète (182 pièces, toute la visserie comprise) et contrôle :
-* **aucune interférence**, dans dix positions qui vont d'une butée à l'autre sur les deux axes ; la même chose sur le trépied ;
+`scripts/generate_fourche.py` assemble la tête complète (190 pièces, toute la visserie comprise) et contrôle :
+* **aucune interférence**, dans dix positions qui vont d'une butée à l'autre sur les deux axes ; ni avec le trépied, sur lequel la base se pose sans rien toucher ;
 * **garde du panneau** : 3,0 mm au moins, de −4° à 94° ;
 * **engrènement** : la tige et les dents ne se chevauchent jamais, le plus petit écart est de 0,14 mm ;
 * **butées** : le panneau s'arrête à −4,5° et 94,5°, l'azimut à ±170,6° ;
 * **montage** : chaque ensemble peut vraiment être amené à sa place, dans l'ordre du § 5, sans rien toucher ;
-* **encombrement** : 348 × 160 × 348 mm ;
+* **encombrement** : 348 × 160 × 349 mm ;
 * partie qui bascule : **1,37 kg, centre de gravité à 0,2 mm de l'axe** ; partie qui tourne : 3,2 kg au plus, portée par les roulements.
 
 ## 2. Pièces à imprimer (`a_imprimer/`, déjà orientées sur le plateau)
 
-**18 pièces, en 16 fichiers** : `Berceau_x2` et `Palier_Axe_x2` s'impriment deux fois. Toutes sont déjà orientées et posées sur le
+**19 pièces, en 17 fichiers** : `Berceau_x2` et `Palier_Axe_x2` s'impriment deux fois. Toutes sont déjà orientées et posées sur le
 plateau (z = 0). **Aucun support n'est nécessaire** : le trancheur n'a que de petits ponts (6 mm au plus).
 
 ![Pièces à imprimer](../../docs%20%28extra%29/fourche_pieces_a_imprimer.png)
@@ -152,25 +157,26 @@ plateau (z = 0). **Aucun support n'est nécessaire** : le trancheur n'a que de p
 | `Potence` | 1 | 5 h 40, 66 g | Bloc central, serré entre les bras ; son bout porte le berceau d'azimut ; rainure du capteur Hall dessous |
 | `Eclisse` | 1 | 2 h 00, 25 g | Plaque de 5 mm qui relie les bras et la potence par-dessus |
 | `Moyeu` | 1 | 7 h 00, 81 g | Tube Ø30 dans les 6806 et bride Ø95. S'imprime tube vers le haut ; 8 écrous M5 noyés ; ergot de butée d'azimut |
-| `Bague_Moyeu` | 1 | 20 min, 3 g | Retient le moyeu sous le 6806 bas |
-| `Socle` | 1 | 6 h 10, 78 g | Ø62, debout, ouverture en bas ; cône à 45° sous le logement du 6806 bas |
-| `Fond_Socle` | 1 | 1 h 20, 17 g | Se visse sur la vis 1/4" du trépied : écrou 1/4" pris dedans |
+| `Bague_Moyeu` | 1 | 15 min, 3 g | Retient le moyeu sous le 6806 bas |
+| `Socle` | 1 | 5 h 50, 74 g | Ø62, debout, ouverture en bas ; cône à 45° sous le logement du 6806 bas ; sortie des câbles ouverte par-dessous |
+| `Fond_Socle` | 1 | 2 h 30, 36 g | **100 %.** Se pose sur la collerette du trépied (§ 8). À l'envers : son toit est sur le plateau |
+| `Mors_Trepied` | 1 | 55 min, 14 g | **100 %.** Serre le manchon du trépied contre le fond. **Mesurer le manchon avant d'imprimer ces deux pièces** (§ 8) |
 | `Couronne_Azimut` | 1 | 7 h 20, 132 g | **100 % de remplissage.** 132 dents, Ø128 ; trou de l'aimant et ergot de butée dessus |
 | `Ferrure_Secteur` | 1 | 5 h 00, 81 g | **100 %.** Ferrure droite du panneau et secteur denté, d'une seule pièce ; ergots de butée d'élévation |
 | `Ferrure_Gauche` | 1 | 1 h 20, 20 g | **100 %.** Ferrure gauche du panneau |
 | `Berceau_x2` | 2 | 2 × 5 h 40, 2 × 77 g | **À imprimer 2 fois, à 100 %.** Porte le moteur, la tige et ses deux 6800. Le même pour l'azimut et l'élévation |
 | `Palier_Axe_x2` | 2 | 2 × 3 h 20, 2 × 48 g | **À imprimer 2 fois, à 100 %.** Coiffe le haut d'un bras : logement du 608, doigt de butée. Le même des deux côtés |
-| `Support_Fin_Course` | 1 | 50 min, 11 g | Patte du micro-rupteur, sur le palier droit |
+| `Support_Fin_Course` | 1 | 55 min, 11 g | Patte du micro-rupteur, sur le palier droit |
 | `Capteur_Solaire_Boitier` | 1 | 1 h 20, 18 g | **PETG noir, 100 %** : il doit être opaque (§ 7). Croix en haut |
 | `Capteur_Solaire_Support` | 1 | 40 min, 8 g | Équerre du capteur, sur le petit côté haut du cadre |
 
-**89 heures et 1200 g au total** (PrusaSlicer, avec les réglages ci-dessous, sur une imprimante courante ; une machine rapide
+**91 heures et 1220 g au total** (PrusaSlicer, avec les réglages ci-dessous, sur une imprimante courante ; une machine rapide
 divise ce temps par deux ou trois). La plus grande pièce fait 200 mm : elle tient sur un plateau de 210 × 210 mm.
 
 **Réglages** :
 * PETG, buse de 0,4 mm, couches de 0,2 mm, **4 périmètres**, 5 couches pleines dessus et 4 dessous ;
 * **100 % de remplissage pour les pièces qui portent l'effort des moteurs** : la couronne, les deux ferrures, les deux berceaux, les deux
-  paliers ; et pour le boîtier du capteur solaire, qui doit être opaque. **40 %**, en gyroïde, pour toutes les autres ;
+  paliers ; pour le fond et le mors, qui tiennent toute la tête ; et pour le boîtier du capteur solaire, qui doit être opaque. **40 %**, en gyroïde, pour toutes les autres ;
 * compensation de la patte d'éléphant (≈ 0,2 mm) ; bordure (brim) sous les bras, qui sont longs ;
 * teinte **claire** : un PETG noir en plein soleil d'été peut approcher sa température de ramollissement (≈ 80 °C). Seul le boîtier du
   capteur solaire est noir, et il ne porte rien.
@@ -181,7 +187,7 @@ couches**. Le tube du moyeu, lui, est debout : ses quatre vis M4 × 60 le serren
 Les dents sont dans le plan des couches, dans la couronne comme dans le secteur.
 
 **Par quoi commencer** : l'éprouvette (§ 4), puis **un berceau** et `Ferrure_Secteur` : avec un moteur, une tige, un palier et le bras droit, on
-essaie l'axe d'élévation complet avant d'imprimer le reste (§ 9).
+essaie l'axe d'élévation complet avant d'imprimer le reste (§ 9). Le fond et le mors (3 h 30) s'essaient aussi tout seuls, sur le trépied (§ 8).
 
 ## 3. Pièces à acheter
 
@@ -199,12 +205,12 @@ La liste complète, avec les noms à chercher, les quantités, les prix indicati
 | Bague d'arrêt Ø10 (DIN 705) | 4 |
 | Rondelles de calage : 10 × 16 × 0,5 mm ; 8 × 14 × 1 mm | 4 ; 8 |
 | **Moteur 28BYJ-48, 12 V** (prendre un moteur de rechange) | 2 |
-| Vis M5 : 8 fraisées × 40, 4 fraisées × 25, 16 bombées × 25 ; 28 écrous frein ; 16 rondelles larges | 28 |
+| Vis M5 : 8 fraisées × 40, 4 fraisées × 25, 16 bombées × 25, 2 cylindriques (CHC) × 40 ; 30 écrous frein ; 16 rondelles larges, 4 ordinaires | 30 |
 | Vis M8 à tête hexagonale : × 40 et × 30 ; 2 écrous frein ; 2 rondelles larges | 2 |
 | Vis M4 × 60 et écrous (tube du moyeu) | 4 |
-| Vis M3 : 2 × M3×8, 11 × M3×10, 8 × M3×12 (CHC), 6 × M3×10 fraisées ; 14 écrous | 27 |
+| Vis M3 : 2 × M3×8, 8 × M3×10, 11 × M3×12 (CHC), 6 × M3×10 fraisées ; 14 écrous | 27 |
 | **Inserts à chaud** M3 : 5 longs (5,7 mm), 8 courts (3 mm) | 13 |
-| Vis M2 × 12 et écrous (micro-rupteur) ; écrou 1/4"-20 UNC (trépied) | 2 ; 1 |
+| Vis M2 × 12 et écrous (micro-rupteur) | 2 |
 | **Graisse PTFE** : obligatoire (§ 9). Frein-filet moyen (Loctite 243) | 1 + 1 |
 
 **Le cadre du panneau est à percer** (Velleman SOL10P, cadre en aluminium) :
@@ -258,7 +264,7 @@ reçus** (§ 9).
 | Glissières des berceaux et des paliers sur les bras | **+0,15 mm** de chaque côté | Ils coulissent à la main, puis les boulons M5 les serrent |
 | Logements des écrous M5 | 8,25 mm sur plats | L'écrou entre à la main et ne tourne pas |
 | Trous de passage | M5 : 5,6 ; M4 : 4,4 ; M3 : 3,5 ; M8 : 8,3 | |
-| Écrou 1/4" captif | 11,4 mm sur plats (écrou de 11,1) | La vis du trépied tire l'écrou sur un plancher de 1,6 mm |
+| Fond et mors sur le manchon du trépied | **+0,3 mm** sur le diamètre (Ø21,3 en bas, Ø20,95 en haut) | Le manchon est un peu conique et relevé sur photos : à mesurer. Le serrage rattrape 1 mm |
 | Trous des inserts M3 | Ø4,0 × 6,5 mm (longs) ou × 3,8 mm (courts) | Le plastique fond autour du moletage |
 | **Trous d'axe horizontal à l'impression** (6800, bossage du moteur) | **en goutte** | Le haut d'un trou horizontal s'affaisse : la goutte ajoute deux pans à 45° |
 
@@ -286,8 +292,10 @@ Les roulements doivent entrer **en forçant légèrement**, et ne pas ressortir 
 fer descendre sous son poids jusqu'à ce que l'insert affleure, retirer le fer, puis dresser avec une surface plane avant refroidissement.
 
 **Épaisseurs de paroi** : `scripts/verifier_parois.py` a mesuré les pièces sans denture (`FOURCHE=1 python scripts/verifier_parois.py 0.3 1.6 Berceau Potence`,
-par exemple) : **aucune paroi de moins de 1,6 mm**, soit 4 périmètres. La couronne et le secteur ne sont pas contrôlés ainsi : leurs dents
-sont minces par nature, et leur tenue est calculée au § 9.
+par exemple) : les parois font **1,6 mm au moins**, soit 4 périmètres, sauf en trois endroits qui ne portent aucun effort : le plancher du capteur solaire
+(1,0 mm), le fond de 2 trous d'insert du palier (1,25 mm) et le toit du fond, qui sépare les fils du manchon (1,2 mm). La couronne et le secteur ne
+sont pas contrôlés ainsi : le bord de leurs dents ne fait que 0,9 mm, et leur tenue est calculée au § 9. **On les garde telles quelles** : le trancheur y pose 5 à 7
+couches pleines (détail dans la [justification DFAM](../../Dossier%20L3/Justification_DFAM.pdf), § 4).
 
 ## 5. Ordre de montage
 
@@ -325,7 +333,8 @@ ferrures. On les réunit ensuite. Compter une demi-journée. Ne serrer à fond q
    puis **enfiler le moyeu** par le haut, à travers la couronne et les deux 6806.
 9. Poser 4 écrous M4 dans le dessus du moyeu. Par-dessous, mettre la **bague du moyeu** et ses **4 vis M4 × 60**, et serrer en croix (1 N·m).
    Le moyeu doit tourner librement, sans jeu en hauteur.
-10. Poser l'écrou 1/4" dans le **fond**, et visser le fond sous le socle (3 × M3 × 10).
+10. Préparer le serrage du trépied : glisser 2 rondelles M5 et 2 écrous freins dans le **mors**, par-dessous, poser le mors dans le **fond**, et engager les
+    2 vis CHC M5 × 40 (rondelle sous la tête) de quelques tours. Le mors doit rester libre. **Ne pas encore visser le fond** : les câbles passent d'abord (étape 23).
 
 ### La structure
 
@@ -374,9 +383,11 @@ endroits. Pour chaque axe :
     dans ses lumières pour qu'il **bascule à −2°** : le secteur passe sous le levier, il ne peut pas écraser le corps.
 22. **Capteur solaire** (§ 7) : coller les 4 BPW34 dans le boîtier et les câbler, visser le boîtier sur son équerre (2 × M3 × 10), puis l'équerre
     contre le **petit côté haut** du cadre (2 × M3 × 10, écrous dans le cadre).
-23. Faire passer tous les câbles par le trou central de la potence et du moyeu, puis par le passe-câble du socle. Laisser une boucle de 15 à 20 cm près
-    de l'axe d'élévation, et **une boucle libre dans le socle** : l'azimut fait près d'un tour complet.
-24. **Poser la tête sur le trépied en orientant l'aimant vers le sud** (à La Réunion) : au milieu de sa course, le panneau regarde alors le nord. Les
+23. Faire passer tous les câbles par le trou central de la potence et du moyeu, jusque sous le socle. Laisser une boucle de 15 à 20 cm près
+    de l'axe d'élévation, et **une boucle libre dans le socle** : l'azimut fait près d'un tour complet. **Enlever la gaine extérieure des six câbles entre la tête et la
+    sortie du socle**, et réunir les fils dans une gaine tressée : avec leurs gaines, ils rempliraient le trou du moyeu et ne pourraient plus se tordre. Poser les câbles
+    dans l'encoche ouverte sous le socle (là, les six gaines passent), les attacher par un collier dans chaque fente, puis **visser le fond** (3 × M3 × 12).
+24. **Poser la tête sur le trépied et serrer les deux vis M5** (§ 8), l'**aimant vers le sud** (à La Réunion) : au milieu de sa course, le panneau regarde alors le nord. Les
     24° que l'azimut ne peut pas atteindre tombent au sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith (§ 8 bis). Dans
     l'hémisphère nord, c'est l'inverse.
 
@@ -414,15 +425,16 @@ bossage a ±0,3 mm de jeu dans son trou : l'accouplement flexible absorbe ce dé
 | **M5 × 40 fraisée** | 8 | Éclisse, bras ou potence, moyeu | Écrou frein dans le moyeu | 2 N·m |
 | **M5 × 25 fraisée** | 4 | Bouts de l'éclisse, bras | Écrou frein sous le bras | 2 N·m |
 | **M5 × 25 bombée**, rondelle large | 16 | Berceaux (4 + 4), paliers (4 + 4) | Écrou frein côté panneau, ou sous la potence | 2 N·m |
+| **M5 × 40 CHC**, rondelles ordinaires | 2 | Mors, sur le manchon du trépied | Écrou frein dans le mors | **0,8 N·m**, pas plus |
 | **M8 × 40, M8 × 30** | 1 + 1 | Axe d'élévation | Écrou frein M8 | 3 N·m environ |
 | **M4 × 60** | 4 | Bague et tube du moyeu | Écrou dans le moyeu | 1 N·m |
-| **M3 × 10** | 11 | Fond (3), moteurs (4), capteur solaire (4) | 5 inserts longs, 6 écrous | 0,5 N·m |
-| **M3 × 12** | 8 | Ferrures sur le cadre | Écrous dans le cadre | 0,5 N·m |
+| **M3 × 10** | 8 | Moteurs (4), capteur solaire (4) | 2 inserts longs, 6 écrous | 0,5 N·m |
+| **M3 × 12** | 11 | Ferrures sur le cadre (8), fond sous le socle (3) | Écrous dans le cadre, 3 inserts longs | 0,5 N·m |
 | **M3 × 10 fraisée** | 6 | Couronne | Inserts courts | 0,5 N·m |
 | **M3 × 8** | 2 | Support du fin de course | Inserts courts | 0,5 N·m |
 | **M2 × 12** | 2 | Micro-rupteur | Écrous | à la main |
 
-**Resserrer les M5 après une journée** (le PETG se tasse un peu), puis de temps en temps. Clés : six pans de 2, 2,5 et 3 mm, plates de 8 et 13 mm.
+**Resserrer les M5 après une journée** (le PETG se tasse un peu), puis de temps en temps. Clés : six pans de 2, 2,5, 3 et 4 mm, plates de 8 et 13 mm.
 
 ## 6. Commande : Heltec WiFi LoRa 32 V4 et 28BYJ-48
 
@@ -858,7 +870,7 @@ QElectroTech (« Section du conducteur »).
 **Installation.** Tout ce qui ne tourne pas avec la tête est dans **un seul boîtier
 étanche (IP65)**, au pied du trépied : plaque, wattmètres, régulateur, batterie et fusibles.
 Seuls restent dehors la tête (moteurs, fin de course, capteur Hall, capteur solaire) et le
-panneau. Leurs câbles descendent par le passe-câble du socle et entrent dans le boîtier par
+panneau. Leurs câbles sortent sous le socle, descendent le long d'une jambe du trépied et entrent dans le boîtier par
 des presse-étoupes (folio 2 du schéma : nombre de conducteurs par câble).
 
 ### Implantation du boîtier électronique
@@ -1096,51 +1108,87 @@ mouvement paraît continu à l'écran. La consommation reste de quelques dizaine
 
 ## 8. Sur un trépied
 
-![Fond sur trépied](../../docs%20%28extra%29/explications/fond_trepied.png)
+| Ce qui se serre | En coupe, par l'axe des vis |
+|---|---|
+| ![La tête descend sur le manchon du trépied](../../docs%20%28extra%29/explications/fourche_trepied_serrage.png) | ![La base serrée, en coupe](../../docs%20%28extra%29/explications/fourche_trepied_coupe.png) |
 
-La version PETG se visse directement sur la **vis 1/4" du plateau d'un trépied**.
-Le fond contient un écrou 1/4"-20 pris dans un logement hexagonal. Les câbles sortent
-par le passe-câble du socle, puisque le centre est occupé par la vis. Le cas lunaire garde sa
-colonne Ø50.
+La base est dessinée pour le **trépied du groupe**, sans sa rotule. En haut de sa colonne, il a un **manchon** lisse (Ø21, 16 mm de haut) posé sur une
+**collerette** (Ø39). La tête s'y tient ainsi :
 
-* **Serrer fermement** la tête sur la vis. C'est ce serrage qui empêche la tête de tourner
-  sur le trépied : le vent demande environ 0,5 N·m à 10 m/s, et un moteur d'azimut bloqué contre sa butée 3 N·m
-  (6 au pire). Si la tête glissait, rien ne casserait : il faudrait seulement refaire l'orientation.
-* La vis du trépied doit dépasser du plateau d'au moins **4,5 mm**. Au-delà de 7 mm, elle
-  dépasse simplement dans le socle, sans gêner.
-* **Orienter la tête** avant de serrer : l'**aimant de la couronne vers le sud** (à La Réunion). Au milieu de sa course, le panneau regarde
-  alors le nord (§ 5, étape 24). Avec une boussole, le vrai sud est à **199°** : à La Réunion, l'aiguille montre 19° à l'ouest du vrai nord (celle d'un téléphone
-  peut faire la correction). À 20° près, cela suffit : le programme apprend le reste (§ 7).
-* **Bloquer la rotule** du trépied (panoramique et inclinaison) et la mettre **de niveau**.
-  La tête et le panneau pèsent 3,1 kg : vérifier la charge maximale du trépied.
-* **Stabilité** : un trépied léger bascule bien plus tôt que le trépied du projet.
-  Le calcul est fait ci-dessous pour un trépied courant.
+* le **fond** est posé sur la collerette : c'est elle qui porte le poids ;
+* le **mors** serre le manchon contre le fond, sur toute sa hauteur, tiré par **deux vis M5 × 40**. La clé de 4 arrive de côté, par une encoche ouverte ;
+* rien n'est percé, collé ni vissé dans le trépied : on enlève la tête en desserrant deux vis ;
+* un toit de 1,2 mm sépare le manchon des fils. Ils glissent sur ce fond plat, et sortent par une encoche de 32 × 8 mm ouverte par-dessous.
+
+Le cas lunaire garde sa colonne Ø50.
+
+### Avant d'imprimer le fond et le mors : trois mesures
+
+Le trépied est modélisé d'après **sept photos prises avec un réglet** : le manchon est connu à 0,3 mm près. Le serrage rattrape environ 1 mm, mais **une mesure au pied à coulisse
+vaut mieux** :
+
+| À mesurer | Valeur du modèle | Si c'est différent |
+|---|---|---|
+| Diamètre du manchon, en haut et en bas | 20,65 et 20,97 mm | Changer `MANCHON` dans `scripts/generate_trepied.py`, puis relancer `python scripts/generate_fourche.py pieces` |
+| Hauteur de la collerette au-dessus du sol, jambes ouvertes, colonne descendue | 540 mm (estimée) | Changer `H_COLLERETTE` : la stabilité est recalculée |
+| Distance de l'axe au bout d'un pied, et masse du trépied | 230 mm (mesurée en octobre) ; 0,8 kg (estimée) | Plus large ou plus lourd, il tient mieux |
+
+Imprimer ensuite `Fond_Socle` et `Mors_Trepied` en premier (3 h 30, 50 g) et les essayer sur le manchon, avant le reste de la base.
+
+### Poser et serrer la tête
+
+1. Ouvrir les jambes à fond, **descendre la colonne** et la bloquer. Tourner le trépied : **une jambe vers le sud** ; la jambe qui est entre la manivelle et la molette orange
+   recevra les câbles.
+2. Le mettre **de niveau** avec sa bulle.
+3. Desserrer les deux vis M5 (le mors recule tout seul de 0,5 mm) et poser la tête sur le manchon, jusqu'à la collerette : l'**aimant de la couronne vers le sud** (à La Réunion), la sortie
+   des câbles au-dessus de la jambe prévue. Les têtes des deux vis sont alors du côté libre, sans molette ni manivelle. Au milieu de sa course, le panneau regarde le nord (§ 5, étape 24). Avec une
+   boussole, le vrai sud est à **199°** : à La Réunion, l'aiguille montre 19° à l'ouest du vrai nord (celle d'un téléphone peut faire la correction). À 20° près, cela suffit : le programme
+   apprend le reste (§ 7).
+4. Serrer les deux vis **en alternance, à 0,8 N·m** : c'est peu, comme soulever un kilo au bout de la clé. Plus fort, on risque de fendre le manchon.
+5. **Essayer** : la tête ne doit pas tourner quand on la pousse à la main. Si le manchon tourne avec elle, c'est la colonne du trépied qu'il faut mieux bloquer. Resserrer les
+   deux vis après une journée, le PETG se tasse un peu.
+6. Attacher les câbles à la jambe par des colliers : si on tire dessus, c'est la jambe qui retient.
+
+### Est-ce que ça tient ?
+
+`scripts/verification_base.py` calcule la base serrée, à 500 N par vis (les 0,8 N·m), sans compter l'aide de la collerette :
+
+| | Ce que la base reçoit | Ce qu'elle tient | Marge |
+|---|---|---|---|
+| Vent de 5 m/s et balourd, au pied de la tête | 1,1 N·m | 8,5 N·m avant de se décoller | ×7,6 |
+| Rafale qui renverse le trépied lesté (14,8 m/s) | 5,6 N·m | 8,5 N·m | ×1,5 : le trépied bascule avant |
+| Vent de 10 m/s, qui fait tourner la tête | 0,5 N·m | 4,2 N·m avant de glisser | ×8 |
+| Moteur d'azimut courant, bloqué contre sa butée | 2,9 N·m | 4,2 N·m | ×1,5 |
+
+* **Rien ne casse** : le fond et le mors restent au moins 1,8 fois sous leur limite, même dans la rafale.
+* Avec le moteur le plus fort imaginable (6,5 N·m), la base **glisserait** avant de casser : il faudrait seulement refaire l'orientation.
+* Ces chiffres supposent un frottement de 0,2 entre le PETG et le manchon. Son plastique n'est pas connu : c'est l'essai du § 9 qui le dira. Si la base glisse, coller une bande de
+  papier de verre fin dans le mors.
 
 ### Le trépied modélisé : dimensions et stabilité
 
-Les images de la démonstration montée sur ce trépied sont en tête de ce document.
+Les images de la tête montée sur ce trépied sont en haut de ce document.
 
 L'assemblage complet est dans **`Fichiers 3D (CAO)/Cas Terrestre (démonstration)/Demo_Trepied.step`** : tête
-PETG, panneau, capteur solaire et trépied, posé sur le sol en y = 0. Le trépied et le lest sont
-générés par `scripts/generate_demo_trepied.py`, la tête par `scripts/generate_fourche.py`, qui
+PETG, panneau, capteur solaire et trépied, posé sur le sol en y = 0. Le trépied est
+généré par `scripts/generate_trepied.py`, la tête par `scripts/generate_fourche.py`, qui
 assemble le tout et fait les contrôles.
 
-Le trépied y est modélisé simplement, à partir de deux cotes mesurées :
-* le dessus du plateau est à **600 mm** du sol (sans la vis 1/4" qui dépasse) ;
-* les pointes des pieds sont à **230 mm** de l'axe, au sol.
-
-Le reste (tubes, corps, rotule) est estimé sur les photos.
+* **Relevé sur les photos** : le manchon, la collerette, le corps, le niveau à bulle, la molette orange, la manivelle et les brides bleues des jambes, à 2 mm près au plus. Le modèle,
+  replacé sur les photos, tombe sur leurs contours.
+* **Mesuré au mètre** : les pointes des pieds à **230 mm** de l'axe, au sol ; et 600 mm du sol au plateau de l'ancienne rotule, d'où la hauteur de la collerette (540 mm environ).
+* **Estimé** : le bas des jambes, les entretoises et la colonne, cachés par la housse sur les photos.
 
 **Ce que ça donne :**
-* l'axe d'élévation est à **901 mm** du sol. Panneau vertical, son
-  bord haut est à environ 1,08 m et son point le plus bas à environ 0,72 m ;
-* **aucune interférence**. Rien de ce qui tourne ne passe à moins de **15 mm** du trépied ;
-* charge sur la rotule : tête et panneau font **3,1 kg** (pièces imprimées comptées à leur vraie masse,
-  remplies à 40 %). Leur centre de gravité s'écarte jusqu'à 18 mm de l'axe, ce qui fait 0,5 N·m que les blocages de la rotule doivent tenir ;
-* masse du trépied estimée à 0,9 kg (à peser : plus lourd, il serait un peu plus stable).
+* l'axe d'élévation est à **846 mm** du sol, 55 mm plus bas qu'avec la rotule. Panneau vertical, son
+  bord haut est à environ 1,02 m et son point le plus bas à environ 0,67 m ;
+* **aucune interférence**. Ce qui tourne passe à **63 mm** du trépied, et à 9 mm de son manchon à l'intérieur de la base, où le toit les sépare ;
+* tête et panneau font **3,1 kg** (pièces imprimées comptées à leur vraie masse). Leur centre de gravité s'écarte de 17 mm de l'axe au plus, soit 0,5 N·m : le trépied reste presque
+  équilibré, quelle que soit la position du panneau ;
+* masse du trépied estimée à 0,8 kg (à peser : plus lourd, il serait un peu plus stable).
 
 **Stabilité.** C'est le point faible : les pieds ne sont qu'à 23 cm de l'axe. Les bords du
-triangle d'appui sont donc à 11,5 cm du centre, alors que l'axe est à 90 cm du sol et que le
+triangle d'appui sont donc à 11,5 cm du centre, alors que l'axe est à 85 cm du sol et que le
 panneau déporte son centre de gravité.
 
 Le calcul est fait dans toutes les orientations du panneau, avec un vent perpendiculaire au
@@ -1150,12 +1198,12 @@ cette tête.)
 
 | Lest sous le trépied | Pente de basculement (pire orientation) | Vent de basculement (pire orientation) |
 |---|---|---|
-| Aucun | 8,2° | **7,3 m/s (26 km/h)** |
-| Boîtier électronique seul (3 kg) | 14,3° | 9,8 m/s (35 km/h) |
-| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 26,5° | **14,5 m/s (52 km/h)** |
+| Aucun | 8,8° | **7,4 m/s (27 km/h)** |
+| Boîtier électronique seul (3 kg) | 15,2° | 10,0 m/s (36 km/h) |
+| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 27,9° | **14,8 m/s (53 km/h)** |
 
 **Le trépied est maintenant le point faible, avant les moteurs** : c'est lui qu'il faut lester. **Le vent de démonstration du cahier des charges, 5 m/s (18 km/h), est
-tenu même sans lest** (basculement à 7,3 m/s : un vent deux fois plus fort en effort).
+tenu même sans lest** (basculement à 7,4 m/s : un vent deux fois plus fort en effort).
 
 ### Version lestée, sans toucher au trépied
 
@@ -1164,7 +1212,7 @@ tenu même sans lest** (basculement à 7,3 m/s : un vent deux fois plus fort en 
 | ![Lest sous le trépied](../../docs%20%28extra%29/trepied_fourche_lest.png) | ![Sur un trépied](../../docs%20%28extra%29/trepied_fourche_iso.png) |
 
 Sans modifier le trépied, **seul le poids compte** : le vent qui renverse l'ensemble croît
-comme la racine carrée de la masse totale. **Un lest de 11 kg au lieu de 3 kg gagne 17 km/h** (35 → 52 km/h). Mettre le **panneau à plat** (élévation 90°) double environ le vent de basculement (chiffre d'une tête plus ancienne, **non recalculé** pour celle-ci).
+comme la racine carrée de la masse totale. **Un lest de 11 kg au lieu de 3 kg gagne 17 km/h** (36 → 53 km/h). Mettre le **panneau à plat** (élévation 90°) double environ le vent de basculement (chiffre d'une tête plus ancienne, **non recalculé** pour celle-ci).
 
 La tête imprimée reste donc telle qu'elle est. La version lestée ajoute seulement :
 
@@ -1197,10 +1245,8 @@ La tête imprimée reste donc telle qu'elle est. La version lestée ajoute seule
 * **Mettre le panneau à plat** dès qu'on laisse le tracker sans surveillance, la nuit et par
   ciel couvert : il ne produit rien, et il tient alors deux fois plus de vent.
 * **En intérieur, sans lest** : ça tient, sur un sol à peu près plat.
-* **Rotule** : serrer fermement les deux blocages (panoramique et inclinaison), mettre le
-  plateau de niveau avec la bulle, et vérifier que le clip du plateau est bien verrouillé. Si
-  la rotule se dévisse du trépied et que le filetage dessous est un 1/4", la tête PETG peut s'y
-  visser directement : plus rigide, et 7 cm plus bas.
+* **Colonne** : la garder descendue et bloquée par la molette. Chaque centimètre de hauteur en plus rend l'ensemble plus facile à renverser, et la colonne sortie
+  bouge davantage.
 
 ### Pour aller plus loin : élargir la base
 
@@ -1293,7 +1339,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
   de 1,2 à 1,4 jour en mode 1, de 2,6 à 3,6 jours en mode 2 et de **4,6 à 8,7 jours** en mode 3 (le plus long en novembre, le plus court en juillet).
 * C'est **la saison des pluies et des cyclones (janvier à mars)** qui compte : beaucoup de rayonnement en
   moyenne, mais des séries de jours couverts. **Le vrai danger n'est pas l'énergie, c'est le vent** : en cas
-  d'alerte cyclonique, il faut rentrer le tracker : le trépied lesté bascule à 52 km/h (§ 8), bien en dessous des rafales d'un cyclone.
+  d'alerte cyclonique, il faut rentrer le tracker : le trépied lesté bascule à 53 km/h (§ 8), bien en dessous des rafales d'un cyclone.
 
 ### 5. Le suivi deux axes vaut-il le coup ici ?
 
@@ -1306,9 +1352,10 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 * **Le Soleil passe presque au zénith** : sa déclinaison atteint −23,4° au solstice de décembre alors que la
   latitude est de −20,9°. Il passe à **2,5° du zénith** le 21 décembre, et **tout près (0,2°) le 26 novembre et
   le 16 janvier**. Du 26 novembre au 16 janvier, il passe à midi **au sud**, du côté que l'azimut n'atteint pas
-  (24° autour du sud, à cause des butées) : le panneau change alors de côté **par le nord**, en trois quarts d'heure.
+  (24° autour du sud, à cause des butées) : le panneau change alors de côté **par le nord**, en près d'une heure.
   L'écart de pointage monte à 14° et dépasse 0,5° pendant une heure : **0,2 % de la production de ces journées**, et 0,01 % sur
   l'année. Tourner la zone interdite vers l'est ou vers l'ouest coûterait cent fois plus : d'où la consigne « aimant au sud » (§ 5).
+  **On garde ce comportement pour la V1** ; la V2 devra viser aussi le sud (§ 12).
 
 ### 6. Ce qu'il faut retenir pour la soutenance
 1. **Meilleure production : octobre à janvier, pic en novembre (≈ 70 Wh/jour).** Plus faible : juin et juillet (≈ 43).
@@ -1335,11 +1382,13 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 | Couple garanti du moteur (34,3 mN·m à 12 V et 120 Hz), 200 Ω par bobine, réducteur 63,68 : 1, auto-maintien | Fiche technique du 28BYJ-48 de 12 V | **Réel**, mais les exemplaires varient : à tester (essai 1) |
 | Masse et cotes du panneau (1,16 kg, 356 × 253 × 30 mm) | Panneau pesé, fiche du Velleman SOL10P | **Réel** |
 | Cotes des roulements, de la tige, des vis | Normes et catalogues | **Réel** |
+| Haut du trépied : manchon, collerette, corps, molette, manivelle (§ 8) | Sept photos prises avec un réglet | **Réel**, à 0,3 mm près pour le manchon, 2 mm pour le reste : à confirmer au pied à coulisse |
 | Masses, centre de gravité, encombrement, interférences | Volumes de la CAO | **Exact pour la CAO** ; une pièce imprimée s'en écarte de 0,1 à 0,2 mm |
 | Temps d'impression, matière | Trancheur PrusaSlicer | **Réel** pour une imprimante courante |
 | Résistance du PETG (45 MPa en traction, 16 entre couches) | Fiches de fabricants, éprouvettes imprimées | **Réel**, mais dépend du filament et de l'imprimante |
 | Frottement de la tige graissée sur le PETG (0,10 à 0,33) | Essais publiés sur des matières proches | **Supposé**, avec une large fourchette |
 | Couple du vent (0,38 et 0,50 N·m à 10 m/s) | Calcul, pas de soufflerie | **Supposé** |
+| Hauteur et masse du trépied, frottement de la base sur le manchon (0,2) | Estimation | **Supposé** : à mesurer, et essai 8 |
 | Couple d'un moteur bloqué (59 mN·m, 95 au pire) | Une mesure publiée, puis une majoration | **Supposé**, pris fort exprès |
 | Défauts d'impression des dents (±0,05 mm), raideur du remplissage | Valeurs courantes | **Supposé** |
 
@@ -1415,7 +1464,9 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
   extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.
 * **Le seul cas limite** : le moteur le plus fort, contre une dent mal imprimée qui porte d'un seul côté, une combinaison sur cent. La dent monte
   à 51 MPa : elle peut se marquer. Elle ne ferait pas tomber le panneau, trois autres dents sont en prise.
-* **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 3 mm et rien ne dépasse 9 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
+* **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 26 fois en dessous de sa limite, et l'axe bouge de 0,5 mm
+  (`scripts/dossier_l3/poids_et_vent.py`).
+* **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 4 mm et rien ne dépasse 9 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
 * **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 10 MPa. La première tête pliait de 35 mm.
 
 ### À valider avant de laisser la tête seule dehors
@@ -1438,8 +1489,10 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 6. **Moteurs coupés**, 500 g accrochés au même endroit : le panneau ne doit pas bouger en 10 minutes.
 7. **Le blocage** : retenir le panneau avec un peson pendant que le moteur pousse. Il doit caler sans rien abîmer. C'est l'essai qui confirme, en
    vrai, qu'un moteur qui force ne casse rien. Le faire une fois, sur chaque axe.
-8. **L'azimut**, de −168° à +168°, tous câbles branchés, sans point dur ni pas perdu.
-9. **Une journée complète** surveillée, puis resserrer les M5. Le soir, le programme écrit de combien les origines ont bougé : presque rien (§ 6).
+8. **La base sur le trépied**, avec le fond et le mors seuls : serrés à 0,8 N·m, ils ne doivent pas tourner quand on tire **1,5 kg à 200 mm de l'axe** (3 N·m, un moteur bloqué). Le
+   manchon non plus ne doit pas tourner dans le trépied. Ni fissure, ni marque.
+9. **L'azimut**, de −168° à +168°, tous câbles branchés, sans point dur ni pas perdu.
+10. **Une journée complète** surveillée, puis resserrer les M5. Le soir, le programme écrit de combien les origines ont bougé : presque rien (§ 6).
 
 ### Ce que change le PETG dans la durée
 
@@ -1453,32 +1506,42 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 
 | Exigence | État de cette tête |
 |---|---|
-| Structure ≤ 350 × 350 × 350 mm (panneau hors enveloppe) | ✅ **348 × 160 × 348 mm** mesuré sur la CAO |
+| Structure ≤ 350 × 350 × 350 mm (panneau hors enveloppe) | ⚠️ La tête : **348 × 160 × 349 mm** mesuré sur la CAO. Avec le trépied : 889 mm de haut |
+| Erreur de pointage ≤ 5° | ⚠️ 0,3° le plus souvent ; jusqu'à 14° autour de midi (44 minutes au plus), du 26 novembre au 17 janvier (§ 8 bis). Accepté pour la V1, à résoudre dans la V2 (§ 12) |
 | Chaîne embase → azimut → fourche → élévation → cadre ; axe d'élévation au plus près du centre de gravité | ✅ Centre de gravité à 0,2 mm de l'axe |
 | Réduction pour le 28BYJ-48, maintien moteur coupé | ✅ 132 : 1 ; marge ×7,6 à 5 m/s ; le panneau tient moteurs coupés |
 | Élévation 15° à 90°, azimut ≥ 180° | ✅ Élévation de −3° à 92°, azimut ±168° ; **butées mécaniques** dans les pièces et fin de course modélisés |
-| Vent de démonstration 5 m/s | ✅ Moteurs : ×2,6 dans le cas le plus faible sur 100. Trépied : basculement à 26 km/h sans lest |
+| Vent de démonstration 5 m/s | ✅ Moteurs : ×2,6 dans le cas le plus faible sur 100. Pièces : coefficient de 26. Trépied : basculement à 27 km/h sans lest ; la base, serrée dessus, tient 7 fois plus que ce vent |
 | Montage symétrique en élévation | ✅ Le même palier et un 608 de chaque côté |
 | Matériau PETG ou ASA ; pas de PLA | ✅ PETG, **y compris toute la structure** |
-| Pièces FDM ≤ 200 × 200 × 200 mm, parois ≥ 1,6 mm | ✅ La plus grande fait 200 mm. Parois : § 4 |
-| Démontable : vis, inserts, pas de collage irréversible | ✅ Collés : l'aimant, le capteur Hall et les photodiodes |
+| Pièces FDM ≤ 200 × 200 × 200 mm, parois ≥ 1,6 mm | ✅ La plus grande fait 200 mm. ⚠️ Trois zones plus minces, sans risque (§ 4) |
+| Démontable : vis, inserts, pas de collage irréversible | ✅ Collés : l'aimant, le capteur Hall et les photodiodes (à la colle chaude, ils se décollent) |
+| Butées et fins de course | ⚠️ Butées des deux côtés sur les deux axes ; **un seul capteur d'origine par axe, et il suffit** : avec une position fausse de 8 à 10°, la tête s'arrête sur la butée sans rien casser (simulé avec le vrai programme) |
 | Roulement d'azimut 6202 recommandé | ⚠️ Deux 6806 (30 × 42 × 7), écartés de 32 mm : à justifier (passage des câbles au centre) |
 | Composants du commerce pris dans le kit du FabLab | ⚠️ La tige Tr10 × 3, les 6800 et les accouplements 5 × 10 n'en font peut-être pas partie : à vérifier |
 | Interfaces : aimants AS5600, 4 LDR, batterie dans l'embase | ❌ Non faites : micro-rupteur et capteur Hall, photodiodes BPW34, batterie dans un boîtier sous le trépied |
-| Livrables : plans ISO 128 / 1101, simulation SolidWorks (SF ≥ 2), contrôle dimensionnel, fiches d'interface, maquette testée | ❌ Non faits. Le calcul de casse est fait avec CalculiX, pas avec SolidWorks |
+| Livrables : dossier de conception, note de calcul, DFAM, plans ISO 128 / 1101, fiches d'interface, contrôle | ✅ Écrits, dans [`Dossier L3/`](../../Dossier%20L3/README.md). Restent les noms, les signatures, les mesures et les essais |
+| Livrables : fichiers et simulation SolidWorks, maquette testée | ❌ À faire. L'étude SolidWorks est préparée : données et résultats attendus dans la [note de calcul](../../Dossier%20L3/Note_de_calcul.pdf), § 6.2 |
+
+**Les 13 écarts, avec leur raison et ce qu'il faudrait changer en cas de refus**, sont dans le [dossier de conception](../../Dossier%20L3/Dossier_de_conception.pdf), § 6 : à montrer à
+l'enseignant avant de commander et d'imprimer.
 
 ## 10. Fichiers de ce dossier et du boîtier électronique
 
 | Fichier | Contenu |
 |---|---|
-| `a_imprimer/*.stl` (et `.step`) | Les 16 fichiers des 18 pièces à imprimer, déjà orientées ; `_x2` : à imprimer deux fois |
+| `a_imprimer/*.stl` (et `.step`) | Les 17 fichiers des 19 pièces à imprimer, déjà orientées ; `_x2` : à imprimer deux fois |
 | `Eprouvette_Ajustements.stl` | L'éprouvette à imprimer en premier (§ 4) |
 | `Tete_Rotative_Fourche.step` | L'assemblage de la tête, avec les roulements, les tiges, les moteurs et toute la visserie |
-| `Demo_Trepied.step` | La tête sur le trépied, avec le panneau, le capteur solaire et le lest (§ 8) |
+| `Demo_Trepied.step` | La tête sur le trépied du groupe, avec le panneau, le capteur solaire et le lest (§ 8) |
 | `scripts/generate_fourche.py` | **Génère tout ce qui précède** et fait les contrôles : interférences, garde, engrènement, butées, montage, masses, stabilité |
+| `scripts/generate_trepied.py` | Le trépied du groupe, relevé sur photos ; ses cotes à mesurer sont en haut du fichier (§ 8) |
 | `scripts/verification_moteurs.py` | **Les moteurs portent-ils la tête, et avec quel effort ?** Marges, comparaison avec la première tête, jeu des dentures (§ 9) |
 | `scripts/verification_casse.py` | **Qu'est-ce qui casse si un moteur force ?** Éléments finis sur les dents, les pièces et la structure (§ 9) |
-| `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces deux calculs |
+| `scripts/verification_base.py` | **La base serrée sur le trépied** : contraintes, glissement, basculement de la tête (§ 8) |
+| `scripts/dossier_l3/poids_et_vent.py` | L'étude statique du cahier des charges : poids et vent sur la structure, puis sur le moyeu seul |
+| `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces quatre calculs |
+| **[`Dossier L3/`](../../Dossier%20L3/README.md)** et `scripts/dossier_l3/` | **Les documents du projet** : 26 feuilles de plans avec la nomenclature, dossier de conception, note de calcul, justification DFAM, fiches d'interface, contrôle et essais |
 | [`Electronique/moteurs_esp32c3/`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
 | **[`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/tracker_heltec.ino)** | **Le programme du Heltec** : origines, suivi du Soleil, pannes, énergie, LoRa, écran (§ 6) |
 | `scripts/essai_programme_heltec.py`, `scripts/essai_heltec/` | Les deux programmes ensemble, dans un monde simulé : journées entières, pannes, coupures |
@@ -1498,6 +1561,9 @@ python scripts/generate_fourche.py                 # pièces, assemblages, contr
 python scripts/generate_fourche.py pieces          # seulement les STL et STEP à imprimer (2 minutes)
 python scripts/verification_moteurs.py             # effort et marges des moteurs (2 minutes)
 python scripts/verification_casse.py               # moteur bloqué : contrainte dans chaque pièce (7 minutes ; gmsh et CalculiX)
+python scripts/verification_base.py                # la base serrée sur le trépied (une minute ; gmsh et CalculiX)
+python scripts/dossier_l3/poids_et_vent.py         # poids et vent de 5 m/s (3 minutes ; gmsh et CalculiX)
+python scripts/dossier_l3/plans.py                 # les 26 feuilles de plans (3 minutes), puis documents.py pour le reste du dossier L3
 python scripts/essai_programme_moteurs.py          # programme de l'ESP32-C3, simulé sur PC
 python scripts/essai_programme_heltec.py           # les deux programmes ensemble : journées, pannes, coupures (une minute)
 python scripts/generate_liste_visserie.py          # Liste-visserie.pdf, comparée à la CAO
@@ -1554,8 +1620,9 @@ la réponse courte et l'endroit où elle est détaillée.
 
 | Question piège | Réponse |
 |---|---|
-| « La tige bloque le panneau : il ne risque donc rien dans le vent ? » | **Le panneau ne tourne pas, mais l'ensemble peut se renverser.** Les pieds du trépied ne sont qu'à 23 cm de l'axe : sans lest, il bascule à 26 km/h (§ 8). |
-| « Il suffit de l'alourdir un peu ? » | **Il en faut beaucoup.** Le vent de basculement croît comme la racine carrée de la masse : 35 km/h avec 3 kg de lest, 52 km/h avec 11 kg. D'où les consignes : à plat au-dessus de 29 km/h, rentré au-dessus de 70 km/h (§ 8). |
+| « La tige bloque le panneau : il ne risque donc rien dans le vent ? » | **Le panneau ne tourne pas, mais l'ensemble peut se renverser.** Les pieds du trépied ne sont qu'à 23 cm de l'axe : sans lest, il bascule à 27 km/h (§ 8). |
+| « La tête est juste posée sur le trépied ? » | **Non, elle est serrée dessus** : deux vis M5 pincent le manchon du trépied sur toute sa hauteur. Il faut 4,2 N·m pour la faire tourner, contre 2,9 pour un moteur bloqué, et le trépied bascule avant que la base ne bouge (§ 8). |
+| « Il suffit de l'alourdir un peu ? » | **Il en faut beaucoup.** Le vent de basculement croît comme la racine carrée de la masse : 36 km/h avec 3 kg de lest, 53 km/h avec 11 kg. D'où les consignes : à plat au-dessus de 29 km/h, rentré au-dessus de 70 km/h (§ 8). |
 | « Un moteur pas à pas tient sa position : pourquoi le couper ? » | **Le maintenir alimenté coûterait environ 1 W par moteur** et chaufferait leur support en PETG. Les tiges tiennent le panneau gratuitement (§ 6 et § 7). |
 | « En coupant les moteurs, vous perdez la position ? » | **Non.** La tige ne bouge pas : le moteur repart d'où il s'est arrêté, à un demi-pas près (moins de 0,001° au panneau). Après une coupure de courant, on refait les origines (§ 6). |
 | « Sans codeur, comment savez-vous où est le panneau ? » | Par le **comptage des demi-pas** depuis deux origines : un micro-rupteur en élévation, un capteur Hall en azimut. Les marges de couple évitent les pas perdus, et les photodiodes corrigent sur la vraie cible, le Soleil (§ 6 et § 7). |
@@ -1581,8 +1648,32 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Quel est le meilleur mois de l'année pour votre tracker à La Réunion ? » | **Novembre** : ≈ 70 Wh/jour produits (suiveur), et le meilleur rapport production / consommation (×2,2 à ×5,0 selon le programme du Heltec). Le moins bon est **juillet** (≈ 43 Wh/jour, ×1,4 à ×3,3). Estimations à confirmer avec PVGIS et les wattmètres (§ 8 bis). |
 | « Le tracker consomme-t-il plus qu'il ne produit ? » | **Non** : même avec le Heltec éveillé en continu (32 Wh/jour tout compris), la production moyenne reste 1,4 à 2,2 fois plus grande. Avec WiFi coupé et sommeil léger, ×2,4 à ×5 (§ 8 bis). |
 | « Qu'est-ce qui consomme le plus ? » | **Le Heltec**, pas les moteurs : 3 à 22 Wh/jour selon son mode, puis l'ESP32-C3 (3 Wh/jour), et 3 Wh/jour pour les moteurs (§ 8 bis). |
-| « Le Soleil passe au zénith à La Réunion : le tracker suit-il ? » | **Oui, sauf une heure autour de midi, de fin novembre à mi-janvier.** Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord, avec un écart qui monte à 14°. C'est 0,2 % de la production de ces journées (§ 8 bis). |
+| « Le Soleil passe au zénith à La Réunion : le tracker suit-il ? » | **Oui, sauf une heure autour de midi, de fin novembre à mi-janvier.** Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord, avec un écart qui monte à 14°. C'est 0,2 % de la production de ces journées (§ 8 bis). On l'accepte pour la V1 ; la V2 suivra le Soleil par le sud (§ 12). |
 | « Le capteur solaire marche par temps couvert ? » | **Non.** Quand le signal est trop faible, le tracker suit la position calculée du Soleil (§ 7). |
-| « Pourquoi l'azimut ne fait-il pas un tour complet ? » | **Les câbles et les butées l'interdisent** : ±168°. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith : 0,01 % de perte par an (§ 8 bis). |
+| « Pourquoi l'azimut ne fait-il pas un tour complet ? » | **Les câbles et les butées l'interdisent** : ±168°. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith : 0,01 % de perte par an (§ 8 bis). La V2 aura un peu plus d'un tour (§ 12). |
+| « Qu'amélioreriez-vous dans une V2 ? » | **Les 24° autour du sud que l'azimut n'atteint pas.** Avec une course de 385° au lieu de 336° et un départ un peu avant midi, l'écart ne dépasserait plus 2°, toute l'année (§ 12). |
 | « À La Réunion, le Soleil est au sud à midi ? » | **Non, au nord presque toute l'année** (21° de latitude sud). En été austral, il passe presque au zénith : l'azimut doit alors tourner vite, mais un retard coûte très peu (bibliographie du README principal). |
 | « IP65, donc le boîtier peut aller sous l'eau ? » | **Non.** IP65 veut dire étanche à la poussière et aux jets d'eau, pas à l'immersion. L'aérateur à membrane évite la condensation (§ 6). |
+
+## 12. Amélioration prévue pour la V2 : viser aussi le sud
+
+**Dans la V1, le modèle décrit ici, l'azimut ne peut pas viser 24° autour du sud** : à cause des câbles et des butées, il s'arrête à ±168° du nord. De fin
+novembre à mi-janvier, le Soleil de midi passe justement là. La tête doit alors faire le tour par le nord, en près d'une heure, et l'écart monte à 14° (§ 8 bis).
+
+**On l'accepte pour la V1.** Cela coûte 0,01 % de la production de l'année, et la soutenance de mai n'est pas concernée. Mais ces jours-là, la limite de 5° du cahier
+des charges est dépassée : c'est l'un des 13 écarts à faire valider.
+
+**Pour la V2, deux changements à faire ensemble :**
+
+1. **Donner à l'azimut un peu plus d'un tour : 385° au lieu de 336°.** La tête suit alors le Soleil par le sud, sans jamais faire le tour. Il faut une butée
+   flottante (une petite pièce entre les deux ergots, qui recule d'un cran avant de bloquer) et une boucle de câbles plus longue dans le socle.
+2. **Partir un peu avant midi**, de 20 minutes au plus : quand le Soleil frôle le zénith, il change de côté plus vite que la tête ne tourne.
+
+| Sur un an, en simulation (`scripts/dossier_l3/midi.py`) | Pire écart | Jours à plus de 5° |
+|---|---|---|
+| V1 | 14,1° | 53 |
+| Course de 385° seule | 6,3° | 3 |
+| Départ avant midi seul, sans toucher à la mécanique | 3,8° | 0 |
+| **Les deux ensemble (V2)** | **1,8°** | **0** |
+
+Un contact tournant (*slip ring*) au centre de l'azimut supprimerait les butées et la torsion des câbles, mais il faudrait y faire passer les 22 fils.

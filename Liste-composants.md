@@ -24,8 +24,8 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 
 | | Articles |
 |---|---|
-| **Sert encore** | Les 2 moteurs 28BYJ-48 et toute l'électronique, les 2 × 6806ZZ, les 2 × 608ZZ, l'écrou 1/4"-20, les vis CHC M3 × 8, × 10 et × 12, les écrous M3, les inserts M3, la graisse PTFE, la Loctite 243, le panneau percé |
-| **Ne sert plus** | Plateau d'aluminium de 5 mm, tiges Ø8 et Ø5, 4 × 685ZZ, accouplements 5 × 5 mm, vis sans tête M3, vis fraisées M3 × 6, rondelles M3, rondelles de calage de 0,5 mm |
+| **Sert encore** | Les 2 moteurs 28BYJ-48 et toute l'électronique, les 2 × 6806ZZ, les 2 × 608ZZ, les vis CHC M3 × 8, × 10 et × 12, les écrous M3, les inserts M3, la graisse PTFE, la Loctite 243, le panneau percé |
+| **Ne sert plus** | Plateau d'aluminium de 5 mm, tiges Ø8 et Ø5, 4 × 685ZZ, accouplements 5 × 5 mm, vis sans tête M3, vis fraisées M3 × 6, rondelles M3, rondelles de calage de 0,5 mm, écrou 1/4"-20 (la tête serre maintenant le manchon du trépied) |
 | **À acheter en plus** | Tout le § 1 sauf les 6806 et les 608, et les vis M2, M4, M5 et M8 du § 3 |
 
 ## 1. Mécanique : tiges, roulements, accouplements
@@ -119,7 +119,7 @@ capteur solaire est au § 7.
 
 ## 3. Visserie
 
-Tout est **métrique à pas standard**, sauf l'écrou du trépied (1/4"-20 UNC). Prendre de l'**inox A2-70** (il ne rouille pas dehors),
+Tout est **métrique à pas standard**. Prendre de l'**inox A2-70** (il ne rouille pas dehors),
 sinon de l'acier zingué 8.8. La longueur d'une vis se mesure sous la tête, sauf pour une vis fraisée : hors tout. Les quantités sont
 celles de la CAO, sans rechange. La même liste, à cocher : [`Liste-visserie.pdf`](Liste-visserie.pdf).
 
@@ -131,28 +131,31 @@ des vis dans des inserts. Les vis M3 ne tiennent que de petites pièces.
 | **M5 × 40 à tête fraisée** (ISO 10642) | 8 | Traversent l'éclisse, les bras ou la potence, et le moyeu | Écrou frein M5 pris dans le moyeu | 3 mm |
 | **M5 × 25 à tête fraisée** (ISO 10642) | 4 | Bouts de l'éclisse sur les pieds des bras | Écrou frein M5 pris sous le bras | 3 mm |
 | **M5 × 25 à tête bombée** (ISO 7380), **pas plus longues** | 16 | 4 par berceau, 4 par palier d'élévation, chacune sur une rondelle large | Écrou frein M5 pris dans le bras ou la potence | 3 mm |
+| **M5 × 40 CHC** (ISO 4762), **pas plus longues** | 2 | Serrent la base sur le manchon du trépied, une rondelle sous la tête et une sous l'écrou | Écrou frein M5 pris dans le mors | **4 mm** |
 | **M8 × 40 à tête hexagonale** (ISO 4017) | 1 | Axe d'élévation, côté du secteur denté | Écrou frein M8 | 13 mm |
 | **M8 × 30 à tête hexagonale** (ISO 4017) | 1 | Axe d'élévation, l'autre côté | Écrou frein M8 | 13 mm |
 | **M4 × 60 CHC** (ISO 4762) | 4 | Bague du moyeu, par-dessous : elles serrent le tube du moyeu sur toute sa hauteur | Écrou M4 pris dans le moyeu | 3 mm |
-| **M3 × 10 CHC** (ISO 4762) | 11 | Fond du socle (3), moteurs (4), capteur solaire (4) | Inserts longs (5), écrous M3 (6) | 2,5 mm |
-| **M3 × 12 CHC** (ISO 4762) | 8 | Ferrures sur les grands côtés du cadre du panneau (4 + 4) | Écrou M3 posé dans le cadre | 2,5 mm |
+| **M3 × 10 CHC** (ISO 4762) | 8 | Moteurs (4), capteur solaire (4) | Inserts longs (2), écrous M3 (6) | 2,5 mm |
+| **M3 × 12 CHC** (ISO 4762) | 11 | Ferrures sur les grands côtés du cadre du panneau (4 + 4), fond du socle (3) | Écrou M3 posé dans le cadre (8), inserts longs (3) | 2,5 mm |
 | **M3 × 8 CHC** (ISO 4762) | 2 | Support du fin de course sur le palier droit | Inserts courts | 2,5 mm |
 | **M3 × 10 à tête fraisée** (ISO 10642) | 6 | Couronne d'azimut sur le socle, têtes affleurantes | Inserts courts | 2 mm |
 | **M2 × 12** (tête cylindrique) | 2 | Micro-rupteur sur son support | Écrou M2 | selon la vis |
 
 | Écrous et rondelles | Dimensions | Qté | Où |
 |---|---|---|---|
-| **Écrou frein M5** (DIN 985, Nylstop) | 8 mm sur plats, 5 mm d'épaisseur | 28 | Un par vis M5, noyé dans le plastique |
+| **Écrou frein M5** (DIN 985, Nylstop) | 8 mm sur plats, 5 mm d'épaisseur | 30 | Un par vis M5, noyé dans le plastique |
 | **Écrou frein M8** (DIN 985) | 13 mm sur plats | 2 | Axe d'élévation |
 | **Écrou M4** (ISO 4032) | 7 mm sur plats | 4 | Dessus du moyeu |
 | **Écrou M3** (ISO 4032) | 5,5 mm sur plats | 14 | Cadre du panneau (10 : ferrures et capteur), moteurs (4) |
 | **Écrou M2** | 4 mm sur plats | 2 | Micro-rupteur |
-| **Écrou 1/4"-20 UNC** | 11,1 mm sur plats, 5,6 mm d'épaisseur | 1 | Dans le fond : la tête se visse sur le trépied. **Ce n'est pas un M6** |
 | **Rondelle large M5** (DIN 9021) | 5,3 × 15 × 1,2 mm | 16 | Sous les 16 vis à tête bombée |
+| **Rondelle M5** (ISO 7089, DIN 125) | 5,3 × 10 × 1 mm | 4 | Serrage sur le trépied : sous la tête et sous l'écrou des 2 vis CHC. **Pas de rondelle large ici** : elle n'entre pas |
 | **Rondelle large M8** (DIN 9021) | 8,4 × 24 × 2 mm | 2 | Axe d'élévation, derrière la lèvre du palier |
 
 **Serrage**
 * **M5 : environ 2 N·m** (clé courte, sans forcer), en croix, en deux fois. L'écrou est pris dans son logement : il ne tourne pas.
+* **Les deux M5 du trépied : 0,8 N·m seulement**, en alternance : pousser le bout de la clé comme pour soulever un kilo. Plus fort, on risque de
+  fendre le manchon du trépied.
 * **M4 du moyeu : 1 N·m**, en croix. Elles mettent les couches du tube en compression : c'est ce qui l'empêche de se fendre.
 * **M8 de l'axe : 3 N·m environ**, jusqu'à ce que tout l'empilage soit serré. On serre la bague intérieure du 608, pas le plastique : le
   panneau doit rester libre.
@@ -160,10 +163,10 @@ des vis dans des inserts. Les vis M3 ne tiennent que de petites pièces.
 * **Frein-filet moyen (Loctite 243)** : vis des bagues d'arrêt, des accouplements, et vis M3 dans les inserts. Essuyer ce qui dépasse : il
   attaque le plastique.
 
-**Clés** : six pans de 2, 2,5 et 3 mm ; plates de 8 et 13 mm ; celle des bagues et des accouplements (2 à 2,5 mm selon la marque).
+**Clés** : six pans de 2, 2,5, 3 et 4 mm ; plates de 8 et 13 mm ; celle des bagues et des accouplements (2 à 2,5 mm selon la marque).
 
 **Le plus simple** : un coffret CHC M3 inox (8, 10 et 12 mm), un lot de M5 × 25 bombées, un lot de M5 fraisées (25 et 40 mm), un sachet de
-30 écrous frein M5, 20 rondelles larges M5, et le reste à l'unité. Compter 20 à 30 € en tout.
+50 écrous frein M5, 20 rondelles larges M5, et le reste à l'unité. Compter 20 à 30 € en tout.
 
 ## 3 bis. Inserts filetés à chaud (laiton)
 

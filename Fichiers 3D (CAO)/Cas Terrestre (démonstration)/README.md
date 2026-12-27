@@ -1382,11 +1382,13 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 | Couple garanti du moteur (34,3 mN·m à 12 V et 120 Hz), 200 Ω par bobine, réducteur 63,68 : 1, auto-maintien | Fiche technique du 28BYJ-48 de 12 V | **Réel**, mais les exemplaires varient : à tester (essai 1) |
 | Masse et cotes du panneau (1,16 kg, 356 × 253 × 30 mm) | Panneau pesé, fiche du Velleman SOL10P | **Réel** |
 | Cotes des roulements, de la tige, des vis | Normes et catalogues | **Réel** |
+| Haut du trépied : manchon, collerette, corps, molette, manivelle (§ 8) | Sept photos prises avec un réglet | **Réel**, à 0,3 mm près pour le manchon, 2 mm pour le reste : à confirmer au pied à coulisse |
 | Masses, centre de gravité, encombrement, interférences | Volumes de la CAO | **Exact pour la CAO** ; une pièce imprimée s'en écarte de 0,1 à 0,2 mm |
 | Temps d'impression, matière | Trancheur PrusaSlicer | **Réel** pour une imprimante courante |
 | Résistance du PETG (45 MPa en traction, 16 entre couches) | Fiches de fabricants, éprouvettes imprimées | **Réel**, mais dépend du filament et de l'imprimante |
 | Frottement de la tige graissée sur le PETG (0,10 à 0,33) | Essais publiés sur des matières proches | **Supposé**, avec une large fourchette |
 | Couple du vent (0,38 et 0,50 N·m à 10 m/s) | Calcul, pas de soufflerie | **Supposé** |
+| Hauteur et masse du trépied, frottement de la base sur le manchon (0,2) | Estimation | **Supposé** : à mesurer, et essai 8 |
 | Couple d'un moteur bloqué (59 mN·m, 95 au pire) | Une mesure publiée, puis une majoration | **Supposé**, pris fort exprès |
 | Défauts d'impression des dents (±0,05 mm), raideur du remplissage | Valeurs courantes | **Supposé** |
 

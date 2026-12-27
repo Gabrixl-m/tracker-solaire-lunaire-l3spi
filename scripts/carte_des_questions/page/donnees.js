@@ -155,7 +155,7 @@ const DATA = [
    ["Lester le trépied", "Il suffit d'alourdir un peu le trépied ?",
     "Il en faut beaucoup : le vent de basculement croît comme la racine carrée de la masse. 3 kg de lest donnent 36 km/h, 11 kg donnent 53 km/h.", "README terrestre § 8 et § 11"],
    ["Tenir sur le trépied", "Comment la tête tient-elle sur le trépied ?",
-    "Elle est serrée dessus : posée sur la collerette, elle pince le manchon du trépied entre deux pièces imprimées, avec deux vis M5. Il faut 4,2 N·m pour la faire tourner ; un moteur bloqué n'en donne que 2,9.\nLa tête et le panneau pèsent 3,1 kg, à 17 mm de l'axe au plus : l'ensemble est presque équilibré. L'axe d'élévation est à 846 mm du sol.", "README terrestre § 8"]
+    "Elle est serrée dessus : posée sur la collerette, elle pince le manchon du trépied entre deux pièces imprimées, avec deux vis M5. D'après le calcul, il faut 4,2 N·m pour la faire tourner ; un moteur bloqué n'en donne que 2,9.\nLa tête et le panneau pèsent 3,1 kg, à 17 mm de l'axe au plus : l'ensemble est presque équilibré. L'axe d'élévation est à 846 mm du sol.", "README terrestre § 8"]
   ]],
   ["Électronique", [
    ["Pourquoi un ESP32-C3", "Pourquoi ne pas piloter les moteurs directement par le Heltec ?",
@@ -233,11 +233,11 @@ const DATA = [
    ["Améliorer dans une V2 ?", "Qu'amélioreriez-vous dans une V2 ?",
     "Les 24° autour du sud que l'azimut ne peut pas viser. De fin novembre à mi-janvier, le Soleil de midi passe là : la tête fait le tour par le nord, et l'écart monte à 14°. On l'accepte pour la V1.\nLa V2 demande deux changements ensemble : donner à l'azimut un peu plus d'un tour (385° au lieu de 336°), et partir un peu avant midi. En simulation, l'écart ne dépasserait plus 2° de toute l'année.", "README terrestre § 12"],
    ["Réel ou supposé ?", "Vos calculs reposent-ils sur des données réelles ?",
-    "En partie. Réel : la fiche du moteur, le panneau pesé, les cotes des roulements et de la tige, la résistance du PETG publiée, les volumes de la CAO.\nSupposé : le frottement de la graisse, l'effort du vent, le couple d'un moteur bloqué, les défauts d'impression. Ces valeurs sont prises larges exprès, et tirées au hasard toutes ensemble.", "README terrestre § 9"],
+    "En partie. Réel : la fiche du moteur, le panneau pesé, les cotes des roulements et de la tige, le haut du trépied relevé sur photos, la résistance du PETG publiée, les volumes de la CAO.\nSupposé : le frottement de la graisse, l'effort du vent, le couple d'un moteur bloqué, les défauts d'impression : ces valeurs sont prises larges exprès, et tirées au hasard toutes ensemble. La hauteur et la masse du trépied sont estimées, à mesurer.", "README terrestre § 9"],
    ["Pourquoi l'avoir redessinée ?", "Pourquoi avoir redessiné la première tête à fourche ?",
     "Parce qu'elle était juste : à 10 m/s, le moteur d'élévation décrochait dans 24 cas sur 100, un bras poussé avec 5 kg pliait de 35 mm, et tout l'effort passait par une vis de 3 mm. Avec la nouvelle, le moteur force deux fois moins, et un moteur bloqué ne casse rien.", "README terrestre § 1 et § 9"],
    ["Testé en vrai ?", "Est-ce validé par un essai réel ?",
-    "Non. Rien n'a été fabriqué : tout repose sur la CAO et sur des calculs. À faire : le couple de chaque moteur, la tige sur l'éprouvette, puis l'axe monté avec une masse à 100 mm (150 g imitent un vent de 5 m/s, 300 g un vent de 8 m/s), et un essai de blocage.", "README terrestre § 9"],
+    "Non. Rien n'a été fabriqué : tout repose sur la CAO et sur des calculs. À faire : le couple de chaque moteur, la tige sur l'éprouvette, la base serrée sur le trépied, puis l'axe monté avec une masse à 100 mm (150 g imitent un vent de 5 m/s, 300 g un vent de 8 m/s), et un essai de blocage.", "README terrestre § 9"],
    ["Coût", "Combien coûte la réalisation ?",
     "Environ 110 à 170 € avec une alimentation secteur, capteur solaire compris, sans le trépied, le panneau ni les deux wattmètres. C'est une estimation, pas un devis.", "Liste des composants"]
   ]]

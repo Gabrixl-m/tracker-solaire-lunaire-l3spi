@@ -283,11 +283,11 @@ def dessiner(cartes):
     b.outline.set_visible(False)
     b.ax.tick_params(colors=VM.ENCRE2, length=0)
     b.set_label("retient / renverse", color=VM.ENCRE2)
-    for (lest, _n), coul, nom, dy in zip(LESTS, ("#7fb2ee", "#257de0", "#123f73"), [f"{l:g} kg" if l else "sans lest" for l, _n in LESTS], (-8, -4, 0)):
+    for (lest, _n), coul, nom, dy in zip(LESTS, ("#7fb2ee", "#257de0", "#123f73"), [f"{l:g} kg" if l else "sans lest" for l, _n in LESTS], (2, -4, 0)):
         v = np.array([km_h(x) for x in cartes[lest, "sévère"].min(0)])
         d.plot(EL, v, color=coul, lw=2.2, solid_capstyle="round")
         d.annotate(nom, (EL[-1], v[-1]), xytext=(6, dy), textcoords="offset points", color=VM.ENCRE)
-    for v, texte, dy in ((18, "5 m/s : cahier des charges", -11), (28.8, "8 m/s : limite de suivi", 4)):
+    for v, texte, dy in ((18, "5 m/s : cahier des charges", -11), (28.8, "8 m/s : limite de suivi", -11)):
         d.axhline(v, color=VM.ENCRE2, lw=1.2, ls=(0, (6, 4)))
         d.annotate(texte, (-4, v), xytext=(0, dy), textcoords="offset points", color=VM.ENCRE2, fontsize=8.5)
     VM.axe_propre(d, "Vent qui renverse, au pire azimut", "élévation du panneau (°) ; 0 : vertical, 90 : à plat", "vent (km/h)")

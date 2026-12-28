@@ -240,11 +240,15 @@ def graphiques(mod):
     # 1. effort demandé au moteur, les deux têtes
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.8), sharey=True)
     for ax, axe in zip(axes, ("élévation", "azimut")):
+        fins = {}
         for nom, coul in (("première", ORANGE), ("nouvelle", BLEU)):
             q = np.array([np.percentile(tirer(mod[nom], axe, w, n=40000)[2], [50, 99]) for w in vents]) / COUPLE_FICHE * 100
             ax.plot(vents, q[:, 0], color=coul, lw=2, solid_capstyle="round", label=f"{nom} tête, cas courant")
             ax.plot(vents, q[:, 1], color=coul, lw=1.4, ls=(0, (4, 3)), label=f"{nom} tête, le pire cas sur 100")
-            ax.annotate(f"{q[-1, 0]:.0f} %", (10, q[-1, 0]), xytext=(5, -4), textcoords="offset points", color=ENCRE)
+            fins[nom] = q[-1, 0]
+        serre = 6 * (abs(fins["première"] - fins["nouvelle"]) < 7)                   # deux courbes qui finissent ensemble : on écarte leurs étiquettes
+        for v in fins.values():
+            ax.annotate(f"{v:.0f} %", (10, v), xytext=(5, -4 + (serre if v == max(fins.values()) else -serre)), textcoords="offset points", color=ENCRE)
         ax.axhline(100, color=ENCRE2, lw=1.2)
         ax.annotate("couple garanti par la fiche du moteur (34,3 mN·m)", (0.1, 100), xytext=(0, 5), textcoords="offset points",
                     color=ENCRE2, fontsize=8.5)

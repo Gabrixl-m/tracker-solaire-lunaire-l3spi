@@ -345,6 +345,15 @@ def bord_colle(X, cale, rayon=3.0):
     return np.hypot(dx, au_bord) < rayon
 
 
+def coffret(force, bras):
+    """Ce que les deux consoles de la boîte transmettent aux pieds des bras : effort vers le bas (N), et sa distance à leur face arrière (mm)."""
+    def e(x, y, z):
+        pied = [(np.abs(y + 20) < 0.02) & (sg * x > F.X_CONSOLE[0]) & (sg * x < F.X_CONSOLE[-1]) for sg in (1, -1)]
+        c = force / 2 * bras / 21.0                                 # couple repris entre le haut et le bas du pied, à 21 mm l'un de l'autre
+        return [t for p in pied for t in ((p & (z > 82) & (z < 111), (0, 0, -force / 2)), (p & (z > 103), (0, -c, 0)), (p & (z < 90), (0, c, 0)))]
+    return e
+
+
 def structure():
     """{cas : (déplacement de l'axe droit, écartement de la tige et de la roue en mm, {pièce : (von Mises, traction en travers des couches) en MPa})}."""
     (corps, cales), h = corps_structure(), np.hypot
@@ -358,12 +367,6 @@ def structure():
         fr = ft * math.tan(F.ALPHA)
         return lambda x, y, z: [(axe(1, x, y, z), (0, -ft, fr)), (joue(1, x, y, z), (0, ft, -fr / 2)), (joue(-1, x, y, z), (0, 0, -fr / 2))]
 
-    def coffret(force, bras_):                                      # ce que chaque console transmet au pied de son bras : effort vers le bas (N) et bras de levier (mm)
-        def e(x, y, z):
-            pied = [(np.abs(y + 20) < 0.02) & (sg * x > F.X_CONSOLE[0]) & (sg * x < F.X_CONSOLE[-1]) for sg in (1, -1)]
-            c = force / 2 * bras_ / 21.0                            # couple repris entre le haut et le bas du pied, à 21 mm l'un de l'autre
-            return [t for p in pied for t in ((p & (z > 82) & (z < 111), (0, 0, -force / 2)), (p & (z > 103), (0, -c, 0)), (p & (z < 90), (0, c, 0)))]
-        return e
     poids = coffret(BO.MASSE * 9.81, 70.0)                          # la boîte est toujours là
     vent = lambda x, y, z: [(axe(1, x, y, z), (0, -12.6, 0)), (axe(-1, x, y, z), (0, -12.6, 0))] + chaine(4 * VM.VENT_10["élévation"])(x, y, z)      # 20 m/s
     avec = lambda e: lambda x, y, z: e(x, y, z) + poids(x, y, z)

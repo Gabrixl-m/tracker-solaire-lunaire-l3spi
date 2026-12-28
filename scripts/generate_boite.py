@@ -44,8 +44,9 @@ TROUS_FOND = [(sx * VIS_FOND[0], sz * VIS_FOND[1]) for sx in (1, -1) for sz in (
 # --- le contenu : (x0, x1, y0, y1, z0, z1) dans le repère de la boîte, et masses en kg ---------------------------------------
 BATTERIE = (-92.0, -4.0, -78.0, -8.0, -75.0, 25.0)             # 88 x 70 x 100, debout, bornes en haut ; 5,5 mm derrière elle pour les têtes de vis
 BORNES = 7.0                                                   # hauteur des bornes et de leurs cosses coudées
-REGULATEUR = (0.0, 80.0, -33.5, -8.5, -35.0, 75.0)             # 80 x 25 x 110, ses six bornes à droite
-PLAQUE = (-2.0, 68.0, -61.0, -45.0, -30.0, 70.0)               # 70 x 100, modules compris (16 mm), sur entretoises devant le régulateur, sans cacher ses bornes ; borniers à droite
+REGULATEUR = (0.0, 80.0, -33.5, -8.5, -43.0, 67.0)             # 80 x 25 x 110, ses six bornes à droite
+PLAQUE = (-2.0, 68.0, -61.0, -45.0, -38.0, 62.0)               # 70 x 100, modules compris (16 mm), sur entretoises devant le régulateur, sans cacher ses bornes ; borniers à droite,
+                                                               # prise USB-C du Heltec en haut, à 14 mm de la paroi
 WATTMETRES = ((-76.0, -50.4, -14.0, -8.5, 46.0, 66.4), (-46.0, -16.0, -14.0, -8.5, 45.0, 67.0))      # A4 (panneau) et A5 (12 V), sur entretoises
 MASSES = {"Boite_Corps": 0.27, "Boite_Couvercle": 0.15, "Batterie_12V": 1.90, "Regulateur_Charge": 0.17, "Plaque_Electronique": 0.22, "Wattmetres": 0.02}
 # batterie : fiche ; le reste est estimé. La plaque compte aussi les fusibles et les fils.

@@ -1,12 +1,13 @@
-"""Implantation du boîtier électronique de la démonstration, au format Fritzing (vue platine).
+"""Implantation de la boîte de l'électronique de la démonstration, au format Fritzing (vue platine).
 
-Écrit Electronique/Implantation_Boitier.fzz : une plaque à pastilles de 7 × 9 cm (24 × 30 trous ; 7 × 10 cm et 24 × 34 trous avec l'ESP32-C3)
-avec, à l'échelle, tout ce qui reste au pied du trépied (Heltec WiFi LoRa 32 V4, 2 ULN2003A et le
-ESP32-C3 pour les deux 28BYJ-48 de 12 V ; avec --nema : 2 TMC2209 ; ADS1115, mini abaisseur 5 V, borniers, résistances, diode et condensateurs), et à côté d'elle,
-dans le même boîtier étanche, les deux wattmètres INA219 (INA219B d'Adafruit pour le panneau, SEN0291 de
-DFRobot pour le 12 V du tracker), le régulateur de charge Velleman SOL10UC3, la batterie au plomb
-et les deux fusibles en ligne F1 et F2. Ce qui est sur la tête (moteurs, fin de course, capteur
-Hall, photodiodes, panneau) n'y est pas : on n'en voit que les borniers.
+Écrit Electronique/Implantation_Boitier.fzz, à l'échelle :
+  - en haut, à plat, la plaque à pastilles de 7 × 10 cm (24 × 34 trous) : Heltec WiFi LoRa 32 V4, ESP32-C3 et 2 ULN2003A pour les deux 28BYJ-48 de
+    12 V, ADS1115, mini abaisseur 5 V, borniers, résistances, diode et condensateurs ;
+  - dessous, la boîte étanche fixée derrière le panneau, vue de derrière, couvercle enlevé : batterie au plomb, régulateur de charge Velleman
+    SOL10UC3, la place de la plaque devant lui, les deux wattmètres INA219 (INA219B d'Adafruit pour le panneau, SEN0291 de DFRobot pour le 12 V du
+    tracker), les deux fusibles en ligne F1 et F2, l'interrupteur et les traversées. Ses cotes sont celles de generate_boite.py.
+Ce qui est dehors (moteurs, fin de course, capteur Hall, photodiodes, panneau) n'y est pas : on n'en voit que les borniers.
+Avec --nema : l'ancien modèle à deux TMC2209, plaque de 7 × 9 cm, dans son boîtier à porte posé au pied du trépied.
 
 Pièces standard de Fritzing : résistances, interrupteur et plaque à pastilles. Le Heltec V4, le
 TMC2209, l'ADS1115, le mini abaisseur, la diode, les deux wattmètres, la barrette J1 et les
@@ -22,7 +23,9 @@ Ouvrir le fichier dans Fritzing (gratuit, https://fritzing.org) : vue « Platine
 Le câblage est celui du schéma électrique (Electronique/Schema_Electrique.qet).
 """
 import os
+import re
 import sys
+import textwrap
 import zipfile
 from xml.sax.saxutils import escape, quoteattr
 
@@ -407,6 +410,83 @@ def porte(l, h, ecart, batterie):
                  "Porte du boîtier étanche, ouverte, vue de l'intérieur, avec le régulateur vissé dessus.")
 
 
+# --- la boîte du cas terrestre, vue de derrière, couvercle enlevé : (0, 0) en haut à gauche de l'intérieur ; cotes de generate_boite.py ----------
+BOITE = (201.0, 153.0)                             # intérieur, au fond ; 85 mm de profondeur
+G1, A6, CARTE = (8.5, 51.5, 88.0, 100.0), (100.5, 9.5, 80.0, 110.0), (98.5, 14.5, 70.0, 100.0)       # x, y, largeur, hauteur
+VIS = ((12.5, 36.5), (188.5, 36.5), (12.5, 116.5), (188.5, 116.5))
+
+
+def boite_derivation():
+    """La boîte étanche 220 × 170 × 90 vue de derrière, couvercle enlevé, avec ses traversées et les vis qui la tiennent sur ses consoles."""
+    (l, h), m = BOITE, 26.0                        # m : marge autour, pour les traversées et leurs noms
+    noir, gris = "#37474f", "#90a4ae"
+    pe = lambda x, y, dx, dy: (f'<rect x="{f(x - (4.5 if dx == 0 else 9 if dx < 0 else 0))}" y="{f(y - (4.5 if dy == 0 else 0))}" width="{9 if dx == 0 else 9}" '
+                               f'height="9" rx="2" fill="{noir}"/><line x1="{f(x + 9 * dx)}" y1="{f(y + 9 * dy)}" x2="{f(x + 17 * dx)}" y2="{f(y + 17 * dy)}" '
+                               f'stroke="{noir}" stroke-width="3"/>')
+    d = [f'<g transform="translate({f(m)} {f(m)})">',
+         f'<rect x="-2.5" y="-2.5" width="{f(l + 5)}" height="{f(h + 5)}" rx="7" fill="#f3f5f6" stroke="#9aa5ac" stroke-width="2.5"/>',
+         txt(l / 2, -15.5, "La boîte, vue de derrière, couvercle enlevé", 3.4, "#202124", "middle", True),
+         txt(l / 2, -10.4, "Boîte de dérivation IP55, 220 × 170 × 90 mm ; intérieur 201 × 153 mm, 85 mm de profondeur (parois estimées à 2,5 mm)", 2.1, "#3c4043", "middle")]
+    for x, nom in ((108.5, "M2"), (130.5, "B1"), (152.5, "S2"), (159.5 + 12, "M1")):               # par-dessous ; M1, plus près du fond, est dessiné à côté
+        d += [pe(x, h + 2.5, 0, 1), txt(x, h + 23.5, nom, 2.6, "#202124", "middle", True)]
+    d += [txt(98, h + 11, "4 presse-étoupes PG7, par-dessous :", 2.1, "#3c4043", "end"),
+          txt(98, h + 14.5, "moteurs (M1, M2), fin de course (S2), Hall (B1)", 2.1, "#3c4043", "end")]
+    for y in (28.0, 39.0):
+        d.append(pe(-2.5, y, -1, 0))
+    d += [txt(-20.5, 33.5, "panneau, capteur solaire (2 × PG7)", 2.1, "#3c4043", "middle", rot=-90),
+          f'<circle cx="-5.5" cy="76.5" r="4" fill="{gris}" stroke="{noir}" stroke-width="0.5"/>', txt(-13, 76.5, "aérateur M12", 2.1, "#3c4043", "middle", rot=-90),
+          f'<rect x="{f(l + 2.5)}" y="42" width="8" height="9" rx="1.5" fill="{noir}"/>', f'<rect x="{f(l + 7)}" y="46" width="4.5" height="62" rx="2" fill="{noir}"/>',
+          txt(l + 16.5, 74, "antenne LoRa (SMA), vers le bas", 2.1, "#3c4043", "middle", rot=-90)]
+    d += [f'<circle cx="{f(x)}" cy="{f(y)}" r="3.4" fill="#ef6c00" stroke="#8d3f00" stroke-width="0.4"/><circle cx="{f(x)}" cy="{f(y)}" r="1.3" fill="#8d3f00"/>' for x, y in VIS]
+    x0 = A6[0] + A6[2]
+    d += [f'<rect x="{f(x0 + 0.8)}" y="3" width="{f(l - x0 - 2.3)}" height="{f(h - 6)}" fill="none" stroke="#1e88e5" stroke-width="0.4" stroke-dasharray="2,1.4"/>',
+          txt(x0 + 11.2, 134, "couloir de câblage", 2.1, "#1565c0", "middle", rot=-90),
+          txt(l - 60, h - 14, "place pour plier les câbles", 2.1, "#1565c0", "middle"), "</g>"]
+    return Piece("Boite_Derivation", "Boîte étanche 220 x 170 x 90 mm", l + 2 * m, h + 2 * m, [], "".join(d), "Boîte de dérivation étanche IP55, vue de derrière, couvercle enlevé."), m
+
+
+def titre_plaque():
+    """À droite de la plaque : son titre, et une flèche vers sa place dans la boîte."""
+    d = [txt(0, 6, "La plaque à pastilles, à plat", 3.4, "#202124", "start", True), txt(0, 11.4, "pour la souder et la câbler.", 2.3, "#3c4043"),
+         txt(0, 19, "Dans la boîte, elle est tournée d'un quart de tour,", 2.3, "#3c4043"), txt(0, 23, "devant le régulateur : les borniers de la tête", 2.3, "#3c4043"),
+         txt(0, 27, "(X2 à X6) regardent alors la droite.", 2.3, "#3c4043"),
+         '<path d="M22,34 C36,40 42,52 42,64" fill="none" stroke="#8a6a30" stroke-width="1.2" stroke-dasharray="3,1.8"/><path d="M38.6,62 L42,70 L45.4,62 Z" fill="#8a6a30"/>']
+    return Piece("Titre_Plaque", "Titre de la plaque", 76.0, 72.0, [], "".join(d), "Titre de la plaque et sa place dans la boîte.")
+
+
+def batterie_debout():
+    """Batterie au plomb étanche 12 V 5 Ah debout, vue de face : 88 mm de large, 100 mm de haut, 70 mm dans la profondeur ; bornes en haut (7 mm)."""
+    l, h, b = 88.0, 107.0, 7.0
+    d = [f'<rect x="0" y="{b}" width="{l}" height="{h - b}" rx="2" fill="#3a3d41" stroke="#1c1d1f" stroke-width="0.4"/>',
+         '<rect x="8" y="0" width="8" height="8" rx="0.6" fill="#202124" stroke="#9aa0a6" stroke-width="0.3"/>', '<rect x="72" y="0" width="8" height="8" rx="0.6" fill="#d32f2f"/>',
+         txt(12, 14.5, "−", 4.0, "#e8eaed", "middle", True), txt(76, 14.5, "+", 4.0, "#ff8a80", "middle", True),
+         txt(44, 46, "G1 batterie plomb", 3.4, "#fff", "middle", True), txt(44, 52, "12 V 5 Ah, debout", 3.4, "#fff", "middle", True),
+         txt(44, 60, "88 × 100 mm de face,", 2.3, "#e8eaed", "middle"), txt(44, 64.5, "70 mm dans la profondeur", 2.3, "#e8eaed", "middle"),
+         txt(44, 69, "≈ 1,9 kg ; pas de LiFePO4 avec A6", 2.3, "#e8eaed", "middle"), txt(44, 73.5, "calée par de la mousse", 2.3, "#e8eaed", "middle")]
+    return Piece("Batterie_Plomb_5Ah_debout", "Batterie plomb 12 V 5 Ah", l, h, [], "".join(d), "Batterie au plomb étanche 12 V 5 Ah debout, vue de face, bornes en haut.")
+
+
+def regulateur_debout():
+    """Régulateur PWM Velleman SOL10UC3 contre le fond de la boîte, grand côté vertical, ses 6 bornes à droite ; et devant lui, en transparence, la place de la
+    plaque à pastilles, tournée d'un quart de tour."""
+    (rx, ry, l, h), (px, py, pl, ph) = A6, CARTE
+    dx, dy, m = px - rx, py - ry, 2.0              # la plaque dépasse à gauche
+    d = [f'<g transform="translate({m} 0)">', f'<rect x="0" y="0" width="{l}" height="{h}" rx="5" fill="#1e88e5" stroke="#0d47a1" stroke-width="0.5"/>']
+    for i in range(6):
+        y = 14 + 16.4 * i
+        d.append(f'<circle cx="{f(l - 5.6)}" cy="{f(y)}" r="3" fill="#0d47a1" stroke="#90caf9" stroke-width="0.4"/><line x1="{f(l - 5.6)}" y1="{f(y - 2)}" '
+                 f'x2="{f(l - 5.6)}" y2="{f(y + 2)}" stroke="#90caf9" stroke-width="0.6"/>')
+    cx = dx + pl / 2
+    d += [f'<rect x="{f(dx)}" y="{f(dy)}" width="{pl}" height="{ph}" rx="1" fill="#e8d8a8" fill-opacity="0.88" stroke="#8a6a30" stroke-width="0.6" stroke-dasharray="2.4,1.4"/>',
+          txt(cx, dy + 26, "La plaque, devant le régulateur,", 2.7, "#202124", "middle", True), txt(cx, dy + 30.5, "tournée d'un quart de tour", 2.7, "#202124", "middle", True),
+          txt(cx, dy + 5.5, "▲ USB-C du Heltec", 2.3, "#202124", "middle"), txt(cx, dy + ph - 3, "▼ X1 (12 V)", 2.3, "#202124", "middle"),
+          txt(dx + pl - 3, dy + 50, "X2 à X6 (tête)  ▶", 2.3, "#202124", "end"),
+          txt(cx, dy + 66, "A6 Velleman SOL10UC3", 2.7, "#0d47a1", "middle", True), txt(cx, dy + 70.5, "contre le fond, collé (VHB) ;", 2.3, "#0d47a1", "middle"),
+          txt(cx, dy + 74.7, "ses 6 bornes dépassent à droite", 2.3, "#0d47a1", "middle"), "</g>"]
+    return Piece("Regulateur_SOL10UC3_debout", "Régulateur PWM Velleman SOL10UC3", l + m, h, [], "".join(d),
+                 "Régulateur de charge PWM Velleman SOL10UC3, 110 x 80 x 25 mm, contre le fond de la boîte, et la place de la plaque devant lui."), m
+
+
 def porte_fusible(nom, vertical):
     """Porte-fusible en ligne 5 × 20 mm (fusible 3 A), serti sur le fil : 46 × 9 mm."""
     l, h = (9.0, 46.0) if vertical else (46.0, 9.0)
@@ -692,38 +772,84 @@ def apercu(k, bornes, chemin, echelle=8.0):
     print(chemin)
 
 
-def lignes_28byj(lignes):
-    """Texte du cartouche pour les 28BYJ-48 de 12 V : remplace ce qui parlait des TMC2209."""
-    rempl = {
-        "qu'il dessert : moteurs (X2, X3) sur leurs drivers, capteurs": "qu'il dessert : moteurs (X2, X3) sur leurs ULN2003A, capteurs",
-        "(X4 à X6) sur l'ADS1115. À droite, vers l'énergie : J1 (I2C": "(X4 à X6) sur l'ADS1115. Au milieu, l'ESP32-C3. À droite : J1 (I2C",
-        "au bord, avec D1 et R5 à R7 près de leurs broches.": "au bord, avec D1, R6 et R7 près de leurs broches.",
-        "Plaque à pastilles 7 × 9 cm, 24 × 30 trous": "Plaque à pastilles 7 × 10 cm, 24 × 34 trous",
-        "TMC2209 sur barrettes, avec dissipateur : ≈ 20 mm": "ULN2003A sur support (DIP) : ≈ 10 mm ; ESP32-C3 sur barrettes : ≈ 14 mm",
-        "Heltec 2 × 18, TMC2209 2 × 8 chacun, ADS1115 1 × 10.": "Heltec 2 × 18, ADS1115 1 × 10, ESP32-C3 2 × 8 ; ULN2003A sur supports DIP-16.",
-        "(LOAD- du régulateur), AWG 18 ; X2 et X3, moteurs, AWG 22.": "(LOAD- du régulateur), AWG 18.",
-        "Pas de 2,54 mm (DG308), câbles AWG 26 : X4 fin de course,": "Pas de 2,54 mm (DG308) : X2 et X3, moteurs, 5 pôles, AWG 24 ; X4 fin de course,",
-        "2 pôles ; X5 Hall, 3 pôles ; X6 capteur solaire, 5 pôles.": "2 pôles ; X5 Hall, 3 pôles ; X6 capteur solaire, 5 pôles (AWG 26).",
-    }
-    sortie = []
-    for t, taille, gras in lignes:
-        sortie.append((rempl.get(t, t), taille, gras))
-        if t == "Heltec, après D1, reçoit ≈ 4,7 V.":
-            sortie += [("", 1.0, False), ("Moteurs 28BYJ-48 de 12 V", 2.1, True),
-                       ("Alimentés en 12 V (jamais en 5 V : 2,4 fois moins de couple).", 1.9, False),
-                       ("ULN2003A (U2, U3) : broches 1 à 4 = entrées IN1 à IN4 de", 1.9, False),
-                       ("l'ESP32-C3 (U4 : GPIO 0, 1, 3, 4 = élévation ; 5, 6, 7, 10 =", 1.9, False),
-                       ("azimut) ; 16 à 13 = sorties vers X2 / X3 ; 8 = 0 V ; 9 = COM", 1.9, False),
-                       ("au +12 V ; entrées 5 à 7 au 0 V. Fil rouge (commun) du moteur", 1.9, False),
-                       ("au +12 V. 100 µF 25 V (C1) près des ULN2003A. U4 : 5 V pris", 1.9, False),
-                       ("avant D1 ; liaison série avec le Heltec (GPIO 47 et 48 : TX", 1.9, False),
-                       ("vers RX = GPIO20, RX depuis TX = GPIO21) et 0 V commun.", 1.9, False),
-                       ("RN1 : réseau 10 kΩ ×8, commun au 0 V, une patte sur chaque", 1.9, False),
-                       ("sortie du C3 (ou 8 résistances séparées). La carte ULN2003", 1.9, False),
-                       ("du kit (31 × 35 mm) ne tient pas sur la plaque : elle", 1.9, False),
-                       ("reste en secours, ou se fixe au fond du boîtier à la", 1.9, False),
-                       ("place de la puce.", 1.9, False)]
-    return tuple(sortie)
+def insecable(t):
+    """Pas de coupure de ligne avant « : », « ; » ou « » », ni entre un nombre et son unité."""
+    for a in (" :", " ;", " »"):
+        t = t.replace(a, "\u00a0" + a[1:])
+    return re.sub(r"(\d) (V|A|mm|cm|kg|kΩ|pôles)\b", "\\1\u00a0\\2", t).replace("≈ ", "≈\u00a0").replace("« ", "«\u00a0")
+
+
+def explications():
+    """Texte du cartouche du cas terrestre : (texte, taille, gras), une ligne chacun."""
+    blocs = (
+        ("La boîte de l'électronique, derrière le panneau",
+         "Toute l'électronique est dedans ; seuls les moteurs, les capteurs et le panneau sont dehors. Elle tourne avec la tête : aucun câble ne traverse l'axe d'azimut.",
+         "Dessin à l'échelle : en haut la plaque, à plat ; en bas la boîte, vue de derrière."),
+        ("Plaque à pastilles 7 × 10 cm, 24 × 34 trous",
+         "Pas de 2,54 mm ; 4 trous de fixation Ø3 (entretoises M3). En haut, les câbles de la tête, chacun au-dessus de ce qu'il dessert : moteurs (X2, X3) sur leurs ULN2003A, "
+         "capteurs (X4 à X6) sur l'ADS1115. Au milieu, l'ESP32-C3. À droite : J1 (I2C des wattmètres), U1 et X1 (12 V). En bas, le Heltec, USB-C au bord, avec D1, R6 et R7 près de "
+         "leurs broches. Aucune pièce sous un module : tout reste accessible.",
+         "Dans la boîte, elle est tournée d'un quart de tour : X2 à X6 à droite, X1 en bas, USB-C en haut."),
+        ("Hauteur au-dessus de la plaque",
+         "ULN2003A sur support (DIP) : ≈ 10 mm ; ESP32-C3, Heltec V4 et ADS1115 sur barrettes : ≈ 14 mm ; 100 µF : ≈ 12 mm ; borniers : ≈ 10 mm ; U1 : ≈ 5 mm.",
+         "Régulateur, entretoises, plaque et modules : 60 mm de profondeur sur 85."),
+        ("Modules sur barrettes femelles (démontables)", "Heltec 2 × 18, ADS1115 1 × 10, ESP32-C3 2 × 8 ; ULN2003A sur supports DIP-16."),
+        ("Alimentation 5 V", "U1 : mini abaisseur, sortie fixe 5,0 V, 18 × 13 mm, soudé à plat par 4 pattes. Mesurer sa sortie (4,9 à 5,2 V) avant de poser le Heltec. Le Hall (X5) est pris "
+         "avant D1 ; le Heltec, après D1, reçoit ≈ 4,7 V."),
+        ("Moteurs 28BYJ-48 de 12 V", "Alimentés en 12 V (jamais en 5 V : 2,4 fois moins de couple). ULN2003A (U2, U3) : broches 1 à 4 = entrées IN1 à IN4 de l'ESP32-C3 (U4 : GPIO 0, 1, 3, 4 = "
+         "élévation ; 5, 6, 7, 10 = azimut) ; 16 à 13 = sorties vers X2 / X3 ; 8 = 0 V ; 9 = COM au +12 V ; entrées 5 à 7 au 0 V. Fil rouge (commun) du moteur au +12 V. 100 µF 25 V (C1) "
+         "près des ULN2003A. U4 : 5 V pris avant D1 ; liaison série avec le Heltec (GPIO 47 et 48 : TX vers RX = GPIO20, RX depuis TX = GPIO21) et 0 V commun. RN1 : réseau 10 kΩ ×8, "
+         "commun au 0 V, une patte sur chaque sortie du C3 (ou 8 résistances séparées). La carte ULN2003 du kit (31 × 35 mm) ne tient pas sur la plaque : elle reste en secours."),
+        ("Borniers à vis", "Pas de 5,08 mm (KF301) : X1, 12 V (depuis A5 IN-) et 0 V (LOAD- du régulateur), AWG 18. Pas de 2,54 mm (DG308) : X2 et X3, moteurs, 5 pôles, AWG 24 ; X4 fin de "
+         "course, 2 pôles ; X5 Hall, 3 pôles ; X6 capteur solaire, 5 pôles (AWG 26). Sur la plaque : AWG 20 pour le 12 V et son 0 V, AWG 22 pour le 5 V, AWG 24 pour les signaux (folio 3 du schéma)."),
+        ("Wattmètres, au-dessus de la batterie, sur entretoises", "A5 SEN0291 (12 V du tracker, 0x45) : S1 -> IN+, IN- -> X1+. A4 INA219B (panneau, 0x40) : panneau + -> VIN+, VIN- -> PV+ de A6 ; "
+         "panneau - sur PV- de A6, jamais au 0 V. Bus I2C par J1 (3V3, GND, SDA, SCL) : câble STEMMA QT pour A4, câble Gravity pour A5."),
+        ("Énergie", "G1 batterie plomb 12 V 5 Ah, debout à gauche, bornes en haut, calée par de la mousse. Étanche (AGM), obligatoirement. F2 : porte-fusible en ligne sur le fil G1+ -> A6, à moins de "
+         "10 cm de G1+. F1 : sur le fil LOAD+, contre la borne LOAD. Fusibles 3 A ; un fusible protège le fil qui le suit.",
+         "Brancher G1 en premier, puis le panneau, puis LOAD."),
+        ("Régulateur A6 contre le fond, derrière la plaque", "Collé à l'adhésif double face d'extérieur (VHB) : pas de trou. Brancher ses 6 fils, puis poser la plaque sur 4 entretoises collées sur lui."),
+        ("Étanchéité (IP55)", "6 presse-étoupes PG7, câbles avec une boucle d'égouttement. S1 étanche (capuchon). Traversée SMA étanche, aérateur à membrane, sachet de gel de silice. Pas de découpe USB-C : "
+         "reprogrammer couvercle enlevé (câble USB-C coudé), ou par le WiFi (OTA). Plan de perçage : README du cas terrestre, § 6 bis.",
+         "La boîte est à l'ombre du panneau : A6 ne supporte que 55 °C, et la batterie craint la chaleur."),
+        ("Repères", "Ceux du schéma électrique, qui donne le câblage : Electronique/Schema_Electrique.qet. Broches du Heltec utilisées par le tracker : en orange."),
+    )
+    lignes = []
+    for i, (titre, *textes) in enumerate(blocs):
+        lignes += ([("", 1.0, False)] if i else []) + [(titre, 2.1 if i else 2.6, True)] + [(l, 1.9, False) for t in textes for l in textwrap.wrap(insecable(t), 102)]
+    return tuple(lignes)
+
+
+def finir(k, cadre):
+    k.ecrire(SORTIE)
+    if "--apercu" in sys.argv:
+        img = (os.path.join(RACINE, ".modele_ideal_personnel", "electronique") if NEMA
+               else os.path.join(RACINE, "docs (extra)", "electronique"))
+        os.makedirs(img, exist_ok=True)
+        apercu(k, cadre, os.path.join(img, "implantation_boitier.png"), 7.0)
+        apercu(k, (-6, -8, 106, 72), os.path.join(img, "plaque_pastilles.png"), 16.0)
+    print(f"{SORTIE} : {len(k.instances)} éléments, {len(k.pieces)} pièces dessinées")
+
+
+def terrestre(k):
+    """Cas terrestre : sous la plaque, la boîte vue de derrière, à l'échelle, et ce qu'elle contient."""
+    boite_, m = boite_derivation()
+    reg, mr = regulateur_debout()
+    x0, y0 = m - 24.0, 84.0 + m                          # intérieur de la boîte, en haut à gauche, dans le repère de la plaque
+    dans = lambda x, y: (x0 + x, y0 + y)
+    k.piece(boite_, "Boîte", x0 - m, y0 - m, z=1.2)
+    k.piece(titre_plaque(), "Titre", 104.0, 2.0)
+    k.piece(batterie_debout(), "G1 batterie", *dans(G1[0], G1[1] - 7.0))
+    k.piece(reg, "A6 régulateur SOL10UC3", *dans(A6[0] - mr, A6[1]))
+    a4, a5 = ina219_adafruit(), sen0291()
+    k.piece(a4, "A4 INA219B (panneau)", *dans(24.5, 10.1), etiquette=dans(24.5, 6.6))
+    k.piece(a5, "A5 SEN0291 (12 V)", *dans(54.5, 9.5), etiquette=dans(54.5, 6.0))
+    k.piece(porte_fusible("F2", False), "F2 (près de G1+)", *dans(50, 33.5))
+    k.piece(porte_fusible("F1", True), "F1 (sortie LOAD)", *dans(186.5, 62))
+    k.standard("Taiway-100-SP-X-T1-X-X-B1-M1_SPDT_miniature_toggle_switch", "Taiway-100-SP-X-T1-X-X-B1-M1_SPDT_miniature_toggle_switch.fzp", "S1",
+               *dans(BOITE[0] + 2.5, 21), (("part number", "marche / arrêt, étanche"),))
+    k.piece(regle(int(BOITE[0])), "Règle", x0, y0 + BOITE[1] + m + 3)
+    k.piece(cartouche(108, explications()), "Explications", x0 + BOITE[0] + m + 4, -8.0)
+    finir(k, (x0 - m - 2, -10.0, x0 + BOITE[0] + m + 114, y0 + BOITE[1] + m + 13))
 
 
 def main():
@@ -739,7 +865,8 @@ def main():
     ry = PAS - (REEL[1] - (TROUS[1] - 1) * PAS) / 2
     bl, bh, ecart = 226, 120, 12                         # intérieur du boîtier ; place de la charnière
     bx, by = 12 - rx, 14 - ry                            # coin de la plaque de Fritzing dans le boîtier
-    k.piece(boitier(bl, bh), "Boîtier", -bx, -by, z=1.2)
+    if NEMA:
+        k.piece(boitier(bl, bh), "Boîtier", -bx, -by, z=1.2)
     k.piece(plaque_reelle(-rx, -ry), "Plaque 7 × 9 cm" if NEMA else "Plaque 7 × 10 cm", rx, ry, z=1.3)
     k.plaque(0, 0)
 
@@ -799,6 +926,9 @@ def main():
     k.piece(u1, "U1 abaisseur 5 V", *sur_trou(u1, 20 + dc, 18), etiquette=(52.0 + dm, 60.4))
     x1 = bornier(2, droite=True)
     k.piece(x1, "X1 12 V", *sur_trou(x1, 29 + dc, 18), etiquette=(72.0 + dm, 56.6))
+
+    if not NEMA:
+        return terrestre(k)
 
     # énergie : batterie couchée à droite de la plaque, bornes dans le couloir de câblage de 18 mm
     # (− au-dessus du +), F2 sous elle, près de son + ; wattmètres sous la plaque ; interrupteur
@@ -909,17 +1039,8 @@ def main():
         ("Boîtier opaque et clair, à l'ombre : A6, sur la porte, ne", 1.9, False),
         ("supporte que 55 °C, et la batterie craint la chaleur.", 1.9, False),
     )
-    if not NEMA:
-        lignes = lignes_28byj(lignes)
     k.piece(cartouche(86, lignes), "Explications", bl - bx + 12, -by)
-    k.ecrire(SORTIE)
-    if "--apercu" in sys.argv:
-        img = (os.path.join(RACINE, ".modele_ideal_personnel", "electronique") if NEMA
-               else os.path.join(RACINE, "docs (extra)", "electronique"))
-        os.makedirs(img, exist_ok=True)
-        apercu(k, (-bx - 4, -by - 4, bl - bx + 12 + 90, 2 * bh - by + ecart + 20), os.path.join(img, "implantation_boitier.png"), 7.0)
-        apercu(k, (-6, -8, 106, 72), os.path.join(img, "plaque_pastilles.png"), 16.0)
-    print(f"{SORTIE} : {len(k.instances)} éléments, {len(k.pieces)} pièces dessinées")
+    finir(k, (-bx - 4, -by - 4, bl - bx + 12 + 90, 2 * bh - by + ecart + 20))
 
 
 if __name__ == "__main__":

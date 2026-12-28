@@ -7,7 +7,7 @@ versions suivantes) avec trois folios :
      et la mesure de l'énergie : panneau Velleman SOL10P, régulateur PWM Velleman SOL10UC3, batterie
      au plomb et deux wattmètres INA219 (INA219B d'Adafruit sur le panneau, SEN0291 de DFRobot sur
      le 12 V du tracker, branché sur la sortie LOAD du régulateur) ;
-  2. le brochage du Heltec V4, les câbles entre le boîtier et la tête, les données envoyées en LoRa ;
+  2. le brochage du Heltec V4, les câbles qui entrent dans la boîte, les données envoyées en LoRa ;
   3. le câblage : section (AWG) et type de fil de chaque liaison.
 
 Chaque fil porte sa section (texte sur le fil, propriétés « Section du conducteur » et « Câble »),
@@ -499,7 +499,15 @@ SECTIONS = {
     "gnss": ("fourni", "", 1.0, "câble fourni avec le module GNSS"),
 }
 if not NEMA:
-    SECTIONS["mot"] = ("AWG 24", "0,20 mm²", 1.0, "câble souple 5 conducteurs, 1,5 m, un par moteur : 4 bobines et le commun (rouge)")
+    # la boîte est derrière le panneau, sur la tête : les câbles sont courts, et aucun ne passe par l'axe d'azimut
+    SECTIONS.update({
+        "bat": ("AWG 18", "0,82 mm²", 2.4, "fil souple, dans la boîte : batterie, régulateur, fusibles, S1, A5, X1"),
+        "mot": ("AWG 24", "0,20 mm²", 1.0, "câble souple 5 conducteurs, 0,5 m, un par moteur : 4 bobines et le commun (rouge)"),
+        "capt": ("AWG 26", "0,13 mm²", 1.0, "câble souple 2 ou 3 conducteurs, 0,5 m, de la boîte au capteur"),
+        "sol": ("AWG 26", "0,13 mm²", 1.0, "câble souple blindé 6 conducteurs, 0,8 m, vers le capteur solaire"),
+        "pv": ("AWG 20", "0,52 mm²", 1.8, "câble souple 2 conducteurs, 0,8 m, du panneau à A4 et A6"),
+        "reg": ("AWG 20", "0,52 mm²", 1.8, "fil de câblage, dans la boîte : de A4 au régulateur de charge")})
+CHEZ, DANS = ("du boîtier", "dans le boîtier") if NEMA else ("de la boîte", "dans la boîte")
 DEFAUT_POT = {"12V": "p12", "5V": "p5", "3V3": "log", "0V": "log", None: "log"}
 
 
@@ -643,7 +651,8 @@ def folio_schema():
                      "AVANT de brancher le Heltec, qui reçoit ≈ 4,7 V après D1.\n"
                      "Le capteur Hall B1 (4,5 V au moins) est pris avant D1.", 7)
     f.texte(60, 498, "SECTION DES FILS (écrite sur chaque fil ; détail au folio 3)", 7, True)
-    f.texte(60, 512, "AWG 18 (0,82 mm²) : batterie ou bloc 12 V jusqu'au boîtier\n"
+    f.texte(60, 512, ("AWG 18 (0,82 mm²) : batterie ou bloc 12 V jusqu'au boîtier\n" if NEMA else
+                      "AWG 18 (0,82 mm²) : batterie (ou bloc 12 V) jusqu'à X1\n") +
                      "AWG 20 (0,52 mm²) : 12 V et 0 V de puissance sur la plaque\n"
                      + ("AWG 22 (0,33 mm²) : moteurs (câble 4 conducteurs) et 5 V\n" if NEMA else
                         "AWG 22 (0,33 mm²) : 5 V ; moteurs : AWG 24 (câble 5 cond.)\n") +
@@ -716,7 +725,7 @@ def folio_schema():
         # ---- cartes ULN2003, ESP32-C3 et moteurs 28BYJ-48 de 12 V -------------------------------------
         f.cadre(1060, 40, 1780, 600, "MOTEURS 28BYJ-48 (12 V)")
         f.cadre(1490, 60, 1770, 590, None)
-        f.texte(1496, 64, "sur la tête rotative", 7, True)
+        f.texte(1496, 64, "hors de la boîte, sur la tête", 7, True)
         mcp = f.el("esp32c3", "U4", 1180, 330, ("U4", 56, -116, 8, True))
         f.fil(f.auto("p5u", 1160, 170), "1", mcp, "5V", pot="5V", cat="p5")
         f.fil(mcp, "GND", f.auto(M, 1180, 480), "1", pot="0V")
@@ -801,7 +810,7 @@ def folio_schema():
     # ---- origines : fin de course d'élévation et capteur à effet Hall d'azimut -----------------
     f.cadre(830, 620, 1300, 1030, "ORIGINES DES AXES", dx=90)
     f.cadre(845, 800, 1290, 1018, None)
-    f.texte(1150, 804, "sur la tête rotative", 7, True)
+    f.texte(1150, 804, "sur la tête rotative" if NEMA else "hors de la boîte, sur la tête", 7, True)
     jf = f.auto("jonction", 860, 740)
     f.fil(a1, "FDC_EL", jf, "n")
     s2 = f.el("fin_course", "S2", 880, 900, ("S2", 44, -44, 8, True),
@@ -827,7 +836,7 @@ def folio_schema():
     # ---- mesure de l'énergie : panneau, régulateur, batterie, deux wattmètres INA219 -------------
     f.cadre(40, 1050, 1780, 1420, "MESURE DE L'ÉNERGIE : PANNEAU, RÉGULATEUR, BATTERIE ET DEUX WATTMÈTRES INA219 (I2C)")
     f.cadre(55, 1095, 205, 1300, None)
-    f.texte(61, 1099, "sur la tête rotative", 7, True)
+    f.texte(61, 1099, "sur la tête rotative" if NEMA else "hors de la boîte", 7, True)
     yl = 1170                                          # ligne du + : panneau -> A4 -> A6 -> F1 -> S1 -> A5
     pv = f.el("panneau_pv", "PV1", 110, yl + 15, ("PV1", -25, 34, 8, True),
               ("Velleman SOL10P, 10 W", -25, 46, 6, False), ("17,6 V / 0,61 A", -25, 55, 6, False),
@@ -838,11 +847,12 @@ def folio_schema():
     f2 = f.el("fusible", "F2", 705, 1290, ("F2", -10, -24, 8, True), ("3 A", 10, -24, 6, False),
               ("en ligne, à moins de", -26, 8, 6, False), ("10 cm de la batterie", -26, 16, 6, False))
     g1 = f.el("batterie", "G1", 790, 1320, ("G1", 14, -26, 8, True),
-              ("batterie plomb 12 V 5 Ah", 14, -14, 6, False), ("(pas de LiFePO4 avec A6)", 14, -5, 6, False))
+              ("batterie plomb 12 V 5 Ah" + ("" if NEMA else ", étanche (AGM)"), 14, -14, 6, False),
+              ("(pas de LiFePO4 avec A6)", 14, -5, 6, False))
     f1 = f.el("fusible", "F1", 740, yl, ("F1", -10, -24, 8, True), ("3 A", 10, -24, 6, False),
               ("en ligne, près de", -26, 8, 6, False), ("la sortie LOAD", -26, 16, 6, False))
     s1 = f.el("interrupteur", "S1", 840, yl, ("S1", -10, -30, 8, True), ("marche / arrêt,", -26, 8, 6, False),
-              ("sur le boîtier", -26, 16, 6, False))
+              ("sur le boîtier" if NEMA else "sur la boîte", -26, 16, 6, False))
     a5 = f.el("ina219_sen0291", "A5", 1000, yl, ("A5", 95, -42, 8, True),
               ("consommation du tracker", -64, 52, 6, False))
     f.fil(pv, "+", a4, "VIN+", num="PV+", pot="12V", cat="pv")
@@ -853,7 +863,7 @@ def folio_schema():
     f.fil(a6, "BAT-", g1, "-", via=[("y", 1385), ("x", 790)], num="BAT-", cat="bat")
     f.fil(a6, "LOAD+", f1, "1", num="LOAD+", pot="12V", cat="bat")
     f.fil(a6, "LOAD-", f.auto(M, 700, 1250), "1", via=[("x", 700)], pot="0V", cat="bat")
-    f.texte(712, 1222, "0 V du boîtier\n= LOAD- seulement", 6)
+    f.texte(712, 1222, f"0 V {CHEZ}\n= LOAD- seulement", 6)
     f.fil(f1, "2", s1, "1", pot="12V", cat="bat")
     f.fil(s1, "2", a5, "VIN+", pot="12V", cat="bat")
     f.fil(a5, "VIN-", f.auto(P12, 1130, 1130), "1", via=[("x", 1130)], num="vers X1", pot="12V", cat="bat")
@@ -876,16 +886,20 @@ def folio_schema():
             "A4 et A5 sont alimentés en 3,3 V : leurs tirages I2C restent à 3,3 V.\n\n"
             "A6 (Velleman SOL10UC3) charge une batterie au plomb, gel ou EFB : pas de\n"
             "LiFePO4. Le tracker se branche sur sa sortie LOAD, coupée quand la\n"
-            "batterie est trop basse : le 0 V du boîtier vient de LOAD- seulement.\n"
+            f"batterie est trop basse : le 0 V {CHEZ} vient de LOAD- seulement.\n"
             "Le - du panneau (PV-) et celui de la batterie (BAT-) ne touchent pas le\n"
-            "0 V du boîtier : le montage convient que A6 coupe le - ou le +.\n"
+            f"0 V {CHEZ} : le montage convient que A6 coupe le - ou le +.\n"
             "Brancher G1 en premier (A6 reconnaît 12 V), puis le panneau, puis LOAD.\n\n"
             "Régulateur PWM : le panneau travaille à la tension de la batterie\n"
             "(≈ 13 V au lieu de 17,6 V) ; A4 mesure environ 8 W en plein soleil.\n"
             "Voc du panneau 21,8 V : sous les 26 V de A4 et les 32 V de A6.\n\n"
-            "Tout est dans le boîtier étanche (IP65) : plaque, A4, A5, A6, G1, F1,\n"
-            "F2 ; seuls la tête et le panneau sont dehors. Panneau sur A4 et A6 ;\n"
-            "LOAD sur F1, S1, A5 et X1 ; câbles I2C de A4 et A5 sur J1.\n"
+            + ("Tout est dans le boîtier étanche (IP65) : plaque, A4, A5, A6, G1, F1,\n"
+               "F2 ; seuls la tête et le panneau sont dehors. Panneau sur A4 et A6 ;\n"
+               "LOAD sur F1, S1, A5 et X1 ; câbles I2C de A4 et A5 sur J1.\n" if NEMA else
+               "Tout est dans une boîte étanche (IP55), derrière le panneau : plaque,\n"
+               "A4, A5, A6, G1, F1, F2. Elle tourne avec la tête : aucun câble ne\n"
+               "descend au trépied. Panneau sur A4 et A6 ; LOAD sur F1, S1, A5 et X1 ;\n"
+               "câbles I2C de A4 et A5 sur J1.\n") +
             "Sur l'établi, couvercle ouvert : un bloc secteur 12 V 3 A peut\n"
             "remplacer A6 et G1, sur F1 (A4 lit alors 0). Ne jamais brancher\n"
             "A6 sur un bloc secteur.", 7)
@@ -1009,7 +1023,8 @@ def folio_brochage():
         ("A5", "SEN0291 (DFRobot, INA219)", "0x45", "micro-interrupteurs A0 = 1 et A1 = 1",
          "12 V du tracker : tension et courant (shunt 0,01 Ω, ±8 A)")],
         (6, 25, 7, 36, 56)), 8, mono=True)
-    f.texte(60, 520, "Câbles et fils du boîtier étanche (au pied du trépied)", 10, True)
+    f.texte(60, 520, "Câbles et fils du boîtier étanche (au pied du trépied)" if NEMA else
+            "Câbles et fils de la boîte étanche (derrière le panneau, sur la tête)", 10, True)
     f.texte(60, 544, tableau([
         ("Câble", "Bornier", "Conducteurs", "Signaux"),
         ] + ([("Moteur d'élévation M1", "X2", "4 × AWG 22", "A+ / A- (bobine A), B+ / B- (bobine B)"),
@@ -1019,15 +1034,18 @@ def folio_brochage():
         ("Fin de course S2", "X4", "2 × AWG 26", "C (0 V), NC (FDC_EL)"),
         ("Capteur à effet Hall B1", "X5", "3 × AWG 26", "+5 V (de U1, avant D1), 0 V, OUT (HALL_AZ)"),
         ("Capteur solaire", "X6", "5 × AWG 26 blindé", "+3,3 V (cathodes), PD_HG, PD_HD, PD_BG, PD_BD"),
-        ("Panneau PV1", "A4, A6", "2 × AWG 20 souple", "PV+ -> A4 VIN+ ; PV- -> A6 PV-, jamais au 0 V du boîtier"),
-        ("A4 -> régulateur A6", "-", "1 fil AWG 20", "A4 VIN- -> A6 PV+ ; dans le boîtier"),
+        ("Panneau PV1", "A4, A6", "2 × AWG 20 souple", f"PV+ -> A4 VIN+ ; PV- -> A6 PV-, jamais au 0 V {CHEZ}"),
+        ("A4 -> régulateur A6", "-", "1 fil AWG 20", f"A4 VIN- -> A6 PV+ ; {DANS}"),
         ("LOAD de A6 (ou bloc 12 V)", "A5, X1", "2 fils AWG 18", "+ : LOAD+ -> F1 -> S1 -> A5 VIN+, A5 VIN- -> X1+ ; - : LOAD- -> X1-"),
-        ("Régulateur -> batterie", "-", "2 fils AWG 18", "BAT+ -> F2 -> G1+, BAT- -> G1- (dans le boîtier, sans 0 V)"),
+        ("Régulateur -> batterie", "-", "2 fils AWG 18", f"BAT+ -> F2 -> G1+, BAT- -> G1- ({DANS}, sans 0 V)"),
         ("Wattmètres A4 et A5", "J1", "4 fils chacun", "+3,3 V, 0 V, SDA, SCL (câbles STEMMA QT et Gravity)")],
         (25, 10, 17, 62)), 8, mono=True)
     f.texte(60, 712, "Les câbles de la tête (moteurs, capteurs, panneau) passent par le passe-câble du socle ; laisser une\n"
                      "boucle de câble près de l'axe d'élévation. Ils entrent dans le boîtier par 6 presse-étoupes PG7 ; tout\n"
-                     "le reste (régulateur, batterie, fusibles) est dedans.", 8)
+                     "le reste (régulateur, batterie, fusibles) est dedans." if NEMA else
+                     "La boîte tourne avec la tête : aucun câble ne passe par le trépied. Vus de derrière, quatre câbles entrent par\n"
+                     "le dessous, à droite (moteurs M1 et M2, fin de course S2, capteur Hall B1) et deux en haut à gauche (panneau,\n"
+                     "capteur solaire), par 6 presse-étoupes PG7. Chacun fait une boucle plus basse que son trou : l'eau goutte.", 8)
     f.texte(60, 762, "Données envoyées en LoRa : trame de 38 octets", 10, True)
     f.texte(60, 786, tableau([
         ("Octets", "Champ", "Type", "Unité"),
@@ -1076,9 +1094,9 @@ def folio_cablage():
          "câble souple 4 conducteurs"),
         ("Moteur M2 (azimut)", "U3 1A 1B 2A 2B -> X3 -> M2", "0,67 A", "1,5 m", "AWG 22  0,33 mm²",
          "câble souple 4 conducteurs")] if NEMA else [
-        ("Moteur M1 (élévation)", "U2 1 à 5 -> X2 -> M1", "0,06 A par bobine", "1,5 m", "AWG 24  0,20 mm²",
+        ("Moteur M1 (élévation)", "U2 1 à 5 -> X2 -> M1", "0,06 A par bobine", "0,5 m", "AWG 24  0,20 mm²",
          "câble souple 5 conducteurs (fil 5 = rouge, +12 V)"),
-        ("Moteur M2 (azimut)", "U3 1 à 5 -> X3 -> M2", "0,06 A par bobine", "1,5 m", "AWG 24  0,20 mm²",
+        ("Moteur M2 (azimut)", "U3 1 à 5 -> X3 -> M2", "0,06 A par bobine", "0,5 m", "AWG 24  0,20 mm²",
          "câble souple 5 conducteurs (fil 5 = rouge, +12 V)")]) + [
         ] + ([("STEP, DIR, EN", "A1 -> U2, U3 ; R5", "< 1 mA", "< 10 cm", "AWG 24  0,20 mm²", "monobrin, une couleur par signal"),
         ("3,3 V, VIO, MS1, MS2, PDN", "A1 3V3 -> U2, U3, A2, J1, R5 à R7", "< 20 mA", "< 10 cm", "AWG 24  0,20 mm²",
@@ -1093,17 +1111,17 @@ def folio_cablage():
         ("I2C des wattmètres", "J1 -> A4, A5 (3,3 V, 0 V, SDA, SCL)", "< 2 mA", "< 20 cm", "AWG 26  0,13 mm²",
          "câble STEMMA QT (A4) et Gravity (A5)"),
         ("Filtres du capteur solaire", "R1 à R4, C3 à C6 -> A2 A0 à A3", "2 mA", "< 5 cm", "AWG 24  0,20 mm²", "monobrin"),
-        ("Fin de course S2", "X4 -> S2 C et NC", "0,3 mA", "1,5 m", "AWG 26  0,13 mm²", "câble souple 2 conducteurs"),
-        ("Capteur à effet Hall B1", "X5 -> B1 VCC, GND, OUT", "10 mA", "1,5 m", "AWG 26  0,13 mm²",
+        ("Fin de course S2", "X4 -> S2 C et NC", "0,3 mA", "1,5 m" if NEMA else "0,5 m", "AWG 26  0,13 mm²", "câble souple 2 conducteurs"),
+        ("Capteur à effet Hall B1", "X5 -> B1 VCC, GND, OUT", "10 mA", "1,5 m" if NEMA else "0,5 m", "AWG 26  0,13 mm²",
          "câble souple 3 conducteurs"),
-        ("Capteur solaire", "X6 -> D2 à D5 (+3,3 V et 4 anodes)", "8 mA", "1,5 m", "AWG 26  0,13 mm²",
+        ("Capteur solaire", "X6 -> D2 à D5 (+3,3 V et 4 anodes)", "8 mA", "1,5 m" if NEMA else "0,8 m", "AWG 26  0,13 mm²",
          "câble souple blindé, 6 conducteurs"),
         ("Pattes des photodiodes", "dans le boîtier du capteur", "2 mA", "5 cm", "AWG 28  0,08 mm²",
          "fil fin isolé (fil à wrapper)"),
-        ("Panneau PV1", "PV1 + -> A4 VIN+, PV1 - -> A6 PV-", "0,6 A", "2 m", "AWG 20  0,52 mm²",
-         "câble souple 2 conducteurs, par la boucle de câble"),
+        ("Panneau PV1", "PV1 + -> A4 VIN+, PV1 - -> A6 PV-", "0,6 A", "2 m" if NEMA else "0,8 m", "AWG 20  0,52 mm²",
+         "câble souple 2 conducteurs" + (", par la boucle de câble" if NEMA else "")),
         ("Wattmètre A4 -> régulateur", "A4 VIN- -> A6 PV+", "0,6 A", "< 20 cm", "AWG 20  0,52 mm²",
-         "rouge, dans le boîtier"),
+         f"rouge, {DANS}"),
         ("Wattmètre A5 (12 V)", "S1 -> A5 VIN+, A5 VIN- -> X1+", ("1,5 A" if NEMA else "0,5 A"), "< 20 cm", "AWG 18  0,82 mm²", "souple, rouge"),
         ("Régulateur -> batterie", "A6 BAT+ -> F2 -> G1+, BAT- -> G1-", "0,6 A", "< 20 cm", "AWG 18  0,82 mm²",
          "souple ; F2 à moins de 10 cm de G1+"),
@@ -1115,22 +1133,28 @@ def folio_cablage():
             "* Le courant fixe le minimum, la chute de tension le confirme. Résistance du cuivre : AWG 18 = 0,021 Ω/m,\n"
             "  AWG 20 = 0,033 Ω/m, AWG 22 = 0,053 Ω/m, AWG 24 = 0,084 Ω/m, AWG 26 = 0,134 Ω/m.\n"
             + ("* 12 V : 1,5 A au plus (les deux moteurs, environ 12 W, et le Heltec qui émet). Tout est dans le boîtier : en\n" if NEMA else
-               "* 12 V : 0,5 A au plus (un seul moteur à la fois, 0,12 A, et l'abaisseur du Heltec). Tout est dans le boîtier : en\n") +
+               "* 12 V : 0,5 A au plus (un seul moteur à la fois, 0,12 A, et l'abaisseur du Heltec). Tout est dans la boîte : en\n") +
             "  AWG 18 sur moins de 2 × 30 cm, la chute est inférieure à 0,02 V. Le fil entre la batterie et F2 n'est protégé par\n"
             "  rien : il reste court (< 10 cm). F1, à la sortie LOAD du régulateur, protège les fils qui vont à la plaque.\n"
             "* Panneau (Velleman SOL10P) : 0,61 A au point de puissance maximale, un peu plus en court-circuit. En AWG 20 sur\n"
-            "  2 × 2 m, la chute est de 0,08 V. Le câble suit ceux des moteurs dans la boucle : souple, multibrin, soudé sur\n"
-            "  les cosses de la boîte de jonction du panneau.\n"
+            + ("  2 × 2 m, la chute est de 0,08 V. Le câble suit ceux des moteurs dans la boucle : souple, multibrin, soudé sur\n"
+               "  les cosses de la boîte de jonction du panneau.\n" if NEMA else
+               "  2 × 0,8 m, la chute est de 0,03 V. Il plie à chaque mouvement d'élévation : souple, multibrin, soudé sur les\n"
+               "  cosses de la boîte de jonction du panneau.\n")
             + ("* Moteurs : 1,0 A au plus par bobine. En AWG 22 sur 2 × 1,5 m, la boucle fait 0,16 Ω contre plusieurs ohms\n"
             "  pour la bobine : le driver régule le courant, le moteur ne perd rien. Torsader A+ avec A-, et B+ avec B- :\n"
             "  moins de parasites rayonnés vers les capteurs.\n" if NEMA else
-            "* Moteurs 28BYJ-48 de 12 V : 60 mA par bobine, 120 mA avec deux bobines. En AWG 24 sur 2 × 1,5 m, la boucle fait\n"
-            "  0,25 Ω contre 200 Ω pour la bobine : aucune perte. Le fil rouge (commun, +12 V) est un des 5 conducteurs ;\n"
+            "* Moteurs 28BYJ-48 de 12 V : 60 mA par bobine, 120 mA avec deux bobines. En AWG 24 sur 2 × 0,5 m, la boucle fait\n"
+            "  0,08 Ω contre 200 Ω pour la bobine : aucune perte. Le fil rouge (commun, +12 V) est un des 5 conducteurs ;\n"
             "  l'isoler du reste du câble n'est pas nécessaire, mais le tenir à l'écart du câble du capteur solaire.\n") +
-            "* Capteurs : quelques milliampères ; en AWG 26 sur 1,5 m, la chute est inférieure à 4 mV. Le câble du capteur\n"
-            "  solaire est blindé (blindage relié au 0 V côté boîtier seulement) et passe à l'écart des câbles moteurs.\n"
-            "* Tout ce qui bouge avec la tête (moteurs, capteurs, panneau) est en fil multibrin souple, jamais en monobrin :\n"
-            "  il casse à force de plier. Sur la plaque, le monobrin AWG 24 se soude plus facilement.\n"
+            ("* Capteurs : quelques milliampères ; en AWG 26 sur 1,5 m, la chute est inférieure à 4 mV. Le câble du capteur\n"
+               "  solaire est blindé (blindage relié au 0 V côté boîtier seulement) et passe à l'écart des câbles moteurs.\n"
+               "* Tout ce qui bouge avec la tête (moteurs, capteurs, panneau) est en fil multibrin souple, jamais en monobrin :\n"
+               "  il casse à force de plier. Sur la plaque, le monobrin AWG 24 se soude plus facilement.\n" if NEMA else
+               "* Capteurs : quelques milliampères ; en AWG 26 sur 0,8 m, la chute est inférieure à 2 mV. Le câble du capteur\n"
+               "  solaire est blindé (blindage relié au 0 V côté boîte seulement) et passe à l'écart des câbles moteurs.\n"
+               "* Hors de la boîte, tout est en fil multibrin souple, jamais en monobrin : il casse à force de plier. Seuls les\n"
+               "  câbles du panneau et du capteur solaire plient. Sur la plaque, le monobrin AWG 24 se soude plus facilement.\n") +
             "* Dans les borniers à vis, sertir un embout de câblage : 0,75 mm² pour l'AWG 18, 0,5 mm² pour l'AWG 20 et 22,\n"
             "  0,25 mm² pour l'AWG 24 et 26 (deux fils fins dans un embout de 0,5 mm² si besoin).", 9)
     f.texte(60, 720, "Correspondance AWG et mm²", 11, True)

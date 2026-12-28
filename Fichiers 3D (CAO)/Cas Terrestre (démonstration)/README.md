@@ -2,22 +2,19 @@
 
 [⬅ Retour au README principal](../../README.md) · [Cas lunaire ➜](../Cas%20Lunaire/README.md)
 
-Une tête à **fourche** entièrement imprimée en PETG, avec le panneau et le capteur solaire, serrée sur le trépied du groupe (§ 8) :
+Une tête à **fourche** entièrement imprimée en PETG, avec le panneau, le capteur solaire et, juste derrière lui, la boîte de l'électronique. Elle est serrée sur le trépied du groupe (§ 8) :
 
 | Vue d'ensemble, panneau à 40° | Côté moteurs |
 |---|---|
 | ![Sur un trépied](../../docs%20%28extra%29/trepied_fourche_iso.png) | ![Côté moteurs](../../docs%20%28extra%29/trepied_fourche_arriere.png) |
 | ![De profil](../../docs%20%28extra%29/trepied_fourche_profil.png) | ![La tête serrée sur le trépied](../../docs%20%28extra%29/trepied_fourche_detail.png) |
 
-C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour le fabriquer, de l'impression au boîtier
-électronique. Le panneau, le capteur solaire et le principe de la commande, communs aux deux cas, sont décrits dans le
+C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour le fabriquer, de l'impression à la boîte de
+l'électronique. Le panneau, le capteur solaire et le principe de la commande, communs aux deux cas, sont décrits dans le
 [README principal](../../README.md).
 
-> **En cours : la boîte de l'électronique passe derrière le panneau (§ 6 bis).** La CAO, les images ci-dessus et les fichiers à imprimer sont à
-> jour. Le reste de ce document, les listes d'achat et le dossier L3 décrivent encore la boîte posée sous le trépied.
->
 > **Cahier des charges L3 : la tête tient dans 350 × 350 × 350 mm** (le panneau, lui, peut déborder). La CAO mesure
-> **348 × 160 × 349 mm** hors panneau, et aucune pièce imprimée ne dépasse 200 mm. Le trépied n'y est pas compté : avec lui, on
+> **348 × 202 × 349 mm** hors panneau, boîte de l'électronique comprise, et aucune pièce imprimée ne dépasse 200 mm. Le trépied n'y est pas compté : avec lui, on
 > monte à 889 mm. C'est l'un des 13 écarts à faire valider (§ 9).
 >
 > **Le dossier du projet est prêt** : plans, analyse fonctionnelle, note de calcul, justification DFAM, fiches d'interface, contrôle et essais, dans
@@ -25,6 +22,9 @@ C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour
 >
 > **Moteurs imposés : deux 28BYJ-48** de 12 V, un pour l'azimut et un pour l'élévation. Ils sont 15 à 20 fois moins forts que les
 > NEMA du cas lunaire : toute la tête est dessinée pour qu'ils forcent le moins possible (§ 1 et § 9).
+>
+> **L'électronique est sur la tête, derrière le panneau** (§ 6 bis) : une seule boîte étanche, à l'ombre, et **aucun câble ne descend au trépied**. En
+> contrepartie, il porte 6,1 kg : **toujours le lester**, avec un sac de sable de 4 kg au moins, deux de préférence (§ 8).
 >
 > **Nouvelle tête (décembre 2026).** Elle remplace la première tête à fourche, dont les vis sans fin étaient imprimées et la base en
 > aluminium : à l'élévation, le moteur force **deux fois moins**, poussée de côté, la structure plie **cinq fois moins**, et un moteur bloqué ne
@@ -47,7 +47,7 @@ C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour
 7. [Capteur solaire de la démonstration](#7-capteur-solaire-de-la-démonstration)
 8. [Sur un trépied](#8-sur-un-trépied)
 9. [Couples, marges et tenue de la version PETG](#9-couples-marges-et-tenue-de-la-version-petg)
-10. [Fichiers de ce dossier et du boîtier électronique](#10-fichiers-de-ce-dossier-et-du-boîtier-électronique)
+10. [Fichiers de ce dossier et de l'électronique](#10-fichiers-de-ce-dossier-et-de-lélectronique)
 11. [Questions pièges et leurs réponses](#11-questions-pièges-et-leurs-réponses)
 12. [Amélioration prévue pour la V2 : viser aussi le sud](#12-amélioration-prévue-pour-la-v2--viser-aussi-le-sud)
 
@@ -61,7 +61,7 @@ en frottement. La tête fait les trois :
 
 ![Tête à fourche, panneau à 40°](../../docs%20%28extra%29/fourche_iso.png)
 
-### Les cinq idées de cette tête
+### Les six idées de cette tête
 
 1. **Le panneau est équilibré.** Il pivote entre les deux bras d'une fourche, sur deux vis M8 et deux roulements 608, et l'axe passe
    par le **centre de gravité** de tout ce qui bascule (panneau, ferrures, secteur, capteur) : à 0,2 mm près sur la CAO. Le moteur ne
@@ -76,6 +76,8 @@ en frottement. La tête fait les trois :
    coulisse sur le bras (ou sur la potence) pour régler le jeu de la denture.
 5. **Deux bras en caisson de 40 × 20 à 40 mm**, serrés avec la potence, l'éclisse et le moyeu par des **boulons M5 qui traversent** les
    pièces. Plus de plateau d'aluminium : **toute la structure est imprimée**.
+6. **L'électronique tourne avec la tête.** La boîte étanche est vissée derrière le panneau, sur deux consoles boulonnées aux bras (§ 6 bis) :
+   aucun câble ne traverse l'axe d'azimut, rien ne se tord, et la batterie reste à l'ombre.
 
 | Azimut : la couronne, sa tige, son moteur | Élévation : le secteur, sa tige, son moteur |
 |---|---|
@@ -94,20 +96,21 @@ mise en position (0,08°/s), sans importance pour le suivi, qui ne fait que des 
 | | Première tête | **Cette tête** |
 |---|---|---|
 | Effort demandé au moteur d'élévation, sans vent / à 5 m/s / à 10 m/s | 19 % / 30 % / 62 % de son couple | **8 % / 15 % / 33 %** |
-| Effort demandé au moteur d'azimut | 11 % / 22 % / 52 % | **10 % / 17 % / 36 %** |
-| Marge à 5 m/s de l'axe le plus faible : cas courant (1 cas sur 100) | ×2,8 (×1,3) | **×6,2 (×2,6)** |
+| Effort demandé au moteur d'azimut | 11 % / 22 % / 52 % | **15 % / 24 % / 49 %**, avec la boîte de l'électronique en plus (2,8 kg) |
+| Marge à 5 m/s de l'axe le plus faible : cas courant (1 cas sur 100) | ×2,8 (×1,3) | **×3,9 (×1,7)** |
 | Centre de gravité de ce qui bascule | à 9,3 mm de l'axe | **à 0,2 mm** |
 | Vis sans fin | imprimée en PETG | **acier** |
 | Couple transmis au panneau par | une vis de pression sur un méplat limé | **la matière : secteur et ferrure en une pièce** |
 | Haut d'un bras poussé de côté avec 5 kg | plie de 35 mm (23 MPa) | **7 mm (10 MPa)** |
 | Butées mécaniques | aucune | **sur les deux axes** |
 | Course d'azimut | ±180° | ±168° (butées à ±170,6°) |
-| Pièces hors imprimante | plateau d'aluminium découpé, 4 tiges à limer | **une tige à couper en deux** |
+| Électronique | boîtier au pied du trépied, câbles qui se tordent | **derrière le panneau, aucun câble ne traverse l'axe** |
+| Pièces hors imprimante | plateau d'aluminium découpé, 4 tiges à limer | **une tige à couper en deux, une boîte à percer** |
 | Inserts à chaud | 32 | **13** |
-| Impression | 18 pièces, 41 h, 560 g | 19 pièces, 91 h, 1220 g |
+| Impression | 18 pièces, 41 h, 560 g | 21 pièces, 103 h, 1370 g |
 
-En contrepartie, elle est plus longue à imprimer, plus lourde (3,1 kg contre 2,5 avec le panneau) et un peu plus lente
-(0,080 °/s contre 0,106 et 0,088).
+En contrepartie, elle est plus longue à imprimer, plus lourde (3,3 kg contre 2,5 avec le panneau, et 6,1 kg avec la boîte de
+l'électronique) et un peu plus lente (0,080 °/s contre 0,106 et 0,088).
 
 ### Tenir dans 350 × 350 × 350 mm
 
@@ -116,7 +119,7 @@ L'axe d'élévation est parallèle au petit côté du panneau (253 mm) : les bra
 | Dimension de la structure (hors panneau) | Valeur mesurée sur la CAO | Limite |
 |---|---|---|
 | Largeur (axe d'élévation) | **348 mm** | 350 |
-| Profondeur | **160 mm** | 350 |
+| Profondeur, boîte de l'électronique comprise | **202 mm** | 350 |
 | Hauteur | **349 mm** | 350 |
 
 Le panneau, long de 356 mm, pend de 178 mm sous l'axe quand il est vertical : l'axe est donc à 306 mm au-dessus de la collerette du trépied. Il reste
@@ -143,28 +146,31 @@ Le cas lunaire, lui, **n'est pas modifié**.
 
 ### Ce qui a été vérifié sur la CAO
 
-`scripts/generate_fourche.py` assemble la tête complète (190 pièces, toute la visserie comprise) et contrôle :
+`scripts/generate_fourche.py` assemble la tête complète (231 pièces, toute la visserie et la boîte de l'électronique comprises) et contrôle :
 * **aucune interférence**, dans dix positions qui vont d'une butée à l'autre sur les deux axes ; ni avec le trépied, sur lequel la base se pose sans rien toucher ;
 * **garde du panneau** : 3,0 mm au moins, de −4° à 94° ;
 * **engrènement** : la tige et les dents ne se chevauchent jamais, le plus petit écart est de 0,13 mm ;
 * **butées** : le panneau s'arrête à −4,5° et 94,5°, l'azimut à ±170,6° ;
 * **montage** : chaque ensemble peut vraiment être amené à sa place, dans l'ordre du § 5, sans rien toucher ;
-* **encombrement** : 348 × 160 × 349 mm ;
-* partie qui bascule : **1,37 kg, centre de gravité à moins de 0,2 mm de l'axe** ; partie qui tourne : 3,2 kg au plus, portée par les roulements.
+* **encombrement** : 348 × 202 × 349 mm ;
+* **boîte de l'électronique** : tout tient dedans, et elle s'enlève d'un bloc sans rien toucher (§ 6 bis) ;
+* partie qui bascule : **1,37 kg, centre de gravité à moins de 0,2 mm de l'axe** ; partie qui tourne : 6,3 kg au plus, boîte comprise,
+  portée par les roulements.
 
 ## 2. Pièces à imprimer (`a_imprimer/`, déjà orientées sur le plateau)
 
-**19 pièces, en 17 fichiers** : `Berceau_x2` et `Palier_Axe_x2` s'impriment deux fois. Toutes sont déjà orientées et posées sur le
+**21 pièces, en 19 fichiers** : `Berceau_x2` et `Palier_Axe_x2` s'impriment deux fois. Toutes sont déjà orientées et posées sur le
 plateau (z = 0). **Aucun support n'est nécessaire** : le trancheur n'a que de petits ponts (6 mm au plus).
 
 ![Pièces à imprimer](../../docs%20%28extra%29/fourche_pieces_a_imprimer.png)
 
 | Pièce | Qté | Temps, matière | Remarque |
 |---|---|---|---|
-| `Bras_Droit` | 1 | 16 h 40, 210 g | Caisson en L, 200 mm de haut, 40 mm d'épaisseur. Couché. Porte le palier droit et le berceau d'élévation ; 8 écrous M5 noyés côté panneau |
-| `Bras_Gauche` | 1 | 15 h 10, 193 g | Le même, sans les trous du berceau |
+| `Bras_Droit` | 1 | 17 h 00, 212 g | Caisson en L, 200 mm de haut, 40 mm d'épaisseur. Couché. Porte le palier droit et le berceau d'élévation ; 8 écrous M5 noyés côté panneau ; 2 trous dans le pied pour la console de la boîte |
+| `Bras_Gauche` | 1 | 15 h 35, 194 g | Le même, sans les trous du berceau |
 | `Potence` | 1 | 5 h 40, 66 g | Bloc central, serré entre les bras ; son bout porte le berceau d'azimut ; rainure du capteur Hall dessous |
 | `Eclisse` | 1 | 2 h 00, 25 g | Plaque de 5 mm qui relie les bras et la potence par-dessus |
+| `Console_Boite_Droite`, `Console_Boite_Gauche` | 1 + 1 | 2 × 5 h 46, 2 × 74 g | En miroir. Portent la boîte de l'électronique, derrière le panneau (§ 6 bis). Couchées sur leur joue ; 2 écrous M5 glissés par-dessous, 2 noyés |
 | `Moyeu` | 1 | 7 h 00, 81 g | Tube Ø30 dans les 6806 et bride Ø95. S'imprime tube vers le haut ; 8 écrous M5 noyés ; ergot de butée d'azimut |
 | `Bague_Moyeu` | 1 | 15 min, 3 g | Retient le moyeu sous le 6806 bas |
 | `Socle` | 1 | 5 h 50, 74 g | Ø62, debout, ouverture en bas ; cône à 45° sous le logement du 6806 bas ; sortie des câbles ouverte par-dessous |
@@ -179,7 +185,7 @@ plateau (z = 0). **Aucun support n'est nécessaire** : le trancheur n'a que de p
 | `Capteur_Solaire_Boitier` | 1 | 1 h 20, 18 g | **PETG noir, 100 %** : il doit être opaque (§ 7). Croix en haut |
 | `Capteur_Solaire_Support` | 1 | 40 min, 8 g | Équerre du capteur, sur le petit côté haut du cadre |
 
-**91 heures et 1210 g au total** (PrusaSlicer, avec les réglages ci-dessous, sur une imprimante courante ; une machine rapide
+**103 heures et 1370 g au total** (PrusaSlicer, avec les réglages ci-dessous, sur une imprimante courante ; une machine rapide
 divise ce temps par deux ou trois). La plus grande pièce fait 200 mm : elle tient sur un plateau de 210 × 210 mm.
 
 **Réglages** :
@@ -191,8 +197,8 @@ divise ce temps par deux ou trois). La plus grande pièce fait 200 mm : elle tie
   capteur solaire est noir, et il ne porte rien.
 
 **Pourquoi ces orientations.** Une pièce imprimée résiste trois fois moins quand on écarte ses couches que quand on tire dedans
-(16 MPa contre 45). Les bras, les paliers et les ferrures sont donc couchés : les efforts du vent et des moteurs restent **dans le plan des
-couches**. Le tube du moyeu, lui, est debout : ses quatre vis M4 × 60 le serrent sur toute sa hauteur et gardent ses couches comprimées.
+(16 MPa contre 45). Les bras, les consoles, les paliers et les ferrures sont donc couchés : les efforts du vent, du poids et des moteurs restent
+**dans le plan des couches**. Le tube du moyeu, lui, est debout : ses quatre vis M4 × 60 le serrent sur toute sa hauteur et gardent ses couches comprimées.
 Les dents sont dans le plan des couches, dans la couronne comme dans le secteur.
 
 **Par quoi commencer** : l'éprouvette (§ 4), puis **un berceau** et `Ferrure_Secteur` : avec un moteur, une tige, un palier et le bras droit, on
@@ -214,12 +220,13 @@ La liste complète, avec les noms à chercher, les quantités, les prix indicati
 | Bague d'arrêt Ø10 (DIN 705) | 4 |
 | Rondelles de calage : 10 × 16 × 0,5 mm ; 8 × 14 × 1 mm | 4 ; 8 |
 | **Moteur 28BYJ-48, 12 V** (prendre un moteur de rechange) | 2 |
-| Vis M5 : 8 fraisées × 40, 4 fraisées × 25, 16 bombées × 25, 2 cylindriques (CHC) × 40 ; 30 écrous frein ; 16 rondelles larges, 4 ordinaires | 30 |
+| Vis M5 : 8 fraisées × 40, 4 fraisées × 25, 20 bombées × 25, 2 cylindriques (CHC) × 40, 4 CHC × 60 ; 38 écrous frein ; 20 rondelles larges, 8 ordinaires, 4 d'étanchéité (EPDM) | 38 |
 | Vis M8 à tête hexagonale : × 40 et × 30 ; 2 écrous frein ; 2 rondelles larges | 2 |
 | Vis M4 × 60 et écrous (tube du moyeu) | 4 |
 | Vis M3 : 2 × M3×8, 8 × M3×10, 11 × M3×12 (CHC), 6 × M3×10 fraisées ; 14 écrous | 27 |
 | **Inserts à chaud** M3 : 5 longs (5,7 mm), 8 courts (3 mm) | 13 |
 | Vis M2 × 12 et écrous (micro-rupteur) | 2 |
+| **Boîte de dérivation étanche** IP55, 220 × 170 × 90 mm, à percer (§ 6 bis) | 1 |
 | **Graisse PTFE** : obligatoire (§ 9). Frein-filet moyen (Loctite 243) | 1 + 1 |
 
 **Le cadre du panneau est à percer** (Velleman SOL10P, cadre en aluminium) :
@@ -309,7 +316,7 @@ remplit, avec deux cordons côte à côte au sommet des dents, et 5 couches plei
 ## 5. Ordre de montage
 
 Quatre sous-ensembles se préparent sur l'établi : les **deux berceaux**, la **base d'azimut**, la **structure**, le **panneau** avec ses
-ferrures. On les réunit ensuite. Compter une demi-journée. Ne serrer à fond qu'une fois tout en place.
+ferrures. On les réunit ensuite, et **la boîte de l'électronique se pose en dernier**. Compter une demi-journée. Ne serrer à fond qu'une fois tout en place.
 
 **0. Avant de commencer**
 * Poser les 13 inserts à chaud (§ 4).
@@ -343,7 +350,7 @@ ferrures. On les réunit ensuite. Compter une demi-journée. Ne serrer à fond q
 9. Poser 4 écrous M4 dans le dessus du moyeu. Par-dessous, mettre la **bague du moyeu** et ses **4 vis M4 × 60**, et serrer en croix (1 N·m).
    Le moyeu doit tourner librement, sans jeu en hauteur.
 10. Préparer le serrage du trépied : glisser 2 rondelles M5 et 2 écrous freins dans le **mors**, par-dessous, poser le mors dans le **fond**, et engager les
-    2 vis CHC M5 × 40 (rondelle sous la tête) de quelques tours. Le mors doit rester libre. **Ne pas encore visser le fond** : les câbles passent d'abord (étape 23).
+    2 vis CHC M5 × 40 (rondelle sous la tête) de quelques tours. Le mors doit rester libre. **Visser le fond** sous le socle (3 × M3 × 12).
 
 ### La structure
 
@@ -351,7 +358,8 @@ ferrures. On les réunit ensuite. Compter une demi-journée. Ne serrer à fond q
 
 11. Glisser 2 écrous M5 sous le pied de chaque bras, puis poser sur le moyeu la **potence** au milieu et un **bras** de chaque côté.
 12. Poser l'**éclisse** par-dessus et mettre les 12 boulons : 8 fraisés **M5 × 40** au centre (ils traversent tout, jusqu'aux écrous du moyeu),
-    4 fraisés **M5 × 25** aux bouts. Serrer en croix, à 2 N·m, en deux fois.
+    4 fraisés **M5 × 25** aux bouts. Serrer en croix, à 2 N·m, en deux fois. Glisser ensuite 2 écrous M5 par-dessous dans chaque **console** de la boîte, et
+    boulonner les deux consoles **derrière les pieds des bras** (2 × CHC M5 × 60 chacune, tête et rondelle devant, 2 N·m).
 13. **Capteur Hall** : le coller à plat dans la rainure sous la potence, face marquée vers le bas, au-dessus de l'aimant. Ses fils ressortent sur
     le côté de la potence. Vérifier au multimètre que sa sortie bascule quand l'aimant passe ; sinon, retourner l'aimant.
 14. **Berceau d'azimut** : le glisser par le bout de la potence jusqu'à ce que la tige touche la couronne. Mettre ses 4 vis bombées M5 × 25 et leurs
@@ -388,19 +396,21 @@ endroits. Pour chaque axe :
 
 La roue n'a pas besoin d'être exactement en face de la tige : jusqu'à 2 mm de décalage dans la largeur des dents, rien ne change.
 
+**Régler l'azimut avant de poser la boîte** : elle cache les 4 vis de son berceau. Pour y revenir plus tard, la boîte s'enlève d'un bloc (§ 6 bis).
+
 ### Fin de course, capteur solaire, câbles
 
 21. Visser le **support du fin de course** sur le flanc du palier droit (2 × M3 × 8) et le micro-rupteur dessus (2 × M2 × 12 et écrous). Le régler
     dans ses lumières pour qu'il **bascule à −2°** : le secteur passe sous le levier, il ne peut pas écraser le corps.
 22. **Capteur solaire** (§ 7) : coller les 4 BPW34 dans le boîtier et les câbler, visser le boîtier sur son équerre (2 × M3 × 10), puis l'équerre
     contre le **petit côté haut** du cadre (2 × M3 × 10, écrous dans le cadre).
-23. Faire passer tous les câbles par le trou central de la potence et du moyeu, jusque sous le socle. Laisser une boucle de 15 à 20 cm près
-    de l'axe d'élévation, et **une boucle libre dans le socle** : l'azimut fait près d'un tour complet. **Enlever la gaine extérieure des six câbles entre la tête et la
-    sortie du socle**, et réunir les fils dans une gaine tressée : avec leurs gaines, ils rempliraient le trou du moyeu et ne pourraient plus se tordre. Poser les câbles
-    dans l'encoche ouverte sous le socle (là, les six gaines passent), les attacher par un collier dans chaque fente, puis **visser le fond** (3 × M3 × 12).
-24. **Poser la tête sur le trépied et serrer les deux vis M5** (§ 8), l'**aimant vers le sud** (à La Réunion) : au milieu de sa course, le panneau regarde alors le nord. Les
-    24° que l'azimut ne peut pas atteindre tombent au sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith (§ 8 bis). Dans
-    l'hémisphère nord, c'est l'inverse.
+23. **La boîte et les câbles** (§ 6 bis) : poser la boîte sur ses consoles, puis y faire entrer les six câbles. Ceux des moteurs, du fin de course et du capteur
+    Hall suivent les bras, attachés par des colliers, et entrent **par-dessous**. Ceux du panneau et du capteur solaire entrent **en haut à gauche**, après une **boucle
+    souple de 15 à 20 cm près de l'axe d'élévation** : le panneau bascule de plus de 90°. Les tenir loin de la denture, qui est à droite. Rien ne passe par le moyeu ni par le
+    socle : la tête tourne sans tordre aucun fil.
+24. **Lester le trépied, poser la tête dessus et serrer les deux vis M5** (§ 8), l'**aimant vers le sud** (à La Réunion) : au milieu de sa course, le panneau regarde alors le
+    nord. Les 24° que l'azimut ne peut pas atteindre tombent au sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith (§ 8 bis). Dans l'hémisphère nord, c'est
+    l'inverse.
 
 ### Monter l'accouplement flexible sur l'arbre du moteur
 
@@ -435,7 +445,8 @@ bossage a ±0,3 mm de jeu dans son trou : l'accouplement flexible absorbe ce dé
 |---|---|---|---|---|
 | **M5 × 40 fraisée** | 8 | Éclisse, bras ou potence, moyeu | Écrou frein dans le moyeu | 2 N·m |
 | **M5 × 25 fraisée** | 4 | Bouts de l'éclisse, bras | Écrou frein sous le bras | 2 N·m |
-| **M5 × 25 bombée**, rondelle large | 16 | Berceaux (4 + 4), paliers (4 + 4) | Écrou frein côté panneau, ou sous la potence | 2 N·m |
+| **M5 × 25 bombée**, rondelle large | 20 | Berceaux (4 + 4), paliers (4 + 4), fond de la boîte (4, avec une rondelle d'étanchéité) | Écrou frein côté panneau, ou sous la potence | 2 N·m ; **boîte : doucement**, c'est du plastique |
+| **M5 × 60 CHC**, rondelle ordinaire | 4 | Consoles de la boîte, à travers les pieds des bras | Écrou frein glissé dans la console | 2 N·m |
 | **M5 × 40 CHC**, rondelles ordinaires | 2 | Mors, sur le manchon du trépied | Écrou frein dans le mors | **0,8 N·m**, pas plus |
 | **M8 × 40, M8 × 30** | 1 + 1 | Axe d'élévation | Écrou frein M8 | 3 N·m environ |
 | **M4 × 60** | 4 | Bague et tube du moyeu | Écrou dans le moyeu | 1 N·m |
@@ -481,7 +492,7 @@ USB-C) reçoit les ordres du Heltec par une **liaison série** et écrit elle-m�
 * **ses 8 sorties** pilotent IN1 à IN4 des deux ULN2003A : **GPIO 0, 1, 3, 4 pour l'élévation et GPIO 5, 6, 7, 10 pour
   l'azimut**. Ces GPIO évitent les broches de démarrage (2, 8, 9) et l'USB (18, 19). Les GPIO 20 et 21 sont l'UART ;
 * **alimenté en 5 V**, pris sur la sortie de U1 avant D1 (comme le capteur Hall), environ 24 mA (0,12 W) avec le WiFi
-  coupé ; programmé par son USB-C, avant d'être monté dans le boîtier ;
+  coupé ; programmé par son USB-C, avant d'être monté dans la boîte ;
 * **un réseau de 8 résistances de 10 kΩ (RN1, boîtier SIP-9, borne commune à la masse)** sur les sorties : au démarrage,
   les broches du C3 sont en l'air, et sans tirage une bobine pourrait s'allumer (8 résistances séparées conviennent) ;
 * **sécurité** : si le Heltec ne dit plus rien pendant 2 secondes en plein mouvement, le C3 coupe ses sorties
@@ -541,9 +552,9 @@ différent.
 * Le 12 V vient de la **sortie LOAD du régulateur solaire** A6 (Velleman SOL10UC3). Celui-ci
   charge une **batterie au plomb étanche de 12 V et 5 Ah** avec le panneau. Le courant passe ensuite par
   un **fusible de 3 A** et un **interrupteur** (F1, S1), puis par le wattmètre A5, qui mesure
-  la consommation du tracker, avant d'arriver sur la plaque (X1). Sur l'établi, porte
-  ouvert, un bloc secteur 12 V 3 A peut remplacer le régulateur et la batterie, sur F1.
-* **F1 et F2 sont des porte-fusibles en ligne**, sertis sur les fils, **dans le boîtier** :
+  la consommation du tracker, avant d'arriver sur la plaque (X1). Sur l'établi, couvercle
+  enlevé, un bloc secteur 12 V 3 A peut remplacer le régulateur et la batterie, sur F1.
+* **F1 et F2 sont des porte-fusibles en ligne**, sertis sur les fils, **dans la boîte** :
   * **F1 à la sortie LOAD** du régulateur : il protège les fils qui vont à la plaque ;
   * **F2 sur le fil entre la batterie et le régulateur, à moins de 10 cm du + de la
     batterie**. Le fil qui le précède n'est protégé par rien, et une batterie au plomb en
@@ -589,8 +600,8 @@ const uint8_t PHASES[8] = {0b0001, 0b0011, 0b0010, 0b0110, 0b0100, 0b1100, 0b100
   sans le faire tourner. Au multimètre, environ 200 Ω entre le rouge et chaque autre fil, environ
   400 Ω entre deux fils de bobines différentes d'une même paire.
 * Si un moteur tourne à l'envers, inverser son sens dans le programme.
-* **Rallonge** : le câble d'origine du moteur est court (environ 25 cm). Le prolonger avec un
-  câble souple 5 conducteurs (§ plus bas), vers un bornier de la plaque.
+* **Rallonge** : le câble d'origine du moteur est court (environ 25 cm), et ses fils sont nus : un presse-étoupe ne peut
+  pas les serrer. Le prolonger avec un câble rond, souple, à 5 conducteurs (§ plus bas), vers un bornier de la plaque.
 
 **Origines, courses et surveillance.** Les moteurs n'ont pas de codeur : la position est comptée en demi-pas depuis une origine sur chaque axe.
 **1494,45 demi-pas font 1°**, sur les deux axes.
@@ -690,7 +701,7 @@ Il est dans [`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/t
 | `T 2026-12-22 14:05` | Régler l'heure à la main (heure locale) |
 | `C`, `D`, `W` | Étalonner les photodiodes ; oublier comment la base est posée ; WiFi pendant 10 minutes |
 
-Le **bouton PRG** du Heltec (porte ouverte) allume l'écran et change de page ; appuyé 2 secondes, il gare le panneau, ou le remet en route. Quand la carte dort, l'ordinateur
+Le **bouton PRG** du Heltec (couvercle enlevé) allume l'écran et change de page ; appuyé 2 secondes, il gare le panneau, ou le remet en route. Quand la carte dort, l'ordinateur
 ne la voit pas : appuyer sur PRG avant de brancher l'USB.
 
 **Pour une démonstration en intérieur**, l'allumer une heure avant (il cherche d'abord ses origines), puis taper `L`. Il suit la lampe lentement : 5 minutes pour
@@ -748,7 +759,7 @@ partagent le bus I²C de l'ADS1115 : aucune broche en plus.
     12 V de la plaque. GND va au 0 V.
   * **A4** : le + du panneau arrive directement sur le bornier VIN+ de A4, et VIN− va au PV+
     du régulateur. **Le − du panneau va directement au PV− du régulateur**, jamais au 0 V du
-    boîtier. Certains régulateurs coupent le −, d'autres le + : ainsi, le montage convient
+    tracker. Certains régulateurs coupent le −, d'autres le + : ainsi, le montage convient
     aux deux. A4 lit la tension du panneau avec un
     régulateur à « masse négative commune », celle de la batterie avec les autres.
   * Les deux modules sont alimentés en **3,3 V** par le Heltec, par la barrette J1 (3V3, GND,
@@ -767,8 +778,8 @@ partagent le bus I²C de l'ADS1115 : aucune broche en plus.
     ainsi la batterie au plomb, qu'une décharge profonde abîme. Les vis sans fin tiennent le
     panneau en place, moteurs coupés. Quand la batterie remonte, le Heltec redémarre : les
     énergies cumulées et le numéro de message repartent de 0.
-  * **Le 0 V du boîtier vient de LOAD− seulement.** Le − du panneau va au PV− du régulateur,
-    celui de la batterie à BAT−, sans toucher le 0 V du boîtier. Certains régulateurs
+  * **Le 0 V du tracker vient de LOAD− seulement.** Le − du panneau va au PV− du régulateur,
+    celui de la batterie à BAT−, sans toucher le 0 V du tracker. Certains régulateurs
     coupent le −, d'autres le + : ainsi, le montage convient aux deux, et la coupure de
     LOAD reste active.
   * **Ordre de branchement : la batterie d'abord** (le régulateur reconnaît alors 12 V et
@@ -844,7 +855,7 @@ moyenne de 128 mesures, soit 68 ms, qui lisse les à-coups des moteurs), puis **
 **GNSS (facultatif, conseillé dehors).** Le module L76K de Heltec se branche sur le connecteur GNSS de la carte. Il donne l'heure et la position pour le
 calcul du Soleil (§ 7). Le programme l'allume au démarrage puis une fois par nuit, et l'éteint dès qu'il a répondu : il consomme autant que la carte.
 
-**Mettre à jour le programme sans ouvrir le boîtier.** Si le WiFi est réglé, il reste allumé **10 minutes après chaque mise sous tension** : couper puis remettre
+**Mettre à jour le programme sans ouvrir la boîte.** Si le WiFi est réglé, il reste allumé **10 minutes après chaque mise sous tension** : couper puis remettre
 l'interrupteur S1, et envoyer le programme par le port réseau « tracker » de l'Arduino IDE. L'IDE demande le mot de passe `OTA_CLE`.
 
 **Câbles : section de chaque fil** (détail au folio 3 du schéma). La section dépend du
@@ -853,49 +864,47 @@ QElectroTech (« Section du conducteur »).
 
 | Liaison | Courant | Longueur | Section | Fil |
 |---|---|---|---|---|
-| Sortie LOAD du régulateur (ou bloc 12 V) → F1 → S1 → A5 → X1, et 0 V | 1,5 A | < 30 cm | **AWG 18** (0,82 mm²) | souple, rouge et noir, dans le boîtier |
+| Sortie LOAD du régulateur (ou bloc 12 V) → F1 → S1 → A5 → X1, et 0 V | 1,5 A | < 30 cm | **AWG 18** (0,82 mm²) | souple, rouge et noir, dans la boîte |
 | 12 V et 0 V sur la plaque (entrée de U1 et cartes ULN2003, un seul moteur à la fois) | 0,4 A | < 15 cm | **AWG 22** (0,33 mm²) | rouge et noir |
 | 5 V : U1 → D1 → Heltec, U1 → capteur Hall (X5), et leur 0 V | 0,5 A | < 10 cm | **AWG 22** (0,33 mm²) | orange et noir |
-| Moteurs M1 et M2 (cartes ULN2003 → X2, X3 → moteur) | 0,06 A par bobine, sous 12 V | 1,5 m | **AWG 24** (0,20 mm²) | câble souple 5 conducteurs par moteur : 4 bobines et le commun (rouge) |
+| Moteurs M1 et M2 (cartes ULN2003 → X2, X3 → moteur) | 0,06 A par bobine, sous 12 V | 0,5 m | **AWG 24** (0,20 mm²) | câble souple 5 conducteurs par moteur : 4 bobines et le commun (rouge) |
 | Entrées IN1 à IN8 des cartes, 3,3 V, I²C, filtres du capteur | < 20 mA | < 10 cm | **AWG 24** (0,20 mm²) | monobrin |
-| Fin de course S2 (X4) et capteur Hall B1 (X5) | 10 mA | 1,5 m | **AWG 26** (0,13 mm²) | câble souple 2 et 3 conducteurs |
-| Capteur solaire (X6) | 8 mA | 1,5 m | **AWG 26** (0,13 mm²) | câble souple **blindé** 6 conducteurs |
+| Fin de course S2 (X4) et capteur Hall B1 (X5) | 10 mA | 0,5 m | **AWG 26** (0,13 mm²) | câble souple 2 et 3 conducteurs |
+| Capteur solaire (X6) | 8 mA | 0,8 m | **AWG 26** (0,13 mm²) | câble souple **blindé** 6 conducteurs |
 | Pattes des photodiodes, dans le boîtier du capteur | 2 mA | 5 cm | **AWG 28** (0,08 mm²) | fil fin isolé (fil à wrapper) |
-| Panneau → A4 (le +) et régulateur (le −) | 0,6 A | 2 m | **AWG 20** (0,52 mm²) | câble souple 2 conducteurs, par la boucle de câble |
-| A4 (VIN−) → régulateur de charge (PV+) | 0,6 A | < 20 cm | **AWG 20** (0,52 mm²) | rouge, dans le boîtier |
-| Régulateur → F2 → batterie | 0,6 A | < 20 cm | **AWG 18** (0,82 mm²) | souple, rouge et noir, dans le boîtier ; F2 à moins de 10 cm de la batterie |
+| Panneau → A4 (le +) et régulateur (le −) | 0,6 A | 0,8 m | **AWG 20** (0,52 mm²) | câble souple 2 conducteurs, par la boucle de câble |
+| A4 (VIN−) → régulateur de charge (PV+) | 0,6 A | < 20 cm | **AWG 20** (0,52 mm²) | rouge, dans la boîte |
+| Régulateur → F2 → batterie | 0,6 A | < 20 cm | **AWG 18** (0,82 mm²) | souple, rouge et noir, dans la boîte ; F2 à moins de 10 cm de la batterie |
 | I²C des wattmètres (J1 → A4, A5) | < 2 mA | < 20 cm | **AWG 26** (0,13 mm²) | câble STEMMA QT (A4) et câble Gravity (A5) |
 | Antenne LoRa | radio | 10 cm | coaxial 50 Ω | IPEX vers SMA (1,13 mm ou RG178) |
 
-* En AWG 18, la chute de tension sur l'aller-retour du 12 V (2 × 1 m, 1,5 A) n'est que de
-  0,06 V. Un moteur 28BYJ-48 12 V a des bobines de 200 Ω : la résistance du câble de 1,5 m en AWG 24
-  (environ 0,25 Ω par fil) ne change rien.
-* **Tout ce qui va vers la tête est en multibrin souple** (câble du panneau compris), jamais
+* En AWG 18, la chute de tension sur l'aller-retour du 12 V (2 × 0,3 m, 1,5 A) n'est que de
+  0,02 V. Un moteur 28BYJ-48 12 V a des bobines de 200 Ω : la résistance du câble de 0,5 m en AWG 24
+  (moins de 0,1 Ω par fil) ne change rien.
+* **Tout ce qui sort de la boîte est en multibrin souple** (câble du panneau compris), jamais
   en monobrin, qui casse à force de plier dans la boucle de câble.
 * Torsader les 5 fils de chaque moteur ensemble : ils rayonnent moins de parasites vers les capteurs.
 * Le câble du capteur solaire passe à l'écart des câbles moteurs. Son blindage est relié au
-  0 V **côté boîtier seulement**.
+  0 V **côté boîte seulement**.
 * Dans les borniers à vis, sertir un **embout de câblage** : 0,75 mm² pour l'AWG 18,
   0,5 mm² pour l'AWG 20 et 22, 0,25 mm² pour l'AWG 24 et 26.
 
-**Installation.** Tout ce qui ne tourne pas avec la tête est dans **un seul boîtier
-étanche (IP65)**, au pied du trépied : plaque, wattmètres, régulateur, batterie et fusibles.
-Seuls restent dehors la tête (moteurs, fin de course, capteur Hall, capteur solaire) et le
-panneau. Leurs câbles sortent sous le socle, descendent le long d'une jambe du trépied et entrent dans le boîtier par
-des presse-étoupes (folio 2 du schéma : nombre de conducteurs par câble).
+**Installation.** Toute l'électronique est dans **une seule boîte étanche (IP55), derrière le panneau** (§ 6 bis) : plaque,
+wattmètres, régulateur, batterie et fusibles. Seuls restent dehors les moteurs, le fin de course, le capteur Hall, le capteur solaire
+et le panneau. La boîte tourne avec eux : leurs câbles sont courts, entrent par des presse-étoupes, et **aucun ne traverse l'axe
+d'azimut** (folio 2 du schéma : nombre de conducteurs par câble).
 
-### Implantation du boîtier électronique
+### Implantation de la boîte de l'électronique
 
 L'électronique tient sur une **plaque à pastilles de 7 × 10 cm** (24 × 34 trous utilisés : une
 plaque d'essais ECS1/2 en époxy, coupée à 28 × 38 trous, voir la liste des composants), tassée au
-plus près. Le même boîtier étanche reçoit aussi les deux wattmètres, la batterie, les
-fusibles et le régulateur de charge, vissé sous la porte. L'implantation est dessinée à
-l'échelle dans Fritzing :
+plus près. La même boîte reçoit aussi les deux wattmètres, la batterie, les fusibles et le régulateur de charge. L'implantation est
+dessinée à l'échelle dans Fritzing :
 [`Electronique/Implantation_Boitier.fzz`](../../Electronique/Implantation_Boitier.fzz), à ouvrir dans
 Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
 `scripts/generate_implantation_fritzing.py`.
 
-![Implantation du boîtier électronique](../../docs%20%28extra%29/electronique/implantation_boitier.png)
+![Implantation de la boîte de l'électronique](../../docs%20%28extra%29/electronique/implantation_boitier.png)
 
 | La plaque à pastilles, de plus près |
 |---|
@@ -917,48 +926,28 @@ Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
   * **Au bord droit**, vers l'énergie : J1 (bus I²C des wattmètres), le mini abaisseur U1 et X1
     (12 V, fils entrant par la droite).
   * Aucune pièce n'est cachée sous un module : tout reste visible, mesurable et réparable.
+* **Dans la boîte, la plaque est tournée d'un quart de tour** : les borniers de la tête (X2 à X6) regardent le couloir de câblage, à droite ;
+  le 12 V (X1) regarde vers le bas ; la prise USB-C du Heltec regarde vers le haut.
 * **Modules sur barrettes femelles**, pour pouvoir les retirer : Heltec V4 (2 × 18 broches),
   ADS1115 (1 × 10) et ESP32-C3 (2 × 8) ; ULN2003A sur des supports DIP. Les résistances, les condensateurs et la diode
   sont soudés. U1 est posé à plat, tenu par 4 pattes (des chutes de pattes de résistance)
   soudées dans ses pastilles et dans la plaque.
-* **Wattmètres A4 et A5 sous la plaque**, sur entretoises (M2,5 pour l'INA219B, M3 pour le
+* **Batterie G1 debout, à gauche** : 88 mm de large, 100 mm de haut, **70 mm dans la profondeur** de la boîte, bornes en haut.
+  Calée par de la mousse, et par une plaque de mousse de 10 mm sous le couvercle : 1,9 kg ne doivent pas se promener dans la boîte.
+  * Elle doit être **étanche (AGM, « VRLA », sans entretien)**, comme les batteries au plomb 12 V 5 Ah de ce format : la tête
+    tourne et se transporte avec elle. Pas de batterie à bouchons (plomb ouvert, électrolyte liquide).
+* **Régulateur A6 contre le fond, à droite, et la plaque devant lui**, sur entretoises : à deux, ils prennent 60 mm de profondeur sur 85. Ses six bornes
+  regardent aussi le couloir de câblage, et la plaque, moins large, laisse leurs vis accessibles.
+  * **Fixation** : adhésif double face d'extérieur (type VHB). La boîte n'a pas un trou de plus.
+  * **Brancher ses six fils avant de poser la plaque.** Ses voyants sont cachés : les mesures de A4 et A5 arrivent de toute façon par LoRa.
+  * **F1** est sur le fil, contre la borne LOAD : un fusible protège le fil qui le suit.
+* **Wattmètres A4 et A5 au-dessus de la batterie**, sur entretoises (M2,5 pour l'INA219B, M3 pour le
   SEN0291). Leur bus I²C arrive par la **barrette mâle J1** (2 × 4 broches : 3V3, GND, SDA, SCL
-  pour chacun).
-* **Batterie G1 couchée** à droite de la plaque : vue de face (porte ouverte), elle fait
-  100 mm de large et 88 mm de haut, et seulement **70 mm dans la profondeur** du boîtier. Ses
-  bornes sortent de la face gauche, le − au-dessus du +, dans le couloir de câblage. Tenue par
-  une sangle (ou des équerres) : 1,9 kg ne doivent pas se promener dans le boîtier.
-  * Couchée, elle doit être **étanche (AGM, « VRLA », sans entretien)** : c'est le cas des
-    batteries au plomb 12 V 5 Ah de ce format, qui marchent dans toutes les positions sauf
-    **tête en bas**. Pas de batterie à bouchons (plomb ouvert, électrolyte liquide).
-* Le fusible en ligne **F2**, entre le + de la batterie et le régulateur, est sous la batterie :
+  pour chacun). Le fusible en ligne **F2**, entre le + de la batterie et le régulateur, est au même endroit :
   moins de 10 cm de fil depuis le +.
-* **Couloir de câblage** de 18 mm entre la plaque et la batterie : on y range les fils, et les
-  bornes de la batterie y sortent.
-* **Régulateur A6 vissé sous la porte**, comme sur les stations solaires de terrain : il ne
-  prend plus de place au fond du boîtier.
-  * **Fixation** : 4 vis inox dans ses trous de fixation, avec une **rondelle d'étanchéité**
-    (EPDM ou joint torique) sous chaque tête, côté extérieur, et un écrou frein à l'intérieur.
-    Sans elles, chaque trou laisserait entrer l'eau. À défaut, le coller avec un adhésif double
-    face pour l'extérieur (type VHB) : la porte reste sans trou.
-  * **Place** : porte fermée, il avance d'environ 35 mm (25 mm d'épaisseur, plus ses fils)
-    devant la plaque et les wattmètres, qui n'avancent que de 35 mm au plus : 70 mm sur les
-    80 mm de profondeur. Il ne doit **jamais** être devant la batterie : 70 mm de batterie +
-    35 mm de régulateur dépassent les 80 mm du boîtier. Le dessin montre la porte ouverte,
-    avec la zone à laisser libre.
-  * **Ses 6 fils passent par la charnière** : fil multibrin souple (jamais de monobrin, qui
-    casse à force de plier), réunis dans une gaine spirale. Laisser une **boucle d'environ
-    20 cm** pour que la porte s'ouvre en grand sans tirer. Attacher la boucle de chaque côté de
-    la charnière (colliers sur embases adhésives), **à l'intérieur du joint** : la porte ne
-    doit pas pincer les fils en se fermant.
-  * **F1** est posé sur la porte, contre la borne LOAD : un fusible protège le fil qui le suit.
-    Les deux fils + qui passent la charnière (BAT+ après F2, LOAD+ après F1) sont donc
-    protégés.
-  * Ses voyants font face à l'intérieur : on les voit porte ouverte. Les mesures de A4 et A5
-    arrivent de toute façon par LoRa.
-* **Interrupteur S1** sur la paroi des presse-étoupes.
+* **Couloir de câblage** de 2 cm, le long de la paroi droite. Sous le régulateur, 3 cm restent libres pour plier les câbles qui entrent par-dessous.
 * **USB-C du Heltec au bord de la plaque, sans découpe** (elle casserait l'étanchéité). Il reste
-  environ 14 mm jusqu'à la paroi : on reprogramme porte ouverte avec un câble USB-C coudé,
+  environ 14 mm jusqu'à la paroi du dessus : on reprogramme couvercle enlevé, avec un câble USB-C coudé,
   ou sans rien ouvrir par le WiFi (mise à jour OTA).
 * **Borniers à vis** au bord de la plaque : au pas de 5,08 mm (KF301) pour le 12 V, au pas
   de 2,54 mm (DG308, fils AWG 26 à 18), deux fois moins larges, pour les moteurs et les capteurs.
@@ -976,35 +965,21 @@ Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
   régulateur.
 * **Hauteur au-dessus de la plaque** : ≈ 14 mm pour le Heltec, l'ADS1115 et l'ESP32-C3, ≈ 12 mm pour le 100 µF, ≈ 10 mm pour les
   borniers, ≈ 5 mm pour U1.
-* **Boîtier** : **étanche IP65, à porte sur charnières**, au moins 226 × 120 mm à l'intérieur
-  (vu de face) et **80 mm de profondeur** intérieure, de la porte fermée au fond : la batterie
-  couchée y prend 70 mm, la plaque 35 mm plus les 35 mm du régulateur de la porte. Soit un
-  boîtier d'environ 250 × 150 × 100 mm, ou plus grand. La porte doit faire au moins 110 × 80 mm à l'intérieur pour recevoir le
-  régulateur. Vérifier les cotes intérieures : les vis et les charnières prennent de la place
-  dans les coins. **Porte opaque et de couleur claire** : un couvercle transparent n'apporte
-  plus rien (le régulateur cache l'écran du Heltec et tourne ses voyants vers l'intérieur), et
-  il chauffe plus au soleil. La plaque est posée sur 4 entretoises M3 de 6 mm, dans ses trous
-  de fixation. Avec la batterie, l'ensemble pèse environ 3 kg.
-* **Traversées du boîtier**, toutes étanches :
-  * **6 presse-étoupes PG7**, sur une même paroi : moteurs M1 et M2, fin de course, capteur
-    Hall, capteur solaire, panneau. Faire faire à chaque câble une **boucle d'égouttement**
-    (un U plus bas que le presse-étoupe) : l'eau qui coule le long du câble tombe avant
-    d'arriver au boîtier ;
-  * l'**interrupteur S1, étanche** (à bascule avec capuchon en silicone, ou à levier avec
-    soufflet) ;
-  * l'antenne LoRa à l'extérieur, par un câble IPEX vers une **traversée SMA étanche** (avec
-    joint) : une antenne enfermée dans le boîtier porte moins loin. Une antenne articulée se
-    redresse verticalement ;
-  * un **aérateur à membrane** (M12, IP67) : il laisse passer l'air mais pas l'eau. Le boîtier
-    chauffe le jour et refroidit la nuit : sans lui, il aspire de l'air humide par les joints,
+* **Traversées de la boîte**, toutes étanches, aux places du plan de perçage (§ 6 bis) :
+  * **6 presse-étoupes PG7** : quatre par-dessous (moteurs M1 et M2, fin de course, capteur Hall), deux en haut à gauche (panneau, capteur solaire). Faire faire à
+    chaque câble une **boucle d'égouttement** (un U plus bas que le presse-étoupe) : l'eau qui coule le long du câble tombe avant d'arriver à la boîte ;
+  * l'**interrupteur S1, étanche** (petit, à levier, avec capuchon en silicone), en haut à droite ;
+  * l'antenne LoRa à l'extérieur, à droite, par un câble IPEX vers une **traversée SMA étanche** (avec
+    joint) : une antenne enfermée dans la boîte porte moins loin. Une antenne articulée, **rabattue vers le bas** ;
+  * un **aérateur à membrane** (M12, IP67), à gauche : il laisse passer l'air mais pas l'eau. La boîte
+    chauffe le jour et refroidit la nuit : sans lui, elle aspire de l'air humide par les joints,
     et l'eau se condense dedans. Il laisse aussi sortir les traces de gaz qu'une batterie au
     plomb peut dégager en fin de charge. Ajouter un sachet de gel de silice.
-* **Chaleur** : un boîtier clair, à l'ombre (sous le trépied, par exemple). En plein soleil, un
-  boîtier fermé dépasse vite 50 °C : la batterie s'use bien plus vite au chaud, et le
-  régulateur, sur la porte, est prévu pour 55 °C au plus.
-* **Lest** : posé à plat sous le trépied et sanglé au moyeu de la colonne, entre deux sacs de
-  sable, le boîtier sert aussi de lest contre le vent (§ 8). Laisser alors du mou aux câbles,
-  et tourner la paroi des presse-étoupes à l'opposé du vent dominant.
+* **Chaleur** : la boîte est claire et reste à l'ombre du panneau. En plein soleil, une
+  boîte fermée dépasse vite 50 °C : la batterie s'use bien plus vite au chaud, et le
+  régulateur est prévu pour 55 °C au plus.
+* **Une autre boîte ?** Étanche (IP55 au moins), opaque et claire, au moins 200 × 150 × 85 mm à l'intérieur. Changer ses cotes dans `scripts/generate_boite.py`, l'écart des
+  consoles dans `scripts/generate_fourche.py` (`X_CONSOLE`), et relancer ce dernier : il refait les pièces et les contrôles.
 
 ## 6 bis. La boîte de l'électronique derrière le panneau
 
@@ -1012,26 +987,15 @@ Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
 |---|---|
 | ![La boîte et ses consoles, vue éclatée](../../docs%20%28extra%29/explications/fourche_boite_eclatee.png) | ![La boîte ouverte et son contenu](../../docs%20%28extra%29/explications/fourche_boite_ouverte.png) |
 
-La boîte est une boîte de dérivation étanche du commerce : **IP55, 220 × 170 × 90 mm**. Elle est **debout juste derrière le panneau, couvercle vers
+C'est une boîte de dérivation étanche du commerce : **IP55, 220 × 170 × 90 mm**. Elle est **debout juste derrière le panneau, couvercle vers
 l'arrière**, sur deux **consoles** imprimées, boulonnées aux pieds des bras. Elle tourne avec la tête :
 
-* **plus aucun câble ne descend au trépied** : rien ne passe par le moyeu, rien ne se tord quand la tête tourne ;
+* **aucun câble ne descend au trépied** : rien ne passe par le moyeu, rien ne se tord quand la tête tourne ;
 * elle reste **à l'ombre** : le panneau suit le Soleil, il est toujours devant elle ;
-* **une seule boîte pour tout, 2,8 kg**, dont 1,9 pour la batterie. Vue de derrière : batterie **debout à gauche** ; à droite, le régulateur contre le fond et la plaque électronique devant lui ;
-  wattmètres et fusibles au-dessus de la batterie. Les bornes du régulateur et de la plaque sont tournées vers la droite, où un **couloir de 2 cm** reçoit les fils.
+* **tout est dans une seule boîte : 2,8 kg**, dont 1,9 pour la batterie. L'implantation est à la fin du § 6.
 
-### Ce qu'il faut en plus
-
-| Quoi | Détail |
-|---|---|
-| À imprimer | `Console_Boite_Droite` et `Console_Boite_Gauche` : 5 h 46 et 74 g chacune, sans support, réglages du § 2 (40 %) |
-| Bras | Deux trous Ø5,6 mm de plus dans chaque pied, déjà dans les fichiers. Bras déjà imprimés : les percer, la console sert de gabarit |
-| Consoles sur les bras | 4 vis CHC **M5 × 60**, 4 rondelles, 4 écrous freins |
-| Boîte sur les consoles | 4 vis **M5 × 25** bombées, 4 rondelles larges, 4 **rondelles d'étanchéité** en caoutchouc (EPDM, 15 mm), 4 écrous freins |
-| Mousse, adhésif | Une bande de mousse de 1 mm sur chaque console ; dedans, une plaque de mousse de 10 mm et de l'adhésif double face d'extérieur (type VHB) |
-| Au pied du trépied | Deux sacs de sable de 4 kg et la sangle, comme au § 8, mais sans la boîte au milieu |
-
-Les six presse-étoupes PG7, l'interrupteur, l'aérateur et la traversée d'antenne sont ceux du § 6.
+Les deux consoles sont dans la liste des pièces à imprimer (§ 2) et leurs vis dans celle des achats (§ 3). Il faut en plus une bande de mousse de 1 mm sur chaque console, une plaque de
+mousse de 10 mm et de l'adhésif double face d'extérieur (type VHB).
 
 ### Perçage de la boîte
 
@@ -1047,20 +1011,19 @@ Les six presse-étoupes PG7, l'interrupteur, l'aérateur et la traversée d'ante
 
 ### Montage
 
-1. Glisser les écrous par-dessous dans les consoles, et boulonner les consoles à l'arrière des bras (têtes devant, 2 N·m). À faire avant de poser le panneau.
+1. **Consoles** boulonnées derrière les pieds des bras, écrous glissés par-dessous (§ 5, étape 12), avant de poser le panneau. Si les bras étaient déjà imprimés, sans leurs trous : les percer à 5,6 mm à travers les
+   consoles.
 2. Poser la boîte **vide** sur les consoles, au milieu, et **marquer les quatre trous rouges à travers les consoles**, depuis le côté du panneau : c'est plus juste que de les tracer. Percer à 5,5 mm (avant-trou
    de 3), puis les trous des côtés.
-3. Coller la mousse, puis visser la boîte **par l'intérieur** : vis, rondelle large, rondelle en caoutchouc, fond de la boîte. L'écrou se loge dans la console, côté panneau (une goutte de
+3. Coller la mousse de 1 mm, puis visser la boîte **par l'intérieur** : vis M5 × 25, rondelle large, rondelle en caoutchouc, fond de la boîte. L'écrou se loge dans la console, côté panneau (une goutte de
    colle le retient). Serrer jusqu'à ce que le caoutchouc s'écrase un peu, pas plus : c'est du plastique.
-4. Coller le régulateur au fond avec un adhésif double face d'extérieur (type VHB), brancher ses six fils, puis poser la plaque devant lui sur ses quatre entretoises, collées sur le régulateur. **Rien de tout cela ne
-   perce la boîte.**
-5. Poser la batterie, bornes en haut, et la caler : une plaque de mousse de 10 mm sous le couvercle l'empêche de bouger. Brancher la
-   batterie en premier, puis le panneau, puis la sortie LOAD.
+4. Coller le régulateur au fond, brancher ses six fils, puis poser la plaque devant lui sur ses quatre entretoises, collées sur le régulateur.
+5. Poser la batterie, bornes en haut, et la caler avec de la mousse. **Brancher la batterie en premier**, puis le panneau, puis la sortie LOAD.
 
 **Pour enlever la boîte sans l'ouvrir** (réglage du jeu d'azimut, transport) : débrancher les câbles, mettre le panneau entre 20 et 60°, retirer les quatre M5 × 60 par l'avant, **soulever de 2 à 3 cm**, puis
 tirer vers l'arrière. Elle part avec ses consoles.
 
-### Ce que cela change
+### Ce que cela coûte
 
 La batterie est en hauteur : l'ensemble est plus lourd du haut, et le vent le renverse plus tôt. Même calcul des deux côtés, dans la pire des 11 591 positions :
 
@@ -1070,22 +1033,13 @@ La batterie est en hauteur : l'ensemble est plus lourd du haut, et le vent le re
 | Lest dehors | boîte + 2 sacs (11 kg) | **2 sacs (8 kg)** |
 | Vent qui renverse, panneau vertical (courant / sévère) | 52 / 41 km/h | **47 / 38 km/h** |
 | Vent qui renverse, panneau à plat | 81 / 67 km/h | **60 / 51 km/h** |
-| Coefficient à 5 m/s (courant / sévère) | ×8,2 / ×5,3 | **×6,9 / ×4,5** |
 | Moteur d'azimut, marge à 5 m/s : cas courant (1 cas sur 100) | ×6,2 (×2,6) | **×3,9 (×1,7)** |
-| Moteur d'élévation | ×7,6 (×3,3) | inchangé |
-| Encombrement de la tête, sans le panneau | 348 × 160 × 349 mm | **348 × 202 × 349 mm** |
+| Moteur d'élévation | ×7,6 (×3,3) | inchangé : la boîte n'est pas sur ce qui bascule |
 
-| Rafales annoncées | Quoi faire, boîte derrière le panneau |
-|---|---|
-| Jusqu'à 18 km/h | Fonctionnement normal, avec **au moins un sac de 4 kg** (×3,0 dans le calcul sévère). Sans lest, il bascule dès 23 km/h : à éviter dehors |
-| 18 à 29 km/h | Fonctionnement normal avec **les deux sacs**. À 29 km/h, le moteur d'azimut peut perdre des pas dans 1 cas sur 100 : rien ne casse |
-| 29 à **40 km/h** | Panneau à plat, moteurs coupés, deux sacs (×1,6 dans le calcul sévère) |
-| Plus de 40 km/h, ou toute vigilance | Rentrer le tracker |
+Le lest et les consignes de vent sont au § 8, les moteurs au § 9.
 
-* **Trépied de niveau, à 3° près** : la boîte est décalée de l'axe, le moteur d'azimut doit la remonter si le trépied penche. Denture d'azimut **toujours graissée**.
-* **À vérifier avant d'adopter cette version : la charge que supporte le trépied.** Elle n'est pas connue. La lire sur l'étiquette ou la notice, et faire l'essai : 9 kg posés sur la colonne
-  pendant dix minutes (neuf bouteilles d'eau d'un litre), les verrous des jambes ne doivent pas glisser.
-* **Si le trépied ne tient pas 6 kg** : laisser la batterie en bas, dans une deuxième boîte étanche. Le trépied ne porte plus que 4,3 kg, mais deux fils repassent par le moyeu.
+**Si le trépied ne tient pas 6 kg** (essai du § 8) : laisser la batterie en bas, dans une deuxième boîte étanche. Le trépied ne porte plus que 4,3 kg, mais deux fils repassent par le moyeu et le socle, qui gardent
+leur passage pour cela.
 
 ### Ce qui a été vérifié
 
@@ -1093,11 +1047,8 @@ La batterie est en hauteur : l'ensemble est plus lourd du haut, et le vent le re
   dans 39 positions. Le montage et la sortie de la boîte passent.
 * **À l'intérieur** : tout tient, chaque écrou de presse-étoupe et ses fils ont leur place, et les vis de droite restent accessibles sans rien démonter.
 * **Solidité** : consoles à 2,4 MPa sous le poids, 17,7 avec 10 kg posés sur la boîte (limite 45). La structure reste à 10,8 MPa, et à 11,7 entre les couches (limite 16).
-* **Base serrée sur le trépied** : ×2,6 à 5 m/s, ×1,7 à 10 m/s. Le poids de la boîte la fait pencher de 0,35° en permanence : l'origine se règle avec la boîte en place.
+* **Le poids de la boîte fait pencher la tête** de 0,35° vers l'arrière, en permanence : régler l'origine d'élévation avec la boîte en place. Le programme apprend le reste (§ 7).
 * **Cotes de la boîte** : l'étiquette pour l'extérieur, des photos au réglet pour le corps et les entrées, à 2 mm près.
-
-Les calculs sont dans `scripts/generate_boite.py`, `verification_positions.py`, `verification_casse.py`, `verification_base.py` et `verification_moteurs.py`. Comme le reste, rien n'est encore
-mesuré sur une vraie maquette.
 
 ## 7. Capteur solaire de la démonstration
 
@@ -1119,11 +1070,11 @@ du cadre** (le côté de 253 mm qui monte quand le panneau s'incline) : les gran
 3. Relier les 4 cathodes au fil du 3,3 V, et souder un fil sur chaque anode. Isoler les
    soudures (gaine thermorétractable ou colle chaude).
 4. Faire passer le câble (5 fils : 3,3 V et les 4 signaux) par le passage carré de
-   l'équerre, puis le long du cadre et d'un bras, avec les câbles des moteurs. Laisser une boucle près
-   de l'axe d'élévation (le panneau bascule de plus de 90°).
+   l'équerre, puis derrière le panneau, le long du cadre, jusqu'à l'axe d'élévation, à gauche. Laisser une boucle souple
+   (le panneau bascule de plus de 90°) avant d'entrer dans la boîte de l'électronique.
 
 **Branchement**, identique pour chacune des 4 photodiodes (folio 1 du schéma électrique,
-§ 6). Les résistances, les condensateurs et l'ADS1115 sont dans le boîtier électronique,
+§ 6). Les résistances, les condensateurs et l'ADS1115 sont dans la boîte de l'électronique,
 pas dans le capteur :
 
 ```
@@ -1222,17 +1173,19 @@ La base est dessinée pour le **trépied du groupe**, sans sa rotule. En haut de
 * le **fond** est posé sur la collerette : c'est elle qui porte le poids ;
 * le **mors** serre le manchon contre le fond, sur toute sa hauteur, tiré par **deux vis M5 × 40**. La clé de 4 arrive de côté, par une encoche ouverte ;
 * rien n'est percé, collé ni vissé dans le trépied : on enlève la tête en desserrant deux vis ;
-* un toit de 1,2 mm sépare le manchon des fils. Ils glissent sur ce fond plat, et sortent par une encoche de 32 × 8 mm ouverte par-dessous.
+* le trou au centre du moyeu, le toit de 1,2 mm au-dessus du manchon et l'encoche sous le socle laissaient passer les câbles. Depuis que l'électronique est sur la tête,
+  **rien n'y passe plus** ; ils serviraient encore si la batterie restait en bas (§ 6 bis).
 
 Le cas lunaire garde sa colonne Ø50.
 
-### Avant d'imprimer le fond et le mors : trois mesures
+### Avant d'imprimer le fond et le mors : quatre vérifications
 
 Le trépied est modélisé d'après **sept photos prises avec un réglet** : le manchon est connu à 0,3 mm près. Le serrage rattrape environ 1 mm, mais **une mesure au pied à coulisse
 vaut mieux** :
 
-| À mesurer | Valeur du modèle | Si c'est différent |
+| À vérifier | Valeur du modèle | Si c'est différent |
 |---|---|---|
+| **Charge que le trépied supporte** | Inconnue ; il portera **6,1 kg** | La lire sur l'étiquette ou la notice, et **faire l'essai** : 9 kg posés sur la colonne pendant dix minutes (neuf bouteilles d'eau d'un litre), les verrous des jambes ne doivent pas glisser. Sinon, laisser la batterie en bas (§ 6 bis) |
 | Diamètre du manchon, en haut et en bas | 20,65 et 20,97 mm | Changer `MANCHON` dans `scripts/generate_trepied.py`, puis relancer `python scripts/generate_fourche.py pieces` |
 | Hauteur de la collerette au-dessus du sol, jambes ouvertes, colonne descendue | 540 mm (estimée) | Changer `H_COLLERETTE` : la stabilité est recalculée |
 | Distance de l'axe au bout d'un pied, et masse du trépied | 230 mm (mesurée en octobre) ; 0,8 kg (estimée) | Plus large ou plus lourd, il tient mieux |
@@ -1241,17 +1194,16 @@ Imprimer ensuite `Fond_Socle` et `Mors_Trepied` en premier (3 h 30, 50 g) et les
 
 ### Poser et serrer la tête
 
-1. Ouvrir les jambes à fond, **descendre la colonne** et la bloquer. Tourner le trépied : **une jambe vers le sud** ; la jambe qui est entre la manivelle et la molette orange
-   recevra les câbles.
-2. Le mettre **de niveau** avec sa bulle.
-3. Desserrer les deux vis M5 (le mors recule tout seul de 0,5 mm) et poser la tête sur le manchon, jusqu'à la collerette : l'**aimant de la couronne vers le sud** (à La Réunion), la sortie
-   des câbles au-dessus de la jambe prévue. Les têtes des deux vis sont alors du côté libre, sans molette ni manivelle. Au milieu de sa course, le panneau regarde le nord (§ 5, étape 24). Avec une
+1. Ouvrir les jambes à fond, **descendre la colonne** et la bloquer. Tourner le trépied : **une jambe vers le sud**, et la jambe qui est entre la manivelle et la molette orange à droite
+   quand on regarde le nord. Le mettre **de niveau** avec sa bulle, à 3° près : la boîte est décalée de l'axe, le moteur d'azimut doit la remonter si le trépied penche.
+2. **Poser le lest avant la tête** : les deux sacs de sable sous la colonne, sangle tendue (plus bas). Sans lest, le trépied chargé bascule sur une pente de 6°.
+3. Desserrer les deux vis M5 (le mors recule tout seul de 0,5 mm) et poser la tête sur le manchon, jusqu'à la collerette : l'**aimant de la couronne vers le sud** (à La Réunion).
+   Les têtes des deux vis sont alors du côté libre, sans molette ni manivelle. Au milieu de sa course, le panneau regarde le nord (§ 5, étape 24). Avec une
    boussole, le vrai sud est à **199°** : à La Réunion, l'aiguille montre 19° à l'ouest du vrai nord (celle d'un téléphone peut faire la correction). À 20° près, cela suffit : le programme
    apprend le reste (§ 7).
 4. Serrer les deux vis **en alternance, à 0,8 N·m** : c'est peu, comme soulever un kilo au bout de la clé. Plus fort, on risque de fendre le manchon.
 5. **Essayer** : la tête ne doit pas tourner quand on la pousse à la main. Si le manchon tourne avec elle, c'est la colonne du trépied qu'il faut mieux bloquer. Resserrer les
-   deux vis après une journée, le PETG se tasse un peu.
-6. Attacher les câbles à la jambe par des colliers : si on tire dessus, c'est la jambe qui retient.
+   deux vis après une journée, puis chaque semaine : la boîte tire toujours dessus, et le PETG se tasse un peu.
 
 ### Est-ce que ça tient ?
 
@@ -1259,13 +1211,15 @@ Imprimer ensuite `Fond_Socle` et `Mors_Trepied` en premier (3 h 30, 50 g) et les
 
 | | Ce que la base reçoit | Ce qu'elle tient | Marge |
 |---|---|---|---|
-| Vent de 5 m/s et balourd, au pied de la tête | 1,1 N·m | 8,5 N·m avant de se décoller | ×7,6 |
-| Rafale de 53 km/h (14,8 m/s), panneau vertical | 5,6 N·m | 8,5 N·m | ×1,5 : le trépied, même lesté, bascule avant |
-| Vent de 10 m/s, qui fait tourner la tête | 0,5 N·m | 4,2 N·m avant de glisser | ×8 |
+| Le poids de la boîte, en permanence | 2,9 N·m | 9,1 N·m avant de se décoller | ×3,1 |
+| Ce poids et un vent de 5 m/s, panneau vertical | 3,5 N·m | 9,1 N·m | ×2,6 |
+| Ce poids et un vent de 10 m/s (36 km/h) | 5,3 N·m | 9,1 N·m | ×1,7 |
+| Ce poids et une rafale de 49 km/h (13,5 m/s) | 7,2 N·m | 9,1 N·m | ×1,3 : le trépied, même lesté, bascule avant |
+| Vent de 10 m/s, qui fait tourner la tête | 0,7 N·m | 4,2 N·m avant de glisser | ×6 |
 | Moteur d'azimut courant, bloqué contre sa butée | 2,9 N·m | 4,2 N·m | ×1,5 |
 
-* **Rien ne casse** : le fond et le mors restent au moins 1,8 fois sous leur limite, même dans la rafale.
-* **C'est vrai dans toutes les positions** : avec le vent sévère décrit plus bas, venant de tous les côtés, la base reçoit au plus 1,5 N·m à 5 m/s et 3,2 à 8 m/s.
+* **Rien ne casse** : le fond et le mors restent au moins 1,4 fois sous leur limite, même dans la rafale.
+* **C'est vrai dans toutes les positions** : avec le vent sévère décrit plus bas, venant de tous les côtés, la base reçoit au plus 4,0 N·m à 5 m/s et 5,7 à 8 m/s.
 * Avec le moteur le plus fort imaginable (6,5 N·m), la base **glisserait** avant de casser : il faudrait seulement refaire l'orientation.
 * Ces chiffres supposent un frottement de 0,2 entre le PETG et le manchon. Son plastique n'est pas connu : c'est l'essai du § 9 qui le dira. Si la base glisse, coller une bande de
   papier de verre fin dans le mors.
@@ -1288,8 +1242,8 @@ assemble le tout et fait les contrôles.
 * l'axe d'élévation est à **846 mm** du sol, 55 mm plus bas qu'avec la rotule. Panneau vertical, son
   bord haut est à environ 1,02 m et son point le plus bas à environ 0,67 m ;
 * **aucune interférence**. Ce qui tourne passe à **63 mm** du trépied, et à 9 mm de son manchon à l'intérieur de la base, où le toit les sépare ;
-* tête et panneau font **3,1 kg** (pièces imprimées comptées à leur vraie masse). Leur centre de gravité s'écarte de 17 mm de l'axe au plus, soit 0,5 N·m : le trépied reste presque
-  équilibré, quelle que soit la position du panneau ;
+* tête, panneau et boîte de l'électronique font **6,1 kg** (pièces imprimées comptées à leur vraie masse). Leur centre de gravité est à 48 mm de l'axe, du côté de la boîte, soit 2,9 N·m : la tête
+  tire toujours un peu en arrière, d'où le lest ;
 * masse du trépied estimée à 0,8 kg (à peser : plus lourd, il serait un peu plus stable).
 
 **Stabilité.** C'est le point faible : les pieds ne sont qu'à 23 cm de l'axe. Les bords du
@@ -1306,70 +1260,59 @@ Le tableau donne chaque fois **la pire de toutes les positions** :
 
 | Lest sous le trépied | Sans vent : bascule à | À 5 m/s, coefficient (courant / sévère) | Vent qui renverse (courant / sévère) | Le même, panneau à plat |
 |---|---|---|---|---|
-| Aucun | 8,8° de pente | ×1,9 / ×1,3 | 25 / 20 km/h | 38 / 32 km/h |
-| Boîtier électronique seul (3 kg) | 15,2° | **×3,5 / ×2,3** | 34 / 27 km/h | 51 / 43 km/h |
-| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 28,0° | **×7,7 / ×5,0** | 50 / 40 km/h | 77 / 64 km/h |
+| Aucun | 6,1° de pente | ×2,5 / ×1,6 | 28 / 23 km/h | 36 / 30 km/h |
+| Un sac de sable de 4 kg | 11,0° | **×4,7 / ×3,0** | 39 / 31 km/h | 50 / 42 km/h |
+| **Deux sacs de 4 kg (8 kg)** | 15,4° | **×6,9 / ×4,5** | 47 / 38 km/h | 60 / 51 km/h |
 
 ![Stabilité dans toutes les positions](../../docs%20%28extra%29/verification_moteurs/stabilite_positions.png)
 
-* **Boîtier sanglé (3 kg), aucune position n'est instable** par le vent de démonstration du cahier des charges, 5 m/s (18 km/h) : ce qui retient vaut au moins 2,3 fois ce qui renverse. Et si
-  toutes les estimations étaient fausses dans le mauvais sens (trépied de 0,6 kg, 6 cm plus haut, pieds à 22 cm) sur un sol penché de 3°, il resterait ×1,6.
-* **Sans lest, ce n'est pas sûr dehors** : ×1,3 sur un sol plat, et moins de 1 dès que le sol penche de 3°. **Toujours sangler le boîtier.**
-* **Une main suffit à le renverser** : pousser le haut du panneau avec 0,4 kg sans lest, 0,7 kg avec 3 kg, 1,6 kg avec 11 kg. Ne pas s'y appuyer.
+* **Avec un seul sac, aucune position n'est instable** par le vent de démonstration du cahier des charges, 5 m/s (18 km/h) : ce qui retient vaut au moins 3,0 fois ce qui renverse. Et si
+  toutes les estimations étaient fausses dans le mauvais sens (trépied de 0,6 kg, 6 cm plus haut, pieds à 22 cm) sur un sol penché de 3°, il resterait ×1,8, et ×3,1 avec deux sacs.
+* **Sans lest, ce n'est pas sûr** : ×1,6 sur un sol plat, et moins de 1 dès que le sol penche de 3°. **Toujours poser au moins un sac.**
+* **Une main suffit à le renverser** : pousser le haut du panneau avec 0,5 kg sans lest, 0,9 kg avec un sac, 1,4 kg avec deux. Ne pas s'y appuyer.
 * Le pire est toujours le panneau vertical, avec un vent qui pousse vers le creux entre deux pieds. Tourner le trépied n'y change rien : le panneau tourne toute la journée.
 * **Aucune collision, sur toute la course** : contrôle du panneau tous les degrés (il garde au moins 3 mm), et de toutes les pièces mobiles dans 39 positions. Le panneau ne descend jamais
   à moins de 123 mm au-dessus de la collerette, et la partie fixe de la tête s'arrête à 88 ; la fourche passe 8 cm au-dessus du trépied, quel que soit l'azimut.
-* **Le trépied est le point faible, avant les moteurs** : c'est lui qu'il faut lester. L'ancien calcul donnait 27, 36 et 53 km/h : il comptait trop peu de prise au vent pour la tête et les
-  jambes de ce trépied.
+* **Le trépied est le point faible, avant les moteurs** : c'est lui qu'il faut lester.
 
-### Version lestée, sans toucher au trépied
+### Le lest : deux sacs de sable
 
 | Le lest sous le trépied | Vue d'ensemble |
 |---|---|
 | ![Lest sous le trépied](../../docs%20%28extra%29/trepied_fourche_lest.png) | ![Sur un trépied](../../docs%20%28extra%29/trepied_fourche_iso.png) |
 
-Sans modifier le trépied, **seul le poids compte** : le vent qui renverse l'ensemble croît
-comme la racine carrée de la masse totale. **Un lest de 11 kg au lieu de 3 kg gagne 16 km/h** (34 → 50 km/h). Mettre le **panneau à plat** (élévation 90°) fait gagner encore la moitié (50 → 77 km/h).
+Sans modifier le trépied, **seul le poids posé en bas compte** : le deuxième sac fait passer le vent qui renverse de 39 à 47 km/h. Mettre le **panneau à plat** (élévation 90°) fait gagner
+encore un quart (47 → 60 km/h).
 
-La tête imprimée reste donc telle qu'elle est. La version lestée ajoute seulement :
-
-* **Le boîtier électronique posé à plat sous le trépied**, porte vers le haut, au centre :
-  avec sa batterie, il pèse 3 kg. La batterie étanche accepte cette position.
-* **Deux sacs de sable de 4 kg**, un de chaque côté du boîtier (environ 26 × 10 × 10 cm
-  chacun). Le sable ne perce pas l'étanchéité d'un toit.
-* **Une sangle à boucle de 25 mm** : un tour autour du boîtier et des deux sacs, puis autour
-  du moyeu de la colonne centrale, **tendue à la main**. Le lest reste posé : il ne se balance
-  pas et ne charge pas le trépied en temps normal. Il ne tire sur le trépied que si une rafale
-  commence à le soulever.
-* Le lest est décalé de 20 mm, à l'opposé d'une jambe, pour laisser 20 mm au verrou de cette
-  jambe. Rien n'est fixé sur les jambes ni sur les pieds.
+* **Deux sacs de sable de 4 kg**, côte à côte sous la colonne (environ 26 × 10 × 10 cm chacun). Le sable ne perce pas l'étanchéité d'un toit.
+* **Une sangle à boucle de 25 mm** : un tour autour des deux sacs, puis autour du moyeu de la colonne centrale, **tendue à la main**. Le lest reste posé : il ne se balance
+  pas et ne charge pas le trépied en temps normal. Il ne tire sur le trépied que si une rafale commence à le soulever.
+* Rien n'est fixé sur les jambes ni sur les pieds.
 
 **Consignes de vent** (rafales annoncées par Météo-France ; le suivi s'arrête à 8 m/s, § 9) :
 
 | Rafales | Quoi faire |
 |---|---|
-| Jusqu'à 18 km/h (5 m/s) | Fonctionnement normal, **boîtier électronique sanglé** (3 kg) |
-| 18 à 29 km/h (8 m/s) | Fonctionnement normal **avec le lest de 11 kg**, une fois l'essai du § 9 réussi avec 300 g |
-| 29 à 50 km/h | Panneau à plat, moteurs coupés ; lest de 11 kg en place (coefficient de 1,6 au moins à 50 km/h) |
-| Plus de 50 km/h, ou toute vigilance | Rentrer le tracker |
+| Jusqu'à 18 km/h (5 m/s) | Fonctionnement normal, **un sac de 4 kg au moins** |
+| 18 à 29 km/h (8 m/s) | Fonctionnement normal **avec les deux sacs**, une fois l'essai du § 9 réussi avec 300 g. À 29 km/h, le moteur d'azimut peut perdre des pas dans 1 cas sur 100 : rien ne casse, le programme le voit |
+| 29 à **40 km/h** | Panneau à plat, moteurs coupés, deux sacs (coefficient de 1,6 au moins à 40 km/h) |
+| Plus de 40 km/h, ou toute vigilance | Rentrer le tracker |
 
-* **À vérifier sur le vrai trépied** : la charge qu'il supporte. Une forte rafale lui fait
-  porter jusqu'à 11 kg de lest en plus des 3,1 kg de la tête. Faire l'essai : soulever le
-  trépied lesté par sa colonne, les verrous des jambes ne doivent pas glisser. Rentrer les
-  tubes du bas à fond si possible.
+* **À vérifier sur le vrai trépied** : une forte rafale lui fait porter les 8 kg de lest en plus des 6,1 kg de la tête. Faire l'essai : soulever le trépied lesté par sa colonne, les verrous des
+  jambes ne doivent pas glisser. Rentrer les tubes du bas à fond si possible.
 * **Sur un toit** : placer l'ensemble à 2 m au moins du bord (le vent y accélère) et
   l'attacher par une longe à un point fixe, pour que rien ne puisse tomber du bâtiment.
 * **Mettre le panneau à plat** dès qu'on laisse le tracker sans surveillance, la nuit et par
-  ciel couvert : il ne produit rien, et il tient alors une fois et demie plus de vent.
-* **En intérieur, sans lest** : ça tient sur un sol à peu près plat, mais une main qui s'appuie sur le panneau le renverse. Sangler quand même le boîtier.
+  ciel couvert : il ne produit rien, et il tient alors un quart de vent en plus.
+* **En intérieur aussi, poser au moins un sac** : sans lest, il bascule sur une pente de 6°, ou si on pousse le haut du panneau avec un demi-kilo.
 * **Colonne** : la garder descendue et bloquée par la molette. Chaque centimètre de hauteur en plus rend l'ensemble plus facile à renverser, et la colonne sortie
   bouge davantage.
 
 ### Pour aller plus loin : élargir la base
 
 Le lest ne corrige pas le vrai défaut, l'écartement des pieds (23 cm). Pour tenir davantage,
-il faut fixer les trois pieds sur une **planche de 60 × 60 cm** qui porte 11 kg de lest :
-l'ensemble ne bascule alors qu'à 80 km/h (64 dans le calcul sévère). Le serrage du manchon devient la limite : panneau vertical, la base se décolle à 65 km/h (49 dans le calcul
+il faut fixer les trois pieds sur une **planche de 60 × 60 cm** qui porte les deux sacs :
+l'ensemble ne bascule alors qu'à 80 km/h (65 dans le calcul sévère). Le serrage du manchon devient la limite : panneau vertical, la base se décolle à 56 km/h (41 dans le calcul
 sévère). Cette solution demande de sangler ou de visser les pieds du trépied sur la planche.
 
 ## 8 bis. Bilan d'énergie sur un an : toit de l'Université de La Réunion
@@ -1456,7 +1399,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
   de 1,2 à 1,4 jour en mode 1, de 2,6 à 3,6 jours en mode 2 et de **4,6 à 8,7 jours** en mode 3 (le plus long en novembre, le plus court en juillet).
 * C'est **la saison des pluies et des cyclones (janvier à mars)** qui compte : beaucoup de rayonnement en
   moyenne, mais des séries de jours couverts. **Le vrai danger n'est pas l'énergie, c'est le vent** : en cas
-  d'alerte cyclonique, il faut rentrer le tracker : le trépied lesté bascule entre 40 et 50 km/h (§ 8), bien en dessous des rafales d'un cyclone.
+  d'alerte cyclonique, il faut rentrer le tracker : le trépied lesté bascule entre 38 et 47 km/h (§ 8), bien en dessous des rafales d'un cyclone.
 
 ### 5. Le suivi deux axes vaut-il le coup ici ?
 
@@ -1485,11 +1428,12 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 ## 9. Couples, marges et tenue de la version PETG
 
 **En bref.**
-* **Les deux moteurs ont largement ce qu'il faut** : sans vent, ils n'utilisent qu'environ un dixième de leur couple ; à 5 m/s, le vent du cahier
-  des charges, un sixième ; il en reste **2,6 fois** dans le cas le plus défavorable sur 100.
+* **Les deux moteurs ont ce qu'il faut** : à 5 m/s, le vent du cahier des charges, l'élévation n'utilise qu'un sixième de son couple et l'azimut, qui fait tourner la boîte
+  de l'électronique, un quart. Il en reste **3,9 fois** en cas courant, et **1,7 fois** dans le cas le plus défavorable sur 100.
 * **Un moteur bloqué, qui force à fond, ne casse rien** : la pièce la plus chargée, une dent, travaille à 40 % de ce que tient le PETG.
 * **Un moteur mort ne fait rien tomber** : le panneau reste où il est.
-* Trois conditions : **graisser** les tiges, **tester chaque moteur** avant de le monter, et **garder un petit jeu** dans les dentures.
+* Quatre conditions : **graisser** les tiges, poser le trépied **de niveau** (3° au plus), **tester chaque moteur** avant de le monter, et **garder un petit jeu** dans les
+  dentures.
 * **Tout cela est calculé.** Aucun chiffre ci-dessous n'a été mesuré sur une vraie tête.
 
 ### Ce qui est réel, et ce qui est supposé
@@ -1504,13 +1448,15 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 | Temps d'impression, matière | Trancheur PrusaSlicer | **Réel** pour une imprimante courante |
 | Résistance du PETG (45 MPa en traction, 16 entre couches) | Fiches de fabricants, éprouvettes imprimées | **Réel**, mais dépend du filament et de l'imprimante |
 | Frottement de la tige graissée sur le PETG (0,10 à 0,33) | Essais publiés sur des matières proches | **Supposé**, avec une large fourchette |
-| Couple du vent (0,38 et 0,50 N·m à 10 m/s) | Calcul, pas de soufflerie | **Supposé** |
+| Couple du vent (0,38 et 0,65 N·m à 10 m/s, boîte comprise) | Calcul, pas de soufflerie | **Supposé** |
+| Boîte de l'électronique : dehors, 220 × 170 × 90 mm ; corps et entrées ; dedans | Étiquette ; photos au réglet, à 2 mm près ; **pas vu** | **Réel** dehors, **supposé** dedans |
+| Masse de la boîte garnie (2,8 kg) | Batterie : sa fiche (1,9 kg) ; le reste, estimé | **Supposé** : à peser |
 | Hauteur et masse du trépied, frottement de la base sur le manchon (0,2) | Estimation | **Supposé** : à mesurer, et essai 8 |
 | Couple d'un moteur bloqué (59 mN·m, 95 au pire) | Une mesure publiée, puis une majoration | **Supposé**, pris fort exprès |
 | Défauts d'impression des dents (±0,05 mm), raideur du remplissage | Valeurs courantes | **Supposé** |
 
 Le calcul tire au hasard 200 000 combinaisons de toutes ces incertitudes à la fois : batterie de 11,5 à 13,8 V, moteur de 25 à 45 mN·m, bobine
-chaude, graisse bonne ou médiocre, câbles raides, centre de gravité décalé de quelques millimètres, trépied penché jusqu'à 5°, vent plus ou
+chaude, graisse bonne ou médiocre, câbles raides, centre de gravité décalé de quelques millimètres, trépied penché jusqu'à 3°, vent plus ou
 moins fort que prévu. « Cas courant » est le milieu du lot, « 1 sur 100 » le cas le plus défavorable sur cent.
 
 ### L'effort demandé aux moteurs
@@ -1522,21 +1468,21 @@ moins fort que prévu. « Cas courant » est le milieu du lot, « 1 sur 100 » l
 | Élévation, première tête | 19 % (32 %) | 30 % (47 %) | 46 % (74 %) | 62 % (99 %) |
 | **Élévation, cette tête** | **8 % (15 %)** | **15 % (22 %)** | **24 % (37 %)** | **33 % (50 %)** |
 | Azimut, première tête | 11 % (21 %) | 22 % (36 %) | 38 % (63 %) | 52 % (88 %) |
-| **Azimut, cette tête** | **10 % (18 %)** | **17 % (26 %)** | **27 % (42 %)** | **36 % (57 %)** |
+| **Azimut, cette tête et sa boîte** | **15 % (27 %)** | **24 % (38 %)** | **37 % (58 %)** | **49 % (78 %)** |
 
-**À l'élévation, le moteur force deux fois moins ; à l'azimut, un quart de moins dès 5 m/s.** Moins un moteur force, moins son réducteur en
-plastique s'use, et moins il risque de perdre des pas.
+**À l'élévation, le moteur force deux fois moins ; à l'azimut, autant qu'avant, mais il porte maintenant la boîte de l'électronique** : ses 2,8 kg sont à 9 cm derrière
+l'axe, il doit les remonter dès que le trépied penche. Moins un moteur force, moins son réducteur en plastique s'use, et moins il risque de perdre des pas.
 
 ### Les marges
 
 | Vent au niveau du panneau, rafales comprises | Élévation : cas courant | 1 sur 100 | décroche | Azimut : cas courant | 1 sur 100 | décroche |
 |---|---|---|---|---|---|---|
-| **Aucun** | **×21** | ×7,5 | 0 % | **×14** | ×5,1 | 0 % |
-| **5 m/s** (cahier des charges) | **×7,6** | ×3,3 | 0 % | **×6,2** | ×2,6 | 0 % |
-| 8 m/s | ×3,8 | ×1,7 | 0 % | ×3,4 | ×1,4 | 0,1 % |
-| 10 m/s | ×2,6 | ×1,2 | 0,3 % | ×2,4 | ×1,0 | 0,9 % |
-| *Sans graisse, 5 m/s* | ×3,1 | ×1,4 | 0,1 % | ×2,5 | ×1,1 | 0,4 % |
-| *Sans graisse, 8 m/s* | ×1,6 | ×0,7 | **8 %** | ×1,4 | ×0,6 | **17 %** |
+| **Aucun** | **×21** | ×7,5 | 0 % | **×7,0** | ×2,7 | 0 % |
+| **5 m/s** (cahier des charges) | **×7,6** | ×3,3 | 0 % | **×3,9** | ×1,7 | 0 % |
+| 8 m/s | ×3,8 | ×1,7 | 0 % | ×2,3 | ×1,0 | 1 % |
+| 10 m/s | ×2,6 | ×1,2 | 0,3 % | ×1,7 | ×0,7 | **7 %** |
+| *Sans graisse, 5 m/s* | ×3,1 | ×1,4 | 0,1 % | ×1,6 | ×0,7 | **9 %** |
+| *Sans graisse, 8 m/s* | ×1,6 | ×0,7 | **8 %** | ×0,9 | ×0,4 | **58 %** |
 
 (×7,6 : le moteur peut donner 7,6 fois le couple nécessaire. Sous ×1, il décroche. Détail : `docs (extra)/verification_moteurs/marges.csv`.)
 
@@ -1581,8 +1527,9 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
   extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.
 * **Le seul cas limite** : le moteur le plus fort, contre des dents si mal imprimées qu'une seule porte tout l'effort, une combinaison sur cent. Elle
   monte à 57 MPa : elle peut se marquer ou se fendre. Elle ne ferait pas tomber le panneau, trois autres dents sont en prise.
-* **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 26 fois en dessous de sa limite, et l'axe bouge de 0,5 mm
-  (`scripts/dossier_l3/poids_et_vent.py`).
+* **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 6 fois en dessous de sa limite (26 fois sans la
+  boîte de l'électronique, qui tire toujours dessus), et l'axe bouge de 1 mm (`scripts/dossier_l3/poids_et_vent.py`).
+* **La boîte de l'électronique** : sous son poids, les consoles travaillent à 2,4 MPa. Avec 10 kg posés dessus, à 17,7 (limite 45), et le moyeu à 11,7 en travers des couches (limite 16).
 * **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 4 mm et rien ne dépasse 14 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
 * **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 10 MPa. La première tête pliait de 35 mm.
 
@@ -1606,9 +1553,9 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 6. **Moteurs coupés**, 500 g accrochés au même endroit : le panneau ne doit pas bouger en 10 minutes.
 7. **Le blocage** : retenir le panneau avec un peson pendant que le moteur pousse. Il doit caler sans rien abîmer. C'est l'essai qui confirme, en
    vrai, qu'un moteur qui force ne casse rien. Le faire une fois, sur chaque axe.
-8. **La base sur le trépied**, avec le fond et le mors seuls : serrés à 0,8 N·m, ils ne doivent pas tourner quand on tire **1,5 kg à 200 mm de l'axe** (3 N·m, un moteur bloqué). Le
+8. **Le trépied** : 9 kg posés sur sa colonne pendant dix minutes, rien ne doit glisser (§ 8). Puis **la base**, avec le fond et le mors seuls : serrés à 0,8 N·m, ils ne doivent pas tourner quand on tire **1,5 kg à 200 mm de l'axe** (3 N·m, un moteur bloqué). Le
    manchon non plus ne doit pas tourner dans le trépied. Ni fissure, ni marque.
-9. **L'azimut**, de −168° à +168°, tous câbles branchés, sans point dur ni pas perdu.
+9. **L'azimut**, de −168° à +168°, **boîte de l'électronique en place** et tous câbles branchés, sans point dur ni pas perdu.
 10. **Une journée complète** surveillée, puis resserrer les M5. Le soir, le programme écrit de combien les origines ont bougé : presque rien (§ 6).
 
 ### Ce que change le PETG dans la durée
@@ -1623,38 +1570,39 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 
 | Exigence | État de cette tête |
 |---|---|
-| Structure ≤ 350 × 350 × 350 mm (panneau hors enveloppe) | ⚠️ La tête : **348 × 160 × 349 mm** mesuré sur la CAO. Avec le trépied : 889 mm de haut |
+| Structure ≤ 350 × 350 × 350 mm (panneau hors enveloppe) | ⚠️ La tête : **348 × 202 × 349 mm** mesuré sur la CAO, boîte de l'électronique comprise. Avec le trépied : 889 mm de haut |
 | Erreur de pointage ≤ 5° | ⚠️ 0,3° le plus souvent ; jusqu'à 14° autour de midi (44 minutes au plus), du 26 novembre au 17 janvier (§ 8 bis). Accepté pour la V1, à résoudre dans la V2 (§ 12) |
 | Chaîne embase → azimut → fourche → élévation → cadre ; axe d'élévation au plus près du centre de gravité | ✅ Centre de gravité à 0,2 mm de l'axe |
-| Réduction pour le 28BYJ-48, maintien moteur coupé | ✅ 132 : 1 ; marge ×7,6 à 5 m/s ; le panneau tient moteurs coupés |
+| Réduction pour le 28BYJ-48, maintien moteur coupé | ✅ 132 : 1 ; marge ×7,6 en élévation et ×3,9 en azimut à 5 m/s ; le panneau tient moteurs coupés |
 | Élévation 15° à 90°, azimut ≥ 180° | ✅ Élévation de −3° à 92°, azimut ±168° ; **butées mécaniques** dans les pièces et fin de course modélisés |
-| Vent de démonstration 5 m/s | ✅ Moteurs : ×2,6 dans le cas le plus faible sur 100. Pièces : coefficient de 26. Trépied : coefficient de 2,3 au moins dans toutes les positions, **boîtier sanglé** (1,3 sans lest) ; la base, serrée dessus, tient 5 fois plus que ce vent |
+| Vent de démonstration 5 m/s | ✅ Moteurs : ×1,7 dans le cas le plus faible sur 100. Pièces : coefficient de 6. Trépied : coefficient de 3,0 au moins dans toutes les positions, **avec un sac de sable de 4 kg** (1,6 sans lest) ; la base, serrée dessus, tient 2,6 fois ce vent et le poids de la boîte |
 | Montage symétrique en élévation | ✅ Le même palier et un 608 de chaque côté |
 | Matériau PETG ou ASA ; pas de PLA | ✅ PETG, **y compris toute la structure** |
 | Pièces FDM ≤ 200 × 200 × 200 mm, parois ≥ 1,6 mm | ✅ La plus grande fait 200 mm. ⚠️ Trois zones plus minces, sans risque (§ 4) |
-| Démontable : vis, inserts, pas de collage irréversible | ✅ Collés : l'aimant, le capteur Hall et les photodiodes (à la colle chaude, ils se décollent) |
+| Démontable : vis, inserts, pas de collage irréversible | ✅ Collés : l'aimant, le capteur Hall, les photodiodes (à la colle chaude, ils se décollent) et, dans la boîte, le régulateur (adhésif double face) |
 | Butées et fins de course | ⚠️ Butées des deux côtés sur les deux axes ; **un seul capteur d'origine par axe, et il suffit** : avec une position fausse de 8 à 10°, la tête s'arrête sur la butée sans rien casser (simulé avec le vrai programme) |
-| Roulement d'azimut 6202 recommandé | ⚠️ Deux 6806 (30 × 42 × 7), écartés de 32 mm : à justifier (passage des câbles au centre) |
+| Roulement d'azimut 6202 recommandé | ⚠️ Deux 6806 (30 × 42 × 7), écartés de 32 mm : à justifier (un seul 6202 tiendrait mal le poids de la boîte, décalé de l'axe) |
 | Composants du commerce pris dans le kit du FabLab | ⚠️ La tige Tr10 × 3, les 6800 et les accouplements 5 × 10 n'en font peut-être pas partie : à vérifier |
-| Interfaces : aimants AS5600, 4 LDR, batterie dans l'embase | ❌ Non faites : micro-rupteur et capteur Hall, photodiodes BPW34, batterie dans un boîtier sous le trépied |
+| Interfaces : aimants AS5600, 4 LDR, batterie dans l'embase | ❌ Non faites : micro-rupteur et capteur Hall, photodiodes BPW34, batterie dans une boîte étanche sur la tête, derrière le panneau |
 | Livrables : dossier de conception, note de calcul, DFAM, plans ISO 128 / 1101, fiches d'interface, contrôle | ✅ Écrits, dans [`Dossier L3/`](../../Dossier%20L3/README.md). Restent les noms, les signatures, les mesures et les essais |
 | Livrables : fichiers et simulation SolidWorks, maquette testée | ❌ À faire. L'étude SolidWorks est préparée : données et résultats attendus dans la [note de calcul](../../Dossier%20L3/Note_de_calcul.pdf), § 6.2 |
 
 **Les 13 écarts, avec leur raison et ce qu'il faudrait changer en cas de refus**, sont dans le [dossier de conception](../../Dossier%20L3/Dossier_de_conception.pdf), § 6 : à montrer à
 l'enseignant avant de commander et d'imprimer.
 
-## 10. Fichiers de ce dossier et du boîtier électronique
+## 10. Fichiers de ce dossier et de l'électronique
 
 | Fichier | Contenu |
 |---|---|
-| `a_imprimer/*.stl` (et `.step`) | Les 17 fichiers des 19 pièces à imprimer, déjà orientées ; `_x2` : à imprimer deux fois |
+| `a_imprimer/*.stl` (et `.step`) | Les 19 fichiers des 21 pièces à imprimer, déjà orientées ; `_x2` : à imprimer deux fois |
 | `Eprouvette_Ajustements.stl` | L'éprouvette à imprimer en premier (§ 4) |
-| `Tete_Rotative_Fourche.step` | L'assemblage de la tête, avec les roulements, les tiges, les moteurs et toute la visserie |
+| `Tete_Rotative_Fourche.step` | L'assemblage de la tête, avec les roulements, les tiges, les moteurs, la boîte de l'électronique et toute la visserie |
 | `Demo_Trepied.step` | La tête sur le trépied du groupe, avec le panneau, le capteur solaire et le lest (§ 8) |
 | `scripts/generate_fourche.py` | **Génère tout ce qui précède** et fait les contrôles : interférences, garde, engrènement, butées, montage, masses, stabilité |
+| `scripts/generate_boite.py` | La boîte de l'électronique : cotes, contenu, perçages. Contrôle que tout tient dedans, et dessine le plan de perçage (§ 6 bis) |
 | `scripts/generate_trepied.py` | Le trépied du groupe, relevé sur photos ; ses cotes à mesurer sont en haut du fichier (§ 8) |
 | `scripts/verification_moteurs.py` | **Les moteurs portent-ils la tête, et avec quel effort ?** Marges, comparaison avec la première tête, jeu des dentures (§ 9) |
-| `scripts/verification_casse.py` | **Qu'est-ce qui casse si un moteur force ?** Éléments finis sur les dents, les pièces et la structure (§ 9) |
+| `scripts/verification_casse.py` | **Qu'est-ce qui casse si un moteur force ?** Éléments finis sur les dents, les pièces, la structure, la boîte et ses consoles (§ 9) |
 | `scripts/verification_base.py` | **La base serrée sur le trépied** : contraintes, glissement, basculement de la tête (§ 8) |
 | `scripts/verification_positions.py` | **Le tracker tient-il debout dans toutes les positions ?** 11 591 positions, vent de tous les côtés, sol en pente, collisions sur toute la course (§ 8) |
 | `scripts/dossier_l3/poids_et_vent.py` | L'étude statique du cahier des charges : poids et vent sur la structure, puis sur le moyeu seul |
@@ -1665,18 +1613,20 @@ l'enseignant avant de commander et d'imprimer.
 | `scripts/essai_programme_heltec.py`, `scripts/essai_heltec/` | Les deux programmes ensemble, dans un monde simulé : journées entières, pannes, coupures |
 | `scripts/render_fourche.py` | Les images de ce document : `docs (extra)/fourche_*.png`, `trepied_fourche_*.png` et `explications/fourche_*.png` |
 | **[`Electronique/Schema_Electrique.qet`](../../Electronique/Schema_Electrique.qet)** et [`.pdf`](../../Electronique/Schema_Electrique.pdf) | Schéma électrique (QElectroTech), et le même en PDF à imprimer en A3 |
-| **[`Electronique/Implantation_Boitier.fzz`](../../Electronique/Implantation_Boitier.fzz)** | Implantation du boîtier électronique dans Fritzing (§ 6) |
+| **[`Electronique/Implantation_Boitier.fzz`](../../Electronique/Implantation_Boitier.fzz)** | Implantation de la boîte de l'électronique dans Fritzing (§ 6) |
 | **[`Liste-composants.md`](../../Liste-composants.md)**, [`Liste-visserie.pdf`](../../Liste-visserie.pdf) | Ce qu'il faut acheter ; la seconde est une feuille à cocher, vérifiée sur la CAO par `scripts/generate_liste_visserie.py` |
 | [`.modele_terrestre_v1/`](../../.modele_terrestre_v1/README.md) | La première tête à fourche, archivée : fichiers, listes, scripts |
 
 Dans SolidWorks, `Tete_Rotative_Fourche.step` s'ouvre en sous-ensembles : `SA_Tete_Fixe` (socle et couronne), `SA_Tete_Orientable` (tout ce qui tourne),
-`SA_Bloc_Azimut` et `SA_Bloc_Elevation` (les deux berceaux garnis) et `SA_Panneau` (ce qui bascule autour de l'axe d'élévation).
+`SA_Bloc_Azimut` et `SA_Bloc_Elevation` (les deux berceaux garnis), `SA_Boite` (la boîte de l'électronique et ses consoles) et `SA_Panneau` (ce qui bascule autour de l'axe
+d'élévation).
 
 Régénération, depuis la racine du dépôt :
 
 ```
 python scripts/generate_fourche.py                 # pièces, assemblages, contrôles, trépied (un quart d'heure)
 python scripts/generate_fourche.py pieces          # seulement les STL et STEP à imprimer (2 minutes)
+python scripts/generate_boite.py plan              # la boîte de l'électronique : contrôle, plan de perçage
 python scripts/verification_moteurs.py             # effort et marges des moteurs (2 minutes)
 python scripts/verification_casse.py               # moteur bloqué : contrainte dans chaque pièce (7 minutes ; gmsh et CalculiX)
 python scripts/verification_base.py                # la base serrée sur le trépied (une minute ; gmsh et CalculiX)
@@ -1699,7 +1649,9 @@ la réponse courte et l'endroit où elle est détaillée.
 | Question piège | Réponse |
 |---|---|
 | « Pourquoi des 28BYJ-48, si faibles ? » | **Ils sont imposés.** Ils donnent 34 mN·m contre 340 pour un NEMA 17. On a donc dessiné la tête pour qu'ils suffisent : panneau équilibré, rapport de 132, vis en acier (§ 1). |
-| « Les 28BYJ-48 suffisent-ils vraiment ? » | **Oui.** À 5 m/s, ils n'utilisent qu'un sixième de leur couple ; il en reste ×2,6 dans le cas le plus faible sur 100. À 8 m/s, ×3,4 en cas courant. Conditions : graisser, et tester chaque moteur, ils sont très dispersés (§ 9). |
+| « Les 28BYJ-48 suffisent-ils vraiment ? » | **Oui.** À 5 m/s, ils n'utilisent qu'un quart de leur couple au plus ; il en reste ×3,9 en cas courant, ×1,7 dans le cas le plus faible sur 100. À 8 m/s, ×2,3 en cas courant. Conditions : graisser, poser le trépied de niveau, et tester chaque moteur, ils sont très dispersés (§ 9). |
+| « Une batterie de 2 kg sur la tête : le moteur ne la porte pas ? » | **Non, ce sont les roulements.** La boîte n'est pas sur la partie qui bascule : le moteur d'élévation ne la sent pas. Celui d'azimut la fait tourner, et ne doit la soulever que si le trépied penche : d'où la limite de 3° (§ 9). |
+| « Pourquoi mettre l'électronique en hauteur ? » | **Pour qu'aucun câble ne traverse l'axe qui tourne**, et pour garder la batterie à l'ombre du panneau. Le prix : il faut lester le trépied, et rentrer le tracker dès 40 km/h de vent (§ 6 bis et § 8). |
 | « 1,4 kg de panneau pour un moteur de 30 g ? » | **Le moteur ne porte pas 1,4 kg.** L'axe passe par le centre de gravité : le poids ne fait presque aucun couple. En azimut, ce sont les roulements qui portent (§ 9). |
 | « Et si un moteur force contre quelque chose ? » | **Il cale, et rien ne casse.** Bloqué, il ne consomme pas plus, et la dent la plus chargée travaille à 19 MPa pour 45 admis (32 avec le moteur le plus fort imaginable). Il perd des pas : on refait les origines (§ 9). |
 | « Et si un moteur meurt en plein vent ? » | **Le panneau reste où il est.** La tige ne laisse pas la roue tourner. À 20 m/s, même sans aucun frottement, le moteur coupé ne recevrait que le quart de ce qu'il retient (§ 9). |
@@ -1731,7 +1683,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | Question piège | Réponse |
 |---|---|
 | « Vous lubrifiez au MoS₂, comme sur la Lune ? » | **Non : sur Terre, une graisse suffit.** On prend une graisse PTFE, prévue pour les plastiques (§ 1). |
-| « Graisser les tiges, c'est facultatif ? » | **Non, c'est obligatoire.** À sec, le rendement tombe de 0,37 à 0,14 : à 8 m/s de vent, le moteur d'azimut décroche dans 17 cas sur 100 (§ 9). |
+| « Graisser les tiges, c'est facultatif ? » | **Non, c'est obligatoire.** À sec, le rendement tombe de 0,37 à 0,14 : à 8 m/s de vent, le moteur d'azimut décroche plus d'une fois sur deux (§ 9). |
 | « Si vous graissez, le frottement baisse : la vis n'est plus irréversible ? » | **Bonne question : c'est juste.** La pente du filet est de 6,4° : la tige bloque la roue dès que le frottement dépasse 0,11, et la graisse donne 0,10 à 0,33. Mais **le moteur coupé retient l'arbre** : à 20 m/s et sans aucun frottement, il ne recevrait que 12 mN·m, et il en retient 44 (§ 9). |
 | « Il faut aussi graisser les roulements ? » | **Non.** Les roulements ZZ sont graissés à vie : on ne les ouvre pas (§ 3). |
 | « ZZ ou 2RS, c'est pareil ? » | **Mêmes cotes, mais les joints des 2RS frottent** : avec des moteurs si faibles, c'est du couple perdu pour rien. On prend des ZZ (§ 3). |
@@ -1740,9 +1692,9 @@ la réponse courte et l'endroit où elle est détaillée.
 
 | Question piège | Réponse |
 |---|---|
-| « La tige bloque le panneau : il ne risque donc rien dans le vent ? » | **Le panneau ne tourne pas, mais l'ensemble peut se renverser.** Les pieds du trépied ne sont qu'à 23 cm de l'axe : sans lest, il bascule entre 20 et 25 km/h (§ 8). |
+| « La tige bloque le panneau : il ne risque donc rien dans le vent ? » | **Le panneau ne tourne pas, mais l'ensemble peut se renverser.** Les pieds du trépied ne sont qu'à 23 cm de l'axe : sans lest, il bascule entre 23 et 28 km/h (§ 8). |
 | « La tête est juste posée sur le trépied ? » | **Non, elle est serrée dessus** : deux vis M5 pincent le manchon du trépied sur toute sa hauteur. Il faut 4,2 N·m pour la faire tourner, contre 2,9 pour un moteur bloqué, et le trépied bascule avant que la base ne bouge (§ 8). |
-| « Il suffit de l'alourdir un peu ? » | **Il en faut beaucoup.** Le vent de basculement croît comme la racine carrée de la masse : 34 km/h avec 3 kg de lest, 50 km/h avec 11 kg. D'où les consignes : à plat au-dessus de 29 km/h, rentré au-dessus de 50 km/h (§ 8). |
+| « Il suffit de l'alourdir un peu ? » | **Il en faut beaucoup, et en bas.** Le vent qui le renverse passe de 28 km/h sans lest à 39 avec un sac de 4 kg, et 47 avec deux. D'où les consignes : à plat au-dessus de 29 km/h, rentré au-dessus de 40 km/h (§ 8). |
 | « Un moteur pas à pas tient sa position : pourquoi le couper ? » | **Le maintenir alimenté coûterait environ 1 W par moteur** et chaufferait leur support en PETG. Les tiges tiennent le panneau gratuitement (§ 6 et § 7). |
 | « En coupant les moteurs, vous perdez la position ? » | **Non.** La tige ne bouge pas : le moteur repart d'où il s'est arrêté, à un demi-pas près (moins de 0,001° au panneau). Après une coupure de courant, on refait les origines (§ 6). |
 | « Sans codeur, comment savez-vous où est le panneau ? » | Par le **comptage des demi-pas** depuis deux origines : un micro-rupteur en élévation, un capteur Hall en azimut. Les marges de couple évitent les pas perdus, et les photodiodes corrigent sur la vraie cible, le Soleil (§ 6 et § 7). |
@@ -1759,7 +1711,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Pourquoi un régulateur PWM et pas un MPPT ? » | Un MPPT tirerait environ 10 W au lieu de 8. Le PWM est plus simple et moins cher ; on accepte de perdre 20 % (§ 6). |
 | « Une batterie au lithium serait mieux ? » | **Pas avec ce régulateur** : le SOL10UC3 ne charge que le plomb, le gel et l'EFB (§ 6). |
 | « Le fusible protège la batterie ? » | **Il protège le fil qui le suit.** Il est donc au plus près de la source : à moins de 10 cm du + de la batterie (§ 6). |
-| « Tous les moins sont reliés ensemble ? » | **Pas celui du panneau.** Il va seulement au régulateur, qui peut couper le −. Le 0 V du boîtier vient de la sortie LOAD (§ 6). |
+| « Tous les moins sont reliés ensemble ? » | **Pas celui du panneau.** Il va seulement au régulateur, qui peut couper le −. Le 0 V du tracker vient de la sortie LOAD (§ 6). |
 | « L'ESP32 supporte le 5 V du capteur Hall ? » | **Non, ses broches s'arrêtent à 3,3 V.** Le capteur est alimenté en 5 V, mais sa sortie à collecteur ouvert est tirée au 3,3 V. D'où un A3144 nu, et pas un module qui tire sa sortie au 5 V (§ 6). |
 | « Votre programme, vous l'avez testé comment ? » | **En le faisant tourner sur PC, tel quel, dans un monde simulé** : le Soleil, les nuages, les moteurs, le jeu des dents, les butées. Plus de 70 essais, dont 20 pannes et dix jours d'affilée. Reste l'essai sur la vraie carte (§ 6). |
 | « Il faut poser le trépied parfaitement de niveau et plein nord ? » | **Non, à peu près suffit.** Avec ses photodiodes, le programme mesure de combien la base est tournée et penchée, et corrige le calcul. Même 25° d'erreur de boussole sont rattrapés (§ 7). |
@@ -1770,14 +1722,14 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Qu'est-ce qui consomme le plus ? » | **Le Heltec**, pas les moteurs : 3 à 22 Wh/jour selon son mode, puis l'ESP32-C3 (3 Wh/jour), et 3 Wh/jour pour les moteurs (§ 8 bis). |
 | « Le Soleil passe au zénith à La Réunion : le tracker suit-il ? » | **Oui, sauf une heure autour de midi, de fin novembre à mi-janvier.** Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord, avec un écart qui monte à 14°. C'est 0,2 % de la production de ces journées (§ 8 bis). On l'accepte pour la V1 ; la V2 suivra le Soleil par le sud (§ 12). |
 | « Le capteur solaire marche par temps couvert ? » | **Non.** Quand le signal est trop faible, le tracker suit la position calculée du Soleil (§ 7). |
-| « Pourquoi l'azimut ne fait-il pas un tour complet ? » | **Les câbles et les butées l'interdisent** : ±168°. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith : 0,01 % de perte par an (§ 8 bis). La V2 aura un peu plus d'un tour (§ 12). |
+| « Pourquoi l'azimut ne fait-il pas un tour complet ? » | **Les butées l'interdisent** : ±168°. Elles protégeaient les câbles, qui ne traversent plus l'axe depuis que l'électronique est sur la tête : la V2 pourra les enlever. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith : 0,01 % de perte par an (§ 8 bis). (§ 12). |
 | « Qu'amélioreriez-vous dans une V2 ? » | **Les 24° autour du sud que l'azimut n'atteint pas.** Avec une course de 385° au lieu de 336° et un départ un peu avant midi, l'écart ne dépasserait plus 2°, toute l'année (§ 12). |
 | « À La Réunion, le Soleil est au sud à midi ? » | **Non, au nord presque toute l'année** (21° de latitude sud). En été austral, il passe presque au zénith : l'azimut doit alors tourner vite, mais un retard coûte très peu (bibliographie du README principal). |
-| « IP65, donc le boîtier peut aller sous l'eau ? » | **Non.** IP65 veut dire étanche à la poussière et aux jets d'eau, pas à l'immersion. L'aérateur à membrane évite la condensation (§ 6). |
+| « IP55, donc la boîte peut aller sous l'eau ? » | **Non.** IP55 veut dire protégée contre la poussière et les jets d'eau, pas contre l'immersion. Les câbles entrent par le bas ou font une boucle, et l'aérateur à membrane évite la condensation (§ 6). |
 
 ## 12. Amélioration prévue pour la V2 : viser aussi le sud
 
-**Dans la V1, le modèle décrit ici, l'azimut ne peut pas viser 24° autour du sud** : à cause des câbles et des butées, il s'arrête à ±168° du nord. De fin
+**Dans la V1, le modèle décrit ici, l'azimut ne peut pas viser 24° autour du sud** : à cause des butées, il s'arrête à ±168° du nord. De fin
 novembre à mi-janvier, le Soleil de midi passe justement là. La tête doit alors faire le tour par le nord, en près d'une heure, et l'écart monte à 14° (§ 8 bis).
 
 **On l'accepte pour la V1.** Cela coûte 0,01 % de la production de l'année, et la soutenance de mai n'est pas concernée. Mais ces jours-là, la limite de 5° du cahier
@@ -1785,8 +1737,8 @@ des charges est dépassée : c'est l'un des 13 écarts à faire valider.
 
 **Pour la V2, deux changements à faire ensemble :**
 
-1. **Donner à l'azimut un peu plus d'un tour : 385° au lieu de 336°.** La tête suit alors le Soleil par le sud, sans jamais faire le tour. Il faut une butée
-   flottante (une petite pièce entre les deux ergots, qui recule d'un cran avant de bloquer) et une boucle de câbles plus longue dans le socle.
+1. **Laisser l'azimut dépasser le tour : 385° au lieu de 336°.** La tête suit alors le Soleil par le sud, sans jamais faire le tour. **C'est devenu simple** : l'électronique est sur la tête,
+   plus aucun câble ne traverse l'axe, et les butées n'ont plus rien à protéger. Il suffit d'enlever l'ergot de la couronne et de changer les limites dans le programme.
 2. **Partir un peu avant midi**, de 20 minutes au plus : quand le Soleil frôle le zénith, il change de côté plus vite que la tête ne tourne.
 
 | Sur un an, en simulation (`scripts/dossier_l3/midi.py`) | Pire écart | Jours à plus de 5° |
@@ -1796,4 +1748,4 @@ des charges est dépassée : c'est l'un des 13 écarts à faire valider.
 | Départ avant midi seul, sans toucher à la mécanique | 3,8° | 0 |
 | **Les deux ensemble (V2)** | **1,8°** | **0** |
 
-Un contact tournant (*slip ring*) au centre de l'azimut supprimerait les butées et la torsion des câbles, mais il faudrait y faire passer les 22 fils.
+Si l'enseignant tient aux butées, une butée flottante (une petite pièce entre les deux ergots, qui recule d'un cran avant de bloquer) donne le même résultat.

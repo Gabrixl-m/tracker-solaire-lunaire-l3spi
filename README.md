@@ -37,7 +37,7 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 | **Ce que c'est** | L'étude de conception du tracker pour la Lune : pôle Sud (programme Artemis) ou sites Apollo | Une tête **à fourche** à moteurs 28BYJ-48, **entièrement imprimée en PETG** (sauf les roulements, les deux tiges des vis sans fin et la visserie), serrée sur le trépied du groupe : **c'est celui qu'on construit** |
 | **Matériaux** | Aluminium, bronze, inox, titane ; roulements secs (MoS₂) pour le vide | PETG imprimé ; tiges trapézoïdales en acier, roulements et visserie du commerce |
 | **Support** | Trépied déployable du projet, axe d'élévation à 700 mm | Trépied du groupe, relevé sur photos : la tête serre son manchon ; axe à 846 mm |
-| **On y trouve** | Conditions lunaires, choix de l'angle, trépied, matériaux, couples et marges, vérifications, limites | Principe de la fourche, pièces à imprimer et à acheter, montage pas à pas, électronique complète, boîtier étanche, énergie, LoRa, effort des moteurs, pannes possibles et essais |
+| **On y trouve** | Conditions lunaires, choix de l'angle, trépied, matériaux, couples et marges, vérifications, limites | Principe de la fourche, pièces à imprimer et à acheter, montage pas à pas, électronique complète, boîte étanche derrière le panneau, énergie, LoRa, effort des moteurs, pannes possibles et essais |
 | **Fichiers** | `Fichiers 3D (CAO)/Cas Lunaire/` (STEP) | `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/` (STL et STEP), `Electronique/`, `Liste-composants.md` |
 | **Documentation** | **➜ [README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)** | **➜ [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)** |
 
@@ -45,12 +45,12 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 
 | Grandeur | Cas lunaire | Cas terrestre |
 |---|---|---|
-| Support du panneau | Chape et chapeau en U, panneau sur deux rails | **Fourche** : panneau tourné de 90°, pivotant autour de son centre de gravité entre deux bras imprimés ; structure de 348 × 160 × 349 mm |
+| Support du panneau | Chape et chapeau en U, panneau sur deux rails | **Fourche** : panneau tourné de 90°, pivotant autour de son centre de gravité entre deux bras imprimés ; structure de 348 × 202 × 349 mm, boîte de l'électronique comprise |
 | Pivots d'élévation | Inox Ø8 sur roulements 608 | Vis M8, un roulement 608 par bras |
 | Vis sans fin | Inox, un filet | **Tiges trapézoïdales Tr10 × 3** en acier, un filet |
 | Moteurs | NEMA 17 (élévation) et NEMA 11 (azimut) | **2 × 28BYJ-48** (12 V), cartes ULN2003 et ESP32-C3 |
 | Roues des vis sans fin | Bronze, 50 et 60 dents | PETG, **132 dents hélicoïdales** sur les deux axes |
-| Masse de la tête (hors panneau) | 1,86 kg | 1,91 kg |
+| Masse de la tête (hors panneau) | 1,86 kg | 2,2 kg, et **5,0 kg avec la boîte de l'électronique** (batterie comprise), fixée derrière le panneau |
 | Partie qui bascule (panneau, ferrures, roue, capteur) | 1,73 kg, centre de gravité à 55,7 mm de l'axe | 1,37 kg, centre de gravité à **0,2 mm** de l'axe |
 | Alimentation des moteurs | 12 V, 1,0 A (NEMA 17) | 12 V, environ 0,12 A, un seul moteur à la fois |
 | Marge d'élévation, vent de 10 m/s | ×2,7 | ×2,6 (cas courant) ; ×7,6 à 5 m/s |
@@ -93,7 +93,7 @@ tourner (azimut), un axe horizontal porté par lui pour incliner (élévation), 
 | **Fixations** | Vis CHC M3 (M2,5 pour le NEMA 11), toutes modélisées. Chaque tête de vis est accessible, et aucune n'est sur le passage d'une pièce mobile. Le palier et le support du moteur d'azimut sont vissés à travers des **lumières** de la chape, avec une rondelle sous chaque tête : on règle l'engrènement de la vis d'azimut en les faisant glisser |
 
 **Le cahier des charges L3 impose une structure de 350 × 350 × 350 mm au plus** (panneau excepté) : la fourche du cas
-terrestre, sans son trépied, mesure 348 × 160 × 349 mm, parce que le panneau y est monté dans le sens de sa largeur (axe
+terrestre, sans son trépied, mesure 348 × 202 × 349 mm avec la boîte de l'électronique, parce que le panneau y est monté dans le sens de sa largeur (axe
 d'élévation le long du côté de 253 mm).
 
 Le cas terrestre garde l'architecture (roue d'azimut fixe sur un socle, moyeu creux, une vis sans fin par
@@ -177,7 +177,7 @@ les 24° autour du sud est l'[amélioration prévue pour la V2](Fichiers%203D%20
   à 9 mm de part et d'autre du milieu et à 12 mm du dos du cadre) ; **sur le petit côté haut dans le
   cas terrestre**, les grands côtés étant pris par les ferrures.
 * **Électricité** : un câble souple 2 × AWG 20, soudé sur les cosses de la boîte de jonction,
-  descend par la boucle de câble jusqu'au boîtier. Son + passe par le wattmètre A4, qui mesure
+  va par la boucle de câble jusqu'à la boîte de l'électronique. Son + passe par le wattmètre A4, qui mesure
   ce que produit le panneau, puis va au régulateur de charge ; son − va droit au régulateur
   ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6). Ses 21,8 V à vide
   restent sous les 26 V que supporte A4.
@@ -301,7 +301,7 @@ La **stratégie de suivi** diffère d'un modèle à l'autre :
   [`moteurs_esp32c3`](Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) fait tourner les moteurs. Compilés pour les vraies cartes et simulés ensemble sur PC,
   des journées entières et 20 pannes ; pas encore essayés en vrai.
 
-Le câblage détaillé (carte Heltec, brochage, réglages, boîtier étanche, énergie, LoRa) est
+Le câblage détaillé (carte Heltec, brochage, réglages, boîte étanche, énergie, LoRa) est
 dans le [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6. Le cas lunaire reprend
 le même principe.
 
@@ -315,7 +315,7 @@ Fichiers 3D (CAO)/
   Cas Terrestre (démonstration)/   cas terrestre (fourche, 28BYJ-48) : pièces à imprimer (STL + STEP), assemblages, et son README
 Dossier L3/                        les documents du projet (cas terrestre) : plans, dossier de conception, note de calcul, DFAM, fiches d'interface, contrôle
 docs (extra)/                      rendus, images annotées, guide de la visserie, bilan de masse, optimisation des jambes
-Electronique/                      schéma électrique (QElectroTech, PDF) et implantation du boîtier (Fritzing)
+Electronique/                      schéma électrique (QElectroTech, PDF) et implantation de la boîte (Fritzing)
   tracker_heltec/                  programme du Heltec : origines, suivi du Soleil, pannes, énergie, LoRa (cas terrestre)
   moteurs_esp32c3/                 programme de l'ESP32-C3 : fait tourner les deux 28BYJ-48 (cas terrestre)
 scripts/                           scripts Python qui génèrent la CAO, les contrôles et les rendus, et qui essaient les programmes

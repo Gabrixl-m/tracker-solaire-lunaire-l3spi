@@ -64,52 +64,52 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 | **Wattmètre INA219B d'Adafruit** (904, STEMMA QT) — **déjà en stock** | Shunt 0,1 Ω, ±3,2 A, 26 V au plus, I²C 0x40 ; 25,6 × 20,4 mm | 1 | `Adafruit 904 INA219` | A4 : ce que produit le panneau (README du cas terrestre, § 6) | 13 € |
 | **Wattmètre SEN0291 de DFRobot** (INA219) — **déjà en stock** | Shunt 0,01 Ω, ±8 A, 26 V au plus, I²C 0x40 à 0x45 par micro-interrupteurs (**mettre 0x45**) ; 30 × 22 mm, câble Gravity fourni | 1 | `DFRobot SEN0291` | A5 : ce que consomme le tracker sur le 12 V | 8 € |
 | Câble STEMMA QT / Qwiic vers broches femelles | JST SH 4 broches vers 4 fiches femelles au pas de 2,54 mm, 15 cm environ | 1 | `STEMMA QT to female socket cable` | Relie A4 à la barrette J1 de la plaque | 1 € |
-| Bloc secteur 12 V 3 A (facultatif) | Pour l'établi seulement, porte ouverte : branché sur F1 à la place du régulateur et de la batterie. En intérieur, la batterie chargée tient 1 à 2 jours | 1 | `12V 3A power supply` | Essais sur l'établi | 10 € |
-| **Batterie 12 V, en extérieur** — **fournie** | **Plomb étanche** (AGM, sans entretien), 12 V, 5 Ah (60 Wh), 88 × 70 × 100 mm, environ 1,9 kg. Couchée dans le boîtier (70 mm dans la profondeur) : possible avec une batterie étanche, jamais tête en bas. **Pas de LiFePO4** : le régulateur SOL10UC3 ne charge que le plomb, le gel et l'EFB | 1 | `12V 5Ah sealed lead acid battery` | Stocke l'énergie du panneau ; le tracker tient 1 à 2 jours sans soleil | fournie |
+| Bloc secteur 12 V 3 A (facultatif) | Pour l'établi seulement, couvercle enlevé : branché sur F1 à la place du régulateur et de la batterie. En intérieur, la batterie chargée tient 1 à 2 jours | 1 | `12V 3A power supply` | Essais sur l'établi | 10 € |
+| **Batterie 12 V, en extérieur** — **fournie** | **Plomb étanche** (AGM, sans entretien), 12 V, 5 Ah (60 Wh), 88 × 70 × 100 mm, environ 1,9 kg. Debout dans la boîte de l'électronique, derrière le panneau (70 mm dans la profondeur) : elle tourne avec la tête, donc étanche obligatoirement. **Pas de LiFePO4** : le régulateur SOL10UC3 ne charge que le plomb, le gel et l'EFB | 1 | `12V 5Ah sealed lead acid battery` | Stocke l'énergie du panneau ; le tracker tient 1 à 2 jours sans soleil | fournie |
 | **Régulateur de charge PWM 10 A Velleman SOL10UC3** (Gotronic, réf. 27118) | Batteries 12 ou 24 V (reconnues au branchement), plomb, gel ou EFB ; panneau 32 V au plus ; sortie LOAD coupée quand la batterie est basse ; port USB 5 V 1,2 A ; consommation < 6 mA ; 80 × 110 × 25 mm | 1 | `Velleman SOL10UC3` | A6 : le panneau recharge la batterie, le tracker se branche sur la sortie LOAD ; A4 mesure ce que produit le panneau | 35,80 € |
 | **Fusible 3 A** et porte-fusible **en ligne** | Fusible 5 × 20 mm rapide ; porte-fusible pour fil AWG 18 | 2 (F1 près de la sortie LOAD ; F2 entre le régulateur et la batterie, **à moins de 10 cm de la batterie**) + 2 fusibles de rechange | `inline fuse holder 5x20 18AWG`, `fuse 3A 5x20` | Protège tout le câblage (une batterie au plomb débite des centaines d'ampères en court-circuit) | 4 € |
-| **Interrupteur étanche** marche / arrêt | IP65 au moins : à bascule avec capuchon en silicone, ou à levier avec soufflet ; 12 V continu, 3 A au moins | 1 | `waterproof rocker switch IP65 12V` | S1, sur la paroi du boîtier : coupe tout | 3 € |
+| **Petit interrupteur étanche** marche / arrêt | IP65 au moins : à levier, avec capuchon en silicone ; 12 V continu, 3 A au moins ; **30 mm de profondeur au plus** derrière la paroi | 1 | `waterproof toggle switch IP65 12V` | S1, en haut à droite de la boîte : coupe tout | 3 € |
 | **Mini abaisseur 12 V → 5 V** | Module à découpage, entrée 5 à 30 V, **sortie fixe 5,0 V**, 3 A annoncés (1,5 à 2 A en réalité, il en faut **au moins 0,7 A** : Heltec, ESP32-C3 et Hall ; les moteurs de 12 V ne passent plus par lui), environ 18 × 13 mm. Vérifier à réception que c'est bien la version 5 V : **mesurer sa sortie (4,9 à 5,2 V) avant de brancher le Heltec** | 1 | `mini buck converter 5V fixed 3A 5-30V` | U1 : alimente le Heltec (par D1), l'ESP32-C3 et le capteur Hall (avant D1) | 2 € |
 | **Diode Schottky 1N5819** | 1 A, 40 V | 1 | `1N5819` | Entre l'abaisseur et le Heltec : le 5 V de l'USB-C ne remonte pas dans l'abaisseur | 0,2 € |
 | **Condensateur 100 µF 25 V** | Électrolytique | 1 | `100uF 25V capacitor` | C1, sur le 12 V, près des deux ULN2003A (commun aux deux : les moteurs ne tournent jamais ensemble) | 0,2 € |
 | **Fin de course** | Micro-rupteur à levier SPS75GCC (Gotronic), ou KW12 : corps de 19,8 × 6,4 × 10,2 mm, trous à 9,5 mm. Branché sur son contact NC | 2 (1 de rechange) | `SPS75GCC`, `KW12 micro limit switch` | Origine de l'élévation, à −2° ; vissé sur la pièce `Support_Fin_Course` (2 vis M2, § 3) | 3 € |
 | **Capteur à effet Hall + aimant** | Capteur **A3144 nu** + aimant néodyme 5 × 2 mm. Pas de module KY-003 : il tire sa sortie au 5 V, trop pour l'ESP32 | 1 + 1 | `A3144 hall sensor`, `neodymium magnet 5x2mm` | Origine de l'azimut : l'aimant se colle dans la couronne, le capteur dans la rainure de la potence | 2 € |
 | **Résistance 10 kΩ**, 1/4 W | Résistances de tirage au 3,3 V | 2 | `10k ohm resistor 1/4W` | Fin de course (R6) et capteur Hall (R7) | 0,1 € |
-| **Fil souple AWG 18** (0,82 mm²), rouge et noir | Multibrin, isolant PVC ou silicone | 1 m de chaque | `18AWG silicone wire red black` | Dans le boîtier : sortie LOAD → F1 → S1 → A5 → X1 ; régulateur → F2 → batterie | 3 € |
-| **Câble souple 2 conducteurs AWG 20** (0,52 mm²) | Multibrin, rouge et noir, gaine extérieure ronde (pour le presse-étoupe) | 2 m | `2 core 20AWG flexible cable` | Panneau → A4 (le +) et régulateur (le −), par la boucle de câble ; à souder sur les cosses du panneau | 2 € |
+| **Fil souple AWG 18** (0,82 mm²), rouge et noir | Multibrin, isolant PVC ou silicone | 1 m de chaque | `18AWG silicone wire red black` | Dans la boîte : sortie LOAD → F1 → S1 → A5 → X1 ; régulateur → F2 → batterie | 3 € |
+| **Câble souple 2 conducteurs AWG 20** (0,52 mm²) | Multibrin, rouge et noir, gaine extérieure ronde (pour le presse-étoupe) | 1 m | `2 core 20AWG flexible cable` | Panneau → A4 (le +) et régulateur (le −), par la boucle de câble ; à souder sur les cosses du panneau | 2 € |
 | **Fil AWG 20** (0,52 mm²), rouge et noir | Pour souder sur la plaque | 0,5 m de chaque | `20AWG hook up wire` | 12 V et 0 V de puissance sur la plaque (entrée de U1) ; A4 → régulateur | 2 € |
 | **Fil AWG 22** (0,33 mm²), orange et noir | Pour souder sur la plaque | 0,5 m de chaque | `22AWG hook up wire` | 5 V : U1 → D1 → Heltec, U1 → capteur Hall | 2 € |
 | **Fil de câblage monobrin AWG 24** (0,20 mm²) | Coffret de plusieurs couleurs | 1 coffret | `24AWG solid hook up wire kit` | Signaux et 3,3 V sur la plaque (IN1 à IN8, I²C, filtres) | 6 € |
-| **Câble souple 5 conducteurs AWG 24** | Multibrin ; un câble réseau multibrin ou un câble de commande convient | 2 × 1,5 m | `5 core 24AWG flexible cable` | Rallonge de chaque moteur (4 bobines et le commun rouge), des borniers X2 et X3 aux moteurs, dont le câble d'origine ne fait que 25 cm | 5 € |
-| **Câble souple 4 conducteurs AWG 26** | Multibrin (on n'utilise que 2 ou 3 conducteurs) | 2 × 1,5 m | `4 core 26AWG flexible cable` | Fin de course (X4, 2 fils) et capteur Hall (X5, 3 fils) | 3 € |
+| **Câble souple 5 conducteurs AWG 24** | Multibrin, gaine extérieure ronde (pour le presse-étoupe) ; un câble réseau multibrin ou un câble de commande convient | 2 × 0,5 m | `5 core 24AWG flexible cable` | Rallonge de chaque moteur (4 bobines et le commun rouge), des borniers X2 et X3 aux moteurs, dont le câble d'origine ne fait que 25 cm | 5 € |
+| **Câble souple 4 conducteurs AWG 26** | Multibrin (on n'utilise que 2 ou 3 conducteurs) | 2 × 0,5 m | `4 core 26AWG flexible cable` | Fin de course (X4, 2 fils) et capteur Hall (X5, 3 fils) | 3 € |
 | Fil à wrapper AWG 28 ou 30 | Fil fin isolé | quelques dizaines de cm | `30AWG wire wrap` | Pattes des photodiodes, dans le boîtier du capteur | 2 € |
 | **Embouts de câblage** et pince à sertir | Coffret 0,25 / 0,5 / 0,75 mm² | 1 | `ferrule kit crimping tool` | Bouts des fils dans les borniers à vis | 10–15 € |
 | **Photodiode BPW34** (Vishay ou Osram) | Photodiode PIN au silicium, boîtier 5,4 × 4,3 × 3,2 mm, surface sensible 7,5 mm² | 4 + 1 de rechange | `BPW34` (Gotronic : réf. 03472) | Capteur solaire, une par coin de la croix | 1 € |
 | **Résistance 1 kΩ**, couche métallique, ±1 %, 1/4 W, 50 ppm/°C | Environ 1,5 V en plein soleil ; la même valeur sert en intérieur, l'ADS1115 changeant de calibre | 4 + 2 de rechange | `1k ohm metal film resistor 1% 1/4W` | Une par photodiode, de l'anode à la masse, à côté de l'ADS1115 | 0,1 € |
 | **Condensateur céramique 100 nF**, 50 V, X7R | Filtre le bruit (constante de temps 0,1 ms avec 1 kΩ) | 4 | `100nF ceramic capacitor 50V` | Un par photodiode, en parallèle sur sa résistance | 0,1 € |
-| **Câble souple blindé 6 conducteurs AWG 26** | Multibrin, avec blindage (tresse ou feuillard) relié au 0 V côté boîtier seulement. À défaut : câble réseau blindé F/UTP multibrin | 1,5 m | `6 core 26AWG shielded cable` | Du capteur solaire au bornier X6 : 3,3 V et les 4 signaux | 3 € |
+| **Câble souple blindé 6 conducteurs AWG 26** | Multibrin, avec blindage (tresse ou feuillard) relié au 0 V côté boîte seulement. À défaut : câble réseau blindé F/UTP multibrin | 1 m | `6 core 26AWG shielded cable` | Du capteur solaire au bornier X6 : 3,3 V et les 4 signaux | 3 € |
 | Gaine thermorétractable fine | Ø1,5 à 2,5 mm | quelques cm | `heat shrink tube 2mm` | Isole les soudures des pattes des photodiodes | 1 € |
 
-**Montage du boîtier électronique** (voir le [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6 ;
+**La boîte de l'électronique**, derrière le panneau (voir le [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6 et 6 bis ;
 l'implantation `Electronique/Implantation_Boitier.fzz` est celle du modèle à 28BYJ-48 : les cartes ULN2003 du kit,
 de 31 × 35 mm, sont remplacées sur la plaque par des puces ULN2003A) :
 
 | Article | Caractéristiques | Qté | À chercher | Rôle | ≈ Prix |
 |---|---|---|---|---|---|
-| **Plaque d'essais ECS1/2** (Gotronic, code 12041) | Époxy FR4, 80 × 100 mm, **pastilles carrées séparées** au pas de 2,54 mm, non étamée. L'implantation en utilise 24 × 34 : la couper à **28 × 38 trous** (≈ 71 × 97 mm, deux trous de marge tout autour), à la scie à métaux, puis, dans chaque coin, percer à Ø 3,2 mm le trou de la 2e rangée et de la 2e colonne (celui du bord est trop près de la découpe) pour les entretoises M3. Trous de 1 mm : bons pour toutes les pattes, sauf peut-être celles des borniers KF301, plus grosses ; s'ils forcent, agrandir leurs 10 trous à Ø 1,2 mm. Frotter le cuivre (gomme abrasive) juste avant de souder. Moins cher pour en avoir deux : l'ECS1 de 100 × 160 mm (code 12046, 7,20 €), coupée en deux. À défaut, une plaque 7 × 10 cm double face générique, si elle a bien 24 × 34 trous | 1 | Gotronic 12041 | Reçoit toute l'électronique du boîtier | 5,90 € |
+| **Plaque d'essais ECS1/2** (Gotronic, code 12041) | Époxy FR4, 80 × 100 mm, **pastilles carrées séparées** au pas de 2,54 mm, non étamée. L'implantation en utilise 24 × 34 : la couper à **28 × 38 trous** (≈ 71 × 97 mm, deux trous de marge tout autour), à la scie à métaux, puis, dans chaque coin, percer à Ø 3,2 mm le trou de la 2e rangée et de la 2e colonne (celui du bord est trop près de la découpe) pour les entretoises M3. Trous de 1 mm : bons pour toutes les pattes, sauf peut-être celles des borniers KF301, plus grosses ; s'ils forcent, agrandir leurs 10 trous à Ø 1,2 mm. Frotter le cuivre (gomme abrasive) juste avant de souder. Moins cher pour en avoir deux : l'ECS1 de 100 × 160 mm (code 12046, 7,20 €), coupée en deux. À défaut, une plaque 7 × 10 cm double face générique, si elle a bien 24 × 34 trous | 1 | Gotronic 12041 | Reçoit toute l'électronique de commande | 5,90 € |
 | **Barrettes femelles** au pas de 2,54 mm | Barrettes de 40 broches, à couper : 2 × 18 (Heltec), 1 × 10 (ADS1115), 2 × 8 (ESP32-C3) ; les ULN2003A vont sur des supports DIP | 2 barrettes de 40 | `female header 2.54mm 40 pin` | Modules démontables | 2 € |
 | **Barrette mâle** au pas de 2,54 mm, double rangée | À couper : 2 × 4 broches | 1 | `male header 2x40 2.54mm` | J1 : bus I²C des deux wattmètres (3V3, GND, SDA, SCL pour chacun) | 1 € |
 | **Borniers à vis KF301**, pas de 5,08 mm | 1 de 2 pôles (+ 1 de rechange) | 2 | `KF301 2P 5.08mm` | X1 (12 V : 2 pôles) | 1 € |
 | **Borniers à vis au pas de 2,54 mm** (DG308 ou équivalent) | Fils AWG 26 à 18, 6 A ; un de 2 pôles, un de 3, trois de 5. Deux fois moins larges que les KF301 | 1 + 1 + 3 | `DG308 2.54mm screw terminal 2P`, `3P`, `5P` | X2 et X3 (moteurs, 5 pôles chacun), X4 (fin de course), X5 (Hall), X6 (capteur solaire) | 2 € |
-| **Boîtier étanche IP65 à porte sur charnières** | ABS ou polycarbonate, au moins 226 × 120 mm à l'intérieur (vu de face) et **80 mm de profondeur** intérieure (batterie couchée de 70 mm) : un boîtier d'environ 250 × 150 × 100 mm, ou plus grand. La porte reçoit le régulateur (110 × 80 mm). Vérifier les cotes **intérieures** : les vis et les charnières prennent de la place dans les coins. **Porte opaque, boîtier de couleur claire** (il chauffe moins au soleil) | 1 | `IP65 ABS enclosure hinged door 100mm deep` | Reçoit tout ce qui ne tourne pas avec la tête : plaque, wattmètres, batterie, fusibles ; le régulateur est vissé sous la porte | 20–30 € |
-| Vis inox de la taille des trous du régulateur (M3 ou M4), avec **rondelle d'étanchéité** EPDM (ou joint torique) et écrou frein | Longueur : épaisseur de la porte + patte du régulateur + écrou. À défaut, adhésif double face pour l'extérieur (type VHB) | 4 | `M4 stainless screw sealing washer EPDM` | Fixent le régulateur sous la porte sans laisser entrer l'eau | 3 € |
-| Gaine spirale Ø 10 mm, colliers et embases adhésives | 30 cm de gaine | 1 + 6 | `spiral wrap 10mm`, `adhesive cable tie mount` | Boucle des 6 fils du régulateur à la charnière, attachée de chaque côté | 3 € |
+| **Boîte de dérivation étanche IP55, 220 × 170 × 90 mm** — **déjà en ta possession** | Plastique clair, couvercle opaque à 4 vis, entrées de câble à découper. **À percer selon le plan** (README du cas terrestre, § 6 bis). Une autre boîte convient si elle fait au moins 200 × 150 × 85 mm à l'intérieur : changer alors ses cotes dans `scripts/generate_boite.py` et réimprimer les consoles | 1 | `junction box IP55 220x170` | Reçoit toute l'électronique : plaque, régulateur, wattmètres, batterie, fusibles. Vissée derrière le panneau, elle tourne avec la tête | déjà là |
+| **Adhésif double face d'extérieur** (type VHB) | 19 à 25 mm de large | 1 rouleau | `VHB outdoor double sided tape 25mm` | Colle le régulateur au fond de la boîte, sans la percer | 5 € |
+| **Colliers** de 2,5 mm et embases adhésives | | 20 + 6 | `cable ties 2.5mm`, `adhesive cable tie mount` | Attachent les câbles le long des bras, et les fils dans la boîte | 3 € |
 | **Presse-étoupes PG7** étanches (IP68) | Pour câbles de Ø3 à 6,5 mm | 6 + 1 de rechange | `PG7 cable gland IP68` | Câbles de la tête : moteurs M1 et M2, fin de course, Hall, capteur solaire, panneau | 4 € |
-| **Entretoises M3** de 6 mm et vis M3 × 6 | Nylon ou laiton | 6 + 12 | `M3 standoff 6mm` | Fixent la plaque (4) et le SEN0291 (2) au fond du boîtier | 2 € |
-| **Aérateur à membrane** M12, IP67 | Laisse passer l'air, pas l'eau | 1 | `M12 vent plug IP67 breathable` | Évite la condensation dans le boîtier fermé ; laisse sortir les gaz de la batterie | 2 € |
-| Sangle de batterie ou deux équerres, et sachet de gel de silice | Sangle à boucle de 25 mm, ou équerres vissées au fond | 1 + 1 | `battery hold down strap`, `silica gel pack` | Tient la batterie (1,9 kg) ; absorbe l'humidité | 4 € |
-| **Entretoises M2,5** de 6 mm et vis M2,5 × 6 | Nylon ou laiton | 4 + 8 | `M2.5 standoff 6mm` | Fixent l'INA219B d'Adafruit (trous de 2,5 mm) | 2 € |
-| Câble IPEX (U.FL) vers **traversée SMA femelle étanche** (avec joint), et antenne 868 MHz articulée à connecteur SMA | Environ 10 cm | 1 + 1 | `IPEX to SMA female bulkhead waterproof`, `868MHz SMA antenna` | Sort l'antenne du boîtier fermé (elle porte plus loin) | 6 € |
+| **Entretoises M3** de 6 mm et vis M3 × 6 | Nylon ou laiton | 6 + 6 | `M3 standoff 6mm` | Portent la plaque (4, collées sur le régulateur) et le SEN0291 (2, collées au fond de la boîte) | 2 € |
+| **Aérateur à membrane** M12, IP67 | Laisse passer l'air, pas l'eau | 1 | `M12 vent plug IP67 breathable` | Évite la condensation dans la boîte fermée ; laisse sortir les gaz de la batterie | 2 € |
+| **Mousse** et sachet de gel de silice | Une plaque de 10 mm d'épaisseur ; une bande adhésive de 1 mm | 1 + 1 + 1 | `foam sheet 10mm`, `foam tape 1mm`, `silica gel pack` | La plaque cale la batterie (1,9 kg) sous le couvercle ; la bande se met entre la boîte et ses consoles ; le gel absorbe l'humidité | 4 € |
+| **Entretoises M2,5** de 6 mm et vis M2,5 × 6 | Nylon ou laiton | 4 + 4 | `M2.5 standoff 6mm` | Portent l'INA219B d'Adafruit (trous de 2,5 mm), collées au fond de la boîte | 2 € |
+| Câble IPEX (U.FL) vers **traversée SMA femelle étanche** (avec joint), et antenne 868 MHz articulée à connecteur SMA | Environ 10 cm | 1 + 1 | `IPEX to SMA female bulkhead waterproof`, `868MHz SMA antenna` | Sort l'antenne de la boîte fermée (elle porte plus loin) ; à droite, rabattue vers le bas | 6 € |
 
 Le câblage complet est sur le **schéma électrique**
 ([`Electronique/Schema_Electrique.pdf`](Electronique/Schema_Electrique.pdf), projet QElectroTech
@@ -130,8 +130,9 @@ des vis dans des inserts. Les vis M3 ne tiennent que de petites pièces.
 |---|---|---|---|---|
 | **M5 × 40 à tête fraisée** (ISO 10642) | 8 | Traversent l'éclisse, les bras ou la potence, et le moyeu | Écrou frein M5 pris dans le moyeu | 3 mm |
 | **M5 × 25 à tête fraisée** (ISO 10642) | 4 | Bouts de l'éclisse sur les pieds des bras | Écrou frein M5 pris sous le bras | 3 mm |
-| **M5 × 25 à tête bombée** (ISO 7380), **pas plus longues** | 16 | 4 par berceau, 4 par palier d'élévation, chacune sur une rondelle large | Écrou frein M5 pris dans le bras ou la potence | 3 mm |
+| **M5 × 25 à tête bombée** (ISO 7380), **pas plus longues** | 20 | 4 par berceau, 4 par palier d'élévation, 4 au fond de la boîte de l'électronique, chacune sur une rondelle large | Écrou frein M5 pris dans le bras, la potence ou la console | 3 mm |
 | **M5 × 40 CHC** (ISO 4762), **pas plus longues** | 2 | Serrent la base sur le manchon du trépied, une rondelle sous la tête et une sous l'écrou | Écrou frein M5 pris dans le mors | **4 mm** |
+| **M5 × 60 CHC** (ISO 4762) | 4 | Consoles de la boîte de l'électronique, à travers les pieds des bras, une rondelle sous la tête | Écrou frein M5 glissé dans la console | **4 mm** |
 | **M8 × 40 à tête hexagonale** (ISO 4017) | 1 | Axe d'élévation, côté du secteur denté | Écrou frein M8 | 13 mm |
 | **M8 × 30 à tête hexagonale** (ISO 4017) | 1 | Axe d'élévation, l'autre côté | Écrou frein M8 | 13 mm |
 | **M4 × 60 CHC** (ISO 4762) | 4 | Bague du moyeu, par-dessous : elles serrent le tube du moyeu sur toute sa hauteur | Écrou M4 pris dans le moyeu | 3 mm |
@@ -143,19 +144,21 @@ des vis dans des inserts. Les vis M3 ne tiennent que de petites pièces.
 
 | Écrous et rondelles | Dimensions | Qté | Où |
 |---|---|---|---|
-| **Écrou frein M5** (DIN 985, Nylstop) | 8 mm sur plats, 5 mm d'épaisseur | 30 | Un par vis M5, noyé dans le plastique |
+| **Écrou frein M5** (DIN 985, Nylstop) | 8 mm sur plats, 5 mm d'épaisseur | 38 | Un par vis M5, noyé dans le plastique |
 | **Écrou frein M8** (DIN 985) | 13 mm sur plats | 2 | Axe d'élévation |
 | **Écrou M4** (ISO 4032) | 7 mm sur plats | 4 | Dessus du moyeu |
 | **Écrou M3** (ISO 4032) | 5,5 mm sur plats | 14 | Cadre du panneau (10 : ferrures et capteur), moteurs (4) |
 | **Écrou M2** | 4 mm sur plats | 2 | Micro-rupteur |
-| **Rondelle large M5** (DIN 9021) | 5,3 × 15 × 1,2 mm | 16 | Sous les 16 vis à tête bombée |
-| **Rondelle M5** (ISO 7089, DIN 125) | 5,3 × 10 × 1 mm | 4 | Serrage sur le trépied : sous la tête et sous l'écrou des 2 vis CHC. **Pas de rondelle large ici** : elle n'entre pas |
+| **Rondelle large M5** (DIN 9021) | 5,3 × 15 × 1,2 mm | 20 | Sous les 20 vis à tête bombée |
+| **Rondelle d'étanchéité M5** en caoutchouc (EPDM) | 5,3 × 15 × 1,5 mm environ | 4 | Dans la boîte de l'électronique, sous la rondelle large des 4 vis du fond |
+| **Rondelle M5** (ISO 7089, DIN 125) | 5,3 × 10 × 1 mm | 8 | Serrage sur le trépied : sous la tête et sous l'écrou des 2 vis CHC × 40 (**pas de rondelle large ici** : elle n'entre pas). Consoles : sous la tête des 4 vis CHC × 60 |
 | **Rondelle large M8** (DIN 9021) | 8,4 × 24 × 2 mm | 2 | Axe d'élévation, derrière la lèvre du palier |
 
 **Serrage**
 * **M5 : environ 2 N·m** (clé courte, sans forcer), en croix, en deux fois. L'écrou est pris dans son logement : il ne tourne pas.
 * **Les deux M5 du trépied : 0,8 N·m seulement**, en alternance : pousser le bout de la clé comme pour soulever un kilo. Plus fort, on risque de
   fendre le manchon du trépied.
+* **Les quatre M5 du fond de la boîte : doucement**, jusqu'à ce que la rondelle en caoutchouc s'écrase un peu. C'est du plastique mince.
 * **M4 du moyeu : 1 N·m**, en croix. Elles mettent les couches du tube en compression : c'est ce qui l'empêche de se fendre.
 * **M8 de l'axe : 3 N·m environ**, jusqu'à ce que tout l'empilage soit serré. On serre la bague intérieure du 608, pas le plastique : le
   panneau doit rester libre.
@@ -166,7 +169,7 @@ des vis dans des inserts. Les vis M3 ne tiennent que de petites pièces.
 **Clés** : six pans de 2, 2,5, 3 et 4 mm ; plates de 8 et 13 mm ; celle des bagues et des accouplements (2 à 2,5 mm selon la marque).
 
 **Le plus simple** : un coffret CHC M3 inox (8, 10 et 12 mm), un lot de M5 × 25 bombées, un lot de M5 fraisées (25 et 40 mm), un sachet de
-50 écrous frein M5, 20 rondelles larges M5, et le reste à l'unité. Compter 20 à 30 € en tout.
+50 écrous frein M5, 25 rondelles larges M5, et le reste à l'unité. Compter 25 à 35 € en tout.
 
 ## 3 bis. Inserts filetés à chaud (laiton)
 
@@ -192,25 +195,27 @@ Les parois ne font que 1,5 mm : les écrous se posent **dans** le cadre, par le 
 
 | Article | Qté | À chercher | ≈ Prix |
 |---|---|---|---|
-| **Filament PETG 1,75 mm**, teinte claire | **2 bobines de 1 kg** : 1,2 kg utilisé, le reste pour l'éprouvette et les ratés | `PETG filament 1.75mm 1kg` | 20 € le kilo |
+| **Filament PETG 1,75 mm**, teinte claire | **2 bobines de 1 kg** : 1,4 kg utilisé, le reste pour l'éprouvette et les ratés | `PETG filament 1.75mm 1kg` | 20 € le kilo |
 | **PETG noir** pour le boîtier du capteur solaire, qui doit être opaque | Environ 20 g | `black PETG filament` | — |
 | **Graisse PTFE** (tiges et roues : **obligatoire** ; pas les roulements, graissés d'origine) | 1 tube | `PTFE grease` | 8 € |
 | **Frein-filet moyen** (Loctite 243) | 1 | `Loctite 243` | 8 € |
 | **Pointe d'insert M3** pour fer à souder | 1 | `heat set insert tip M3` | 5–8 € |
 | Colle époxy ou colle chaude (photodiodes, capteur Hall, aimant) | 1 | `epoxy glue` | 3 € |
 
-## 6. Optionnel
+## 6. Le lest, obligatoire
+
+L'électronique est sur la tête : sans lest, le trépied chargé bascule sur une pente de 6° (README du cas terrestre, § 8).
 
 | Article | Qté | Pour quoi |
 |---|---|---|
-| Sacs de sable de 4 kg (environ 26 × 10 × 10 cm : sac solide rempli de 2,5 L de sable sec) | 2 | Lest contre le vent, de chaque côté du boîtier posé à plat sous le trépied (README du cas terrestre, § 8) |
-| Sangle à boucle de 25 mm, 1,5 m | 1 | Fait le tour du boîtier et des deux sacs, puis du moyeu de la colonne du trépied ; tendue à la main |
+| **Sacs de sable de 4 kg** (environ 26 × 10 × 10 cm : sac solide rempli de 2,5 L de sable sec) | 2 | Côte à côte sous le trépied. **Le premier toujours**, même en intérieur ; le second dès que le vent dépasse 18 km/h |
+| **Sangle à boucle de 25 mm**, 1,5 m | 1 | Fait le tour des deux sacs, puis du moyeu de la colonne du trépied ; tendue à la main |
 
 ---
 
 Le panneau est un **Velleman SOL10P** (Gotronic, réf. 27128, 36,50 €) : 10 W, 17,6 V et 0,61 A au point de puissance maximale, 21,8 V à
 vide, 356 × 253 × 30 mm, 1,16 kg. C'est celui de la CAO. Sa sortie est sur cosses à souder : souder le câble souple 2 × AWG 20.
 
-**Ordre de grandeur total** : environ **110 à 170 €** avec une alimentation secteur, capteur solaire compris, sans compter le trépied, le
-panneau, ni les deux wattmètres (déjà en stock). Pour la démonstration en extérieur, il faut ajouter 36 € pour le régulateur SOL10UC3 (la
+**Ordre de grandeur total** : environ **95 à 145 €** avec une alimentation secteur, capteur solaire compris, sans compter le trépied, le
+panneau, la boîte, ni les deux wattmètres (déjà là). Pour la démonstration en extérieur, il faut ajouter 36 € pour le régulateur SOL10UC3 (la
 batterie est fournie). **Estimation, pas un devis.**

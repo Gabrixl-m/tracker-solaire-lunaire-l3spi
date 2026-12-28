@@ -2,7 +2,7 @@
 """
 Liste-visserie.pdf : la feuille à cocher pour commander la mécanique et la visserie du cas terrestre.
 
-Les quantités de la tête sont comparées à celles de l'assemblage de generate_fourche.py : une différence arrête le script.
+Les quantités sont comparées à celles de l'assemblage de generate_fourche.py, trépied compris : une différence arrête le script.
 Besoin en plus : pip install reportlab.      Utilisation : python scripts/generate_liste_visserie.py [--sans-controle]
 """
 import collections
@@ -29,7 +29,8 @@ LISTE = (
         ("<b>Roulement 6806ZZ</b> (61806-2Z), 30 × 42 × 7 mm", 2, ("Roulement_6806",)),
         ("<b>Roulement 608ZZ</b>, 8 × 22 × 7 mm", 2, ("Roulement_608",)),
         ("<b>Accouplement flexible 5 × 10 mm</b>, Ø19 ou 20, longueur 25 mm, à vis de serrage", 2, ("Accouplement_5x10",)),
-        ("<b>Bague d'arrêt Ø10</b> (DIN 705 A), 10 × 20 × 10 mm, vis de serrage M5", 4, ("Bague_Arret_10",)))),
+        ("<b>Bague d'arrêt Ø10</b> (DIN 705 A), 10 × 20 × 10 mm, vis de serrage M5", 4, ("Bague_Arret_10",)),
+        ("<b>Plat en aluminium 12 × 3 mm</b>, 1 m (à couper en 3 × 255 mm) : barres du trépied. <b>Mesurer d'abord l'intérieur du U</b>", 1, ()))),
     ("Vis", (
         ("<b>Fraisée M5 × 40</b> (ISO 10642), clé 3", 8, ("Vis_FHC_M5x40",)),
         ("<b>Fraisée M5 × 25</b> (ISO 10642), clé 3", 4, ("Vis_FHC_M5x25",)),
@@ -39,6 +40,7 @@ LISTE = (
         ("<b>Tête hexagonale M8 × 40</b> (ISO 4017)", 1, ("Vis_H_M8x40",)),
         ("<b>Tête hexagonale M8 × 30</b> (ISO 4017)", 1, ("Vis_H_M8x30",)),
         ("<b>CHC M4 × 60</b> (ISO 4762 / DIN 912), clé 3", 4, ("Vis_CHC_M4x60",)),
+        ("<b>Tête bombée M4 × 12</b> (ISO 7380), clé 2,5 : barres du trépied", 12, ("Vis_M4x12_bombee",)),
         ("<b>CHC M3 × 8</b> (ISO 4762 / DIN 912), clé 2,5", 2, ("Vis_CHC_M3x8",)),
         ("<b>CHC M3 × 10</b> (ISO 4762 / DIN 912)", 8, ("Vis_CHC_M3x10",)),
         ("<b>CHC M3 × 12</b> (ISO 4762 / DIN 912)", 11, ("Vis_CHC_M3x12",)),
@@ -49,12 +51,14 @@ LISTE = (
     ("Écrous", (
         ("<b>Écrou frein M5</b> (DIN 985, Nylstop), 8 mm sur plats", 38, ("Ecrou_M5",)),
         ("<b>Écrou frein M8</b> (DIN 985)", 2, ("Ecrou_Frein_M8",)),
+        ("<b>Écrou frein M4</b> (DIN 985, Nylstop) : barres du trépied", 12, ("Ecrou_frein_M4",)),
         ("<b>Écrou hexagonal M4</b> (ISO 4032 / DIN 934)", 4, ("Ecrou_M4",)),
         ("<b>Écrou hexagonal M3</b> (ISO 4032 / DIN 934), 5,5 mm sur plats", 14, ("Ecrou_M3",)),
         ("<b>Écrou M2</b> (micro-rupteur)", 2, ()))),
     ("Rondelles", (
         ("<b>Rondelle large M5</b> (DIN 9021), 5,3 × 15 × 1,2 mm", 20, ("Vis_M5x25",)),
         ("<b>Rondelle M5</b> (ISO 7089 / DIN 125), 5,3 × 10 × 1 mm : serrage sur le trépied (4), consoles de la boîte (4)", 8, ("Rondelle_M5",)),
+        ("<b>Rondelle M4</b> (ISO 7089 / DIN 125), 4,3 × 9 × 0,8 mm : barres du trépied", 12, ("Rondelle_M4",)),
         ("<b>Rondelle large M8</b> (DIN 9021), 8,4 × 24 × 2 mm", 2, ("Rondelle_Large_M8",)),
         ("<b>Rondelle de calage 8 × 14 × 1 mm</b> (DIN 988)", 8, ("Cale_8x14x1",)),
         ("<b>Rondelle de calage 10 × 16 × 0,5 mm</b> (DIN 988)", 4, ("Cale_10x16x05",)),
@@ -76,7 +80,8 @@ def controler():
     import generate_fourche as F
     import generate_tracker as G
     F.construire()
-    cao = collections.Counter(G.part_key(n) for n, _s in G.flatten(F.assembler(40.0, 0.0)))
+    D, noms = F.sur_trepied()
+    cao = collections.Counter(k for k in (G.part_key(n) for n, _s in G.flatten(D.assemblage(0.0, 40.0, noms))) if not k.startswith("Trepied_"))
     liste = {k: q for _t, l in LISTE for _d, q, cles in l for k in cles}
     ecarts = [f"{k} : {q} dans la liste, {cao[k]} dans la CAO" for k, q in liste.items() if cao[k] != q]
     ecarts += [f"{k} : absent de la liste ({q} dans la CAO)" for k, q in cao.items() if k not in liste and k not in F.IMPRIMEES and k not in AILLEURS]

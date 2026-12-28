@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 """
-Le trépied du groupe (cas terrestre), sans sa rotule : la base de la tête serre son manchon.
+Le trépied du groupe (cas terrestre), sans sa rotule, élargi : la base de la tête serre son manchon.
 
 D'où viennent les cotes :
   - le haut (manchon, collerette, corps, niveau à bulle, molette, manivelle, articulations des jambes) est relevé sur sept photos, avec un
-    réglet en acier dans le champ. Manchon et collerette : à 0,3 mm près. Corps, niveau, molette, manivelle et
-    articulations : à 2 mm près ;
-  - deux cotes ont été mesurées au mètre en octobre 2026 : 600 mm du sol au plateau de l'ancienne rotule, 230 mm de l'axe au bout des pieds ;
-  - sur les photos, les jambes étaient dans leur housse : le bas des jambes, la colonne et les entretoises sont estimés.
+    réglet en acier dans le champ. Manchon et collerette : à 0,3 mm près. Corps, niveau, molette, manivelle et articulations : à 2 mm près ;
+  - le bas (verrous, tubes, barres, moyeu) est relevé sur quatre photos du trépied ouvert, à l'échelle du haut : à 5 mm près, et 0,5° pour
+    l'ouverture des jambes ;
+  - deux cotes ont été mesurées au mètre en octobre 2026, tubes du bas rentrés : 600 mm du sol au plateau de l'ancienne rotule, 230 mm de l'axe au bout
+    des pieds. Les photos donnent la même ouverture.
 
-À mesurer sur le vrai trépied : le diamètre du manchon (pied à coulisse), la hauteur de la collerette, l'écartement des pieds, la masse.
+Élargi : avec les barres d'origine, les pieds ne sont qu'à 230 mm de l'axe, et il fallait du lest. Chaque barre est sciée au milieu et rallongée par un
+plat calé dans son U ; les tubes du bas sortent de 15 cm. Les pieds sont alors à 500 mm de l'axe, et la tête à la même hauteur. Les rivets
+d'origine restent en place.
+
+À mesurer sur le vrai trépied : le diamètre du manchon et la largeur intérieure du U (pied à coulisse), la hauteur de la collerette, la masse. Pas
+encore vérifié : que les articulations du haut s'ouvrent jusqu'à 44° (22° aujourd'hui).
 
 Repère : Z vers le haut, sol en z = 0, axe de la colonne, trépied tourné comme il se place sous la tête (+Y = nord) : une jambe au sud, la jambe
 qui reçoit les câbles à 30°, les deux vis de serrage de la base du côté libre (210°), sans molette ni manivelle.
@@ -37,12 +43,21 @@ MOLETTE = dict(a=138.0, r_corps=36.2, r0=43.5, r1=60.5, z_vis=52.8, z=53.0, l=29
 MANIVELLE = dict(a=47.6, x=39.6, y=21.5, z=44.0, d=19.0)
 JAMBE = dict(r=33.5, z=62.5, tube=(33.0, 19.0), bride=30.2, face=43.0)        # axe d'articulation ; tube ovale (largeur, profondeur) ; bride
 
-# --- mesuré au mètre, puis estimé ------------------------------------------------------------------------------------------
+# --- relevé sur les photos du trépied ouvert -------------------------------------------------------------------------------
+VERROUS = ((398.0, 446.0, 39.0, 25.0), (446.0, 481.0, 34.0, 21.0))    # deux verrous empilés : début, fin le long de la jambe, section ovale
+TUBE_BAS = (23.0, 15.0)                       # le tube qui sort, ovale
+ATTACHE = dict(s=402.0, dec=17.0)             # rivet d'une barre, côté jambe : distance à l'articulation, décalage vers la colonne
+BARRE = dict(large=16.0, haut=8.0, e=1.0, long=153.0, rivet=5.0)      # barre d'origine, en U renversé ; longueur entre ses deux rivets
+MOYEU = dict(r=17.0, corps=33.0, bague=(33.0, 36.5, 25.0))            # rayon des rivets ; corps ; bague de serrage : diamètres en haut, en bas, hauteur
+COLONNE = (24.0, 1.5, 94.0)                   # diamètre, épaisseur, hauteur du bas au-dessus du sol
+
+# --- mesuré au mètre, puis choisi ------------------------------------------------------------------------------------------
 H_COLLERETTE = 540.0                          # sol -> dessus de la collerette : 600 mesurés, moins l'ancienne rotule (estimé, à mesurer)
-R_PIEDS = 230.0                               # mesuré : axe -> bout des pieds
+R_ORIGINE = 230.0                             # mesuré : axe -> bout des pieds, barres d'origine et tubes rentrés
+R_PIEDS = 500.0                               # choisi : barres rallongées, tubes du bas sortis de 15 cm, collerette à la même hauteur
 R_EMBOUT = 10.0
-TUBE_BAS = (24.0, 15.0)                       # estimés : tube du bas (ovale), verrou à clip, entretoises et leur moyeu, colonne
-Z_VERROU, Z_ENTRETOISE, COLONNE = 95.0, 118.0, (24.0, 1.5, 140.0)
+PLAT = dict(long=255.0, large=12.0, e=3.0)    # rallonge : plat en aluminium, calé sous le dessus du U (large : à ajuster à l'intérieur du U)
+VIS_PLAT, D_VIS = (24.0, 60.0), 4.5           # deux vis M4 par moitié de barre : distance au rivet, trou
 
 A0 = 108.0                                    # met la jambe de face des photos (78°) à 30°, sous la sortie des câbles de la tête
 JAMBES = tuple((A0 - a) % 360 for a in A_JAMBES)                     # 30°, 270° (sud) et 150°, dans le repère de la tête
@@ -50,7 +65,7 @@ H_BORD = H_COLLERETTE + MANCHON["h"]
 
 NOIR, BLEU, GRIS, ALU = cq.Color(0.10, 0.10, 0.11), cq.Color(0.06, 0.27, 0.50), cq.Color(0.38, 0.39, 0.41), cq.Color(0.80, 0.81, 0.80)
 ORANGE, FIOLE, ROUGE = cq.Color(0.95, 0.47, 0.10), cq.Color(0.86, 0.87, 0.55), cq.Color(0.70, 0.12, 0.08)
-PLASTIQUE, ALUMINIUM = "Plastique (trépied)", "Al (trépied)"
+PLASTIQUE, ALUMINIUM, VISSERIE = "Plastique (trépied)", "Al (trépied)", "Acier (visserie)"
 G.MAT.setdefault(PLASTIQUE, 1150.0)
 G.MAT.setdefault(ALUMINIUM, 2700.0)
 
@@ -183,7 +198,7 @@ def p_manivelle():
 
 
 # ---------------------------------------------------------------------------
-# LES JAMBES (articulations relevées ; le reste est estimé)
+# LES JAMBES, LEURS BARRES ET LE MOYEU
 
 def jambe(a):
     """(point d'articulation, direction de la jambe vers le pied, tangente, normale vers l'extérieur, longueur jusqu'au centre de l'embout)."""
@@ -233,36 +248,119 @@ def p_bride(a):
     return cq.Workplane().add(max(essais, key=lambda q: q.Center().dot(e)))
 
 
+def rivets(a):
+    """Les deux rivets d'une barre : (côté moyeu, côté jambe). Le moyeu coulisse sur la colonne quand sa bague est desserrée : on le monte à la hauteur des
+    rivets des jambes. La barre est alors à plat, et la jambe ne peut pas s'ouvrir davantage."""
+    p0, d, _t, n, _l = jambe(a)
+    q = p0 + d * ATTACHE["s"] - n * ATTACHE["dec"]
+    return dirp(a) * MOYEU["r"] + Vector(0, 0, q.z), q
+
+
+def entraxe():
+    p, q = rivets(A_JAMBES[0])
+    return (q - p).Length
+
+
+def le_long(forme, a, cote_jambe=False):
+    """Met en place une forme dessinée le long de +X depuis un rivet : celui du moyeu, ou celui de la jambe (la forme va alors vers le moyeu)."""
+    p, q = rivets(a)
+    return forme.rotate((0, 0, 0), (0, 0, 1), A0 - a + (180 if cote_jambe else 0)).translate(q if cote_jambe else p)
+
+
+def p_demi_barre():
+    """Moitié de la barre d'origine : U renversé, scié au milieu ; le rivet en x = 0, deux trous pour la rallonge."""
+    b, l = BARRE, BARRE["long"] / 2 - 0.5
+    u = box_span(-4.0, l, -b["large"] / 2, b["large"] / 2, -b["haut"] / 2, b["haut"] / 2).edges("|Y and <X").fillet(3.9)
+    creux = b["large"] / 2 - b["e"]
+    u = u.cut(box_span(-9, l + 1, -creux, creux, -b["haut"], b["haut"] / 2 - b["e"])).cut(box_span(-9, 9, -creux, creux, -b["haut"], b["haut"]))
+    for x in VIS_PLAT:
+        u = u.cut(cyl_z(D_VIS, 20, x, 0, -10))
+    return u
+
+
+def p_rallonge():
+    """Plat percé de quatre trous, calé dans les deux moitiés de la barre ; x compté depuis le rivet du moyeu."""
+    l, z = entraxe(), BARRE["haut"] / 2 - BARRE["e"]
+    p = box_span((l - PLAT["long"]) / 2, (l + PLAT["long"]) / 2, -PLAT["large"] / 2, PLAT["large"] / 2, z - PLAT["e"], z)
+    for x in VIS_PLAT:
+        p = p.cut(cyl_z(D_VIS, 20, x, 0, -10)).cut(cyl_z(D_VIS, 20, l - x, 0, -10))
+    return p
+
+
+def p_rivet():
+    r, l = BARRE["rivet"], BARRE["large"]
+    return cyl_dir(r, l, (0, -l / 2, 0), (0, 1, 0)).union(cyl_dir(7.5, 1.6, (0, -l / 2 - 1.6, 0), (0, 1, 0))).union(cyl_dir(7.5, 1.6, (0, l / 2, 0), (0, 1, 0)))
+
+
+def p_moyeu():
+    """(corps noir avec ses trois oreilles et ses mâchoires, bague orange) : la bague serre les mâchoires sur la colonne."""
+    z, (d1, d2, h), dc = rivets(A_JAMBES[0])[0].z, MOYEU["bague"], COLONNE[0]
+    c = cyl_z(MOYEU["corps"], 19, z=z - 6).union(cyl_z(27, 5, z=z - 11)).union(cyl_z(30, h - 4, z=z + 13))
+    for a in A_JAMBES:
+        c = c.union(box_span(8, MOYEU["r"] + 5, -5.7, 5.7, z - 4.5, z + 4.5).edges("|Y and >X").fillet(4).rotate((0, 0, 0), (0, 0, 1), A0 - a))
+        c = c.cut(box_span(dc / 2, 20, -3, 3, z + 18, z + 60).rotate((0, 0, 0), (0, 0, 1), A0 - a + 60))              # fentes entre les mâchoires
+    b = cq.Workplane("XY", origin=(0, 0, z + 13)).circle(d2 / 2).workplane(offset=h).circle(d1 / 2).loft().cut(cyl_z(30.2, h + 2, z=z + 12))
+    return c.cut(cyl_z(dc + 0.2, 80, z=z - 20)), b
+
+
+def vis_d_une_barre():
+    """[(pièce, distance au rivet du moyeu, hauteur au-dessus de l'axe des rivets)] : quatre vis, tête dessus, écrou frein dans le creux du U."""
+    l, z = entraxe(), BARRE["haut"] / 2
+    dessous = z - BARRE["e"] - PLAT["e"]
+    return [(piece, x, dz) for x in (*VIS_PLAT, l - VIS_PLAT[1], l - VIS_PLAT[0])
+            for piece, dz in (("Vis_M4x12_bombee", z), ("Rondelle_M4", dessous - 0.8), ("Ecrou_frein_M4", dessous - 0.8 - 5.0))]
+
+
+def visserie():
+    """[(pièce, repère, nom)] : les vis, rondelles et écrous des trois rallonges, en place."""
+    r = []
+    for i, a in enumerate(A_JAMBES, 1):
+        for k, (piece, x, dz) in enumerate(vis_d_une_barre()):
+            q = rivets(a)[0] + dirp(a) * x
+            r.append((piece, G.trans(q.x, q.y, q.z + dz), f"{piece}_rallonge{i}_{k // 3 + 1}"))
+    return r
+
+
 def pieces():
     """{nom : (pièce déjà en place, couleur, matière, description)}, sans les chevauchements, qui sont retirés par enregistrer()."""
     b, r = p_niveau()
     mo, vis = p_molette()
     p = {"Manchon": (p_manchon(), NOIR, PLASTIQUE, "manchon et collerette, en haut de la colonne"), "Corps": (p_corps(), NOIR, PLASTIQUE, "corps"),
          "Niveau": (b, FIOLE, PLASTIQUE, "niveau à bulle"), "Niveau_Repere": (r, ROUGE, PLASTIQUE, "cercle du niveau"),
-         "Molette": (mo, ORANGE, PLASTIQUE, "molette de blocage"), "Vis_Molette": (vis, G.COL["steel"], "Acier (visserie)", "vis de la molette"),
+         "Molette": (mo, ORANGE, PLASTIQUE, "molette de blocage"), "Vis_Molette": (vis, G.COL["steel"], VISSERIE, "vis de la molette"),
          "Manivelle": (p_manivelle(), NOIR, PLASTIQUE, "manivelle, repliée")}
     dc, ec, zb = COLONNE
-    p["Colonne"] = (cyl_z(dc, H_BORD - 60 - zb, z=zb).cut(cyl_z(dc - 2 * ec, 600, z=zb - 1)), ALU, ALUMINIUM, "colonne (estimée)")
-    p["Moyeu"] = (cyl_z(36, 22, z=zb).cut(cyl_z(dc + 0.2, 24, z=zb - 1)).union(cyl_z(26, 10, z=zb - 10)), GRIS, PLASTIQUE, "moyeu des entretoises (estimé)")
+    p["Colonne"] = (cyl_z(dc, H_BORD - 60 - zb, z=zb).cut(cyl_z(dc - 2 * ec, 600, z=zb - 1)), ALU, ALUMINIUM, "colonne")
+    moyeu, bague = p_moyeu()
+    p["Moyeu"], p["Bague"] = (moyeu, NOIR, PLASTIQUE, "moyeu des barres, qui coulisse sur la colonne"), (bague, ORANGE, PLASTIQUE, "bague de serrage du moyeu")
     lt, pr = JAMBE["tube"]
     for i, a in enumerate(A_JAMBES, 1):
         p0, d, t, n, long = jambe(a)
-        aux = lambda z: (p0.z - z) / -d.z                            # distance le long de la jambe, pour une hauteur donnée
-        sv, se, le = aux(Z_VERROU), aux(Z_ENTRETOISE), dirp(a)
         p[f"Charniere_{i}"] = (p_bride(a), BLEU, PLASTIQUE, "bride articulée d'une jambe")
-        p[f"Tube_Haut_{i}"] = (ovale(p0 + d * 20.0, p0 + d * (sv - 20.0), lt, pr, t, 1.0), ALU, ALUMINIUM, "tube du haut d'une jambe")
-        p[f"Verrou_{i}"] = (ovale(p0 + d * (sv - 23.0), p0 + d * (sv + 23.0), lt + 6.0, pr + 6.0, t), BLEU, PLASTIQUE, "verrou d'une jambe (estimé)")
-        p[f"Clip_{i}"] = (barre(p0 + d * (sv - 15) + n * (pr / 2 + 4.0), p0 + d * (sv + 15) + n * (pr / 2 + 4.0), 14.0, 5.0, t), GRIS, PLASTIQUE, "clip du verrou (estimé)")
-        p[f"Tube_Bas_{i}"] = (ovale(p0 + d * (sv + 20.0), p0 + d * (long - 28.0), *TUBE_BAS, t, 1.0), ALU, ALUMINIUM, "tube du bas d'une jambe (estimé)")
+        fin = VERROUS[0][1] - 6.0                                    # bout du tube du haut, dans son verrou
+        p[f"Tube_Haut_{i}"] = (ovale(p0 + d * 20.0, p0 + d * fin, lt, pr, t, 1.0), ALU, ALUMINIUM, "tube du haut d'une jambe")
+        for k, (s0, s1, large, prof) in enumerate(VERROUS, 1):
+            v = ovale(p0 + d * s0, p0 + d * s1, large, prof, t).cut(ovale(p0 + d * (s0 - 1), p0 + d * (s1 + 1), TUBE_BAS[0] + 0.3, TUBE_BAS[1] + 0.3, t))
+            if k == 1:
+                v = v.cut(ovale(p0 + d * (s0 - 1), p0 + d * (fin + 0.2), lt + 0.3, pr + 0.3, t))
+            p[f"Verrou_{i}_{k}"] = (v, BLEU, PLASTIQUE, "verrou d'une jambe")
+            c, m = p0 + d * ((s0 + s1) / 2) - t * (large / 2 + 1.5) - n * 4.0, (s1 - s0) / 2 - 7.0
+            p[f"Clip_{i}_{k}"] = (barre(c - d * m, c + d * m, 15.0, 6.0, n), ORANGE, PLASTIQUE, "clip d'un verrou")
+        q = rivets(a)[1]
+        p[f"Attache_{i}"] = (barre(p0 + d * ATTACHE["s"] - n * 8.0, q - n * 5.0, 11.4, 11.0, t), BLEU, PLASTIQUE, "attache de la barre, sur le verrou")
+        for k, cote in enumerate((False, True), 1):
+            p[f"Entretoise_{i}_{k}"] = (le_long(p_demi_barre(), a, cote), ALU, ALUMINIUM, "moitié d'une barre d'origine, sciée au milieu")
+            p[f"Rivet_{i}_{k}"] = (le_long(p_rivet(), a, cote), GRIS, ALUMINIUM, "rivet d'origine")
+        p[f"Rallonge_{i}"] = (le_long(p_rallonge(), a), ALU, ALUMINIUM, "rallonge d'une barre : plat calé dans le U")
+        p[f"Tube_Bas_{i}"] = (ovale(p0 + d * (fin + 0.4), p0 + d * (long - 28.0), *TUBE_BAS, t, 1.0), ALU, ALUMINIUM, "tube du bas d'une jambe")
         emb = ovale(p0 + d * (long - 30.0), p0 + d * long, 26.0, 2 * R_EMBOUT, t)
         p[f"Embout_{i}"] = (emb.union(cq.Workplane().add(cq.Solid.makeSphere(R_EMBOUT, p0 + d * long, angleDegrees1=-90))), NOIR, PLASTIQUE, "embout d'un pied (estimé)")
-        q = p0 + d * se - n * (pr / 2 + 1.0)
-        p[f"Entretoise_{i}"] = (barre(le * 18.0 + Vector(0, 0, zb + 11), q, 12.0, 3.0, t), ALU, ALUMINIUM, "entretoise (estimée)")
     return p
 
 
 # une pièce est évidée de celles qui la précèdent : pas de chevauchement
-PRIORITE = ("Niveau", "Vis_Molette", "Molette", "Manchon", "Manivelle", "Clip", "Charniere", "Verrou", "Entretoise", "Moyeu", "Tube_Haut", "Embout", "Tube_Bas", "Corps", "Colonne")
+PRIORITE = ("Niveau", "Vis_Molette", "Molette", "Manchon", "Manivelle", "Clip", "Charniere", "Verrou", "Rivet", "Attache", "Entretoise", "Rallonge", "Bague", "Moyeu", "Tube_Haut", "Embout",
+            "Tube_Bas", "Corps", "Colonne")
 
 
 def enregistrer():
@@ -276,10 +374,15 @@ def enregistrer():
         for m, (q, c) in boites.items():
             if not (b.xmin > c.xmax or c.xmin > b.xmax or b.ymin > c.ymax or c.ymin > b.ymax or b.zmin > c.zmax or c.zmin > b.zmax):
                 s = s.cut(q)
-        boites[n] = (max(s.Solids(), key=lambda q: q.Volume()), b)     # sans les éclats laissés par les découpes
+        s = max(s.Solids(), key=lambda q: q.Volume())                  # sans les éclats laissés par les découpes
+        boites[n] = (s if s.isValid() else s.fix(), b)
     for n, (_w, couleur, matiere, quoi) in p.items():
         G.reg(f"Trepied_{n}", cq.Workplane().add(boites[n][0]), matiere, couleur, f"Trépied du groupe : {quoi}")
         noms.append(f"Trepied_{n}")
+    for nom, forme, quoi in (("Vis_M4x12_bombee", cyl_z(7.6, 2.2).edges(">Z").fillet(1.5).union(cyl_z(4.0, 12.0, z=-12.0)), "Vis M4 x 12 à tête bombée (ISO 7380) : rallonges du trépied"),
+                             ("Rondelle_M4", cyl_z(9.0, 0.8).cut(cyl_z(4.3, 2, z=-1)), "Rondelle M4 (ISO 7089)"),
+                             ("Ecrou_frein_M4", cq.Workplane("XY").polygon(6, 7.0 / math.cos(math.radians(30))).extrude(5.0).cut(cyl_z(4.0, 7, z=-1)), "Écrou frein M4 (DIN 985)")):
+        G.reg(nom, forme, VISSERIE, G.COL["vis" if nom.startswith("Vis") else "rondelle"], quoi)
     return noms
 
 
@@ -292,8 +395,13 @@ def main():
         g = v.Volume() * G.MAT[G.PARTS[n][1]] * 1e-6
         m += g
         print(f"  {n:24s} {'valide' if v.isValid() else 'À REVOIR'} ; {len(v.Solids())} solide(s) ; {g:6.0f} g ; z de {b.zmin:.0f} à {b.zmax:.0f} mm")
+    p0, d, _t, _n, long = jambe(A_JAMBES[0])
+    rentre = math.hypot(R_ORIGINE - JAMBE["r"], p0.z - R_EMBOUT)
     print(f"  trépied : {m / 1000:.2f} kg d'après la CAO ; collerette à {H_COLLERETTE:.0f} mm du sol, bord du manchon à {H_BORD:.1f} ; jambes à "
           + ", ".join(f"{a:.0f}°" for a in JAMBES))
+    print(f"  pieds à {R_PIEDS:.0f} mm de l'axe, {R_PIEDS * math.sqrt(3):.0f} mm entre deux pieds ; jambes ouvertes à {math.degrees(math.acos(-d.z)):.1f}° "
+          f"({math.degrees(math.atan((R_ORIGINE - JAMBE['r']) / (p0.z - R_EMBOUT))):.1f}° à l'origine), tubes du bas sortis de {long - rentre:.0f} mm")
+    print(f"  barres : {entraxe():.0f} mm entre rivets au lieu de {BARRE['long']:.0f} ; moyeu monté de {rivets(A_JAMBES[0])[0].z - (H_BORD - 450.0):.0f} mm")
 
 
 if __name__ == "__main__":

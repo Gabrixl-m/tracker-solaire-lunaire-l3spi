@@ -911,6 +911,71 @@ def base_trepied(dos):
     f.fermer()
 
 
+def barre_trepied(dos):
+    """Une barre du trépied, sciée au milieu et rallongée : l'ensemble, la rallonge seule, la section, et le trépied vu de dessus."""
+    noms = TR.enregistrer()
+    l, (a, b), U, P = TR.entraxe(), TR.VIS_PLAT, TR.BARRE, TR.PLAT
+    solides = lambda w: [s for x in w.vals() for s in x.Solids()]
+    demi = solides(TR.p_demi_barre())
+    barre = demi + [s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180).translate(cq.Vector(l, 0, 0)) for s in demi]
+    plat, visserie = solides(TR.p_rallonge()), [s.translate(cq.Vector(x, 0, z)) for n, x, z in TR.vis_d_une_barre() for s in solides(G.PARTS[n][0])]
+    rivets = [s.translate(cq.Vector(x, 0, 0)) for x in (0, l) for s in solides(TR.p_rivet())]
+    f = Feuille(dos, "TS-09", "Barre du trépied, rallongée", "1:1", "aluminium", "", "3", type_doc="Plan de sous-ensemble", modele="Demo_Trepied", tolerances=False,
+                notes=["Cotes en mm. Sans indication : ± 1 mm. Les rivets d'origine restent en place. Repères : nomenclature TS-06.", "Mesurer d'abord l'intérieur du U (14 mm d'après les photos) : la largeur du plat s'y ajuste.",
+                       "Scier UNE barre, au milieu, et vérifier que la jambe s'ouvre jusqu'à 44° : pied à 500 de l'axe, tube du bas sorti de 150. Ensuite seulement, scier les deux autres.",
+                       "Percer la barre et le plat ensemble, en place : barres à plat, bague orange serrée, 866 entre les pieds, trois fois.", "Vis tête dessus, rondelle et écrou dans le creux du U : 1,5 N·m, clé de 2,5 et douille de 7."])
+    f.tol_gen = "± 1"
+    v = f.vue(Projection(barre + plat, "face", coupe=0, entieres=visserie + rivets), 205, 243, (l / 2, 0), nom=("A-A", 278))
+    for x in (0, l):
+        v.croix((x, 0), 7.5, 3)
+    for x in (a, b, l - b, l - a):
+        v.axe(x, -9, x, 7, 3)
+    v.h(0, l, 2, "haut", libre=True, va=0, vb=0, dec=0, ctrl=("Barre rallongée, d'un rivet à l'autre", "réglet", None, "± 3"))
+    v.h(U["long"] / 2 - 0.5, l - U["long"] / 2 + 0.5, 1, "haut", libre=True, va=4, vb=4, dec=0)
+    for s in (0, l):
+        for k, x in enumerate((a, b), 1):
+            u = x if s == 0 else l - x
+            v.h(min(s, u), max(s, u), k, "bas", libre=True, va=-9 if s else 0, vb=0 if s else -9)
+    w = f.vue(Projection(barre + plat + visserie + rivets, "dessus"), 205, 192, (l / 2, 0), nom=None)
+    w.axe(-8, 0, l + 8, 0, 4)
+    w.trace_coupe("A", v=0, sens=1, ext=(9, 9))
+    w.trace_coupe("B", u=b, sens=-1, ext=(6, 7))
+    for n, u, z, x, y in [(65, l - b, 1.5, 232, 212), (64, l / 2, -3, 190, 212)]:
+        w.bulle(u, z, n, x, y)
+    w.note(l - 45, -5, ["barre d'origine, sciée au milieu"], 6, -12)
+    # la rallonge seule, comptée depuis son bout
+    seul = [s.translate(cq.Vector(-(l - P["long"]) / 2, 0, 0)) for s in plat]
+    d0 = (l - P["long"]) / 2
+    p = f.vue(Projection(seul, "dessus"), 205, 150, (P["long"] / 2, 0), nom=("Rallonge seule", 163))
+    for x in (a, b, l - b, l - a):
+        p.croix((x - d0, 0), TR.D_VIS, 2.5)
+    p.h(0, a - d0, 1, "bas", vb=0, dec=0)
+    p.h(0, b - d0, 2, "bas", vb=0, dec=0)
+    p.h(0, P["long"], 3, "bas", ctrl=("Longueur du plat", "réglet"))
+    p.h(P["long"] - (b - d0), P["long"], 2, "bas", va=0, dec=0)
+    p.h(P["long"] - (a - d0), P["long"], 1, "bas", va=0, dec=0)
+    p.v(-P["large"] / 2, P["large"] / 2, 1, "droite", texte="12 × 3")
+    p.dia((l - b - d0, 0), TR.D_VIS, 60, 8, pre="4 × ")
+    # la section, par une vis
+    loin = G.box_span(b - 7, b + 9, -20, 20, -20, 20).val()
+    k = f.vue(Projection([s.intersect(loin) for s in demi + plat], "droite", coupe=b, entieres=[s for s in visserie if abs(s.Center().x - b) < 1]), 66, 78, (0, -1), ech=3.0, nom=("B-B (3:1)", 112))
+    h, e, g = U["haut"] / 2, U["e"], U["large"] / 2
+    k.axe(0, -9, 0, 7, 3)
+    k.h(-g, g, 2, "bas", va=-h, vb=-h)
+    k.h(-g + e, g - e, 1, "bas", va=-h, vb=-h, ctrl=("Intérieur du U, avant d'acheter le plat", "pied à coulisse", "14 (photos)", "à mesurer"))
+    k.v(-h, h, 1, "gauche", ua=-g, ub=-g)
+    for n, u, z, x, y in [(65, 2.4, 5.0, 100, 106), (64, 4.5, 1.6, 108, 92), (67, 4.1, -0.4, 108, 78), (66, 3.0, -4.0, 108, 64)]:
+        k.bulle(u, z, n, x, y)
+    # le trépied vu de dessus
+    T = [s for n in noms if any(q in n for q in ("Tube", "Embout", "Entretoise", "Rallonge", "Moyeu", "Bague", "Corps", "Verrou")) for s in solides(G.PARTS[n][0])]
+    m = f.vue(Projection(T, "dessus"), 172, 63, (0, -110), ech=0.09, nom=("Trépied élargi, vu de dessus (1:11)", 112))
+    r_ = TR.R_PIEDS
+    m.h(-r_ * math.cos(math.radians(30)), r_ * math.cos(math.radians(30)), 1, "haut", libre=True, va=r_ / 2, vb=r_ / 2, dec=0, ctrl=("Entre deux pieds, trois fois", "mètre", None, "± 5"))
+    m.v(-r_, 0, 1, "droite", libre=True, ua=0, ub=0, x=m.S(330, 0)[0])
+    f.vue(Projection(barre + plat + visserie + rivets, ((0.35, -1, -0.8), (1, 0.35, 0))), 325, 105, ech=0.45)
+    f.fermer()
+
+
 def boite_consoles(dos):
     """La boîte de l'électronique sur ses consoles : coupe par les vis de droite, et vue de derrière sans le couvercle."""
     E, X, z0, zv, y0 = ensemble(90.0), F.BO.VIS_FOND[0], F.Z_BOITE, F.BO.VIS_FOND[1], F.Y_BOITE
@@ -1038,6 +1103,9 @@ NOMENCLATURE = (
         (28, "Rondelle de calage 10 × 16 × 0,5", "DIN 988", "", 4, "Cale_10x16"), (29, "Rondelle de calage 8 × 14 × 1", "DIN 988", "", 8, "Cale_8x14"),
         (33, "Rondelle large M8", "DIN 9021", "", 2, "Rondelle_Large_M8"), (37, "Rondelle large M5", "DIN 9021", "", 20, "Vis_M5x25"),
         (52, "Rondelle M5, 10 × 1", "ISO 7089", "", 8, "Rondelle_M5"), (54, "Rondelle d'étanchéité M5", "caoutchouc EPDM", "", 4, "Joint_EPDM_M5"))),
+    ("Trépied élargi", (
+        (64, "Rallonge de barre, plat 12 × 3 × 255", "aluminium", "TS-09", 3, "Trepied_Rallonge"), (65, "Vis à tête bombée M4 × 12", "ISO 7380", "", 12, "Vis_M4x12"),
+        (66, "Écrou frein M4", "DIN 985", "", 12, "Ecrou_frein_M4"), (67, "Rondelle M4, 9 × 0,8", "ISO 7089", "", 12, "Rondelle_M4"))),
     ("Vis, écrous, inserts", (
         (30, "Vis H M8 × 40", "ISO 4017", "", 1, "Vis_H_M8x40"), (31, "Vis H M8 × 30", "ISO 4017", "", 1, "Vis_H_M8x30"), (32, "Écrou frein M8", "DIN 985", "", 2, "Ecrou_Frein_M8"),
         (34, "Vis fraisée M5 × 40", "ISO 10642", "", 8, "Vis_FHC_M5x40"), (35, "Vis fraisée M5 × 25", "ISO 10642", "", 4, "Vis_FHC_M5x25"), (36, "Vis à tête bombée M5 × 25", "ISO 7380", "", 20, "Vis_M5x25"),
@@ -1058,7 +1126,7 @@ NOMENCLATURE = (
 
 
 def nomenclature(dos):
-    noms = [n.split("/")[-1] for n, _s in G.flatten(F.assembler(40.0, 0.0))]
+    noms = [n.split("/")[-1] for n, _s in G.flatten(F.assembler(40.0, 0.0))] + TR.enregistrer() + [n for _p, _l, n in TR.visserie()]
     f = Feuille(dos, "TS-06", "Nomenclature", "sans", "", "6,1 kg, tout compris", "1", type_doc="Nomenclature", modele="Tete_Rotative_Fourche", tolerances=False,
                 notes=["Quantités comptées sur l'assemblage 3D. L'électronique est dans le schéma électrique et la liste des composants.", "Achats : Liste-visserie.pdf et Liste-composants.md."])
     W = (10, 10, 76, 40, 14)
@@ -1081,7 +1149,7 @@ def nomenclature(dos):
 
 
 FEUILLES = dict(vues_exterieures=vues_exterieures, coupe_ensemble=coupe_ensemble, axe_azimut=axe_azimut, axe_elevation=axe_elevation, bloc_moteur=bloc_moteur, nomenclature=nomenclature, base_trepied=base_trepied,
-                boite_consoles=boite_consoles, socle=socle, fond=fond, mors=mors, moyeu=moyeu, bague=bague, couronne=couronne, potence=potence, eclisse=eclisse, bras_droit=bras_droit,
+                boite_consoles=boite_consoles, barre_trepied=barre_trepied, socle=socle, fond=fond, mors=mors, moyeu=moyeu, bague=bague, couronne=couronne, potence=potence, eclisse=eclisse, bras_droit=bras_droit,
                 bras_gauche=bras_gauche, berceau=berceau, palier=palier, ferrure_secteur=ferrure_secteur, ferrure_gauche=ferrure_gauche,
                 tige=tige, cadre=cadre, support=support, capteur_boitier=capteur_boitier, capteur_support=capteur_support, console=console, boite_percee=boite_percee)
 

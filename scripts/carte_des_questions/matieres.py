@@ -92,14 +92,16 @@ def matiere_de(p, LUN):
         return "petg_blanc"
     if p.startswith(("Trepied_Tube", "Trepied_Colonne", "Trepied_Entretoise")):
         return "alu_satin"
-    if p.startswith(("Trepied_Charniere", "Trepied_Verrou")):
+    if p.startswith("Trepied_Rallonge"):
+        return "alu"
+    if p.startswith("Trepied_Rivet"):
+        return "acier"
+    if p.startswith(("Trepied_Charniere", "Trepied_Verrou", "Trepied_Attache")):
         return "bleu_plast"
-    if p in ("Trepied_Molette", "Trepied_Niveau_Repere"):
+    if p in ("Trepied_Molette", "Trepied_Niveau_Repere", "Trepied_Bague") or p.startswith("Trepied_Clip"):
         return "orange_plast"
     if p == "Trepied_Niveau":
         return "jaune_plast"
     if p.startswith("Trepied_Embout"):
         return "caoutchouc"
-    if p.startswith(("Trepied_Clip", "Trepied_Moyeu")):
-        return "gris_plast"
     return "noir_plast"

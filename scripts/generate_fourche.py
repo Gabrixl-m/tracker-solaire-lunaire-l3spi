@@ -20,7 +20,7 @@ Repère de la tête : celui de generate_tracker.py (Z vertical, axe d'azimut = Z
 
 Écrit dans « Fichiers 3D (CAO)/Cas Terrestre (démonstration)/ » :
   - Tete_Rotative_Fourche.step : la tête, avec toute sa visserie ;
-  - Demo_Trepied.step : la tête sur le trépied, avec le lest ;
+  - Demo_Trepied.step : la tête sur le trépied, élargi ;
   - a_imprimer/ : les pièces imprimées, posées comme sur le plateau de l'imprimante (STL + STEP) ;
   - Eprouvette_Ajustements : à imprimer en premier.
 
@@ -1139,44 +1139,26 @@ def controler():
 # SUR LE TRÉPIED
 
 PRISE_AU_VENT = 0.030 * 1.2                   # m² x Cx : ce qui dépasse du panneau vertical, vent de face (la boîte est derrière lui)
-VUES_DE_BIAIS = ((0.0682, 695.0), (0.0476 * 1.1, 278.0))         # m² x Cx et hauteur (mm) : tête et boîte dans la pire direction, trépied (verification_positions.py)
-SAC = (260.0, 100.0, 96.0, 4.0)               # sac de sable du lest : longueur, largeur, hauteur (mm), masse (kg) ; deux sacs côte à côte sous la colonne
-
-
-def lest(D):
-    """Le lest dans G.PARTS, à sa place sous le trépied (sol en z = 0) : deux sacs de sable, sanglés au moyeu de la colonne. La boîte de l'électronique
-    n'en fait plus partie : elle est sur la tête."""
-    l, w, h, m, j = *SAC, 6.0
-    noms, zb, e, b = ("Lest_Sac_1", "Lest_Sac_2", "Lest_Sangle"), D.TREPIED_DEMO["colonne"][1] - 10, 2.0, 12.5
-    for nom, sg in zip(noms, (1, -1)):
-        G.reg(nom, box_span(-l / 2, l / 2, *sorted((sg * j / 2, sg * (j / 2 + w))), 0, h).edges().fillet(20), "Sable (sac de lest)", cq.Color(0.72, 0.62, 0.42), "Sac de sable de 4 kg")
-        G.MASS_TARGET[nom] = m
-    y = j / 2 + w + 1
-    tour = box_span(-b, b, -y - e, y + e, h + 0.5, h + 0.5 + e)
-    for sg in (1, -1):
-        tour = tour.union(box_span(-b, b, *sorted((sg * y, sg * (y + e))), 6, h + 0.5 + e))
-    G.reg(noms[2], tour.union(box_span(-b, b, -e / 2, e / 2, h + 0.5 + e, zb - 1)), "Sangle polyester", cq.Color(0.95, 0.75, 0.10),
-          "Sangle à boucle de 25 mm : un tour autour des sacs, puis autour du moyeu de la colonne, tendue à la main")
-    D.NOMS_LEST, D.LESTS = noms, (0.0, m, 2 * m)
+VUES_DE_BIAIS = ((0.0820, 695.0), (0.0579, 278.0))         # m² x Cx et hauteur (mm) : tête et boîte dans la pire direction, trépied (verification_positions.py)
 
 
 def sur_trepied():
-    """Prépare generate_demo_trepied.py (stabilité, lest) pour cette tête et pour le trépied relevé par generate_trepied.py ; renvoie (module, noms des
+    """Prépare generate_demo_trepied.py (stabilité) pour cette tête et pour le trépied élargi de generate_trepied.py, sans lest ; renvoie (module, noms des
     pièces du trépied)."""
     import generate_demo_trepied as D
     noms = TR.enregistrer()
-    D.TREPIED_DEMO.update(h_plateau=TR.H_COLLERETTE, r_pieds=TR.R_PIEDS, phis=TR.JAMBES, colonne=(TR.COLONNE[0], TR.COLONNE[2]))
-    lest(D)
+    D.TREPIED_DEMO.update(h_plateau=TR.H_COLLERETTE, r_pieds=TR.R_PIEDS, phis=TR.JAMBES)
+    D.NOMS_LEST, D.LESTS = (), (0.0,)
     D.z_tete = lambda: TR.H_COLLERETTE - Z_COLL               # le fond est posé sur la collerette
 
-    def assemblage(az, el, noms_, name="Demo_Trepied", lest=True):
-        root = cq.Assembly(name=name)
-        for nom, liste in (("SA_Trepied", noms_), ("SA_Lest", D.NOMS_LEST if lest else ())):
-            sa = cq.Assembly(name=nom)
-            for n in liste:
-                G.add(sa, n)
-            if liste:
-                root.add(sa, name=nom, loc=G.TO_YUP)
+    def assemblage(az, el, noms_, name="Demo_Trepied", lest=False):
+        """lest : paramètre de generate_demo_trepied.py, sans effet ici."""
+        root, sa = cq.Assembly(name=name), cq.Assembly(name="SA_Trepied")
+        for n in noms_:
+            G.add(sa, n)
+        for piece, repere, nom in TR.visserie():
+            G.add(sa, piece, repere, nom)
+        root.add(sa, name="SA_Trepied", loc=G.TO_YUP)
         root.add(assembler(el, az), name="Tete", loc=G.TO_YUP * trans(0, 0, D.z_tete()))
         return root
     D.assemblage = assemblage
@@ -1187,10 +1169,9 @@ def sur_trepied():
 
 
 def controler_trepied(D, noms):
-    """La base et le trépied : chevauchements, pose de la tête sur le manchon, garde de ce qui tourne, garde du lest."""
+    """La base et le trépied : chevauchements, pose de la tête sur le manchon, garde de ce qui tourne."""
     fl = G.flatten(D.assemblage(0.0, 40.0, noms))
     trep, base = ([(n, s, s.BoundingBox()) for n, s in fl if k in n] for k in ("/SA_Trepied/", "/SA_Tete_Fixe/"))
-    lest = [(n, s) for n, s in fl if "/SA_Lest/" in n]
     touche = [(court(a), court(b), round(v, 1)) for i, (a, s, p) in enumerate(trep) for b, t, q in (trep[i + 1:] + base) if not disjoints(p, q) for v in [s.intersect(t).Volume()] if v > 0.5]
     print(f"  chevauchements dans le trépied, et entre le trépied et la base : {touche or 'aucun'}", flush=True)
     a = math.radians(A_BASE)
@@ -1203,12 +1184,10 @@ def controler_trepied(D, noms):
     for az, el in ((0.0, 0.0), (60.0, 0.0), (120.0, 0.0), (180.0, 0.0), (240.0, 0.0), (300.0, 0.0), (0.0, 92.0)):
         tour = [(n, s) for n, s in G.flatten(D.assemblage(az, el, noms)) if "/SA_Tete_Orientable/" in n]
         for quoi, l in (("dans la base", [x for x in tour if "Vis_CHC_M4" in x[0] or "Bague_Moyeu" in x[0]]), ("dehors", [x for x in tour if not any(k in x[0] for k in ("Vis_CHC_M4", "Bague_Moyeu", "/Moyeu", "Roulement_6806"))])):
-            d = G.min_clearance(l, [(n, s) for n, s, _b in trep] + lest, 120.0)
+            d = G.min_clearance(l, [(n, s) for n, s, _b in trep], 120.0)
             pire[quoi] = min(pire.get(quoi, (1e9,)), (d[0], court(d[1]), court(d[2]), az, el), key=lambda t: t[0])
     for quoi, (d, a, b, az, el) in pire.items():
         print(f"  garde entre ce qui tourne et le trépied, {quoi} : {d:.1f} mm ({a} / {b}, azimut {az:g}°, élévation {el:g}°)", flush=True)
-    d = G.min_clearance(lest, [(n, s) for n, s, _b in trep], 80.0)
-    print(f"  garde entre le lest et le trépied : {d[0]:.1f} mm ({court(d[1])} / {court(d[2])})", flush=True)
 
 
 def trepied(ecrire=True):
@@ -1223,8 +1202,8 @@ def trepied(ecrire=True):
         del G.MASS_TARGET[n]
     print(f"  trépied {s['m_trepied']:.2f} kg (estimé), tête et panneau {s['m_charge']:.2f} kg (pièces imprimées à leur masse réelle ; {pleine:.2f} kg pleines), axe d'élévation à {s['z_axe']:.0f} mm du sol ; "
           f"centre de gravité de la tête à {s['e_max']:.0f} mm de l'axe au plus : {s['m_charge'] * 9.81 * s['e_max'] / 1000:.2f} N·m")
-    for lest, ((ang, _a, _e), (v, _b, _c, _d), _f) in s["res"].items():
-        print(f"  lest {lest:.0f} kg : bascule à {ang:.1f}° de pente sans vent ; vent de basculement {v:.1f} m/s = {v * 3.6:.0f} km/h", flush=True)
+    (ang, _a, _e), (v, _b, _c, _d), _f = s["res"][0.0]
+    print(f"  pieds à {TR.R_PIEDS:.0f} mm de l'axe, sans lest : bascule à {ang:.1f}° de pente sans vent ; vent de basculement {v:.1f} m/s = {v * 3.6:.0f} km/h", flush=True)
 
 
 def main():

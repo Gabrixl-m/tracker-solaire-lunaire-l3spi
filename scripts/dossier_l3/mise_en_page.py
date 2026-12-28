@@ -14,7 +14,7 @@ from docx.shared import Mm, Pt, RGBColor
 MARINE, GRIS, PALE, FILET = "1F3A5F", "595959", "E8EEF6", "BFC7D5"
 POLICE = "Arial"
 LARGEUR = 170.0                                    # mm : A4 moins deux marges de 20
-DATE = datetime.datetime(2026, 12, 27)             # indice A
+DATE = datetime.datetime(2026, 12, 28)             # indice A
 INSEC = "\u00a0"
 
 

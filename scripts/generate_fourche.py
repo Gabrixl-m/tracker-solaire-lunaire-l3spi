@@ -3,8 +3,8 @@
 Cas terrestre : tête à fourche entièrement imprimée en PETG, deux moteurs 28BYJ-48 (azimut et élévation).
 
   - vis sans fin = une tige trapézoïdale Tr10 x 3 (un filet) en acier, du commerce ;
-  - roues de 132 dents au pas de 3 mm : une couronne en azimut, un secteur en élévation (il ne tourne que de 99°). Chaque creux
-    épouse la forme exacte de la tige et s'arrête à 1 mm des bords : les dents sont tenues sur trois côtés ;
+  - roues de 132 dents au pas de 3 mm : une couronne en azimut, un secteur en élévation (il ne tourne que de 99°). Dents hélicoïdales,
+    inclinées de 6,4° comme le filet de la tige et ouvertes aux deux bouts : la roue n'a pas besoin d'être juste en face de la tige ;
   - le secteur fait corps avec la ferrure vissée au cadre : aucune vis de pression ne transmet le couple au panneau ;
   - deux bras-caissons en L, une potence, une éclisse et un moyeu, serrés ensemble par des boulons M5 traversants ;
   - un berceau d'une pièce, le même pour les deux axes : la tige, ses deux 6800 et le moteur y sont alignés, et il coulisse sur le
@@ -123,45 +123,43 @@ def trou_insert(wp, pt, d, genre="C"):
 # DENTURE
 
 R_CREUX = 5.5                                 # rayon du fond des creux, autour de l'axe de la tige : 0,5 mm de jeu en crête
-W_CREUX = (0.0, 1.1, 2.2, 3.2, 4.1)           # sections d'un creux ; au-delà de ±4,1 mm la roue est pleine : dents fermées aux deux bouts
+FOND = C - R_CREUX                            # le même fond, vu de l'axe de la roue
 CHANF = 0.45                                  # chanfrein au pied des dents : dents plus courtes et mieux ancrées, la crête de la tige n'y touche pas
+VRILLE = math.tan(GAMMA) / RP                 # rad par mm de largeur : dents hélicoïdales, à droite, inclinées comme le filet de la tige
 
 
 def bords_creux(w, n=4, rho_j=None):
-    """(rayons, demi-angles à gauche, à droite) du creux entre deux dents, dans le plan à la distance w du milieu de la roue :
-    enveloppe exacte du filet de la tige quand la roue tourne, plus AMINCI / 2 de jeu sur chaque flanc."""
+    """(rayons, demi-angles à gauche, à droite) du creux entre deux dents, dans le plan à la distance w de l'axe de la tige. Le profil est
+    l'enveloppe exacte du filet dans le plan de la tige (w = 0) quand la roue tourne, plus AMINCI / 2 de jeu sur chaque flanc ; d'un plan à
+    l'autre, il tourne avec la pente du filet."""
     r = np.linspace(RF_V - 0.15, R_CREUX + 0.25, 500)
-    r = r[r > abs(w) + 1e-3]
-    h = np.sqrt(r * r - w * w)
-    a0, dv = PAS / (2 * math.pi) * np.arctan2(w, h), PAS / 4 - math.tan(ALPHA) * (r - RP_V)
-    rho_j = np.linspace(C - math.sqrt(R_CREUX ** 2 - w * w), RT + 0.3, n) if rho_j is None else np.array(rho_j)
-    n, bords = len(rho_j), []
-    for s in (-1, 1):
-        m = np.full(n, -np.inf)
-        for p in np.linspace(-0.30, 0.30, 1041):
-            a = RP * p + a0 + s * dv
-            rho, ang = np.hypot(C - h, a), s * (np.arctan2(a, C - h) - p)
-            m = np.maximum(m, np.interp(rho_j, rho[::-1], ang[::-1], left=-np.inf, right=-np.inf))
-        bords.append(m + AMINCI / 2 / rho_j)
-    return rho_j, bords[0], bords[1]
+    dv = PAS / 4 - math.tan(ALPHA) * (r - RP_V)
+    rho_j = np.linspace(FOND, RT + 0.3, n) if rho_j is None else np.array(rho_j)
+    m = np.full(len(rho_j), -np.inf)
+    for p in np.linspace(-0.30, 0.30, 1041):
+        a = RP * p + dv
+        rho, ang = np.hypot(C - r, a), np.arctan2(a, C - r) - p
+        m = np.maximum(m, np.interp(rho_j, rho[::-1], ang[::-1], left=-np.inf, right=-np.inf))
+    m += AMINCI / 2 / rho_j
+    return rho_j, m - VRILLE * w, m + VRILLE * w
 
 
-def creux_dent(z=0.0):
-    """Volume entre deux dents, centré sur l'angle 0, largeur de la roue selon Z autour de la cote z."""
-    fils = []
-    for w in [-x for x in reversed(W_CREUX[1:])] + list(W_CREUX):
-        fond, haut = C - math.sqrt(R_CREUX ** 2 - w * w), RT + 0.3
-        ch = min(CHANF, 0.4 * (haut - fond))
-        rho, g, d = bords_creux(w, rho_j=(fond, fond + ch, (fond + ch + haut) / 2, haut))
-        g[0], d[0] = g[0] - ch / fond, d[0] - ch / fond
+def creux_dent(z, bas, haut):
+    """Volume entre deux dents, de la cote bas à la cote haut le long de l'axe de la roue ; centré sur l'angle 0 dans le plan de la tige (cote z)."""
+    rayons, fils = (FOND, FOND + CHANF, (FOND + CHANF + RT + 0.3) / 2, RT + 0.3), []
+    for h in (bas, (bas + haut) / 2, haut):
+        rho, g, d = bords_creux(h - z, rho_j=rayons)
+        g[0], d[0] = g[0] - CHANF / FOND, d[0] - CHANF / FOND
         pts = [(q, -a) for q, a in zip(rho, g)] + [(q, a) for q, a in zip(rho[::-1], d[::-1])]
-        fils.append(cq.Wire.makePolygon([Vector(q * math.cos(a), q * math.sin(a), z + w) for q, a in pts], close=True))
+        fils.append(cq.Wire.makePolygon([Vector(q * math.cos(a), q * math.sin(a), h) for q, a in pts], close=True))
     return cq.Solid.makeLoft(fils, False)
 
 
 def tailler(roue, k0, k1, z=0.0):
-    """Taille dans une roue lisse les creux qui suivent les dents k0 à k1 - 1 (dent k centrée sur 360° / ZR x k)."""
-    c = creux_dent(z)
+    """Taille dans une roue lisse, sur toute sa largeur, les creux qui suivent les dents k0 à k1 - 1 (dent k centrée sur 360° / ZR x k dans le plan de la
+    tige, à la cote z)."""
+    b = roue.val().BoundingBox()
+    c = creux_dent(z, b.zmin - 0.5, b.zmax + 0.5)
     return cq.Workplane().add(roue.val().cut(*[c.rotate(Vector(0, 0, 0), Vector(0, 0, 1), 360.0 / ZR * (k + 0.5)) for k in range(k0, k1)]))
 
 
@@ -321,7 +319,7 @@ def en_yz(x, y, z):
     return Vector(z, x, y)
 
 
-PHI_DENTS = (-104.2, 14.2)                    # secteur denté, angles dans le repère du panneau (0 = +Y, 90 = devant)
+PHI_DENTS = (-104.7, 14.7)                    # secteur denté, angles dans le repère du panneau (0 = +Y, 90 = devant)
 PHI_PISTE, R_PISTE = -114.0, C - RC_V - 0.1  # piste lisse qui actionne le fin de course : son bout ; son rayon (la tige ne l'atteint jamais)
 R_DOIGT, L_DOIGT = 25.0, 5.5                  # butée : rayon moyen et demi-largeur du doigt fixe et des ergots
 
@@ -345,7 +343,7 @@ def p_secteur_plat():
         q = [(0, 0)] + [(80 * math.cos(a0 + (a1 - a0) * i / 12), 80 * math.sin(a0 + (a1 - a0) * i / 12)) for i in range(13)]
         return cyl_z(2 * r, E_SECT, z=-E_SECT / 2).intersect(cq.Workplane("XY").polyline(q).close().extrude(E_SECT).translate((0, 0, -E_SECT / 2)))
     s = part(RT, *PHI_DENTS)
-    s = tailler(s, k0, k1).union(part(R_PISTE, PHI_PISTE, PHI_DENTS[0] + 3.0))             # dents, puis piste lisse du fin de course
+    s = tailler(s, k0, k1).union(part(R_PISTE, PHI_PISTE, PHI_DENTS[0] + 3.5))             # dents, puis piste lisse du fin de course
     s = s.union(cyl_z(38, E_SECT, z=-E_SECT / 2))
     # le disque s'élargit derrière, là où le doigt de butée ne passe jamais
     ar = [(0, 0)] + [(25 * math.cos(math.radians(t)), 25 * math.sin(math.radians(t))) for t in range(212, 262, 6)]
@@ -528,7 +526,7 @@ TROUS_COURONNE = [(27.0 * math.cos(math.radians(30 + 60 * k)), 27.0 * math.sin(m
 Z_VOILE = 69.5                                # dessus du voile de la couronne
 
 
-R_AIMANT = 58.4                               # aimant de l'origine d'azimut, sur le dessus de la couronne
+R_AIMANT, R_HALL = 57.7, 58.4                 # origine d'azimut : aimant sur le dessus de la couronne (1,6 mm de matière de chaque côté), capteur au-dessus
 
 
 def p_couronne():
@@ -544,6 +542,7 @@ def p_couronne():
         fr = cq.Solid.makeCone(1.75, 3.2, 1.6, Vector(x, y, Z_VOILE - 1.6), Vector(0, 0, 1))
         r = r.cut(cq.Workplane().add(fr)).cut(cyl_z(6.4, 1, x, y, Z_VOILE))
     r = r.union(box_span(R_BRIDE + 1.2, 54.5, -4, 4, Z_VOILE - 1, ZA + 2.5).rotate((0, 0, 0), (0, 0, 1), -90))
+    r = r.union(box_span(53.5, 54.5, -4, 4, Z_VOILE - 1, ZA + E_SECT / 2).rotate((0, 0, 0), (0, 0, 1), -90))      # épaisseur derrière l'aimant
     a = math.radians(-90)                                                               # aimant Ø5 x 2, au milieu de la course (azimut 0)
     return r.cut(cyl_z(5.1, 3.0, R_AIMANT * math.cos(a), R_AIMANT * math.sin(a), ZA + E_SECT / 2 - 2.6))
 
@@ -579,7 +578,7 @@ def p_potence():
     le bloc d'entraînement d'azimut. S'imprime à plat, sans support."""
     b = box_span(-20, 20, -24, 20, *ZP).union(box_span(-20, 20, Y_POT, -20, ZP[0], ZP[0] + 20))
     b = b.cut(cyl_z(D_CABLES, 40, z=ZP[0] - 1)).cut(box_span(-6, 6, 0, 30, ZP[1] - 10, ZP[1] + 1))
-    b = b.cut(box_span(-2.4, 2.4, -R_AIMANT - 3, -24, ZP[0] - 1, ZP[0] + 2.2))        # capteur Hall A3144 à plat et ses fils
+    b = b.cut(box_span(-2.4, 2.4, -R_HALL - 3, -24, ZP[0] - 1, ZP[0] + 2.2))        # capteur Hall A3144 à plat et ses fils
     for x, y in TROUS_COEUR:
         b = b.cut(cyl_z(5.6, 30, x, y, ZP[0] - 1))
     for x in (-10, 10):
@@ -633,8 +632,8 @@ IMPRIMEES = {"Fond_Socle": 1, "Mors_Trepied": 1, "Socle": 1, "Couronne_Azimut": 
              "Palier_Axe": 2, "Bras_Droit": 1, "Bras_Gauche": 1, "Potence": 1, "Eclisse": 1, "Ferrure_Secteur": 1, "Ferrure_Gauche": 1, "Support_Fin_Course": 1, "Capteur_Solaire_Boitier": 1, "Capteur_Solaire_Support": 1}
 # Masse réelle d'une pièce imprimée (g), d'après PrusaSlicer avec les réglages du README § 2 (4 périmètres, 40 % ou 100 %). Les contrôles
 # prennent les pièces pleines, plus lourdes (prudent pour les moteurs) ; le basculement prend celles-ci (plus légère, la tête bascule plus tôt).
-MASSE_IMPRIMEE = {"Fond_Socle": 35.7, "Mors_Trepied": 13.8, "Socle": 73.7, "Couronne_Azimut": 131.5, "Moyeu": 80.9, "Bague_Moyeu": 3.1, "Berceau": 77.3, "Palier_Axe": 48.5,
-                  "Bras_Droit": 210.1, "Bras_Gauche": 192.7, "Potence": 66.2, "Eclisse": 25.1, "Ferrure_Secteur": 81.2, "Ferrure_Gauche": 20.5,
+MASSE_IMPRIMEE = {"Fond_Socle": 35.7, "Mors_Trepied": 13.8, "Socle": 73.7, "Couronne_Azimut": 125.9, "Moyeu": 80.9, "Bague_Moyeu": 3.1, "Berceau": 77.3, "Palier_Axe": 48.5,
+                  "Bras_Droit": 210.1, "Bras_Gauche": 192.7, "Potence": 66.2, "Eclisse": 25.1, "Ferrure_Secteur": 80.3, "Ferrure_Gauche": 20.5,
                   "Support_Fin_Course": 11.1, "Capteur_Solaire_Boitier": 18.3, "Capteur_Solaire_Support": 7.5}
 BOUTS_TIGE = (-60.0, 45.0)                    # 105 mm : deux morceaux dans une tige de 250 mm ; 11,5 mm dans l'accouplement
 PLAN_EL = cq.Plane(origin=(XS, 0, ZT - C), xDir=(0, 1, 0), normal=(1, 0, 0))
@@ -874,9 +873,9 @@ def eprouvette():
     n = 15
     pas = 2 * math.pi / ZR
     a0 = math.pi / 2 - n / 2 * pas
-    part = [(0, 0)] + [(80 * math.cos(a0 + n * pas * i / 6), 80 * math.sin(a0 + n * pas * i / 6)) for i in range(7)]
+    part = [(0, 0)] + [(80 * math.cos(a0 + (n + 1) * pas * i / 6 - pas / 2), 80 * math.sin(a0 + (n + 1) * pas * i / 6 - pas / 2)) for i in range(7)]
     s = ring_z(2 * RT, 2 * (RT - 9), E_SECT, 0).intersect(cq.Workplane("XY").polyline(part).close().extrude(E_SECT))
-    c = creux_dent(E_SECT / 2)
+    c = creux_dent(E_SECT / 2, -0.5, E_SECT + 0.5)
     s = cq.Workplane().add(s.val().cut(*[c.rotate(Vector(0, 0, 0), Vector(0, 0, 1), math.degrees(a0 + (i + 0.5) * pas)) for i in range(n)]))
     e = s.translate((0, -(RT - 9) + 2.0, 0)).union(box_span(-36, 36, -52, 3.0, 0, 6).edges("|Z").fillet(3))
     for i, d in enumerate((-0.1, 0.0, 0.1)):

@@ -51,7 +51,7 @@ def plateau():
             x += bb.xlen + 20
             rang = max(rang, bb.ylen)
     larg, prof = max(larg, x), y + rang
-    shoot(scene(assy), "fourche_pieces_a_imprimer.png", (larg / 2, 1.22 * larg, prof / 2 + 0.40 * larg), focal=(larg / 2, 0, prof / 2 + 5), angle=36)
+    shoot(scene(assy), "fourche_pieces_a_imprimer.png", (larg / 2, 1.22 * larg, prof / 2 + 0.40 * larg), focal=(larg / 2, 0, prof / 2 + 5), angle=39)
 
 
 def tete(el, panneau=True):

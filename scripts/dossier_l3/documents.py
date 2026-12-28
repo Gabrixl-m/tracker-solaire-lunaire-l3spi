@@ -24,7 +24,7 @@ from mise_en_page import Document
 RACINE = G.RACINE
 SORTIE = os.path.join(RACINE, "Dossier L3")
 EXTRA = os.path.join(RACINE, "docs (extra)")
-INDICE = "Cas terrestre, moteurs 28BYJ-48 · partie Matière · indice A du 27/12/2026 · UFR Sciences et Technologies, Université de La Réunion"
+INDICE = "Cas terrestre, moteurs 28BYJ-48 · partie Matière · indice A du 28/12/2026 · UFR Sciences et Technologies, Université de La Réunion"
 g = VM.PESANTEUR
 
 
@@ -94,7 +94,7 @@ ECARTS = [
     ("Roulement 6202 recommandé en azimut", "Deux 6806 (30 × 42 × 7), écartés de 32 mm", "Un 6202 n'a que 15 mm d'alésage : pas de place pour les câbles ; et seul, il tient mal le basculement", "Un 6202 et un second roulement plus haut, avec les câbles passés à l'extérieur"),
     ("28BYJ-48 en 5 V (0,03 N·m)", "28BYJ-48 en 12 V (0,034 N·m)", "Même couple, alimenté directement par la batterie, sans passer par le convertisseur", "Rien à changer en mécanique : même arbre, mêmes fixations. Prendre un convertisseur plus puissant"),
     ("Panneau SOL10P fourni", "10 trous Ø3,4 à percer dans son cadre", "Fixation par vis, démontable ; les parois du cadre font 1,5 mm", "Des pinces sur le cadre, sans perçage"),
-    ("Parois de 1,6 mm, ou 1,2 mm ailleurs", "Trois zones plus minces : 1,25, 1,0 et 0,9 mm", "Aucune ne porte d'effort, sauf le bord des dents, calculé (justification DFAM, § 4)", "Épaissir le palier et le capteur"),
+    ("Parois de 1,6 mm, ou 1,2 mm ailleurs", "Trois zones plus minces : 1,25, 1,0 et 0,8 mm", "Aucune ne porte d'effort, sauf le sommet des dents, calculé (justification DFAM, § 4)", "Épaissir le palier et le capteur"),
     ("Pas de collage irréversible", "L'aimant, le capteur Hall et les photodiodes sont collés", "Ils ne portent rien", "Colle chaude, qui se décolle, au lieu de l'époxy"),
     ("Erreur de pointage de 5° au plus", "0,3° le plus souvent ; jusqu'à 14° autour de midi, 44 minutes au plus, du 26 novembre au 17 janvier", "Le Soleil passe au sud du zénith, derrière les butées (note de calcul, § 8). Accepté pour la V1, à résoudre dans la V2 (§ 7)", "Commencer le demi-tour avant midi, par le programme seul : 3,8° au pire sur l'année"),
     ("Composants pris dans le kit du FabLab", "Tige Tr10 × 3, 6800, 6806, bagues d'arrêt et accouplements 5 × 10", "Pièces courantes, 30 à 60 € en tout", "Vérifier ce que contient le kit"),
@@ -151,7 +151,7 @@ def conception(c):
         ("Porter le panneau", "Mât central ; fourche", "Fourche", "Première étude, sur un mât : centre de gravité à 56 mm de l'axe, 0,93 N·m rien que pour le poids, et un 28BYJ-48 n'en donnait que 0,50. Avec la fourche, il est à 0,2 mm"),
         ("Réduire", "Engrenages ; courroie ; vis sans fin", "Vis sans fin, 132 : 1", "Tout le rapport en un étage, et la vis bloque la roue même sans courant. Des engrenages iraient aussi, en deux étages (52 : 1) : même couple, 2,5 fois plus vite. Mais seul le petit réducteur du moteur retiendrait alors le panneau, et il faudrait plus de pièces"),
         ("La vis", "Imprimée ; tige d'acier", "Tige Tr10 × 3 à un filet", "Rendement de 0,37 au lieu de 0,25, pas d'usure, rien à usiner à part deux coupes à 105 mm"),
-        ("La roue", "Module normalisé ; dents taillées sur la tige", "132 dents au pas de 3 mm", "Chaque creux épouse la tige : quatre dents portent ensemble. La même denture sert aux deux axes"),
+        ("La roue", "Dents droites ; hélicoïdales ; creusées autour de la tige", "132 dents hélicoïdales au pas de 3 mm", "Inclinées comme le filet, elles sont touchées deux fois plus que des dents droites. Des dents creusées demanderaient une roue en face de la tige à 0,2 mm près ; celles-ci acceptent 2 mm"),
         ("Pivot d'azimut", "Un 6202 ; deux 6806", "Deux 6806", "Passage de 14,6 mm au centre pour les câbles, et 32 mm d'écart contre le basculement"),
         ("Pivot d'élévation", "Un ou deux 608", "Deux 608, symétriques", "Recommandé par le cahier des charges ; le même palier des deux côtés"),
         ("Assemblage", "Vis dans des inserts ; boulons traversants", "Boulons M5", "Ils serrent le plastique entre une tête et un écrou, sans l'arracher. Les 13 inserts M3 ne tiennent que de petites pièces"),
@@ -257,7 +257,7 @@ def calcul(c):
         ligne("Balourd (centre de gravité à 2 mm) ; dévers du trépied", "0,028", "0,020"), ligne("Câbles", "0,025", "0,040"), ligne("Roulements", "0,002", "0,025"), ligne("Vent", "0,095", "0,100"),
         ligne("**Total**", f"**{fr(e(5)['necessaire_median'], 3)}**", f"**{fr(a(5)['necessaire_median'], 3)}**")], [90, 40, 40], centre=(1, 2), pale=(4,))
     d.h1("4. Réduction et couple disponible")
-    d.p("La tige avance d'un filet par tour et fait tourner la roue d'une dent : avec 132 dents, le rapport est de **132 : 1**. La pente du filet et le rendement s'en déduisent :")
+    d.p("La tige avance d'un filet par tour et fait tourner la roue d'une dent : avec 132 dents, le rapport est de **132 : 1**. Les dents sont hélicoïdales, inclinées de 6,4° à droite comme le filet. La pente du filet et le rendement s'en déduisent :")
     d.formule("tan γ = pas / (2π · r) = 3 / (2π × 4,25) = 0,112   soit   γ = 6,4°")
     d.formule("η = tan γ · (cos α – μ · tan γ) / (μ + cos α · tan γ) = 0,37   pour μ = 0,18 et α = 15°")
     d.p("**Moteur.** La fiche garantit 34,3 mN·m à 12 V. En service, la batterie donne 12,6 V, la puce ULN2003A en perd 0,9 V et la bobine chauffe : il reste 27 mN·m, dont 1,7 perdu dans les roulements de la tige et l'accouplement. À la roue, avec un frottement moyen de 0,20 (η = 0,34) :")
@@ -307,7 +307,7 @@ def calcul(c):
               [(l["piece"], f"{fr(float(l['moteur_courant_bloque_MPa']), 1)} MPa", fr(45 / float(l["moteur_courant_bloque_MPa"]), 1), f"{fr(float(l['moteur_le_plus_fort_bloque_MPa']), 1)} MPa", fr(45 / float(l["moteur_le_plus_fort_bloque_MPa"]), 1)) for l in c.casse],
               [66, 27, 22, 33, 22], centre=(1, 2, 3, 4))
     d.p("**Un seul capteur d'origine par axe suffit-il ?** Oui. Le vrai programme a été essayé dans un simulateur avec une position volontairement fausse : 8° vers le haut en élévation, 10° de chaque côté en azimut. Chaque fois, la tête arrive sur la butée imprimée "
-        "(94,5° et ± 170,6°), le moteur cale 15 à 33 secondes puis se coupe, et l'erreur est vue le soir même au passage sur l'origine. Contre la butée, le coefficient reste d'au moins 2,9 avec un moteur courant, et de 1,8 (sur une dent) avec le plus fort imaginable.")
+        "(94,5° et ± 170,6°), le moteur cale 15 à 33 secondes puis se coupe, et l'erreur est vue le soir même au passage sur l'origine. Contre la butée, le coefficient reste d'au moins 2,4 avec un moteur courant, et de 1,4 (sur une dent) avec le plus fort imaginable.")
     d.h2("6.4. La base serrée sur le trépied")
     d.p("Le fond est posé sur la collerette du trépied. Deux vis M5 tirent le mors et serrent le manchon entre les deux pièces, avec 500 N chacune (0,8 N·m à la clé, dont environ 0,3 pour l'écrou frein). "
         "Les deux pièces sont imprimées pleines. Le calcul ne compte pas l'aide de la collerette : c'est prudent.")
@@ -382,8 +382,8 @@ PIECES = [  # nom, fichier, dimensions du fichier STL (mm), remplissage, temps, 
     ("Socle", "62 × 62 × 53,5", "40 %", "5 h 50", 74, "Debout, ouverture en bas", "Logements de roulement bien ronds ; cône à 45° au lieu d'un support"),
     ("Fond du socle", "62 × 62 × 18", "100 %", "2 h 30", 36, "À l'envers, le toit sur le plateau", "Le serrage tire dans le plan des couches ; le logement du mors s'ouvre vers le haut"),
     ("Mors du trépied", "42 × 24 × 16", "100 %", "0 h 55", 14, "À l'envers, logements d'écrou vers le haut", "Le même effort que le fond, dans le plan des couches"),
-    ("Couronne d'azimut", "128 × 128 × 16,5", "100 %", "7 h 20", 132, "À plat, dents dans le plan des couches", "Une dent travaille en flexion : ses couches ne doivent pas s'ouvrir"),
-    ("Ferrure et secteur", "93 × 93 × 22,5", "100 %", "5 h 00", 81, "À plat, dents dans le plan des couches", "Porte le couple du moteur d'élévation"),
+    ("Couronne d'azimut", "128 × 128 × 16,5", "100 %", "7 h 20", 126, "À plat, dents dans le plan des couches", "Une dent travaille en flexion : ses couches ne doivent pas s'ouvrir"),
+    ("Ferrure et secteur", "93 × 93 × 22,5", "100 %", "5 h 00", 80, "À plat, dents dans le plan des couches", "Porte le couple du moteur d'élévation"),
     ("Ferrure gauche", "39 × 44 × 12", "100 %", "1 h 20", 20, "À plat", "Porte la moitié du poids du panneau"),
     ("Berceau (2)", "122 × 48 × 45", "100 %", "2 × 5 h 40", 154, "Sur la face extérieure", "La poussée de la tige reste dans le plan des couches ; trous horizontaux en goutte"),
     ("Palier (2)", "78 × 50 × 36", "100 %", "2 × 3 h 20", 97, "Sur la face extérieure, logement vers le haut", "Le doigt de butée est poussé dans le plan des couches"),
@@ -426,7 +426,7 @@ def dfam(c):
     d.h1("4. Parois")
     d.p("Règle : 1,6 mm sur les pièces structurelles, 1,2 mm ailleurs. Elle est tenue partout, sauf dans trois zones, mesurées sur les fichiers STL :")
     d.tableau(["Où", "Épaisseur", "Règle", "Pourquoi c'est suffisant"], [
-        ("Bord des dents, couronne et secteur", "0,9 mm", "1,6 mm", "Forme imposée par le filet de la tige. C'est la seule zone mince qui force : 15 MPa moteur bloqué, coefficient de 2,9"),
+        ("Sommet des dents, couronne et secteur", "0,8 mm", "1,6 mm", "Forme imposée par le filet de la tige. Le trancheur le remplit de deux cordons côte à côte. C'est la seule zone mince qui force : 19 MPa moteur bloqué, coefficient de 2,4"),
         ("Plancher du capteur solaire, au-dessus des photodiodes", "1,0 mm", "1,2 mm", "Ne porte rien. Plus épais, il ferait de l'ombre aux photodiodes. Le trancheur y pose 5 couches pleines"),
         ("Fond de 2 trous d'insert du palier", "1,25 mm", "1,6 mm", "Ces vis M3 ne tiennent que le micro-rupteur. Le trancheur remplit la zone à 96 %"),
     ], [52, 24, 18, 76], centre=(1, 2))
@@ -503,7 +503,7 @@ def fiches():
          "Le cahier des charges demande **4 LDR**. Le capteur est dessiné pour 4 photodiodes BPW34, dont la réponse est proportionnelle à la lumière. Avec des LDR de 5 mm, les quatre logements sont à élargir."),
         ("Position des axes", "I fournit les capteurs · M loge et règle", K.positions, [
             ("Élévation", "Micro-rupteur S2 à levier (SPS75GCC ou KW12-3), 19,8 × 6,4 × 10,2 mm, deux vis M2 × 12 sur le support TS-25. Il bascule à –2°, réglable de ± 1,5 mm"),
-            ("Azimut", "Aimant Ø5 × 2 mm dans la couronne, à 58,4 mm de l'axe ; capteur Hall A3144 à plat dans la rainure de la potence. Entrefer de 1,5 à 2,8 mm"),
+            ("Azimut", "Aimant Ø5 × 2 mm dans la couronne, à 57,7 mm de l'axe ; capteur Hall A3144 à plat dans la rainure de la potence. Entrefer de 1,5 à 2,8 mm"),
             ("Raccordement", "S2 : 2 fils, contact fermé au repos (NC), bornier X4. Hall : 3 fils (5 V, 0 V, signal), bornier X5"),
             ("Butées", "Élévation : –4,5° et 94,5°. Azimut : ± 170,6°. Limites du programme : –3° à 92°, et ± 168°"),
             ("Contraintes", "Aimant orienté au sud à la pose. Vérifier au multimètre que le capteur bascule au passage de l'aimant ; sinon, retourner l'aimant"),

@@ -177,11 +177,8 @@ def jeu_denture(d_entraxe=0.0, decalage=0.0, equerrage=0.0, epaisseur=0.0, phase
     equerrage : tige pas perpendiculaire à l'axe de la roue (degrés) ; epaisseur : surépaisseur des dents imprimées (mm).
     Avec detail=True : (mini, maxi, [écarts de chaque dent au contact pour chaque position])."""
     import generate_fourche as F
-    nw, nr = 49, 60
-    ws = np.linspace(-F.W_CREUX[-1], F.W_CREUX[-1], nw)
-    if not _creux:                                                   # bords des creux sur une grille (largeur, hauteur de dent)
-        L = [F.bords_creux(w, nr) for w in ws]
-        _creux.update(fond=np.array([x[0][0] for x in L]), g=np.array([x[1] for x in L]), d=np.array([x[2] for x in L]))
+    if not _creux:                                                   # bord d'un creux dans le plan de la tige ; ailleurs, il tourne avec la vrille
+        _creux["rho"], _creux["bord"], _ = F.bords_creux(0.0, 60)
     r, th = np.meshgrid(np.linspace(F.RF_V, F.RC_V, 26), np.linspace(-1.05, 1.05, 121), indexing="ij")
     x, h = r * np.sin(th), r * np.cos(th)
     demi_filet = PAS / 4 - math.tan(FLANC) * (r - R_TIGE)
@@ -196,16 +193,8 @@ def jeu_denture(d_entraxe=0.0, decalage=0.0, equerrage=0.0, epaisseur=0.0, phase
                 dans = rho < F.RT
                 if not dans.any():
                     continue
-                i = np.clip(np.searchsorted(ws, w) - 1, 0, nw - 2)
-                v = np.clip((w - ws[i]) / (ws[1] - ws[0]), 0, 1)
-                fond = _creux["fond"][i] * (1 - v) + _creux["fond"][i + 1] * v
-                q = np.clip((rho - fond) / (F.RT + 0.3 - fond), 0, 1) * (nr - 1)
-                j = np.clip(q.astype(int), 0, nr - 2)
-                f, b = q - j, _creux["g"] if s < 0 else _creux["d"]
-                bord = (b[i, j] * (1 - f) + b[i, j + 1] * f) * (1 - v) + (b[i + 1, j] * (1 - f) + b[i + 1, j + 1] * f) * v
-                g = (bord - s * ang) * R_ROUE - epaisseur / 2
-                g = np.where(rho < fond, np.minimum(g, rho - fond), g)                # crête de la tige au fond du creux
-                g = np.where(np.abs(w) > ws[-1], rho - F.RT, g)                       # bord plein de la roue
+                g = (np.interp(rho, _creux["rho"], _creux["bord"]) + s * (F.VRILLE * w - ang)) * R_ROUE - epaisseur / 2
+                g = np.where(rho < F.FOND, np.minimum(g, rho - F.FOND), g)            # crête de la tige au fond du creux
                 e[s].append(float(np.where(dans, g, np.inf).min()))
         jeux.append(min(e[-1]) + min(e[1]))
         ecarts.append(np.sort(np.array(e[1]) - min(e[1])))
@@ -346,10 +335,10 @@ def main():
     n = min(int((q < 0.03).sum()) for q in ecarts)
     print(f"   montage parfait : jeu de {a:.2f} à {b:.2f} mm au primitif ({math.degrees(a / R_ROUE):.2f}° au panneau) ; {n} dents au moins portent ensemble")
     print("   jeu restant (mm) : " + ", ".join(f"{nom} {jeu_denture(phases=6, **k):+.2f}" for nom, k in (
-        ("entraxe 0,2 mm trop court", dict(d_entraxe=-0.2)), ("dents 0,1 mm trop épaisses", dict(epaisseur=0.1)), ("roue décalée de 0,4 mm", dict(decalage=0.4)),
+        ("entraxe 0,2 mm trop court", dict(d_entraxe=-0.2)), ("dents 0,1 mm trop épaisses", dict(epaisseur=0.1)), ("roue décalée de 2 mm", dict(decalage=2.0)),
         ("tige de travers de 1°", dict(equerrage=1.0)))))
-    print(f"   tout à la fois (entraxe -0,1, dents +0,1, décalage 0,3, 0,5° de travers) : "
-          f"{min(jeu_denture(-0.1, d, q, 0.1, 6) for d in (-0.3, 0.3) for q in (-0.5, 0.5)):+.2f} mm")
+    print(f"   tout à la fois (entraxe -0,1, dents +0,1, décalage 1,5, 0,5° de travers) : "
+          f"{min(jeu_denture(-0.1, d, q, 0.1, 6) for d in (-1.5, 1.5) for q in (-0.5, 0.5)):+.2f} mm")
 
     print("8. MOTEUR BLOQUÉ, MOTEUR COUPÉ, ESSAI RÉEL")
     for nom, c, mu in (("moteur courant, graisse ordinaire", CALE_COURANT, 0.18), ("le plus fort imaginable, très bien graissé", CALE_FORT, 0.10)):

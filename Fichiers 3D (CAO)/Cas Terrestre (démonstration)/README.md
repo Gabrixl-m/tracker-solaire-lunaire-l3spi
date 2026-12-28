@@ -64,9 +64,10 @@ en frottement. La tête fait les trois :
    porte donc presque pas de poids.
 2. **La vis sans fin est une tige d'acier du commerce**, une tige trapézoïdale **Tr10 × 3** à un filet. Elle est lisse et droite, elle
    glisse bien mieux qu'une vis imprimée (rendement de 0,37 contre 0,25), et elle ne s'use pas.
-3. **Une grande roue de 132 dents sur chaque axe.** Chaque creux épouse la forme exacte de la tige et s'arrête à 1 mm des bords : les
-   dents sont **tenues sur trois côtés**, et au moins quatre portent ensemble. En élévation, la roue n'est qu'un secteur, qui fait
-   corps avec la ferrure vissée au cadre : le couple va des dents au panneau **par la matière**, sans aucune vis de pression.
+3. **Une grande roue de 132 dents hélicoïdales sur chaque axe.** Les dents sont inclinées de 6,4°, comme le filet de la tige, et ouvertes
+   aux deux bouts : au moins quatre portent ensemble, et la roue peut être **décalée de 2 mm** par rapport à la tige sans rien changer. En
+   élévation, la roue n'est qu'un secteur, qui fait corps avec la ferrure vissée au cadre : le couple va des dents au panneau **par la
+   matière**, sans aucune vis de pression.
 4. **Le moteur, la tige et ses deux roulements sont alignés dans une seule pièce**, le **berceau**, la même pour les deux axes. Il
    coulisse sur le bras (ou sur la potence) pour régler le jeu de la denture.
 5. **Deux bras en caisson de 40 × 20 à 40 mm**, serrés avec la potence, l'éclisse et le moyeu par des **boulons M5 qui traversent** les
@@ -121,7 +122,7 @@ Le panneau, long de 356 mm, pend de 178 mm sous l'axe quand il est vertical : l'
 | Support du panneau | Chape et chapeau en U, panneau sur deux rails, Al 6061-T6 | **Fourche** : deux bras-caissons, une potence, une éclisse et un moyeu en **PETG imprimé**, serrés par des boulons M5 |
 | Pivots d'élévation | Inox 17-4PH Ø8 (dont un en D), sur 608 | **Deux vis M8**, sur un 608 de chaque côté |
 | Vis sans fin | Inox 17-4PH, Ø12 et Ø16 | **Tige trapézoïdale Tr10 × 3 en acier** |
-| Roues | Bronze CuSn12, 60 et 50 dents | **PETG imprimé, 132 dents** au pas de 3 mm : une couronne et un secteur |
+| Roues | Bronze CuSn12, 60 et 50 dents | **PETG imprimé, 132 dents hélicoïdales** au pas de 3 mm : une couronne et un secteur |
 | Moteurs | NEMA 17 et NEMA 11 (version vide) | **2 × 28BYJ-48 12 V** |
 | Accouplements | Al 7075-T73, Ø19 × 25 | Accouplement flexible alu **5 × 10 mm**, Ø20 × 25 |
 | Drivers | TMC2209 | **ULN2003A + ESP32-C3** (§ 6) |
@@ -137,11 +138,11 @@ Le cas lunaire, lui, **n'est pas modifié**.
 `scripts/generate_fourche.py` assemble la tête complète (190 pièces, toute la visserie comprise) et contrôle :
 * **aucune interférence**, dans dix positions qui vont d'une butée à l'autre sur les deux axes ; ni avec le trépied, sur lequel la base se pose sans rien toucher ;
 * **garde du panneau** : 3,0 mm au moins, de −4° à 94° ;
-* **engrènement** : la tige et les dents ne se chevauchent jamais, le plus petit écart est de 0,14 mm ;
+* **engrènement** : la tige et les dents ne se chevauchent jamais, le plus petit écart est de 0,13 mm ;
 * **butées** : le panneau s'arrête à −4,5° et 94,5°, l'azimut à ±170,6° ;
 * **montage** : chaque ensemble peut vraiment être amené à sa place, dans l'ordre du § 5, sans rien toucher ;
 * **encombrement** : 348 × 160 × 349 mm ;
-* partie qui bascule : **1,37 kg, centre de gravité à 0,2 mm de l'axe** ; partie qui tourne : 3,2 kg au plus, portée par les roulements.
+* partie qui bascule : **1,37 kg, centre de gravité à moins de 0,2 mm de l'axe** ; partie qui tourne : 3,2 kg au plus, portée par les roulements.
 
 ## 2. Pièces à imprimer (`a_imprimer/`, déjà orientées sur le plateau)
 
@@ -161,8 +162,8 @@ plateau (z = 0). **Aucun support n'est nécessaire** : le trancheur n'a que de p
 | `Socle` | 1 | 5 h 50, 74 g | Ø62, debout, ouverture en bas ; cône à 45° sous le logement du 6806 bas ; sortie des câbles ouverte par-dessous |
 | `Fond_Socle` | 1 | 2 h 30, 36 g | **100 %.** Se pose sur la collerette du trépied (§ 8). À l'envers : son toit est sur le plateau |
 | `Mors_Trepied` | 1 | 55 min, 14 g | **100 %.** Serre le manchon du trépied contre le fond. **Mesurer le manchon avant d'imprimer ces deux pièces** (§ 8) |
-| `Couronne_Azimut` | 1 | 7 h 20, 132 g | **100 % de remplissage.** 132 dents, Ø128 ; trou de l'aimant et ergot de butée dessus |
-| `Ferrure_Secteur` | 1 | 5 h 00, 81 g | **100 %.** Ferrure droite du panneau et secteur denté, d'une seule pièce ; ergots de butée d'élévation |
+| `Couronne_Azimut` | 1 | 7 h 20, 126 g | **100 % de remplissage.** 132 dents hélicoïdales, Ø128 ; trou de l'aimant et ergot de butée dessus |
+| `Ferrure_Secteur` | 1 | 5 h 00, 80 g | **100 %.** Ferrure droite du panneau et secteur denté, d'une seule pièce ; ergots de butée d'élévation |
 | `Ferrure_Gauche` | 1 | 1 h 20, 20 g | **100 %.** Ferrure gauche du panneau |
 | `Berceau_x2` | 2 | 2 × 5 h 40, 2 × 77 g | **À imprimer 2 fois, à 100 %.** Porte le moteur, la tige et ses deux 6800. Le même pour l'azimut et l'élévation |
 | `Palier_Axe_x2` | 2 | 2 × 3 h 20, 2 × 48 g | **À imprimer 2 fois, à 100 %.** Coiffe le haut d'un bras : logement du 608, doigt de butée. Le même des deux côtés |
@@ -170,7 +171,7 @@ plateau (z = 0). **Aucun support n'est nécessaire** : le trancheur n'a que de p
 | `Capteur_Solaire_Boitier` | 1 | 1 h 20, 18 g | **PETG noir, 100 %** : il doit être opaque (§ 7). Croix en haut |
 | `Capteur_Solaire_Support` | 1 | 40 min, 8 g | Équerre du capteur, sur le petit côté haut du cadre |
 
-**91 heures et 1220 g au total** (PrusaSlicer, avec les réglages ci-dessous, sur une imprimante courante ; une machine rapide
+**91 heures et 1210 g au total** (PrusaSlicer, avec les réglages ci-dessous, sur une imprimante courante ; une machine rapide
 divise ce temps par deux ou trois). La plus grande pièce fait 200 mm : elle tient sur un plateau de 210 × 210 mm.
 
 **Réglages** :
@@ -294,8 +295,8 @@ fer descendre sous son poids jusqu'à ce que l'insert affleure, retirer le fer, 
 **Épaisseurs de paroi** : `scripts/verifier_parois.py` a mesuré les pièces sans denture (`FOURCHE=1 python scripts/verifier_parois.py 0.3 1.6 Berceau Potence`,
 par exemple) : les parois font **1,6 mm au moins**, soit 4 périmètres, sauf en trois endroits qui ne portent aucun effort : le plancher du capteur solaire
 (1,0 mm), le fond de 2 trous d'insert du palier (1,25 mm) et le toit du fond, qui sépare les fils du manchon (1,2 mm). La couronne et le secteur ne
-sont pas contrôlés ainsi : le bord de leurs dents ne fait que 0,9 mm, et leur tenue est calculée au § 9. **On les garde telles quelles** : le trancheur y pose 5 à 7
-couches pleines (détail dans la [justification DFAM](../../Dossier%20L3/Justification_DFAM.pdf), § 4).
+sont pas contrôlés ainsi : le sommet de leurs dents ne fait que 0,8 mm, et leur tenue est calculée au § 9. **On les garde telles quelles** : le trancheur les
+remplit, avec deux cordons côte à côte au sommet des dents, et 5 couches pleines ou plus ailleurs (détail dans la [justification DFAM](../../Dossier%20L3/Justification_DFAM.pdf), § 4).
 
 ## 5. Ordre de montage
 
@@ -376,6 +377,8 @@ endroits. Pour chaque axe :
    battement** ;
 4. faire parcourir **toute la course** à la tige, à la main (desserrer l'accouplement côté moteur) ou au moteur, la main sur l'interrupteur : ni point
    dur, ni endroit où rien ne bouge plus. Sinon, reculer le berceau de 0,1 mm.
+
+La roue n'a pas besoin d'être exactement en face de la tige : jusqu'à 2 mm de décalage dans la largeur des dents, rien ne change.
 
 ### Fin de course, capteur solaire, câbles
 
@@ -1204,7 +1207,7 @@ Le tableau donne chaque fois **la pire de toutes les positions** :
 |---|---|---|---|---|
 | Aucun | 8,8° de pente | ×1,9 / ×1,3 | 25 / 20 km/h | 38 / 32 km/h |
 | Boîtier électronique seul (3 kg) | 15,2° | **×3,5 / ×2,3** | 34 / 27 km/h | 51 / 43 km/h |
-| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 27,9° | **×7,7 / ×5,0** | 50 / 40 km/h | 77 / 64 km/h |
+| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 28,0° | **×7,7 / ×5,0** | 50 / 40 km/h | 77 / 64 km/h |
 
 ![Stabilité dans toutes les positions](../../docs%20%28extra%29/verification_moteurs/stabilite_positions.png)
 
@@ -1383,7 +1386,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 **En bref.**
 * **Les deux moteurs ont largement ce qu'il faut** : sans vent, ils n'utilisent qu'environ un dixième de leur couple ; à 5 m/s, le vent du cahier
   des charges, un sixième ; il en reste **2,6 fois** dans le cas le plus défavorable sur 100.
-* **Un moteur bloqué, qui force à fond, ne casse rien** : la pièce la plus chargée travaille à un tiers de ce que tient le PETG.
+* **Un moteur bloqué, qui force à fond, ne casse rien** : la pièce la plus chargée, une dent, travaille à 40 % de ce que tient le PETG.
 * **Un moteur mort ne fait rien tomber** : le panneau reste où il est.
 * Trois conditions : **graisser** les tiges, **tester chaque moteur** avant de le monter, et **garder un petit jeu** dans les dentures.
 * **Tout cela est calculé.** Aucun chiffre ci-dessous n'a été mesuré sur une vraie tête.
@@ -1442,7 +1445,7 @@ plastique s'use, et moins il risque de perdre des pas.
 * **Équilibré** : le centre de gravité de ce qui bascule est sur l'axe. Même décalé de 3 mm par l'impression, il ne demanderait que 0,04 N·m, pour
   1,14 disponibles.
 * **Fluide** : au moins quatre dents portent ensemble, et le jeu est le même partout (0,30 mm, soit 0,27° au panneau). Il reste du jeu même si
-  toutes les erreurs s'ajoutent : entraxe 0,1 mm trop court, dents 0,1 mm trop épaisses, roue décalée de 0,3 mm, tige de travers de 0,5°.
+  toutes les erreurs s'ajoutent : entraxe 0,1 mm trop court, dents 0,1 mm trop épaisses, roue décalée de 1,5 mm, tige de travers de 0,5°.
 * **Démarrage** : l'inertie du panneau, vue à travers la tige et le réducteur, est négligeable. Le moteur démarre directement à 120 demi-pas par
   seconde, comme sur sa fiche.
 
@@ -1459,7 +1462,7 @@ plastique s'use, et moins il risque de perdre des pas.
 | Le Heltec plante en plein mouvement | Tout s'arrête en 2 secondes, bobines coupées | Sécurité « silence » du C3, et son chien de garde |
 | Un moteur est mort, un fil est coupé, il n'y a plus de courant | Le panneau **reste où il est** | La tige à un filet bloque la roue ; en plus, le moteur coupé retient l'arbre |
 | Le vent pousse très fort (20 m/s), moteurs coupés | Rien ne bouge | La roue pousse 1,6 N·m. Même sans aucun frottement, le moteur n'en recevrait que 12 mN·m, et il en retient au moins 44 |
-| Quelqu'un appuie sur le bord du panneau | Les dents encaissent jusqu'à environ 4 kg au bord | Ne pas le faire : on tourne le panneau par le moteur ou par la tige |
+| Quelqu'un appuie sur le bord du panneau | Les dents encaissent jusqu'à environ 3 kg au bord | Ne pas le faire : on tourne le panneau par le moteur ou par la tige |
 | Le réducteur d'un moteur s'use ou casse | Le moteur tourne sans rien entraîner, le panneau reste bloqué | Moteur à 3 €, tenu par 2 vis et une vis d'accouplement : **en garder un de rechange** |
 
 **Moteur bloqué : ce que chaque pièce encaisse.** Calcul par éléments finis (`scripts/verification_casse.py`), pour un moteur courant, puis pour le
@@ -1469,17 +1472,17 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 
 | Moteur bloqué | Couple à la roue | Dent la plus chargée | Pièce la plus chargée | Limite du PETG |
 |---|---|---|---|---|
-| Courant | 2,9 N·m | 15 MPa (**×2,9**) | 8 MPa, berceau (×5,6) | 45 MPa |
-| Le plus fort | 6,5 N·m | 26 MPa (**×1,8**) | 18 MPa, berceau (×2,5) | 45 MPa |
+| Courant | 2,9 N·m | 19 MPa (**×2,4**) | 8 MPa, berceau (×5,6) | 45 MPa |
+| Le plus fort | 6,5 N·m | 32 MPa (**×1,4**) | 18 MPa, berceau (×2,5) | 45 MPa |
 
 * En travers des couches, le point faible du PETG imprimé, le maximum est de 9 MPa pour 16 admis.
 * **Les berceaux et les paliers s'impriment pleins, et cela compte** : rempli à 40 %, un berceau monterait à 13 MPa, et à 29 dans le cas
   extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.
-* **Le seul cas limite** : le moteur le plus fort, contre une dent mal imprimée qui porte d'un seul côté, une combinaison sur cent. La dent monte
-  à 51 MPa : elle peut se marquer. Elle ne ferait pas tomber le panneau, trois autres dents sont en prise.
+* **Le seul cas limite** : le moteur le plus fort, contre des dents si mal imprimées qu'une seule porte tout l'effort, une combinaison sur cent. Elle
+  monte à 57 MPa : elle peut se marquer ou se fendre. Elle ne ferait pas tomber le panneau, trois autres dents sont en prise.
 * **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 26 fois en dessous de sa limite, et l'axe bouge de 0,5 mm
   (`scripts/dossier_l3/poids_et_vent.py`).
-* **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 4 mm et rien ne dépasse 9 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
+* **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 4 mm et rien ne dépasse 14 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
 * **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 10 MPa. La première tête pliait de 35 mm.
 
 ### À valider avant de laisser la tête seule dehors
@@ -1597,13 +1600,14 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Pourquoi des 28BYJ-48, si faibles ? » | **Ils sont imposés.** Ils donnent 34 mN·m contre 340 pour un NEMA 17. On a donc dessiné la tête pour qu'ils suffisent : panneau équilibré, rapport de 132, vis en acier (§ 1). |
 | « Les 28BYJ-48 suffisent-ils vraiment ? » | **Oui.** À 5 m/s, ils n'utilisent qu'un sixième de leur couple ; il en reste ×2,6 dans le cas le plus faible sur 100. À 8 m/s, ×3,4 en cas courant. Conditions : graisser, et tester chaque moteur, ils sont très dispersés (§ 9). |
 | « 1,4 kg de panneau pour un moteur de 30 g ? » | **Le moteur ne porte pas 1,4 kg.** L'axe passe par le centre de gravité : le poids ne fait presque aucun couple. En azimut, ce sont les roulements qui portent (§ 9). |
-| « Et si un moteur force contre quelque chose ? » | **Il cale, et rien ne casse.** Bloqué, il ne consomme pas plus, et la dent la plus chargée travaille à 15 MPa pour 45 admis (26 avec le moteur le plus fort imaginable). Il perd des pas : on refait les origines (§ 9). |
+| « Et si un moteur force contre quelque chose ? » | **Il cale, et rien ne casse.** Bloqué, il ne consomme pas plus, et la dent la plus chargée travaille à 19 MPa pour 45 admis (32 avec le moteur le plus fort imaginable). Il perd des pas : on refait les origines (§ 9). |
 | « Et si un moteur meurt en plein vent ? » | **Le panneau reste où il est.** La tige ne laisse pas la roue tourner. À 20 m/s, même sans aucun frottement, le moteur coupé ne recevrait que le quart de ce qu'il retient (§ 9). |
 | « Et si le programme se trompe ? » | **Trois barrières** : l'ESP32-C3 refuse un ordre hors course, il s'arrête si le Heltec se tait, et des butées dans les pièces arrêtent la tête (§ 6). |
 | « Et si un moteur tombe en panne quand personne ne regarde ? » | **Le programme le voit et s'arrête** : il mesure le courant pendant chaque mouvement, et vérifie avec les photodiodes que le panneau a vraiment tourné. Il prévient par LoRa et ne réessaie qu'une fois, le lendemain (§ 6). |
 | « Pourquoi une fourche et pas un contrepoids ? » | **Un contrepoids ajoute 0,9 kg** pour équilibrer un panneau décentré. La fourche fait passer l'axe par le centre de gravité : rien à ajouter (§ 1). |
 | « Pourquoi une tige filetée comme vis sans fin ? » | **Elle est en acier, droite et lisse, pour une dizaine d'euros.** Une vis imprimée perd les trois quarts de l'effort en frottement et s'use ; la tige en rend moitié plus (rendement 0,37 contre 0,25) (§ 1). |
-| « Une tige trapézoïdale n'est pas une vraie vis sans fin ! » | **C'est vrai, et la roue en tient compte** : ses creux ne sont pas ceux d'un engrenage normal, ils sont calculés pour épouser cette tige-là. Écart mini 0,14 mm, au moins quatre dents en prise (§ 9). |
+| « Une tige trapézoïdale n'est pas une vraie vis sans fin ! » | **C'est vrai, et la roue en tient compte** : la forme de ses dents est calculée pour cette tige-là, et elles sont inclinées comme son filet. Écart mini 0,13 mm, au moins quatre dents en prise (§ 9). |
+| « Vos dents sont droites ou hélicoïdales ? » | **Hélicoïdales** : inclinées de 6,4° à droite, comme le filet de la tige. Des dents droites marcheraient avec un peu plus de jeu, mais la tige les toucherait deux fois moins. Des dents creusées, qui entourent la tige, toucheraient plus, mais il faudrait que la roue soit en face de la tige à 0,2 mm près : trop demander à des pièces imprimées (§ 1). |
 | « Pourquoi des vis en M5 et pas en M3 ? » | **Elles traversent et serrent le plastique** entre une tête et un écrou, au lieu de tirer sur un insert. Les M3 ne tiennent que de petites pièces (§ 5). |
 | « Pourquoi ne pas piloter les moteurs directement par le Heltec ? » | **Il n'a que 9 broches libres** et il en faut 8 pour les moteurs en plus du reste. Un ESP32-C3, relié par deux fils (liaison série), pilote les moteurs à leur place (§ 6). |
 | « Tout cela est-il vérifié ? » | **En CAO et par le calcul, oui** (interférences, montage, marges, éléments finis, les deux programmes compilés pour les vraies cartes et simulés sur PC) ; **rien n'est mesuré sur une pièce réelle**. Le § 9 dit ce qui est réel, ce qui est supposé, et les essais à faire. |
@@ -1614,7 +1618,7 @@ la réponse courte et l'endroit où elle est détaillée.
 |---|---|
 | « Pourquoi du PETG et pas du PLA, plus facile à imprimer ? » | **Le PLA se ramollit vers 60 °C** : au soleil de La Réunion, une pièce sombre dépasse cette température. Le PETG tient jusqu'à environ 80 °C, il casse moins net et il supporte mieux l'humidité (§ 2). |
 | « Donc le PETG tient au soleil sans limite ? » | **Non.** Il faut une teinte claire : un PETG noir en plein soleil d'été approche sa température de ramollissement. Seul le boîtier du capteur solaire est noir, et il ne porte aucune charge. Les UV font aussi vieillir le PETG : c'est une démonstration, pas une installation permanente (§ 2 et § 7). |
-| « Des dents en plastique, c'est solide ? » | **Oui : elles sont grosses, tenues sur trois côtés, et quatre portent ensemble.** Moteur bloqué, la plus chargée travaille à 15 MPa pour 45 admis (§ 9). |
+| « Des dents en plastique, c'est solide ? » | **Oui : elles sont larges, et au moins quatre portent ensemble.** Moteur bloqué, la plus chargée travaille à 19 MPa pour 45 admis (§ 9). |
 | « Une pièce imprimée sort aux cotes du dessin ? » | **Non.** Les trous sortent trop petits et le haut d'un trou horizontal s'affaisse. D'où les jeux d'ajustement (+0,15 mm sur les logements de roulements, 0,3 mm dans les dentures), les trous en goutte, et l'éprouvette à imprimer en premier (§ 4). |
 | « Peu importe le sens d'impression d'un bras ? » | **Non.** Une pièce résiste trois fois moins quand on écarte ses couches. Les bras, les paliers et les ferrures s'impriment couchés : les efforts restent dans le plan des couches (§ 2). |
 | « Vous imprimez tout à 100 % de remplissage pour que ce soit solide ? » | **Seulement les pièces qui portent l'effort des moteurs** : roues, ferrures, berceaux et paliers. Rempli à 40 %, un berceau travaillerait 60 % de plus. Pour les bras et le reste, 4 périmètres et 40 % suffisent : la résistance vient surtout des parois (§ 2 et § 9). |

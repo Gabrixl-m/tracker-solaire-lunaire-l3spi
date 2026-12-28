@@ -38,7 +38,7 @@ def build_renderer(assy, sun, ground=True, edges=True):
     ren = vtkRenderer()
     ren.SetBackground(0.02, 0.02, 0.04)
     for shape, _name, loc, col in assy:
-        data = shape.toVtkPolyData(0.25, 0.25)
+        data = shape.toVtkPolyData(*((0.03, 0.2) if "Tige_Tr10" in (_name or "") else (0.25, 0.25)))      # le filet de la tige demande un dessin plus fin
         d_edges, d_faces = extractEdgesFaces(data)
         trans, rot = _loc2vtk(loc)
         m = vtkPolyDataMapper()

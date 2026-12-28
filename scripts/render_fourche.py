@@ -3,7 +3,7 @@
 Images de la tête à fourche du cas terrestre, écrites dans docs (extra)/ :
   - fourche_*.png et trepied_fourche_*.png : vues d'ensemble, de détail, pièces à imprimer, tête sur le trépied ;
   - explications/fourche_*.png : vues éclatées et coupes annotées, pour le montage et la pose sur le trépied.
-Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [roues] [montage] [boite] [serrage] [elargi] [trepied]        (tout, si rien n'est précisé)
+Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [roues] [ficelle] [montage] [boite] [serrage] [elargi] [trepied]        (tout, si rien n'est précisé)
 """
 import math
 import os
@@ -103,6 +103,60 @@ def roues():
         r = build_renderer(a, SUN, ground=False, fin=True)
         r.SetBackground(1, 1, 1)
         shoot(r, f"explications/fourche_roue_{nom.lower()}.png", cam(f, off, 1.0), focal=f, angle=angle)
+
+
+def ficelle():
+    """Le test à la ficelle, avec les vraies pièces : le moteur seul au bord d'une table (250 g), puis la tête sans moteur (125 g)."""
+    from render_explications import rendu
+    boite_ = lambda x0, x1, y0, y1, z0, z1: cq.Workplane().add(cq.Solid.makeBox(x1 - x0, y1 - y0, z1 - z0, cq.Vector(x0, y0, z0)))
+    rayon = F.D_ACC / 2 + 0.7
+
+    def fil(a, x, y, z, bas):
+        """Quatre tours sur l'accouplement d'axe X centré en (x, y, z), puis le brin qui descend jusqu'à la hauteur bas, du côté de la caméra."""
+        for i in range(4):
+            a.add(cq.Workplane().add(cq.Solid.makeTorus(rayon, 0.7, cq.Vector(x + 1.7 * (i - 1.5), y, z), cq.Vector(1, 0, 0))), name=f"tour_{i}", color=cq.Color(0.80, 0.05, 0.25))
+        a.add(cq.Workplane().add(cq.Solid.makeCylinder(0.7, y - bas, cq.Vector(x - 2.6, bas, z + rayon), cq.Vector(0, 1, 0))), name="brin", color=cq.Color(0.80, 0.05, 0.25))
+
+    # 1. le moteur seul, tenu par du ruban adhésif au bord d'une table (repère du berceau, y vers le haut)
+    a = cq.Assembly(name="essai_moteur")
+    a.add(G.PARTS["Moteur_Azimut_28BYJ"][0], name="moteur", loc=G.Location(cq.Plane(origin=(F.U_MOT, 0, 0), xDir=(0, 0, 1), normal=(1, 0, 0))), color=G.PARTS["Moteur_Azimut_28BYJ"][2])
+    c = cq.Compound.makeCompound(a.toCompound().Solids()).BoundingBox()
+    sol, haut = c.ymin, c.ymin + G.MOT_28["d"]                                          # il est posé sur son boîtier rond, Ø28
+    a.add(G.PARTS["Accouplement_5x10"][0], name="accouplement", loc=G.trans(F.U_ACC - F.L_ACC, 0, 0), color=G.PARTS["Accouplement_5x10"][2])
+    a.add(boite_(-215, F.U_MOT - 3, sol - 20, sol, -75, 75), name="table", color=cq.Color(0.72, 0.53, 0.34))
+    ruban, x0 = cq.Color(0.93, 0.90, 0.78), F.U_MOT - 9
+    a.add(boite_(x0, x0 + 6, haut, haut + 0.6, -15, 15).union(boite_(x0, x0 + 6, sol, sol + 0.6, 14.4, 45)).union(boite_(x0, x0 + 6, sol, sol + 0.6, -45, -14.4))
+          .union(boite_(x0, x0 + 6, sol, haut + 0.6, 14.4, 15)).union(boite_(x0, x0 + 6, sol, haut + 0.6, -15, -14.4)), name="ruban", color=ruban)
+    x, bas = F.U_ACC - F.L_ACC / 2, -95.0
+    fil(a, x, 0, 0, bas)
+    a.add(boite_(x - 52.6, x + 47.4, bas - 65, bas, rayon - 21, rayon + 21), name="beurre", color=cq.Color(0.97, 0.86, 0.45))
+    rendu(a, "fourche_ficelle_moteur.png", (120, 60, 430), (x - 18, -62, 0), 31, [
+        ("Moteur tenu au bord\nd'une table", (F.U_MOT - 6, sol + 18, 15), (60, 60)),
+        ("Accouplement Ø20", (F.U_ACC - 3, 8, 6), (1130, 90)),
+        ("Ficelle : quatre tours", (x + 3, -7, 8), (1130, 260)),
+        ("250 g : une plaquette de beurre.\nLe moteur doit la monter", (x + 40, bas - 30, 20), (940, 960)),
+    ])
+
+    # 2. la tête, sans moteur : l'azimut (l'élévation se fait pareil)
+    a, acc = cq.Assembly(name="essai_tete"), None
+    for i, (n, s) in enumerate(G.flatten(F.assembler(40.0, 0.0))):
+        if "Couronne_Azimut" in n or any(f"SA_Bloc_Azimut/{k}" in n for k in ("Berceau", "Tige", "Accouplement", "Bague", "Roulement", "Cale")):
+            a.add(cq.Workplane().add(s), name=str(i), color=G.PARTS[G.part_key(n)][2], loc=G.TO_YUP)
+            if "Accouplement" in n:
+                acc = s.moved(G.TO_YUP).BoundingBox().center
+    x, y, z = acc.x, acc.y, acc.z
+    bas = y - 95
+    fil(a, x, y, z, bas)
+    pot = cq.Workplane().add(cq.Solid.makeCone(25, 32, 62, cq.Vector(x - 2.6, bas - 64, z + rayon), cq.Vector(0, 1, 0)))
+    a.add(pot, name="pot", color=cq.Color(0.93, 0.95, 0.98))
+    a.add(cq.Workplane().add(cq.Solid.makeCylinder(34, 2, cq.Vector(x - 2.6, bas - 2, z + rayon), cq.Vector(0, 1, 0))), name="couvercle", color=cq.Color(0.25, 0.50, 0.85))
+    rendu(a, "fourche_ficelle_tete.png", (x - 60, y + 95, z + 470), (x + 48, y - 48, z), 31, [
+        ("Pas encore\nde moteur", (x - 14, y, z), (40, 120)),
+        ("La tige doit tourner\ntoute seule", (x + 62, y + 3, z + 4), (640, 60)),
+        ("Les dents de la\ngrande roue", (x + 84, y - 9, z - 4), (1230, 330)),
+        ("Ficelle : quatre tours\nsur l'accouplement", (x + 2, y - 8, z + 9), (1040, 640)),
+        ("125 g : un pot de\nyaourt plein", (x + 24, bas - 30, z + 34), (1000, 900)),
+    ])
 
 
 # ---------------------------------------------------------------------------
@@ -398,9 +452,9 @@ def trepied():
 
 def main():
     os.makedirs(RA.OUT, exist_ok=True)
-    choix = sys.argv[1:] or ["ensemble", "roues", "montage", "boite", "serrage", "elargi", "trepied"]
+    choix = sys.argv[1:] or ["ensemble", "roues", "ficelle", "montage", "boite", "serrage", "elargi", "trepied"]
     F.construire()
-    for nom, vue in (("ensemble", ensemble), ("roues", roues), ("trepied", trepied), ("montage", montage), ("boite", boite), ("serrage", serrage), ("elargi", elargi)):
+    for nom, vue in (("ensemble", ensemble), ("roues", roues), ("ficelle", ficelle), ("trepied", trepied), ("montage", montage), ("boite", boite), ("serrage", serrage), ("elargi", elargi)):
         if nom in choix:
             vue()
 

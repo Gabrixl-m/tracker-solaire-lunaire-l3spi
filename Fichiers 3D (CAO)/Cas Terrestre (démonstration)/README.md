@@ -398,7 +398,11 @@ endroits. Pour chaque axe :
    yaourt plein**. La tige doit tourner **toute seule** et dérouler le fil, dans les deux sens, à cinq ou six endroits de la course. Une tête bien montée tourne
    déjà avec 40 à 110 g. Sinon, quelque chose serre : reculer le berceau de 0,1 mm, regraisser, desserrer puis recaler les bagues d'arrêt contre les 6800.
 
-**C'est le test le plus important du montage.** Le moteur lève deux fois ce poids. En simulation, aucune tête qui le réussit n'est restée bloquée (§ 9).
+**C'est le test le plus important du montage.** Le moteur lève deux fois ce poids (§ 9, essai 1). En simulation, aucune tête qui le réussit n'est restée bloquée (§ 9).
+
+| Le moteur seul : il doit **lever 250 g** | La tête sans moteur : **125 g** doivent la faire tourner |
+|---|---|
+| ![Moteur au bord d'une table, plaquette de beurre pendue à l'accouplement](../../docs%20%28extra%29/explications/fourche_ficelle_moteur.png) | ![Bloc d'azimut sans moteur, pot de yaourt pendu à l'accouplement](../../docs%20%28extra%29/explications/fourche_ficelle_tete.png) |
 
 La roue n'a pas besoin d'être exactement en face de la tige : jusqu'à 2 mm de décalage dans la largeur des dents, rien ne change.
 

@@ -149,7 +149,7 @@ def conception(c):
     d.h2("5.1. Mécanique")
     d.tableau(["Question", "Solutions comparées", "Choix", "Pourquoi"], [
         ("Porter le panneau", "Mât central ; fourche", "Fourche", "Première étude, sur un mât : centre de gravité à 56 mm de l'axe, 0,93 N·m rien que pour le poids, et un 28BYJ-48 n'en donnait que 0,50. Avec la fourche, il est à 0,2 mm"),
-        ("Réduire", "Engrenages ; courroie ; vis sans fin", "Vis sans fin, 132 : 1", "Tout le rapport en un étage, et le panneau reste en place sans courant. Des engrenages demanderaient trois étages et ne retiendraient rien"),
+        ("Réduire", "Engrenages ; courroie ; vis sans fin", "Vis sans fin, 132 : 1", "Tout le rapport en un étage, et la vis bloque la roue même sans courant. Des engrenages iraient aussi, en deux étages (52 : 1) : même couple, 2,5 fois plus vite. Mais seul le petit réducteur du moteur retiendrait alors le panneau, et il faudrait plus de pièces"),
         ("La vis", "Imprimée ; tige d'acier", "Tige Tr10 × 3 à un filet", "Rendement de 0,37 au lieu de 0,25, pas d'usure, rien à usiner à part deux coupes à 105 mm"),
         ("La roue", "Module normalisé ; dents taillées sur la tige", "132 dents au pas de 3 mm", "Chaque creux épouse la tige : quatre dents portent ensemble. La même denture sert aux deux axes"),
         ("Pivot d'azimut", "Un 6202 ; deux 6806", "Deux 6806", "Passage de 14,6 mm au centre pour les câbles, et 32 mm d'écart contre le basculement"),

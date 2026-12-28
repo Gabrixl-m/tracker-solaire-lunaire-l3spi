@@ -138,10 +138,10 @@ def wattmetres():
 
 
 # --- les accessoires : z = 0 sur la face extérieure de la paroi, z vers l'extérieur ---------------------------------------------------------
-def presse_etoupe():
+def presse_etoupe(cable=True):
     """PG7 : collerette et écrou de serrage dehors, filetage et contre-écrou dedans, avec l'amorce du câble."""
     s = cyl_z(19, 5).union(cyl_z(16, 14, z=5).faces(">Z").edges().fillet(4)).union(cyl_z(12.3, 8, z=-8)).union(cyl_z(20, 5, z=-PAROI - 5.1))
-    return s.union(cyl_z(5.5, 48, z=-10))
+    return s.union(cyl_z(5.5, 48, z=-10)) if cable else s
 
 
 def interrupteur():

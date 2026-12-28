@@ -44,6 +44,7 @@ PETIT = (
     "Bille",
 )
 EXCL = ("Ancrage", "Unite_Controle", "Faisceau")  # absents de la scène
+CACHES = ("Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Wattmetres", "Joint_EPDM")  # dans la boîte fermée
 
 
 # ---------------------------------------------------------------------------------------- les deux assemblages
@@ -57,9 +58,13 @@ def lunaire():
 
 
 def terrestre():
+    import generate_boite as BO
     import generate_fourche as F
+    import generate_tracker as G
 
     F.construire()
+    # sans l'amorce de câble : la scène ne montre aucun câble
+    G.PARTS["Presse_Etoupe_PG7"] = (BO.presse_etoupe(cable=False), *G.PARTS["Presse_Etoupe_PG7"][1:])
     D, noms = F.sur_trepied()
     return D.assemblage(0.0, EL["ter"], noms, lest=False)
 
@@ -68,6 +73,8 @@ def terrestre():
 def ecrire_obj(assy, nom, tol):
     lignes, meta, nv = [f"# {nom}\n"], [], 0
     for i, (shape, name, loc, col) in enumerate(assy):
+        if any(c in name for c in CACHES):
+            continue
         vs, tri = shape.moved(loc).tessellate(tol, 0.2)
         if not tri:
             continue
@@ -225,7 +232,7 @@ def ecrire_3d(assy, k):
     nv = nf = 0
     for shape, name, loc, col in assy:
         court = name.split("/")[-1]
-        if any(e in court for e in EXCL):
+        if any(e in court for e in EXCL + CACHES):
             continue
         s = shape.moved(loc)
         petit = court.startswith(PETIT)

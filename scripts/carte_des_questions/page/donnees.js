@@ -245,7 +245,7 @@ const DATA = [
    ["Testé en vrai ?", "Est-ce validé par un essai réel ?",
     "Non. Rien n'a été fabriqué : tout repose sur la CAO et sur des calculs. À faire : le couple de chaque moteur, la tige sur l'éprouvette, la base serrée sur le trépied, puis l'axe monté avec une masse à 100 mm (150 g imitent un vent de 5 m/s, 300 g un vent de 8 m/s), et un essai de blocage.", "README terrestre § 9"],
    ["Coût", "Combien coûte la réalisation ?",
-    "Environ 110 à 170 € avec une alimentation secteur, capteur solaire compris, sans le trépied, le panneau ni les deux wattmètres. C'est une estimation, pas un devis.", "Liste des composants"]
+    "Environ 95 à 145 € avec une alimentation secteur, capteur solaire compris, sans le trépied, le panneau, la boîte étanche ni les deux wattmètres, qui sont déjà là. C'est une estimation, pas un devis.", "Liste des composants"]
   ]]
  ]}
 ];

@@ -372,7 +372,7 @@ def calcul(c):
     d.tableau(["Source d'écart", "Valeur"], [
         ("Calcul de la position du Soleil, de 2026 à 2050", "0,02° au pire, comparé à l'algorithme de référence du NREL"),
         ("Une correction n'est faite qu'à partir de", "0,25°"), ("Jeu de la denture (0,30 mm)", "0,27° au panneau"), ("Un demi-pas du moteur", "0,0007°"),
-        ("Poids de la boîte, qui fait pencher la tête", "0,35° en permanence : l'origine d'élévation se règle avec la boîte en place, le programme apprend le reste"),
+        ("Poids de la boîte, qui fait pencher la tête", "0,5° environ, en permanence : l'origine d'élévation se règle avec la boîte en place, le programme apprend le reste"),
         ("Trépied mal orienté ou pas de niveau", "Appris par le programme dès le premier rayon de soleil ; ensuite, le calcul seul reste juste à 3° près quand un nuage passe"),
         ("**Écart total, en simulation**", "**0,3° le plus souvent ; 4,7° au pire les jours où le Soleil frôle le zénith**"),
     ], [70, 100])

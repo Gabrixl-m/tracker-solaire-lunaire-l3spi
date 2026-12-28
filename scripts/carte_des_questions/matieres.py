@@ -15,6 +15,7 @@ MATIERES = {
     "titane": dict(base=(0.55, 0.53, 0.50), metallic=1, rough=0.32),
     "noir_anod": dict(base=(0.03, 0.03, 0.035), metallic=0.6, rough=0.36),
     "noir_plast": dict(base=(0.022, 0.022, 0.025), metallic=0, rough=0.45),
+    "clair_plast": dict(base=(0.60, 0.61, 0.62), metallic=0, rough=0.42),
     "gris_plast": dict(base=(0.09, 0.09, 0.10), metallic=0, rough=0.5),
     "bleu_plast": dict(base=(0.010, 0.075, 0.21), metallic=0, rough=0.42),
     "orange_plast": dict(base=(0.86, 0.20, 0.012), metallic=0, rough=0.35),
@@ -79,10 +80,14 @@ def matiere_de(p, LUN):
         return "petg_gris"
     if p == "Micro_Rupteur":
         return "noir_plast"
+    if p in ("Boite_Corps", "Boite_Couvercle"):
+        return "clair_plast"
+    if p.startswith("Interrupteur"):  # sous son capuchon
+        return "caoutchouc"
     if p.startswith(("Bras_", "Palier_Axe")):
         return "petg_orange"
     if p.startswith(
-        ("Socle", "Fond_Socle", "Mors_Trepied", "Berceau", "Potence", "Eclisse", "Moyeu", "Support_Fin_Course", "Capteur_Solaire_Support")
+        ("Socle", "Fond_Socle", "Mors_Trepied", "Berceau", "Potence", "Eclisse", "Moyeu", "Support_Fin_Course", "Capteur_Solaire_Support", "Console_Boite")
     ):
         return "petg_blanc"
     if p.startswith(("Trepied_Tube", "Trepied_Colonne", "Trepied_Entretoise")):

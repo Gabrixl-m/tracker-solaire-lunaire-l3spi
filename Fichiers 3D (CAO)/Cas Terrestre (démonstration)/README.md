@@ -565,7 +565,7 @@ différent.
 * Le 12 V va au **mini abaisseur 5 V** (U1, environ 18 × 13 mm), qui alimente le Heltec et le capteur
   Hall, et **directement aux cartes ULN2003** (moteurs de 12 V). **U1 doit fournir au moins 0,7 A**
   (Heltec avec WiFi, ESP32-C3 et capteur Hall) : vérifier la référence du module. Un condensateur de
-  **un 100 µF 25 V (C1)** sur le 12 V, près des deux ULN2003 (les moteurs ne tournent jamais ensemble).
+  **100 µF 25 V (C1)** sur le 12 V, près des deux ULN2003 (les moteurs ne tournent jamais ensemble).
 * U1 a une **sortie fixe de 5,0 V** : **la mesurer au multimètre (4,9 à 5,2 V) avant de
   brancher le Heltec**. Le 5 V passe ensuite par une diode Schottky 1N5819 (D1) : le Heltec
   reçoit environ 4,7 V, assez pour son régulateur 3,3 V, et le 5 V de l'USB-C ne remonte pas
@@ -1047,7 +1047,8 @@ leur passage pour cela.
   dans 39 positions. Le montage et la sortie de la boîte passent.
 * **À l'intérieur** : tout tient, chaque écrou de presse-étoupe et ses fils ont leur place, et les vis de droite restent accessibles sans rien démonter.
 * **Solidité** : consoles à 2,4 MPa sous le poids, 17,7 avec 10 kg posés sur la boîte (limite 45). La structure reste à 10,8 MPa, et à 11,7 entre les couches (limite 16).
-* **Le poids de la boîte fait pencher la tête** de 0,35° vers l'arrière, en permanence : régler l'origine d'élévation avec la boîte en place. Le programme apprend le reste (§ 7).
+* **Le poids de la boîte fait pencher la tête** d'environ 0,5° vers l'arrière, en permanence (0,35° dans le serrage, le reste dans la structure) : régler l'origine d'élévation avec la
+  boîte en place. Le programme apprend le reste (§ 7).
 * **Cotes de la boîte** : l'étiquette pour l'extérieur, des photos au réglet pour le corps et les entrées, à 2 mm près.
 
 ## 7. Capteur solaire de la démonstration

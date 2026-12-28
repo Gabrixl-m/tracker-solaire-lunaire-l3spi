@@ -349,12 +349,13 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | **`scripts/dossier_l3/`** | **Écrit les documents du projet L3** : plans cotés sur la CAO, schémas, étude « poids et vent » (éléments finis), textes en Word et en PDF ; mode d'emploi dans [`Dossier L3/`](Dossier%20L3/README.md) |
 | `scripts/generate_liste_visserie.py` | Écrit `Liste-visserie.pdf` et compare ses quantités à la CAO |
 | `scripts/render_fourche.py` | Rendus du cas terrestre (`docs (extra)/fourche_*.png`, `trepied_fourche_*.png`) et vues éclatées du montage (`docs (extra)/explications/fourche_*.png`) |
+| **`scripts/generate_boite.py`** | La boîte étanche de l'électronique, derrière le panneau : cotes, contenu, plan de perçage, contrôle que tout tient dedans ; utilisé par `generate_fourche.py` |
 | **`scripts/generate_trepied.py`** | Le trépied du groupe, relevé sur photos : manchon, corps, niveau, molette, manivelle, jambes ; utilisé par `generate_fourche.py` |
 | `scripts/generate_demo_trepied.py` | Lest et calcul de la stabilité (basculement, vent), utilisés par `generate_fourche.py` ; et un trépied simplifié, pour la tête du modèle idéal personnel |
 | `scripts/verification_stabilite.py` | Vérifie par un calcul indépendant la stabilité sur le trépied de la tête du modèle idéal personnel (vent de toutes les directions, glissement, planche lestée, incertitudes) ; pour la fourche, voir `verification_positions.py` |
 | `scripts/optimisation_angle.py` | Calcule l'angle φ optimal des jambes à partir des masses de la CAO |
 | `scripts/generate_schema_electrique.py` | Écrit le schéma électrique au format QElectroTech (symboles, composants, fils) |
-| `scripts/generate_implantation_fritzing.py` | Écrit l'implantation du boîtier au format Fritzing (Heltec V4, ULN2003A, ESP32-C3, ADS1115 et borniers dessinés à l'échelle ; `--nema` : ancien modèle à TMC2209 ; `--apercu` : images PNG sans Fritzing) |
+| `scripts/generate_implantation_fritzing.py` | Écrit l'implantation de la boîte de l'électronique au format Fritzing (Heltec V4, ULN2003A, ESP32-C3, ADS1115 et borniers dessinés à l'échelle ; `--nema` : ancien modèle à TMC2209 ; `--apercu` : images PNG sans Fritzing) |
 | `scripts/exporter_schema.py` | Exporte le schéma .qet en PDF et en PNG (sans QElectroTech) |
 | `scripts/bilan_energie_reunion.py` | Bilan d'énergie sur un an à La Réunion (production du panneau, consommation, rapport) : graphiques dans `docs (extra)/energie_reunion/` |
 | `scripts/render_apercu.py`, `scripts/render_tete_vis_sans_fin.py`, `scripts/render_explications.py`, `scripts/render_visserie.py` | Génèrent les rendus PNG, les images annotées et les vues de la visserie |
@@ -422,6 +423,7 @@ python scripts/generate_tracker.py                    # STEP + bilan de masse + 
 python scripts/generate_tracker.py --balayage         # + garde sur toute la plage az/él
 python scripts/generate_tete_vis_sans_fin.py          # tête seule (réel + PETG), fichiers à imprimer, couples, contrôles
 python scripts/generate_fourche.py                    # cas terrestre (fourche, 28BYJ-48) : CAO, STEP, STL, contrôles, tête sur trépied
+python scripts/generate_boite.py plan                 # cas terrestre : la boîte de l'électronique (contrôle, plan de perçage)
 python scripts/verification_moteurs.py                # cas terrestre : effort et marges des moteurs
 python scripts/verification_casse.py                  # cas terrestre : contraintes quand un moteur force (gmsh, CalculiX)
 python scripts/verification_base.py                   # cas terrestre : la base serrée sur le trépied (gmsh, CalculiX)
@@ -434,7 +436,7 @@ python scripts/verification_stabilite.py              # stabilité de la tête N
 python scripts/optimisation_angle.py                  # angle φ optimal des jambes (à reporter dans P["leg_angle"])
 python scripts/generate_schema_electrique.py          # schéma électrique 28BYJ-48 (Electronique/*.qet) ; --nema : ancien modèle
 python scripts/exporter_schema.py                     # PDF et PNG du schéma (ou Fichier > Exporter dans QElectroTech)
-python scripts/generate_implantation_fritzing.py --apercu   # implantation du boîtier (Electronique/*.fzz) et ses images
+python scripts/generate_implantation_fritzing.py --apercu   # implantation de la boîte (Electronique/*.fzz) et ses images
 xvfb-run -a python scripts/render_apercu.py           # rendus du tracker (xvfb-run seulement sans écran)
 xvfb-run -a python scripts/render_tete_vis_sans_fin.py             # rendus de la tête seule
 xvfb-run -a python scripts/render_tete_vis_sans_fin.py --plateau   # pièces à imprimer sur le plateau

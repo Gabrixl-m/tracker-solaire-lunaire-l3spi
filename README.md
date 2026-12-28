@@ -143,8 +143,8 @@ calcul ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%2
 Le Soleil se déplace d'environ 0,5°/h sur la Lune et 15°/h sur Terre : un retour à plat ou
 une remise en position prend quelques secondes avec les NEMA du cas lunaire.
 
-**Cas terrestre** (28BYJ-48 : 4076 demi-pas par tour, roues de 132 dents, 120 demi-pas par seconde) :
-0,0007° par demi-pas, 0,5° en 6 s, **90° en 19 min** sur les deux axes. C'est lent, sans importance pour le
+**Cas terrestre** (28BYJ-48 : 4076 demi-pas par tour, roues de 132 dents, 167 demi-pas par seconde) :
+0,0007° par demi-pas, 0,5° en 4,5 s, **90° en 13 min** sur les deux axes. C'est lent, sans importance pour le
 suivi. Course : élévation de −3° à 92°, azimut ±168°, avec des butées mécaniques sur les deux axes. Viser aussi
 les 24° autour du sud est l'[amélioration prévue pour la V2](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#12-amélioration-prévue-pour-la-v2--viser-aussi-le-sud).
 
@@ -191,8 +191,8 @@ les 24° autour du sud est l'[amélioration prévue pour la V2](Fichiers%203D%20
 
 Pour un tracker posé sur le **campus du Moufia (Saint-Denis, 20,9° S)** : le panneau suiveur produit de **≈ 43 Wh/jour
 (juin-juillet) à ≈ 70 Wh/jour (novembre)**, soit **≈ 20 kWh par an**, **24 % de plus qu'un panneau fixe**. L'électronique
-consomme de **≈ 13,5 à ≈ 32 Wh/jour** selon le mode du Heltec (le Heltec et l'ESP32-C3 pèsent plus que les moteurs, ≈ 3 Wh/jour). Le
-système produit plus qu'il ne consomme **tous les mois** (×1,4 à ×5,0), avec le **meilleur rapport en novembre** et le moins
+consomme de **≈ 13 à ≈ 32 Wh/jour** selon le mode du Heltec (le Heltec et l'ESP32-C3 pèsent plus que les moteurs, ≈ 3 Wh/jour). Le
+système produit plus qu'il ne consomme **tous les mois** (×1,4 à ×5,2), avec le **meilleur rapport en novembre** et le moins
 bon en juillet. Estimations à confirmer avec PVGIS et les wattmètres : détail, hypothèses et graphiques dans le
 [README du cas terrestre, § 8 bis](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#8-bis-bilan-dénergie-sur-un-an--toit-de-luniversité-de-la-réunion).
 
@@ -341,6 +341,7 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | `scripts/generate_tete_vis_sans_fin.py` | Exporte la tête seule du cas lunaire, cale les vis, calcule les couples et la tenue moteurs coupés ; écrit aussi la tête NEMA en PETG du modèle idéal personnel (`.modele_ideal_personnel/`) |
 | **`scripts/generate_fourche.py`** | **Génère le cas terrestre** (tête à fourche, 28BYJ-48) : CAO complète avec sa visserie, pièces à imprimer, éprouvette, contrôles (interférences, garde, engrènement, butées, montage pas à pas, masses, stabilité), et la tête sur le trépied |
 | **`scripts/verification_moteurs.py`** | **Les 28BYJ-48 portent-ils la tête terrestre, et avec quel effort ?** 200 000 tirages de toutes les incertitudes ; graphiques dans `docs (extra)/verification_moteurs/` |
+| **`scripts/simulation_moteurs.py`** | **Les 28BYJ-48 font-ils vraiment tourner la tête terrestre ?** Simulation en mouvement, avec le vrai programme de l'ESP32-C3 (`scripts/simulation_moteurs/`) : moteur, tige, dents, inertie, vent ; des milliers de têtes tirées au hasard, et ce qui peut les bloquer |
 | **`scripts/verification_casse.py`** | **Qu'est-ce qui casse si un moteur force ?** Éléments finis (gmsh, CalculiX) sur les dents, les pièces et la structure du cas terrestre |
 | **`scripts/verification_base.py`** | **La tête serrée sur le trépied tient-elle ?** Éléments finis sur le fond, le mors et le manchon ; glissement et basculement de la base |
 | **`scripts/verification_positions.py`** | **Le tracker terrestre tient-il debout dans toutes les positions de la tête ?** Toute la course des deux axes, vent de tous les côtés, sol en pente, collisions |
@@ -426,6 +427,7 @@ python scripts/generate_tete_vis_sans_fin.py          # tête seule (réel + PET
 python scripts/generate_fourche.py                    # cas terrestre (fourche, 28BYJ-48) : CAO, STEP, STL, contrôles, tête sur trépied
 python scripts/generate_boite.py plan                 # cas terrestre : la boîte de l'électronique (contrôle, plan de perçage)
 python scripts/verification_moteurs.py                # cas terrestre : effort et marges des moteurs
+python scripts/simulation_moteurs.py                  # cas terrestre : les moteurs et la tête en mouvement (g++)
 python scripts/verification_casse.py                  # cas terrestre : contraintes quand un moteur force (gmsh, CalculiX)
 python scripts/verification_base.py                   # cas terrestre : la base serrée sur le trépied (gmsh, CalculiX)
 python scripts/verification_positions.py              # cas terrestre : stabilité dans toutes les positions de la tête

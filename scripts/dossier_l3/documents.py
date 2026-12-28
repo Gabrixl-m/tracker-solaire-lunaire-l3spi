@@ -99,7 +99,7 @@ ECARTS = [
     ("Panneau SOL10P fourni", "10 trous Ø3,4 à percer dans son cadre", "Fixation par vis, démontable ; les parois du cadre font 1,5 mm", "Des pinces sur le cadre, sans perçage"),
     ("Parois de 1,6 mm, ou 1,2 mm ailleurs", "Trois zones plus minces : 1,25, 1,0 et 0,8 mm", "Aucune ne porte d'effort, sauf le sommet des dents, calculé (justification DFAM, § 4)", "Épaissir le palier et le capteur"),
     ("Pas de collage irréversible", "L'aimant, le capteur Hall et les photodiodes sont collés ; le régulateur tient par de l'adhésif double face", "Ils ne portent rien, et la boîte n'a pas un trou de plus", "Colle chaude, qui se décolle, au lieu de l'époxy ; quatre vis à travers la boîte pour le régulateur"),
-    ("Erreur de pointage de 5° au plus", "0,3° le plus souvent ; jusqu'à 14° autour de midi, 44 minutes au plus, du 26 novembre au 17 janvier", "Le Soleil passe au sud du zénith, derrière les butées (note de calcul, § 8). Accepté pour la V1, à résoudre dans la V2 (§ 7)", "Commencer le demi-tour avant midi, par le programme seul : 3,8° au pire sur l'année"),
+    ("Erreur de pointage de 5° au plus", "0,3° le plus souvent ; jusqu'à 11° autour de midi, 29 minutes au plus, du 27 novembre au 16 janvier", "Le Soleil passe au sud du zénith, derrière les butées (note de calcul, § 8). Accepté pour la V1, à résoudre dans la V2 (§ 7)", "Commencer le demi-tour avant midi, par le programme seul : 3,4° au pire sur l'année"),
     ("Composants pris dans le kit du FabLab", "Tige Tr10 × 3, 6800, 6806, bagues d'arrêt, accouplements 5 × 10 et boîte étanche", "Pièces courantes, 30 à 60 € en tout ; le groupe a déjà la boîte", "Vérifier ce que contient le kit"),
 ]
 
@@ -118,7 +118,7 @@ def conception(c):
     e5, a5 = c.marge["élévation", 5], c.marge["azimut", 5]
     moyeu = c.pv["structure, 5 m/s", "moyeu"]
     d.tableau(["Réf.", "Fonction", "Niveau demandé", "Ce que donne la conception", "État"], [
-        ("FP1", "Orienter le panneau face au Soleil sur 2 axes", "Azimut ≥ 180° ; élévation 15° à 90° ; écart ≤ 5°", "Azimut ± 168° ; élévation –3° à 92° ; écart de 0,3° le plus souvent", "Tenu, sauf autour de midi du 26 nov. au 17 janv. (écart 12)"),
+        ("FP1", "Orienter le panneau face au Soleil sur 2 axes", "Azimut ≥ 180° ; élévation 15° à 90° ; écart ≤ 5°", "Azimut ± 168° ; élévation –3° à 92° ; écart de 0,3° le plus souvent", "Tenu, sauf autour de midi du 27 nov. au 16 janv. (écart 12)"),
         ("FC1", "Porter le panneau et résister au vent", "5 m/s ; coefficient de sécurité ≥ 2", f"Coefficient de {fr(moyeu['securite_en_travers'], 0)} au point le plus faible ; l'axe bouge de {fr(moyeu['deplacement_mm'], 1)} mm", "Tenu ; étude SolidWorks à faire"),
         ("FC2", "Être entraîné par les moteurs 28BYJ-48", "Marge ≥ 2 ; maintien moteur coupé justifié", f"Marge de {marge(e5['marge_mediane'])} en élévation et {marge(a5['marge_mediane'])} en azimut à 5 m/s ; la vis et le réducteur retiennent le panneau", "Tenu ; à confirmer par les essais 1 et 5"),
         ("FC3", "Résister à l'environnement extérieur", "ASA ou PETG, pas de PLA", "PETG clair partout, visserie inox ; moteurs et capteurs non étanches", "Tenu pour la matière ; à abriter de la pluie"),
@@ -187,7 +187,7 @@ def conception(c):
     d.p("La tête décrite ici est la **V1**. Son azimut s'arrête à ± 168° du nord : il ne peut pas viser **24° autour du sud**. De fin novembre à mi-janvier, le Soleil de midi passe là, et la tête doit faire le tour par le nord. "
         "On l'accepte pour la V1 : la production n'en souffre pas (0,01 % sur l'année), et la soutenance de mai n'est pas concernée.",
         "**La V2 devra résoudre ce point**, avec deux changements : donner à l'azimut un peu plus d'un tour (385° au lieu de 336°), et partir un peu avant midi quand le Soleil frôle le zénith. "
-        "C'est devenu simple : plus aucun câble ne traverse l'axe, il suffit d'enlever l'ergot de la couronne et de changer les limites du programme. En simulation, le pire écart de l'année passe de 14,1° à 1,8° (note de calcul, § 8).")
+        "C'est devenu simple : plus aucun câble ne traverse l'axe, il suffit d'enlever l'ergot de la couronne et de changer les limites du programme. En simulation, le pire écart de l'année passe de 10,7° à 1,3° (note de calcul, § 8).")
     d.h1("8. Livrables")
     d.tableau(["Livrable demandé", "Où il est", "Ce qu'il reste à faire"], [
         ("Dossier de conception", "Ce document", "Noms du groupe, décisions du § 6"),
@@ -222,7 +222,7 @@ def calcul(c):
         ("Déformation visible", "aucune", f"L'axe d'élévation bouge de {fr(pv5['deplacement_mm'], 1)} mm, dont {fr(c.sous_le_poids, 1)} dû au poids de la boîte, en permanence", "oui"),
         ("Basculement à 5 m/s, dans toutes les positions", "aucun", "Coefficient de 4,6 au moins, sans lest, pieds à 50 cm de l'axe", "oui"),
         ("Tenue de la tête sur le trépied", "—", "Coefficient de 2,6 à 5 m/s ; la base ne glisse qu'à partir de 4,2 N·m", "oui"),
-        ("Écart de pointage", "≤ 5°", "0,3° le plus souvent ; 14° au pire autour de midi, 53 jours par an", "non, ces midis-là"),
+        ("Écart de pointage", "≤ 5°", "0,3° le plus souvent ; 11° au pire autour de midi, 51 jours par an", "non, ces midis-là"),
     ], [48, 26, 74, 22], centre=(1, 3))
     d.encadre("Tout est calculé, rien n'est encore mesuré. Les deux données les moins sûres sont le frottement de la tige sur le PETG et le couple réel de chaque moteur : les essais 1 et 5 les mesurent.")
     d.h1("2. Données et hypothèses")
@@ -275,14 +275,16 @@ def calcul(c):
     d.formule("η = tan γ · (cos α – μ · tan γ) / (μ + cos α · tan γ) = 0,37   pour μ = 0,18 et α = 15°")
     d.p("**Moteur.** La fiche garantit 34,3 mN·m à 12 V. En service, la batterie donne 12,6 V, la puce ULN2003A en perd 0,9 V et la bobine chauffe : il reste 27 mN·m, dont 1,7 perdu dans les roulements de la tige et l'accouplement. À la roue, avec un frottement moyen de 0,20 (η = 0,34) :")
     d.formule("C = (27,1 – 1,7) × 10⁻³ × 132 × 0,34 = 1,14 N·m")
-    d.p("**Vitesse.** À 120 demi-pas par seconde, le panneau tourne à 120 / 4076 / 132 × 360 = **0,080°/s** : 90° en 19 minutes. Un demi-pas fait 0,0007°. C'est lent, mais le Soleil ne fait que 0,004°/s.")
+    d.p("**Vitesse.** À 167 demi-pas par seconde, le panneau tourne à 167 / 4076 / 132 × 360 = **0,112°/s** : 90° en 13 minutes. Un demi-pas fait 0,0007°. C'est lent, mais le Soleil ne fait que 0,004°/s.")
     d.h2("Marges")
     d.tableau(["Vent", "Élévation : nécessaire", "marge", "1 cas sur 100", "Azimut : nécessaire", "marge", "1 cas sur 100"],
               [(("sans vent" if v == 0 else f"{v} m/s"), f"{fr(e(v)['necessaire_median'])} N·m", marge(e(v)["marge_mediane"]), marge(e(v)["marge_1_sur_100"]), f"{fr(a(v)['necessaire_median'])} N·m", marge(a(v)["marge_mediane"]),
                 marge(a(v)["marge_1_sur_100"])) for v in (0, 5, 8, 10)], [22, 30, 18, 24, 30, 18, 24], centre=(1, 2, 3, 4, 5, 6), pale=(1,))
     d.p("Ces marges viennent de 200 000 tirages au hasard de toutes les incertitudes à la fois : batterie de 11,5 à 13,8 V, moteur de 25 à 45 mN·m, frottement, câbles, centre de gravité décalé, trépied penché jusqu'à 3°, vent plus ou moins fort. « 1 cas sur 100 » est le "
         "plus défavorable sur cent. **Sans graisse, la marge de l'azimut tombe à ×1,6**, et il décroche dans 9 cas sur 100 : graisser les tiges est obligatoire. "
-        "À 8 m/s, l'azimut décroche encore dans 1 cas sur 100 : la tête perd des pas, le programme le voit et refait ses origines.")
+        "À 8 m/s, l'azimut décroche encore dans 1 cas sur 100 : la tête perd des pas, le programme le voit et refait ses origines.",
+        "**Vérification en mouvement.** Une simulation dans le temps (« simulation_moteurs.py » : vrai programme, bobines, rotor, jeu, frottement, inertie, rafales), réglée sur des essais publiés du 28BYJ-48, retrouve ces marges à 5 m/s : ×8,4 (×3,5) en élévation, ×4,2 (×2,0) en azimut. "
+        "Sur 10 000 têtes tirées au hasard par axe, avec 5 m/s de vent contre, **aucune n'est restée bloquée**. Le moteur ne force sans rien faire tourner que si les dents sont montées sans jeu ou la tige pincée : l'essai 4, à la ficelle et sans moteur, le détecte.")
     d.image(img("verification_moteurs", "vent.png"), 136, "Couple disponible et couple nécessaire selon le vent. Les bandes couvrent 98 cas sur 100.")
     d.h1("5. Maintien moteur coupé")
     d.p("Le programme coupe les moteurs entre deux corrections. Deux choses retiennent alors le panneau :")
@@ -384,15 +386,15 @@ def calcul(c):
     d.h2("L'exception : midi, en été")
     d.image(S.midi(), 128, "Le 21 décembre. À gauche, le ciel vu de dessus, zénith au centre. À droite, l'écart de pointage : programme actuel, et demi-tour commencé en avance.")
     d.p("**Pourquoi.** De fin novembre à mi-janvier, le Soleil de midi passe au sud du zénith (à 2,5° le 21 décembre). Or l'azimut ne fait pas un tour complet : ses butées l'arrêtent 12° avant le sud, de chaque côté. "
-        "Le Soleil traverse cette zone en quelques minutes ; la tête, elle, doit repasser par le nord, 270° environ. À 0,080°/s, cela prend près d'une heure. Pendant ce temps, l'écart monte jusqu'à 14° ; il dépasse 5° pendant 44 minutes au plus.",
-        "**Conséquence.** 53 jours par an sont touchés, du 26 novembre au 17 janvier à un jour près. L'énergie perdue est négligeable (0,2 % ces jours-là), mais la limite de 5° est dépassée. La soutenance de mai n'est pas concernée : le Soleil passe alors au nord, à 50° de hauteur.",
+        "Le Soleil traverse cette zone en quelques minutes ; la tête, elle, doit repasser par le nord, 270° environ. À 0,112°/s, cela prend 40 minutes. Pendant ce temps, l'écart monte jusqu'à 11° ; il dépasse 5° pendant 29 minutes au plus.",
+        "**Conséquence.** 51 jours par an sont touchés, du 27 novembre au 16 janvier à un jour près. L'énergie perdue est négligeable (0,1 % ces jours-là), mais la limite de 5° est dépassée. La soutenance de mai n'est pas concernée : le Soleil passe alors au nord, à 50° de hauteur.",
         "**Décision.** La V1 garde ce comportement. La V2 devra viser aussi le sud, avec deux changements : une course de **385°** au lieu de 336° (il suffit d'enlever l'ergot de la couronne : plus aucun câble ne traverse l'axe), "
         "et un départ un peu avant midi, car près du zénith le Soleil change de côté plus vite que la tête.")
     d.tableau(["Sur un an, en simulation", "Pire écart", "Jours à plus de 5°"], [
-        ("V1", "14,1°", "53"), ("Course de 385° seule", "6,3°", "3"), ("Départ avant midi seul, sans toucher à la mécanique", "3,8°", "0"), ("**Les deux ensemble (V2)**", "**1,8°**", "**0**")], [100, 35, 35], centre=(1, 2))
+        ("V1", "10,7°", "51"), ("Course de 385° seule", "4,4°", "0"), ("Départ avant midi seul, sans toucher à la mécanique", "3,4°", "0"), ("**Les deux ensemble (V2)**", "**1,3°**", "**0**")], [100, 35, 35], centre=(1, 2))
     d.h1("9. D'où viennent les calculs (dossier « scripts »)")
     d.tableau(["Calcul", "Programme", "Calcul", "Programme"], [
-        ("Couples, marges, balourd", "verification_moteurs.py", "**Moteur bloqué, butées, boîte**", "verification_casse.py"),
+        ("Couples, marges, balourd ; moteurs en mouvement", "verification_moteurs.py ; simulation_moteurs.py", "**Moteur bloqué, butées, boîte**", "verification_casse.py"),
         ("Poids et vent, moyeu seul", "dossier_l3/poids_et_vent.py", "**Basculement**", "verification_positions.py"),
         ("Base serrée sur le trépied", "verification_base.py", "**Soleil, arrivée sur les butées**", "essai_programme_heltec.py"),
         ("Passage de midi", "dossier_l3/midi.py", "**Trépied élargi**", "verification_trepied.py")], [40, 43, 46, 41])
@@ -547,7 +549,7 @@ def fiches():
             ("Accouplement", "Flexible 5 × 10 mm, Ø20 × 25, serré sur un méplat ; 8,1 mm d'arbre engagés"),
             ("Raccordement", "12 V, 5 fils (rouge : commun), 60 mA par bobine. Câble d'origine de 25 cm à prolonger jusqu'à 0,5 m, en 5 × AWG 24. Borniers X2 (élévation) et X3 (azimut)"),
             ("Contraintes", "Bobines coupées à l'arrêt : 1,4 W en continu ramolliraient le berceau. Un seul moteur à la fois"),
-        ], ["Résistance entre le fil rouge et chaque autre fil (200 Ω)", "Masse levée à 100 mm de l'arbre (25 g au moins)", "Cotes de l'arbre et entraxe des oreilles"], None),
+        ], ["Résistance entre le fil rouge et chaque autre fil (200 Ω)", "Masse levée à la ficelle, sur l'accouplement de Ø20 (250 g au moins)", "Cotes de l'arbre et entraxe des oreilles"], None),
         ("Boîte de l'électronique", "I fournit les cartes · E l'énergie · M la fixe et la perce", K.boitier, [
             ("Encombrement", "220 × 170 × 90 mm, étanche (IP55), couvercle à quatre vis. 200 × 150 × 85 mm au moins à l'intérieur ; 2,8 kg garnie, batterie comprise"),
             ("Contenu", "Batterie ; régulateur ; plaque de 97 × 71 mm (Heltec V4, ESP32-C3, ADS1115, 2 ULN2003A) ; deux wattmètres A4 et A5 ; fusibles"),
@@ -609,19 +611,19 @@ def interface(c):
 # 5. CONTRÔLE ET ESSAIS
 
 ESSAIS = [
-    ("Chaque moteur, avant montage", "Le moteur donne au moins le couple de sa fiche", "12 V, ESP32-C3 et ULN2003, bras de 100 mm sur l'arbre, petites masses, multimètre",
-     "Arbre horizontal. À 120 demi-pas par seconde, faire monter la masse au bout du bras. Mesurer la résistance entre le fil rouge et les autres. Compter les demi-pas d'un tour", "25 g levés au moins (35 g pour un bon exemplaire) ; 200 Ω ± 7 % ; 4076 demi-pas par tour environ"),
+    ("Chaque moteur, avant montage", "Le moteur donne au moins le couple de sa fiche", "12 V, ESP32-C3 et ULN2003, accouplement de Ø20 sur l'arbre, ficelle, masses, multimètre",
+     "Arbre horizontal, au bord d'une table. Enrouler la ficelle sur l'accouplement, y pendre la masse, commande « M » : elle monte de 7 cm. Mesurer la résistance entre le fil rouge et les autres. Compter les demi-pas d'un tour", "250 g levés au moins (350 g pour un bon exemplaire) ; 200 Ω ± 7 % ; 4076 demi-pas par tour environ"),
     ("La tige sur l'éprouvette", "La denture imprimée engrène", "Éprouvette, morceau de tige Tr10 × 3", "Poser la tige sur les 15 dents et la faire rouler", "Elle s'engage à fond, sans forcer, avec un tout petit jeu"),
     ("L'électronique sur l'établi", "Les deux cartes, les capteurs et les moteurs marchent ensemble", "Cartes programmées, moteurs posés sur la table, aimant, lampe", "Commande « M » (sens et courant des moteurs), puis « O » : basculer S2 et passer l'aimant à la main. Commande « L » devant une lampe",
      "Bon sens de rotation, origines trouvées, trame LoRa reçue, moteurs qui suivent la lampe"),
-    ("L'axe d'élévation seul", "Le bloc moteur entraîne le secteur sans point dur", "Bras droit dans un étau, palier, berceau, secteur, moteur", "Faire toute la course au moteur, dans les deux sens", "Ni point dur, ni bruit de pas perdus"),
+    ("L'axe d'élévation seul", "Le bloc moteur entraîne le secteur sans point dur", "Bras droit dans un étau, palier, berceau, secteur, moteur ; ficelle et 125 g", "D'abord sans moteur : 125 g pendus à une ficelle enroulée sur l'accouplement, à plusieurs endroits de la course. Puis toute la course au moteur, dans les deux sens", "La tige tourne toute seule avec 125 g ; au moteur, ni point dur, ni bruit de pas perdus"),
     ("Le couple en vrai", "La marge calculée existe", "Tête montée, sur batterie ; masses de 50, 150, 300 et 440 g", "Panneau à plat, masse accrochée au cadre à 100 mm de l'axe, côté capteur. Le moteur ramène le panneau de 90° à 75° : il la soulève", "150 g au moins (vent de 5 m/s), 300 g pour suivre jusqu'à 8 m/s ; pas de pas perdu au trait de crayon"),
     ("Le maintien, moteurs coupés", "Le panneau reste en place sans courant", "Masse de 500 g, au même endroit", "Couper l'alimentation, attendre 10 minutes", "Le panneau n'a pas bougé"),
     ("Le blocage", "Un moteur qui force ne casse rien", "Peson", "Retenir le panneau pendant que le moteur pousse, une fois sur chaque axe", "Le moteur cale ; aucune trace sur les dents ni les butées"),
     ("Le trépied, puis la base", "Le trépied élargi porte la tête et sa boîte ; la base ne glisse pas, et le manchon ne casse pas", "Trépied élargi, 9 kg (neuf bouteilles d'eau d'un litre), fond et mors imprimés, 2 vis M5 × 40, clé de 4, barre de 200 mm et peson",
      "Pieds à 866 mm l'un de l'autre, tubes sortis : poser 9 kg sur la colonne pendant dix minutes. Puis serrer le fond et le mors seuls sur le manchon, à 0,8 N·m, visser la barre dans les trous du fond et tirer au bout avec le peson, à 200 mm de l'axe : de côté, puis vers le bas pendant dix minutes",
      "Aucun tube ne rentre, aucune barre ne plie. De côté, jusqu'à 15 N (3 N·m), rien ne tourne ; vers le bas, avec 20 N (4 N·m, le poids de la boîte et un vent de 5 m/s), le fond reste collé à la collerette ; ni fissure, ni marque"),
-    ("L'azimut, boîte en place", "Le moteur fait tourner la tête et sa boîte garnie", "Tête complète sur le trépied, boîte garnie, tous câbles branchés ; cale de 40 mm", "Aller de –168° à + 168° et revenir, trépied de niveau. Recommencer avec la cale sous un pied : le trépied penche de 3°", "Ni point dur, ni câble tendu, ni pas perdu, dans les deux cas"),
+    ("L'azimut, boîte en place", "Le moteur fait tourner la tête et sa boîte garnie", "Tête complète sur le trépied, boîte garnie, tous câbles branchés ; cale de 40 mm ; ficelle et 125 g", "Avant de monter le moteur : 125 g à la ficelle, comme à l'essai 4. Puis aller de –168° à + 168° et revenir, trépied de niveau. Recommencer avec la cale sous un pied : le trépied penche de 3°", "Ni point dur, ni câble tendu, ni pas perdu, dans les deux cas"),
     ("Le vent de 5 m/s", "FC1 et FC6 : ni déformation visible, ni basculement", "Banc ventilateur, anémomètre", "Ventilateur placé du côté d'une jambe (il pousse vers le creux opposé, le pire cas). Panneau vertical, face au vent puis de dos ; suivre une lampe pendant l'essai", "Le suivi continue ; rien ne bouge à l'œil ; les trois pieds restent posés"),
     ("Le pointage dehors", "FP1 : écart de 5° au plus", "Soleil, tige fine perpendiculaire au panneau (son ombre donne l'écart), montre", "Relever la longueur de l'ombre toutes les heures : écart = arctan (ombre / hauteur de la tige)", "5° au plus à chaque relevé"),
     ("Une journée complète", "Le tracker marche seul, du lever au coucher", "Tracker dehors, surveillé", "Le laisser suivre une journée ; relever l'énergie produite et consommée ; resserrer les M5 le soir", "Origines retrouvées le soir à moins de 0,5° ; plus d'énergie produite que consommée"),

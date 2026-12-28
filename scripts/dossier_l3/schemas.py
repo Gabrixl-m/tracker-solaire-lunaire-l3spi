@@ -348,7 +348,7 @@ def midi(j=355):
     pire = max(t, key=lambda x: x[5] if 11 < x[0] < 13 else 0)
     ax.text(pire[0], pire[5] + 0.75, f"{pire[5]:.0f}°", fontsize=9, fontweight="bold", color=BLEU, ha="center", va="center")
     ax.text(12.14, 9.4, "programme actuel", ha="right", fontsize=8, color=BLEU, fontweight="bold")
-    ax.text(12.86, 1.35, "demi-tour\nen avance", ha="right", fontsize=8, color=ORANGE, fontweight="bold", linespacing=1.0)
+    ax.text(11.64, 1.35, "demi-tour\nen avance", ha="right", fontsize=8, color=ORANGE, fontweight="bold", linespacing=1.0)
     ax.set_xlim(11.2, 13)
     ax.set_ylim(0, 16)
     ax.set_xticks([11.5, 12, 12.5, 13], ["11 h 30", "midi", "12 h 30", "13 h"], fontsize=7.5)

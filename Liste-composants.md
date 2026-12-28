@@ -163,7 +163,7 @@ des vis dans des inserts. Les vis M3 ne tiennent que de petites pièces.
   fendre le manchon du trépied.
 * **Les quatre M5 du fond de la boîte : doucement**, jusqu'à ce que la rondelle en caoutchouc s'écrase un peu. C'est du plastique mince.
 * **M4 du moyeu : 1 N·m**, en croix. Elles mettent les couches du tube en compression : c'est ce qui l'empêche de se fendre.
-* **M4 des barres du trépied : 1,5 N·m**, jusqu'à ce que le plat soit collé sous le dessus du U.
+* **M4 des barres du trépied : 1,5 N·m**, jusqu'à ce que le plat soit plaqué sous le dessus du U.
 * **M8 de l'axe : 3 N·m environ**, jusqu'à ce que tout l'empilage soit serré. On serre la bague intérieure du 608, pas le plastique : le
   panneau doit rester libre.
 * **M3 dans un insert ou sur le PETG : 0,5 N·m** (petit bras de la clé). Plus fort, la tête s'enfonce.

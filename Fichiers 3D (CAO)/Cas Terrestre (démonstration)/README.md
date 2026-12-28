@@ -1203,13 +1203,13 @@ démonter ni ajouter autour** :
 
 **Il faut** : 1 m de plat en aluminium de 12 × 3 mm (trois morceaux de 255 mm), 12 vis M4 × 12 à tête bombée avec leurs rondelles et leurs écrous freins, une scie à métaux, une lime, un foret de
 4,5 mm, une clé six pans de 2,5 mm et une douille de 7 mm. **Mesurer d'abord l'intérieur du U** au pied à coulisse : 14 mm d'après les photos. Le plat doit y entrer juste, il peut donc être plus
-large que 12 mm.
+large que 12 mm. Toutes les cotes sont sur la feuille **TS-09** des [plans](../../Dossier%20L3/Plans_et_nomenclature.pdf).
 
 1. **Desserrer la bague orange** du moyeu : il doit coulisser le long de la colonne. Sortir de 15 cm le dernier tube de chaque jambe et refermer les verrous.
 2. **Scier une seule barre**, au milieu. Coucher le trépied et ouvrir cette jambe à la main, jusqu'à ce que son pied soit à 50 cm de l'axe de la colonne. **L'articulation du haut doit s'ouvrir deux fois plus
    qu'aujourd'hui, et cela n'a pas pu être vérifié sur les photos.** Si elle bute avant, ne pas forcer et ne pas scier les autres barres : à 45 cm, c'est encore bon. En dessous, refermer la barre
    avec un plat plus court et lester le trépied : 8 kg de sable sous la colonne tiennent le même vent.
-3. Scier les deux autres barres, limer les bavures, couper les trois plats et casser leurs angles. Glisser chaque plat dans ses deux moitiés de barre, collé sous le dessus du U.
+3. Scier les deux autres barres, limer les bavures, couper les trois plats et casser leurs angles. Glisser chaque plat dans ses deux moitiés de barre, plaqué sous le dessus du U.
 4. Poser le trépied sur un sol plat. Écarter les jambes jusqu'à **87 cm entre les pieds, les trois fois**. Monter le moyeu jusqu'à ce que les barres soient **à plat** (environ 9 cm plus haut
    qu'avant), et serrer la bague orange. Barres à plat, les jambes ne peuvent plus s'ouvrir.
 5. Pointer, puis **percer** à 4,5 mm à travers la barre et le plat, à **24 et 60 mm de chaque rivet** (une cale de bois dessous). Visser : tête dessus, rondelle et écrou dans le creux du U, à 1,5 N·m.

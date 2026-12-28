@@ -364,48 +364,50 @@ def midi(j=355):
 
 
 def basculement():
-    """Le trépied vu de côté : ce qui le renverse, ce qui le retient."""
+    """Le trépied élargi vu de côté : ce qui le renverse, ce qui le retient."""
     d = Dessin("basculement", 165, 92)
-    k, x0, y0 = 0.072, 58, 9                                        # mm sur la page par mm réel ; pied de l'axe
+    k, x0, y0 = 0.068, 55, 9                                        # mm sur la page par mm réel ; pied de l'axe
     P = lambda x, y: (x0 + k * x, y0 + k * y)
-    d.ligne([P(-520, 0), P(520, 0)], "black", 1.4)
-    for i in range(27):
-        a = P(-510 + 40 * i, 0)
+    d.ligne([P(-560, 0), P(640, 0)], "black", 1.4)
+    for i in range(30):
+        a = P(-550 + 40 * i, 0)
         d.ligne([a, (a[0] - 1.6, a[1] - 1.8)], "black", 0.6)
-    d.ligne([P(0, 540), P(0, 140)], GRIS, 4)
-    d.ligne([P(0, 490), P(-115, 0)], GRIS, 3)
-    d.ligne([P(0, 490), P(230, 0)], GRIS, 3)
+    d.ligne([P(0, 540), P(0, 94)], GRIS, 4)
+    d.ligne([P(-34, 490), P(-250, 0)], GRIS, 3)
+    d.ligne([P(34, 490), P(500, 0)], GRIS, 3)
+    d.ligne([P(-155, 215), P(296, 215)], GRIS, 1.6)                                                             # les barres rallongées, à plat
+    d.ax.add_patch(Rectangle(P(-17, 200), k * 34, k * 48, fc=ORANGE, ec="black", lw=0.6, zorder=3))              # moyeu et sa bague
     d.ax.add_patch(Rectangle(P(-46, 465), k * 92, k * 64, fc="#3a3a3c", ec="black", lw=0.8, zorder=3))           # corps du trépied
     d.ax.add_patch(Rectangle(P(-40, 540), k * 80, k * 330, fc=PALE, ec=MARINE, lw=1.2, zorder=3))
     d.ax.add_patch(Rectangle(P(-15, 668), k * 30, k * 356, fc=BLEU, ec=MARINE, lw=1.0, zorder=4))
     d.ax.add_patch(Rectangle(P(-138, 658), k * 90, k * 170, fc="#dfe3e8", ec=MARINE, lw=1.0, zorder=4))          # la boîte, derrière le panneau
-    d.texte(*P(-93, 743), "boîte", 6.5, MARINE, zorder=5)
-    xp = -115 + 73                                                  # où passe le poids, sans lest (verification_positions.py)
-    for y in (250, 430, 610, 790, 970):
-        d.fleche(P(560, y), P(420, y), "#7fa3cc", 1.2, taille=8)
-    d.texte(*P(490, 1050), "vent", 8.5, GRIS)
-    d.fleche(P(300, 846), P(24, 846), ORANGE, 2.2, z=6, taille=13)
-    d.texte(*P(245, 905), "F : poussée du vent", 8.5, ORANGE, True)
-    d.fleche(P(xp, 440), P(xp, 210), MARINE, 2.2, z=6, taille=13)
-    d.texte(*P(-125, 330), "P : poids", 8.5, MARINE, True, "right")
-    d.ax.add_patch(Circle(P(-115, 0), 1.3, fc=ORANGE, ec="black", lw=0.8, zorder=8))
-    d.texte(*P(-150, 45), "arête d'appui", 8, ORANGE, ha="right")
+    d.texte(*P(-93, 743), "boîte", 6.0, MARINE, zorder=5)
+    xp = -250 + 210                                                 # où passe le poids (verification_positions.py)
+    for y in (430, 610, 790, 970):
+        d.fleche(P(600, y), P(455, y), "#7fa3cc", 1.2, taille=8)
+    d.texte(*P(530, 1050), "vent", 8.5, GRIS)
+    d.fleche(P(320, 846), P(24, 846), ORANGE, 2.2, z=6, taille=13)
+    d.texte(*P(255, 912), "F : poussée du vent", 8.5, ORANGE, True)
+    d.fleche(P(xp, 440), P(xp, 260), MARINE, 2.2, z=6, taille=13)
+    d.texte(*P(-190, 380), "P : poids", 8.5, MARINE, True, "right")
+    d.ax.add_patch(Circle(P(-250, 0), 1.3, fc=ORANGE, ec="black", lw=0.8, zorder=8))
+    d.texte(*P(-250, -78), "arête d'appui", 8, ORANGE)
     # cotes
     def cote(a, b, t, dec, vertical=False):
         d.fleche(a, b, "black", 0.7, deux=True, taille=6, z=7)
         m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         d.texte(m[0] + dec[0], m[1] + dec[1], t, 8, rotation=90 if vertical else 0, bbox=dict(fc="white", ec="none", pad=0.5), zorder=8)
-    d.ligne([P(-420, 846), P(-20, 846)], GRIS, 0.5, "--")
-    cote(P(-400, 0), P(-400, 846), "846", (0, 0), True)
-    d.ligne([P(xp, 210), P(xp, -30)], GRIS, 0.5, "--")
-    cote(P(-115, 110), P(xp, 110), "b", (0, 2.6))
+    d.ligne([P(-500, 846), P(-20, 846)], GRIS, 0.5, "--")
+    cote(P(-480, 0), P(-480, 846), "846", (0, 0), True)
+    d.ligne([P(xp, 260), P(xp, -30)], GRIS, 0.5, "--")
+    cote(P(-250, 105), P(xp, 105), "b", (0, 2.6))
     d.texte(107, 80, "Ce qui renverse", 9, ORANGE, True, "left")
-    d.texte(107, 72, "le vent sur le panneau, à 846 mm du sol,\net un peu sur la boîte et les jambes :\n0,081 × v²  (N·m, v en m/s)", 8, ha="left")
+    d.texte(107, 72, "le vent sur le panneau, à 846 mm du sol,\net un peu sur la boîte et les jambes :\n0,083 × v²  (N·m, v en m/s)", 8, ha="left")
     d.texte(107, 57, "Ce qui retient", 9, MARINE, True, "left")
-    d.texte(107, 49, "le poids de l'ensemble, 68 N sans lest,\nque la boîte tire en arrière. Au pire, il\npasse à b = 73 mm de l'arête : 5,0 N·m", 8, ha="left")
+    d.texte(107, 49, "le poids de l'ensemble, 70 N, que la boîte\ntire en arrière. Au pire, il passe à\nb = 210 mm de l'arête : 14,7 N·m", 8, ha="left")
     d.texte(107, 34, "À la limite, les deux sont égaux", 9, MARINE, True, "left")
-    d.texte(107, 26, "0,081 × v² = 5,0   d'où   v = 7,8 m/s\nÀ 5 m/s : 2,0 N·m contre 5,0,\nun coefficient de 2,5 sans aucun lest.", 8, ha="left")
-    d.texte(107, 11, "Dimensions en mm. Triangle des pieds :\n230 du centre aux pointes, donc 115 aux côtés.", 7.2, GRIS, ha="left")
+    d.texte(107, 26, "0,083 × v² = 14,7   d'où   v = 13,3 m/s\nÀ 5 m/s : 2,1 N·m contre 14,7,\nun coefficient de 7 sans aucun lest.", 8, ha="left")
+    d.texte(107, 11, "Dimensions en mm. Triangle des pieds :\n500 du centre aux pointes, donc 250 aux côtés.", 7.2, GRIS, ha="left")
     return d.fermer()
 
 

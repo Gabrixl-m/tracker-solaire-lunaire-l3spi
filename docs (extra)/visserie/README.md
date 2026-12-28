@@ -40,12 +40,13 @@ sortie de son trou le long de son axe (trait gris) ; chaque rondelle et chaque �
 | Vis à tête bombée M5×25, avec rondelle large | Berceaux et paliers sur les bras et la potence (16), boîte de l'électronique sur ses consoles (4, avec une rondelle d'étanchéité) | 0 | 20 |
 | Vis CHC M5×40, avec 2 rondelles M5 ordinaires | Mors qui serre le manchon du trépied | 0 | 2 |
 | Vis CHC M5×60, avec 1 rondelle M5 ordinaire | Consoles de la boîte, à travers les pieds des bras | 0 | 4 |
+| Vis à tête bombée M4×12, avec 1 rondelle M4 | Rallonge de chaque barre du trépied (§ 8 du README terrestre) | 0 | 12 |
 | Vis à tête hexagonale M8×40 et M8×30 | Axe d'élévation | 0 | 1 et 1 |
 | Vis M2×12 | Micro-rupteur | 0 | 2 |
 | Rondelle M3 (3,2 × 7 × 0,5) | Sous les 4 vis posées sur les lumières de la chaîne d'azimut | 4 | 0 |
 | Rondelle large M8 ; cales 8×14×1 et 10×16×0,5 | Axe d'élévation ; bagues d'arrêt des tiges | 0 | 2 ; 8 et 4 |
 | Écrou M3 | Cas lunaire : rails (4) et capteur (2). Cas terrestre : ferrures (8), moteurs (4), capteur (2) | 6 | 14 |
-| Écrou frein M5 ; écrou M4 ; écrou frein M8 | Un par vis | 0 | 38 ; 4 ; 2 |
+| Écrou frein M5 ; écrou frein M4 ; écrou M4 ; écrou frein M8 | Un par vis | 0 | 38 ; 12 ; 4 ; 2 |
 | Insert à chaud M3 × 5,7 / M3 × 3 | Cas terrestre seulement | 0 | 5 / 8 |
 
 Les chiffres du cas terrestre sont comptés dans la CAO par `scripts/generate_liste_visserie.py`.

@@ -64,7 +64,8 @@ def chiffres():
     c.casse = [l for l in lire("casse.csv")]
     c.boite = [l for l in lire("boite.csv")]                                     # la boîte et ses consoles (verification_casse.py)
     c.base = [l for l in lire("base_trepied.csv") if l["von_mises_MPa"]]              # la base serrée sur le trépied (verification_base.py)
-    c.debout = {(l["lest"], l["calcul_du_vent"]): l for l in lire("stabilite_positions.csv")}      # toutes les positions (verification_positions.py)
+    c.debout = {(l["base"], l["calcul_du_vent"]): l for l in lire("stabilite_positions.csv")}      # toutes les positions (verification_positions.py)
+    c.trepied = {l["charge"]: l for l in lire("trepied.csv")}                     # le trépied élargi (verification_trepied.py)
     # le tube du moyeu, à la main
     w, x, y = 55.99, 5.2, 50.9                                              # N et mm : poids porté par le moyeu et son excentrage (poids_et_vent.py)
     i = math.pi / 64 * (29.95 ** 4 - 14.6 ** 4) - 2 * (math.pi * 4.4 ** 2 / 4) * F.R_M4 ** 2 - 4 * math.pi / 64 * 4.4 ** 4
@@ -83,7 +84,7 @@ def chiffres():
 # 1. DOSSIER DE CONCEPTION
 
 ECARTS = [
-    ("Embase lestée, avec la batterie dedans", "Trépied du commerce, celui du groupe, lesté par deux sacs de sable ; batterie sur la tête, dans la boîte de l'électronique", "Trépied disponible, démontable ; aucun câble ne traverse l'axe d'azimut",
+    ("Embase lestée, avec la batterie dedans", "Trépied du commerce, celui du groupe, élargi : pieds à 50 cm de l'axe, sans lest ; batterie sur la tête, dans la boîte de l'électronique", "Trépied disponible, démontable ; aucun câble ne traverse l'axe d'azimut",
      "Dessiner une embase basse, avec la batterie dedans : deux fils repassent par le moyeu, et il manque environ 5 mm sous la tête (74 mm utiles, 69,7 disponibles)"),
     ("Structure dans 350 × 350 × 350 mm", "La tête, boîte de l'électronique comprise : 348 × 202 × 349 mm. Avec le trépied : 889 mm de haut", "Le panneau vertical descend à 178 mm sous l'axe : la tête occupe déjà toute la hauteur",
      "Demander si l'enveloppe s'entend sans le support ; sinon, revoir toute l'architecture"),
@@ -123,11 +124,11 @@ def conception(c):
         ("FC3", "Résister à l'environnement extérieur", "ASA ou PETG, pas de PLA", "PETG clair partout, visserie inox ; moteurs et capteurs non étanches", "Tenu pour la matière ; à abriter de la pluie"),
         ("FC4", "S'interfacer avec Énergie et Information", "Logements, LDR, AS5600, fins de course, câbles", "Une boîte étanche sur la tête pour toute l'électronique, 4 photodiodes, une origine par axe ; aucun câble ne traverse l'axe d'azimut", "Écarts 1, 3, 4, 5 et 6"),
         ("FC5", "Être fabricable en FDM", "200 mm au plus ; parois ; jeux par coupons", "200 mm au plus, sans support ; jeux à valider sur l'éprouvette", "Tenu, sauf trois zones minces (écart 10)"),
-        ("FC6", "Rester stable", "Pas de basculement ; lest justifié", "À 5 m/s, dans toutes les positions et avec un vent de tous les côtés : coefficient de 3,0 au moins avec un sac de sable de 4 kg, de 4,5 avec deux. Sans lest : 1,6 seulement", "Tenu, avec un sac au moins"),
+        ("FC6", "Rester stable", "Pas de basculement ; lest justifié", "Aucun lest : les pieds du trépied sont écartés à 50 cm de l'axe. À 5 m/s, dans toutes les positions et avec un vent de tous les côtés : coefficient de 4,6 au moins (1,6 avec les pieds d'origine, à 23 cm)", "Tenu ; à confirmer par les essais 8 et 10"),
         ("FC7", "Être démontable et transportable", "Vis, inserts ; pas de collage irréversible", "Boulons, vis et 13 inserts ; la tête se retire du trépied en desserrant deux vis ; la boîte part avec ses consoles, par quatre vis", "Tenu, sauf les collages (écart 11)"),
-        ("FC8", "Respecter les normes de dessin", "ISO 128 et ISO 1101", "29 feuilles, nomenclature comprise", "Tenu"),
+        ("FC8", "Respecter les normes de dessin", "ISO 128 et ISO 1101", "30 feuilles, nomenclature comprise", "Tenu"),
     ], [11, 33, 37, 56, 33], centre=(0,))
-    d.image(S.fast(), 158, "Diagramme FAST de la fonction principale : de la fonction à la solution.")
+    d.image(S.fast(), 146, "Diagramme FAST de la fonction principale : de la fonction à la solution.")
     d.h1("3. Architecture")
     d.p("Le tracker suit la chaîne du cahier des charges : base, pivot d'azimut, fourche, pivot d'élévation, cadre du panneau. Le panneau pivote entre les deux bras d'une fourche, sur un axe qui passe par le centre "
         "de gravité de tout ce qui bascule : le moteur n'a presque pas de poids à porter.")
@@ -139,7 +140,7 @@ def conception(c):
         ("Bloc moteur (deux fois le même)", "Berceau, tige Tr10 × 3, deux 6800, deux bagues d'arrêt, accouplement, moteur 28BYJ-48", "TS-05, 19, 23"),
         ("Panneau (bascule)", "Cadre du SOL10P, deux ferrures, secteur denté, capteur solaire", "TS-04, 21, 22, 24, 26, 27"),
         ("Boîte de l'électronique (tourne en azimut)", "Deux consoles ; boîte étanche : batterie, régulateur, fusibles, convertisseur, cartes de commande", "TS-08, 29, 30 ; schéma électrique"),
-        ("Au pied du trépied", "Lest : deux sacs de sable de 4 kg, sanglés sous la colonne", "—"),
+        ("Trépied", "Celui du groupe ; ses trois barres sont rallongées par un plat en aluminium, pour écarter les pieds à 50 cm de l'axe", "TS-09"),
     ], [44, 88, 38])
     d.p("**Comment les efforts passent.** Chaque 608 ne retient le panneau que vers l'extérieur : à deux, ils le tiennent des deux côtés sans se contrarier. En azimut, le 6806 du haut porte le poids, celui du bas "
         "empêche la tête de se soulever ; leur écart de 32 mm reprend la poussée du vent, et le poids de la boîte, qui tire toujours la tête en arrière (2,9 N·m).")
@@ -148,6 +149,7 @@ def conception(c):
     d.image(img("explications", "fourche_structure_eclatee.png"), 98, "La fourche éclatée : tout passe par des boulons M5 qui traversent les pièces.")
     d.image(img("explications", "fourche_berceau_eclate.png"), 104, "Un bloc moteur éclaté. Le même sert aux deux axes et coulisse pour régler le jeu de la denture.")
     d.image(img("explications", "fourche_trepied_coupe.png"), 94, "La base serrée sur le trépied, en coupe. Le fond est posé sur la collerette ; deux vis M5 tirent le mors, qui serre le manchon contre le fond.")
+    d.image(img("explications", "fourche_trepied_elargi.png"), 94, "Le trépied élargi, sans lest. Ses trois barres sont rallongées (plan TS-09) : les pieds passent de 23 à 50 cm de l'axe, à la même hauteur.")
     d.image(img("explications", "fourche_boite_eclatee.png"), 94, "La boîte de l'électronique et ses deux consoles, vissées aux pieds des bras. Elle est derrière le panneau, toujours à l'ombre.")
     d.image(img("explications", "fourche_boite_ouverte.png"), 94, "La même, sans son couvercle : batterie debout à gauche, régulateur au fond et plaque devant lui, à droite.")
     d.h1("5. Les choix et leurs raisons")
@@ -158,7 +160,8 @@ def conception(c):
         ("La vis", "Imprimée ; tige d'acier", "Tige Tr10 × 3 à un filet", "Rendement de 0,37 au lieu de 0,25, pas d'usure, rien à usiner à part deux coupes à 105 mm"),
         ("La roue", "Dents droites ; hélicoïdales ; creusées autour de la tige", "132 dents hélicoïdales au pas de 3 mm", "Inclinées comme le filet, elles sont touchées deux fois plus que des dents droites. Des dents creusées demanderaient une roue en face de la tige à 0,2 mm près ; celles-ci acceptent 2 mm"),
         ("Pivot d'azimut", "Un 6202 ; deux 6806", "Deux 6806", "32 mm d'écart contre le basculement : la boîte tire toujours du même côté, et le vent s'y ajoute"),
-        ("L'électronique", "Boîte au pied du trépied ; boîte derrière le panneau", "Derrière le panneau", "Aucun câble ne traverse l'axe d'azimut, l'électronique est à l'ombre, tout se transporte d'un bloc. En échange, 2,8 kg de plus en hauteur : toujours lester, et rentrer le tracker au-dessus de 40 km/h de vent"),
+        ("L'électronique", "Boîte au pied du trépied ; boîte derrière le panneau", "Derrière le panneau", "Aucun câble ne traverse l'axe d'azimut, l'électronique est à l'ombre, tout se transporte d'un bloc. En échange, 2,8 kg de plus en hauteur : un trépied plus large, et un tracker à rentrer au-dessus de 40 km/h de vent"),
+        ("Tenir debout", "8 kg de sable sous la colonne ; planche sous les pieds ; barres rallongées", "Barres rallongées, sans lest", "Le trépied tient le même vent qu'avec 8 kg de sable, et rien n'est à porter en plus. Il faut un mètre de plat en aluminium et douze vis M4 ; les rivets restent en place, et il se replie toujours"),
         ("Pivot d'élévation", "Un ou deux 608", "Deux 608, symétriques", "Recommandé par le cahier des charges ; le même palier des deux côtés"),
         ("Assemblage", "Vis dans des inserts ; boulons traversants", "Boulons M5", "Ils serrent le plastique entre une tête et un écrou, sans l'arracher. Les 13 inserts M3 ne tiennent que de petites pièces"),
         ("Tenir sur le trépied", "Vis dans le trou central ; serrage autour du manchon", "Serrage, deux vis M5", "Le manchon du trépied est relevé sur photos : ce serrage accepte quelques dixièmes d'écart et ne dépend d'aucun filetage. La tête est posée sur la collerette, sans rotule entre les deux"),
@@ -192,7 +195,7 @@ def conception(c):
         ("Simulation SolidWorks", "Note de calcul, § 6.2 : toutes les données et les résultats attendus", "Faire l'étude du moyeu dans SolidWorks et comparer"),
         ("Justification DFAM", "Justification_DFAM", "Imprimer l'éprouvette et remplir la fiche des coupons"),
         ("Fichiers SolidWorks", "Pièces et assemblage en STEP, dans « Fichiers 3D (CAO)/Cas Terrestre (démonstration) »", "Refaire les pièces paramétrées et l'assemblage avec ses mobilités"),
-        ("Plans et nomenclature", "Plans_et_nomenclature.pdf (29 feuilles A3)", "Noms et visas dans les cartouches"),
+        ("Plans et nomenclature", "Plans_et_nomenclature.pdf (30 feuilles A3)", "Noms et visas dans les cartouches"),
         ("Fiches d'interface", "Fiches_interface", "Mesurer les articles reçus, puis signer à trois équipes"),
         ("Contrôle dimensionnel", "Controle_et_essais, § 2", "Imprimer, mesurer, remplir"),
         ("Maquette et essais", "Controle_et_essais, § 3", "Fabriquer, essayer, remplir"),
@@ -217,7 +220,7 @@ def calcul(c):
         ("Maintien moteur coupé", "à justifier", "Le réducteur retient 44 mN·m ; à 20 m/s, il n'en reçoit que 12 en élévation et 21 en azimut", "oui"),
         ("Résistance, poids et vent de 5 m/s", "coefficient ≥ 2", f"{fr(pv5['securite_en_travers'], 0)} au point le plus faible (moyeu)", "oui"),
         ("Déformation visible", "aucune", f"L'axe d'élévation bouge de {fr(pv5['deplacement_mm'], 1)} mm, dont {fr(c.sous_le_poids, 1)} dû au poids de la boîte, en permanence", "oui"),
-        ("Basculement à 5 m/s, dans toutes les positions", "aucun", "Coefficient de 3,0 au moins avec un sac de sable de 4 kg, 4,5 avec deux ; 1,6 sans lest", "oui, avec un sac au moins"),
+        ("Basculement à 5 m/s, dans toutes les positions", "aucun", "Coefficient de 4,6 au moins, sans lest, pieds à 50 cm de l'axe", "oui"),
         ("Tenue de la tête sur le trépied", "—", "Coefficient de 2,6 à 5 m/s ; la base ne glisse qu'à partir de 4,2 N·m", "oui"),
         ("Écart de pointage", "≤ 5°", "0,3° le plus souvent ; 14° au pire autour de midi, 53 jours par an", "non, ces midis-là"),
     ], [48, 26, 74, 22], centre=(1, 3))
@@ -333,7 +336,7 @@ def calcul(c):
     d.p("**Glissement.** Chaque côté pousse le manchon avec 1000 N. Avec un frottement de 0,2, la base tourne à partir de 0,2 × 2000 × 0,0104 = **4,2 N·m**. Le vent de 5 m/s en demande 0,18 et un moteur courant bloqué 2,9 : elle ne bouge pas. "
         "Avec le moteur le plus fort imaginable (6,5 N·m), elle glisserait avant de casser : il faudrait seulement refaire l'orientation.",
         "**Basculement de la tête sur le trépied.** Pour la décoller de la collerette, il faut 9,1 N·m. Le poids de la boîte en donne 2,9 à lui seul (coefficient de 3,1). Avec le vent de 5 m/s, on arrive à 3,5 (coefficient de 2,6), et avec une rafale de 13,5 m/s à 7,2 (coefficient de 1,3) : "
-        "le trépied, même avec ses deux sacs, bascule avant que la base ne bouge. Avec le vent sévère du § 7, dans toutes les positions, la base reçoit au plus 4,0 N·m à 5 m/s et 5,7 à 8 m/s.",
+        "le trépied bascule avant que la base ne bouge. Avec le vent sévère du § 7, dans toutes les positions, la base reçoit au plus 4,0 N·m à 5 m/s et 5,7 à 8 m/s.",
         "**Ce qui reste à vérifier.** Le plastique du manchon n'est pas connu ; il travaille à 20 MPa environ, 25 dans la rafale. Ne pas serrer plus que prévu, resserrer après une journée puis chaque semaine (la boîte tire toujours dessus), et faire l'essai 8 avant de monter la tête.")
     d.h2("6.5. Roulements")
     d.tableau(["Roulement", "Effort à 5 m/s", "Pire cas", "Charge statique admise"], [
@@ -351,23 +354,25 @@ def calcul(c):
               [62, 24, 32, 22, 30], centre=(1, 2, 3, 4))
     d.p("Même avec 10 kg posés dessus par erreur, rien ne casse : la structure monte à 11,7 MPa en travers des couches, dans le moyeu (coefficient de 1,4).")
     d.h1("7. Stabilité au basculement")
-    d.image(S.basculement(), 112, "Équilibre du trépied sans lest, dans la position la plus défavorable, avec le vent courant.")
+    d.image(S.basculement(), 112, "Équilibre du trépied élargi, sans lest, dans la position la plus défavorable, avec le vent courant.")
     d.p("**Toutes les positions sont calculées** : 11 591, sur toute la course des deux axes, avec un vent venant de 72 directions. Le vent « courant » pousse au centre du panneau, avec un coefficient de force de 1,2. "
         "Le vent « sévère » suit la norme NF EN 1991-1-4 (§ 7.4.3, panneaux de signalisation) : coefficient de 1,8, force décalée d'un quart du panneau ; il est aussi incliné de 10°, avec 30 % de traînée en plus sur la tête et les jambes. "
-        "Le tableau donne la pire de toutes les positions. Le coefficient est ce qui retient divisé par ce qui renverse.")
+        "Le tableau donne la pire de toutes les positions, sans aucun lest. Le coefficient est ce qui retient divisé par ce qui renverse.")
     x = lambda l, k, n=0: fr(float(c.debout[l, "courant"][k]), n) + " / " + fr(float(c.debout[l, "sévère"][k]), n)
-    d.tableau(["Lest sous le trépied", "Pente de basculement", "À 5 m/s, coefficient courant / sévère", "Vent qui renverse, courant / sévère", "Panneau à plat, courant / sévère"],
-              [(q, fr(float(c.debout[l, "courant"]["pente_limite_sans_vent_deg"]), 1) + "°", x(l, "coefficient_5_m_s", 1), x(l, "vent_de_basculement_km_h") + " km/h", x(l, "vent_de_basculement_panneau_a_plat_km_h") + " km/h")
-               for l, q in (("sans lest", "Aucun"), ("un sac de 4 kg", "Un sac de sable de 4 kg"), ("deux sacs, 8 kg", "Deux sacs de sable, 8 kg"))], [44, 28, 34, 34, 30], centre=(1, 2, 3, 4))
-    d.image(img("verification_moteurs", "stabilite_positions.png"), 142, "À gauche, le coefficient dans chaque position, à 5 m/s, avec 8 kg de lest. À droite, le vent qui renverse, au pire azimut. Vent sévère.")
-    d.p("**Un sac de sable de 4 kg suffit pour la démonstration** : coefficient de 3,0 au moins. Si toutes les estimations étaient fausses dans le mauvais sens (trépied de 0,6 kg, 6 cm plus haut, pieds à 22 cm), "
-        "sur un sol penché de 3°, il resterait 1,8. Sans lest, le coefficient tombe à 1,6 sur un sol plat, et sous 1 dès que le sol penche de 3° : **toujours poser au moins un sac**. Deux sacs sont conseillés dès que la tête reste dehors ; ils permettent de suivre jusqu'à 8 m/s (coefficient de 1,75). "
-        "Au-delà, le panneau se met à plat, jusqu'à 40 km/h (coefficient de 1,6) ; plus haut, on rentre le tracker.",
-        "**Une main suffit à le renverser** : 0,5 kg poussé sur le haut du panneau sans lest, 0,9 kg avec un sac, 1,4 kg avec deux.",
-        "**Le trépied porte 6,1 kg.** La charge qu'il admet n'est pas connue : la lire sur sa notice, et poser 9 kg sur sa colonne pendant dix minutes avant d'y monter la tête (essai 8).",
-        "Le trépied n'est pas une embase dessinée par le groupe : si l'enseignant demande une embase, ce paragraphe est à refaire avec ses cotes.",
-        "**Cotes du trépied.** Le haut est relevé sur photos. L'écart des pieds (230 mm de l'axe) a été mesuré ; la hauteur de la collerette (540 mm) et la masse (0,8 kg) sont estimées. "
-        "Les mesurer sur le vrai trépied, jambes ouvertes et colonne descendue : plus lourd ou plus large, il tiendrait mieux.")
+    d.tableau(["Pieds à", "Pente de basculement", "À 5 m/s, coefficient courant / sévère", "Le même, sol penché de 3°", "Vent qui renverse, courant / sévère", "Panneau à plat, courant / sévère"],
+              [(q, fr(float(c.debout[l, "courant"]["pente_limite_sans_vent_deg"]), 1) + "°", x(l, "coefficient_5_m_s", 1), x(l, "coefficient_5_m_s_pente_3_deg", 1), x(l, "vent_de_basculement_km_h") + " km/h", x(l, "vent_de_basculement_panneau_a_plat_km_h") + " km/h")
+               for l, q in (("trépied d'origine", "23 cm (d'origine)"), ("trépied élargi", "**50 cm (élargi)**"))], [32, 25, 30, 25, 29, 29], centre=(1, 2, 3, 4, 5))
+    d.image(img("verification_moteurs", "stabilite_positions.png"), 126, "À gauche, le coefficient dans chaque position, à 5 m/s. À droite, le vent qui renverse, au pire azimut. Vent sévère.")
+    d.p("**Avec les pieds d'origine, ce n'était pas sûr** : coefficient sous 1 dès que le sol penche de 3°. **À 50 cm, aucun lest n'est nécessaire** : 4,6 au moins à 5 m/s, et 1,8 à 8 m/s, la limite de suivi. Si toutes les estimations étaient fausses dans le mauvais sens "
+        "(trépied de 0,6 kg, 6 cm plus haut, pieds à 47 cm), sur un sol penché de 3°, il resterait 3,0. Au-delà de 8 m/s, le panneau se met à plat, jusqu'à 40 km/h (coefficient de 1,6) ; plus haut, on rentre le tracker. "
+        "Une main le renverse encore, en poussant 1,5 kg sur le haut du panneau.",
+        "**Comment les pieds sont écartés.** Chacune des trois barres du trépied, une tôle en U renversé, est sciée au milieu et rallongée par un plat en aluminium calé dedans, tenu par quatre vis M4 (plan TS-09). Le dernier tube des jambes sort de 15 cm : la tête reste à la même hauteur.")
+    k = lambda q, v, n=0: fr(float(c.trepied[q][v]), n)
+    d.tableau(["Ce que le trépied porte", "Une barre tire", "Un verrou retient", "Tube le plus chargé", "Coefficient (110 MPa)"],
+              [(n, k(q, "barre_tire_N") + " N", k(q, "un_clip_N") + " N", fr(max(float(c.trepied[q][m]) for m in ("tube_du_haut_MPa", "tube_du_bas_MPa")), 0) + " MPa", k(q, "securite", 1))
+               for q, n in (("poids du tracker", "Le tracker, 6,1 kg"), ("vent de 5 m/s", "Avec le vent de 5 m/s"), ("vent de 40 km/h", "Avec un vent de 40 km/h"), ("10 kg posés sur la tête", "10 kg de plus sur la tête"))], [50, 28, 30, 32, 30], centre=(1, 2, 3, 4))
+    d.p("Tubes comptés à 1 mm d'épaisseur. **Trois choses ne se calculent pas** : l'ouverture des articulations du haut (44° au lieu de 22°), leur solidité et celle des verrous. On scie donc une seule barre d'abord, "
+        "puis on pose 9 kg sur la colonne pendant dix minutes, tubes sortis (essai 8). La hauteur de la collerette (540 mm) et la masse du trépied (1,0 kg) sont estimées : à mesurer.")
     d.h1("8. Précision de pointage")
     d.tableau(["Source d'écart", "Valeur"], [
         ("Calcul de la position du Soleil, de 2026 à 2050", "0,02° au pire, comparé à l'algorithme de référence du NREL"),
@@ -390,7 +395,7 @@ def calcul(c):
         ("Couples, marges, balourd", "verification_moteurs.py", "**Moteur bloqué, butées, boîte**", "verification_casse.py"),
         ("Poids et vent, moyeu seul", "dossier_l3/poids_et_vent.py", "**Basculement**", "verification_positions.py"),
         ("Base serrée sur le trépied", "verification_base.py", "**Soleil, arrivée sur les butées**", "essai_programme_heltec.py"),
-        ("Passage de midi", "dossier_l3/midi.py", "", "")], [40, 43, 46, 41])
+        ("Passage de midi", "dossier_l3/midi.py", "**Trépied élargi**", "verification_trepied.py")], [40, 43, 46, 41])
     return d.fermer()
 
 
@@ -569,11 +574,13 @@ def fiches():
          "Le panneau est **fourni par l'université** : demander l'accord de l'enseignant avant de percer les 10 trous."),
         ("Trépied", "M mesure, imprime et serre · E et I : masse de la boîte", K.trepied, [
             ("Ce qu'il offre", "Un manchon lisse et une collerette, en haut de la colonne. La rotule d'origine est enlevée"),
-            ("Fixation", "Fond posé sur la collerette ; mors tiré par 2 vis CHC M5 × 40 et écrous freins, 0,8 N·m, clé de 4 (plan TS-07). Rien n'est percé ni collé"),
+            ("Fixation", "Fond posé sur la collerette ; mors tiré par 2 vis CHC M5 × 40 et écrous freins, 0,8 N·m, clé de 4 (plan TS-07). Le haut du trépied n'est ni percé ni collé"),
             ("Orientation", "Une jambe au sud, sous l'aimant de la couronne ; quand on regarde le nord, la jambe qui est entre la manivelle et la molette orange est à droite"),
-            ("Réglage", "Mettre de niveau avec la bulle du trépied, à 3° près, jambes ouvertes et colonne descendue ; bloquer la colonne"),
-            ("Charge", "Tête, panneau et boîte : **6,1 kg**. Lest : deux sacs de sable de 4 kg, sanglés sous la colonne, posés avant la tête"),
-        ], ["Charge admise (notice), et essai : 9 kg sur la colonne pendant 10 minutes", "Diamètre du manchon, en haut et en bas (pied à coulisse)", "Hauteur de la collerette au-dessus du sol", "Distance de l'axe au bout des pieds, et masse du trépied"],
+            ("Écartement", "Trois barres rallongées (plan TS-09), dernier tube des jambes sorti de 15 cm : pieds à **500 mm de l'axe, 866 mm entre deux pieds**. Aucun lest"),
+            ("Réglage", "Mettre de niveau avec la bulle du trépied, à 3° près, barres à plat, bague orange serrée et colonne descendue ; bloquer la colonne"),
+            ("Charge", "Tête, panneau et boîte : **6,1 kg**"),
+        ], ["Une jambe, barre sciée : elle s'ouvre jusqu'à 500 mm de l'axe", "Intérieur du U des barres (pied à coulisse)", "Charge admise (notice), et essai : 9 kg sur la colonne pendant 10 minutes, tubes sortis", "Diamètre du manchon, en haut et en bas (pied à coulisse)",
+            "Hauteur de la collerette au-dessus du sol, et masse du trépied"],
          "Les cotes du croquis viennent de **photos**, à 0,3 mm près. Mesurer le manchon **avant** d'imprimer le fond et le mors : si le diamètre change, corriger MANCHON dans « generate_trepied.py » et régénérer les deux pièces."),
     ]
 
@@ -611,13 +618,13 @@ ESSAIS = [
     ("Le couple en vrai", "La marge calculée existe", "Tête montée, sur batterie ; masses de 50, 150, 300 et 440 g", "Panneau à plat, masse accrochée au cadre à 100 mm de l'axe, côté capteur. Le moteur ramène le panneau de 90° à 75° : il la soulève", "150 g au moins (vent de 5 m/s), 300 g pour suivre jusqu'à 8 m/s ; pas de pas perdu au trait de crayon"),
     ("Le maintien, moteurs coupés", "Le panneau reste en place sans courant", "Masse de 500 g, au même endroit", "Couper l'alimentation, attendre 10 minutes", "Le panneau n'a pas bougé"),
     ("Le blocage", "Un moteur qui force ne casse rien", "Peson", "Retenir le panneau pendant que le moteur pousse, une fois sur chaque axe", "Le moteur cale ; aucune trace sur les dents ni les butées"),
-    ("Le trépied, puis la base", "Le trépied porte la tête et sa boîte ; la base ne glisse pas, et le manchon ne casse pas", "Trépied, 9 kg (neuf bouteilles d'eau d'un litre), fond et mors imprimés, 2 vis M5 × 40, clé de 4, barre de 200 mm et peson",
-     "Poser 9 kg sur la colonne pendant dix minutes. Puis serrer le fond et le mors seuls sur le manchon, à 0,8 N·m, visser la barre dans les trous du fond et tirer au bout avec le peson, à 200 mm de l'axe : de côté, puis vers le bas pendant dix minutes",
-     "Aucune jambe ne rentre. De côté, jusqu'à 15 N (3 N·m), rien ne tourne ; vers le bas, avec 20 N (4 N·m, le poids de la boîte et un vent de 5 m/s), le fond reste collé à la collerette ; ni fissure, ni marque"),
-    ("L'azimut, boîte en place", "Le moteur fait tourner la tête et sa boîte garnie", "Tête complète sur le trépied lesté, boîte garnie, tous câbles branchés ; cale de 18 mm", "Aller de –168° à + 168° et revenir, trépied de niveau. Recommencer avec la cale sous un pied : le trépied penche de 3°", "Ni point dur, ni câble tendu, ni pas perdu, dans les deux cas"),
-    ("Le vent de 5 m/s", "FC1 et FC6 : ni déformation visible, ni basculement", "Banc ventilateur, anémomètre, un sac de sable de 4 kg sanglé", "Ventilateur placé du côté d'une jambe (il pousse vers le creux opposé, le pire cas). Panneau vertical, face au vent puis de dos ; suivre une lampe pendant l'essai", "Le suivi continue ; rien ne bouge à l'œil ; les trois pieds restent posés"),
+    ("Le trépied, puis la base", "Le trépied élargi porte la tête et sa boîte ; la base ne glisse pas, et le manchon ne casse pas", "Trépied élargi, 9 kg (neuf bouteilles d'eau d'un litre), fond et mors imprimés, 2 vis M5 × 40, clé de 4, barre de 200 mm et peson",
+     "Pieds à 866 mm l'un de l'autre, tubes sortis : poser 9 kg sur la colonne pendant dix minutes. Puis serrer le fond et le mors seuls sur le manchon, à 0,8 N·m, visser la barre dans les trous du fond et tirer au bout avec le peson, à 200 mm de l'axe : de côté, puis vers le bas pendant dix minutes",
+     "Aucun tube ne rentre, aucune barre ne plie. De côté, jusqu'à 15 N (3 N·m), rien ne tourne ; vers le bas, avec 20 N (4 N·m, le poids de la boîte et un vent de 5 m/s), le fond reste collé à la collerette ; ni fissure, ni marque"),
+    ("L'azimut, boîte en place", "Le moteur fait tourner la tête et sa boîte garnie", "Tête complète sur le trépied, boîte garnie, tous câbles branchés ; cale de 18 mm", "Aller de –168° à + 168° et revenir, trépied de niveau. Recommencer avec la cale sous un pied : le trépied penche de 3°", "Ni point dur, ni câble tendu, ni pas perdu, dans les deux cas"),
+    ("Le vent de 5 m/s", "FC1 et FC6 : ni déformation visible, ni basculement", "Banc ventilateur, anémomètre", "Ventilateur placé du côté d'une jambe (il pousse vers le creux opposé, le pire cas). Panneau vertical, face au vent puis de dos ; suivre une lampe pendant l'essai", "Le suivi continue ; rien ne bouge à l'œil ; les trois pieds restent posés"),
     ("Le pointage dehors", "FP1 : écart de 5° au plus", "Soleil, tige fine perpendiculaire au panneau (son ombre donne l'écart), montre", "Relever la longueur de l'ombre toutes les heures : écart = arctan (ombre / hauteur de la tige)", "5° au plus à chaque relevé"),
-    ("Une journée complète", "Le tracker marche seul, du lever au coucher", "Tracker lesté, dehors, surveillé", "Le laisser suivre une journée ; relever l'énergie produite et consommée ; resserrer les M5 le soir", "Origines retrouvées le soir à moins de 0,5° ; plus d'énergie produite que consommée"),
+    ("Une journée complète", "Le tracker marche seul, du lever au coucher", "Tracker dehors, surveillé", "Le laisser suivre une journée ; relever l'énergie produite et consommée ; resserrer les M5 le soir", "Origines retrouvées le soir à moins de 0,5° ; plus d'énergie produite que consommée"),
 ]
 
 

@@ -136,6 +136,7 @@ des vis dans des inserts. Les vis M3 ne tiennent que de petites pièces.
 | **M8 × 40 à tête hexagonale** (ISO 4017) | 1 | Axe d'élévation, côté du secteur denté | Écrou frein M8 | 13 mm |
 | **M8 × 30 à tête hexagonale** (ISO 4017) | 1 | Axe d'élévation, l'autre côté | Écrou frein M8 | 13 mm |
 | **M4 × 60 CHC** (ISO 4762) | 4 | Bague du moyeu, par-dessous : elles serrent le tube du moyeu sur toute sa hauteur | Écrou M4 pris dans le moyeu | 3 mm |
+| **M4 × 12 à tête bombée** (ISO 7380) | 12 | Rallonges des barres du trépied, 4 par barre, tête dessus (§ 6) | Écrou frein M4, dans le creux du U | 2,5 mm |
 | **M3 × 10 CHC** (ISO 4762) | 8 | Moteurs (4), capteur solaire (4) | Inserts longs (2), écrous M3 (6) | 2,5 mm |
 | **M3 × 12 CHC** (ISO 4762) | 11 | Ferrures sur les grands côtés du cadre du panneau (4 + 4), fond du socle (3) | Écrou M3 posé dans le cadre (8), inserts longs (3) | 2,5 mm |
 | **M3 × 8 CHC** (ISO 4762) | 2 | Support du fin de course sur le palier droit | Inserts courts | 2,5 mm |
@@ -146,12 +147,14 @@ des vis dans des inserts. Les vis M3 ne tiennent que de petites pièces.
 |---|---|---|---|
 | **Écrou frein M5** (DIN 985, Nylstop) | 8 mm sur plats, 5 mm d'épaisseur | 38 | Un par vis M5, noyé dans le plastique |
 | **Écrou frein M8** (DIN 985) | 13 mm sur plats | 2 | Axe d'élévation |
+| **Écrou frein M4** (DIN 985, Nylstop) | 7 mm sur plats, 5 mm d'épaisseur | 12 | Rallonges des barres du trépied |
 | **Écrou M4** (ISO 4032) | 7 mm sur plats | 4 | Dessus du moyeu |
 | **Écrou M3** (ISO 4032) | 5,5 mm sur plats | 14 | Cadre du panneau (10 : ferrures et capteur), moteurs (4) |
 | **Écrou M2** | 4 mm sur plats | 2 | Micro-rupteur |
 | **Rondelle large M5** (DIN 9021) | 5,3 × 15 × 1,2 mm | 20 | Sous les 20 vis à tête bombée |
 | **Rondelle d'étanchéité M5** en caoutchouc (EPDM) | 5,3 × 15 × 1,5 mm environ | 4 | Dans la boîte de l'électronique, sous la rondelle large des 4 vis du fond |
 | **Rondelle M5** (ISO 7089, DIN 125) | 5,3 × 10 × 1 mm | 8 | Serrage sur le trépied : sous la tête et sous l'écrou des 2 vis CHC × 40 (**pas de rondelle large ici** : elle n'entre pas). Consoles : sous la tête des 4 vis CHC × 60 |
+| **Rondelle M4** (ISO 7089, DIN 125) | 4,3 × 9 × 0,8 mm | 12 | Rallonges des barres du trépied, sous les écrous |
 | **Rondelle large M8** (DIN 9021) | 8,4 × 24 × 2 mm | 2 | Axe d'élévation, derrière la lèvre du palier |
 
 **Serrage**
@@ -160,16 +163,17 @@ des vis dans des inserts. Les vis M3 ne tiennent que de petites pièces.
   fendre le manchon du trépied.
 * **Les quatre M5 du fond de la boîte : doucement**, jusqu'à ce que la rondelle en caoutchouc s'écrase un peu. C'est du plastique mince.
 * **M4 du moyeu : 1 N·m**, en croix. Elles mettent les couches du tube en compression : c'est ce qui l'empêche de se fendre.
+* **M4 des barres du trépied : 1,5 N·m**, jusqu'à ce que le plat soit plaqué sous le dessus du U.
 * **M8 de l'axe : 3 N·m environ**, jusqu'à ce que tout l'empilage soit serré. On serre la bague intérieure du 608, pas le plastique : le
   panneau doit rester libre.
 * **M3 dans un insert ou sur le PETG : 0,5 N·m** (petit bras de la clé). Plus fort, la tête s'enfonce.
 * **Frein-filet moyen (Loctite 243)** : vis des bagues d'arrêt, des accouplements, et vis M3 dans les inserts. Essuyer ce qui dépasse : il
   attaque le plastique.
 
-**Clés** : six pans de 2, 2,5, 3 et 4 mm ; plates de 8 et 13 mm ; celle des bagues et des accouplements (2 à 2,5 mm selon la marque).
+**Clés** : six pans de 2, 2,5, 3 et 4 mm ; plates de 8 et 13 mm, douille de 7 mm (écrous dans le creux des barres du trépied) ; celle des bagues et des accouplements (2 à 2,5 mm selon la marque).
 
 **Le plus simple** : un coffret CHC M3 inox (8, 10 et 12 mm), un lot de M5 × 25 bombées, un lot de M5 fraisées (25 et 40 mm), un sachet de
-50 écrous frein M5, 25 rondelles larges M5, et le reste à l'unité. Compter 25 à 35 € en tout.
+50 écrous frein M5, 25 rondelles larges M5, un sachet de M4 × 12 avec leurs écrous freins, et le reste à l'unité. Compter 28 à 38 € en tout.
 
 ## 3 bis. Inserts filetés à chaud (laiton)
 
@@ -202,14 +206,16 @@ Les parois ne font que 1,5 mm : les écrous se posent **dans** le cadre, par le 
 | **Pointe d'insert M3** pour fer à souder | 1 | `heat set insert tip M3` | 5–8 € |
 | Colle époxy ou colle chaude (photodiodes, capteur Hall, aimant) | 1 | `epoxy glue` | 3 € |
 
-## 6. Le lest, obligatoire
+## 6. Élargir le trépied
 
-L'électronique est sur la tête : sans lest, le trépied chargé bascule sur une pente de 6° (README du cas terrestre, § 8).
+Tel qu'il est vendu, le trépied a les pieds à 23 cm de l'axe : chargé, il bascule sur une pente de 6°. On rallonge ses trois barres pour les porter à **50 cm**. Il tient
+alors **sans aucun lest** : plus de sacs de sable à acheter (README du cas terrestre, § 8).
 
-| Article | Qté | Pour quoi |
-|---|---|---|
-| **Sacs de sable de 4 kg** (environ 26 × 10 × 10 cm : sac solide rempli de 2,5 L de sable sec) | 2 | Côte à côte sous le trépied. **Le premier toujours**, même en intérieur ; le second dès que le vent dépasse 18 km/h |
-| **Sangle à boucle de 25 mm**, 1,5 m | 1 | Fait le tour des deux sacs, puis du moyeu de la colonne du trépied ; tendue à la main |
+| Article | Qté | Pour quoi | ≈ Prix |
+|---|---|---|---|
+| **Plat en aluminium**, 12 mm de large, 3 mm d'épaisseur au moins, 1 m | 1 | Trois morceaux de 25,5 cm, calés dans le U des barres. **Mesurer d'abord l'intérieur du U** au pied à coulisse (environ 14 mm d'après les photos) et prendre la largeur juste en dessous | 5 € |
+| Vis M4 × 12, écrous freins et rondelles M4 | 12 de chaque | Quatre par barre (§ 3) | 3 € |
+| Scie à métaux, foret de 4,5 mm, lime | — | Couper les barres et les plats, percer, casser les angles | — |
 
 ---
 

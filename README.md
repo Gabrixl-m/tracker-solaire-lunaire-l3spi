@@ -36,7 +36,7 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 |---|---|---|
 | **Ce que c'est** | L'étude de conception du tracker pour la Lune : pôle Sud (programme Artemis) ou sites Apollo | Une tête **à fourche** à moteurs 28BYJ-48, **entièrement imprimée en PETG** (sauf les roulements, les deux tiges des vis sans fin et la visserie), serrée sur le trépied du groupe : **c'est celui qu'on construit** |
 | **Matériaux** | Aluminium, bronze, inox, titane ; roulements secs (MoS₂) pour le vide | PETG imprimé ; tiges trapézoïdales en acier, roulements et visserie du commerce |
-| **Support** | Trépied déployable du projet, axe d'élévation à 700 mm | Trépied du groupe, relevé sur photos : la tête serre son manchon ; axe à 846 mm |
+| **Support** | Trépied déployable du projet, axe d'élévation à 700 mm | Trépied du groupe, relevé sur photos et **élargi** (pieds à 50 cm de l'axe, sans lest) : la tête serre son manchon ; axe à 846 mm |
 | **On y trouve** | Conditions lunaires, choix de l'angle, trépied, matériaux, couples et marges, vérifications, limites | Principe de la fourche, pièces à imprimer et à acheter, montage pas à pas, électronique complète, boîte étanche derrière le panneau, énergie, LoRa, effort des moteurs, pannes possibles et essais |
 | **Fichiers** | `Fichiers 3D (CAO)/Cas Lunaire/` (STEP) | `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/` (STL et STEP), `Electronique/`, `Liste-composants.md` |
 | **Documentation** | **➜ [README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)** | **➜ [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)** |
@@ -54,7 +54,7 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 | Partie qui bascule (panneau, ferrures, roue, capteur) | 1,73 kg, centre de gravité à 55,7 mm de l'axe | 1,37 kg, centre de gravité à **0,2 mm** de l'axe |
 | Alimentation des moteurs | 12 V, 1,0 A (NEMA 17) | 12 V, environ 0,12 A, un seul moteur à la fois |
 | Marge d'élévation, vent de 10 m/s | ×2,7 | ×2,6 (cas courant) ; ×7,6 à 5 m/s |
-| Marge d'azimut, vent de 10 m/s | ×2,3 | ×2,4 (cas courant) ; ×6,2 à 5 m/s |
+| Marge d'azimut, vent de 10 m/s | ×2,3 | ×1,7 (cas courant) ; ×3,9 à 5 m/s |
 | Lubrification des vis et des roues | MoS₂ sec | Graisse PTFE (obligatoire) |
 | Roulements | Acier 440C, ZZ, MoS₂ | Acier standard, ZZ (ou 2RS), graissés d'origine |
 
@@ -344,14 +344,15 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | **`scripts/verification_casse.py`** | **Qu'est-ce qui casse si un moteur force ?** Éléments finis (gmsh, CalculiX) sur les dents, les pièces et la structure du cas terrestre |
 | **`scripts/verification_base.py`** | **La tête serrée sur le trépied tient-elle ?** Éléments finis sur le fond, le mors et le manchon ; glissement et basculement de la base |
 | **`scripts/verification_positions.py`** | **Le tracker terrestre tient-il debout dans toutes les positions de la tête ?** Toute la course des deux axes, vent de tous les côtés, sol en pente, collisions |
+| **`scripts/verification_trepied.py`** | **Le trépied élargi porte-t-il la tête ?** Effort dans les jambes, les barres rallongées et les verrous |
 | `scripts/essai_programme_moteurs.py` | Compile et essaie sur PC le programme de l'ESP32-C3 (`Electronique/moteurs_esp32c3/`), avec une fausse carte et deux rotors simulés |
 | **`scripts/essai_programme_heltec.py`** | **Les deux programmes ensemble, dans un monde simulé** (`scripts/essai_heltec/`) : journées entières, nuages, pannes, coupures ; image dans `docs (extra)/programme_heltec/` |
 | **`scripts/dossier_l3/`** | **Écrit les documents du projet L3** : plans cotés sur la CAO, schémas, étude « poids et vent » (éléments finis), textes en Word et en PDF ; mode d'emploi dans [`Dossier L3/`](Dossier%20L3/README.md) |
 | `scripts/generate_liste_visserie.py` | Écrit `Liste-visserie.pdf` et compare ses quantités à la CAO |
 | `scripts/render_fourche.py` | Rendus du cas terrestre (`docs (extra)/fourche_*.png`, `trepied_fourche_*.png`) et vues éclatées du montage (`docs (extra)/explications/fourche_*.png`) |
 | **`scripts/generate_boite.py`** | La boîte étanche de l'électronique, derrière le panneau : cotes, contenu, plan de perçage, contrôle que tout tient dedans ; utilisé par `generate_fourche.py` |
-| **`scripts/generate_trepied.py`** | Le trépied du groupe, relevé sur photos : manchon, corps, niveau, molette, manivelle, jambes ; utilisé par `generate_fourche.py` |
-| `scripts/generate_demo_trepied.py` | Lest et calcul de la stabilité (basculement, vent), utilisés par `generate_fourche.py` ; et un trépied simplifié, pour la tête du modèle idéal personnel |
+| **`scripts/generate_trepied.py`** | Le trépied du groupe, relevé sur photos, et ses trois barres rallongées : les pieds passent de 23 à 50 cm de l'axe ; utilisé par `generate_fourche.py` |
+| `scripts/generate_demo_trepied.py` | Calcul de la stabilité (basculement, vent), utilisé par `generate_fourche.py` ; et un trépied simplifié avec son lest, pour la tête du modèle idéal personnel |
 | `scripts/verification_stabilite.py` | Vérifie par un calcul indépendant la stabilité sur le trépied de la tête du modèle idéal personnel (vent de toutes les directions, glissement, planche lestée, incertitudes) ; pour la fourche, voir `verification_positions.py` |
 | `scripts/optimisation_angle.py` | Calcule l'angle φ optimal des jambes à partir des masses de la CAO |
 | `scripts/generate_schema_electrique.py` | Écrit le schéma électrique au format QElectroTech (symboles, composants, fils) |
@@ -428,7 +429,8 @@ python scripts/verification_moteurs.py                # cas terrestre : effort e
 python scripts/verification_casse.py                  # cas terrestre : contraintes quand un moteur force (gmsh, CalculiX)
 python scripts/verification_base.py                   # cas terrestre : la base serrée sur le trépied (gmsh, CalculiX)
 python scripts/verification_positions.py              # cas terrestre : stabilité dans toutes les positions de la tête
-python scripts/dossier_l3/plans.py                    # cas terrestre : les 29 feuilles de plans du dossier L3 (les autres documents : voir son README)
+python scripts/verification_trepied.py                # cas terrestre : solidité du trépied élargi
+python scripts/dossier_l3/plans.py                    # cas terrestre : les 30 feuilles de plans du dossier L3 (les autres documents : voir son README)
 python scripts/generate_liste_visserie.py             # Liste-visserie.pdf, comparée à la CAO
 python scripts/generate_demo_trepied.py               # tête NEMA (modèle idéal personnel) sur trépied : STEP, contrôles, stabilité
 xvfb-run -a python scripts/render_fourche.py                       # rendus du cas terrestre (fourche)

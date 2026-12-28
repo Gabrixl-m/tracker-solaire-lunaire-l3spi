@@ -3,7 +3,7 @@
 Images de la tête à fourche du cas terrestre, écrites dans docs (extra)/ :
   - fourche_*.png et trepied_fourche_*.png : vues d'ensemble, de détail, pièces à imprimer, tête sur le trépied ;
   - explications/fourche_*.png : vues éclatées et coupes annotées, pour le montage et la pose sur le trépied.
-Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [roues] [montage] [boite] [serrage] [trepied]        (tout, si rien n'est précisé)
+Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [roues] [montage] [boite] [serrage] [elargi] [trepied]        (tout, si rien n'est précisé)
 """
 import math
 import os
@@ -234,7 +234,7 @@ def serrage():
 
     def ajouter(a, n, loc, nom=None, forme=None):
         a.add(cq.Workplane().add(forme) if forme is not None else G.PARTS[n][0], name=nom or n, loc=G.TO_YUP * loc, color=G.PARTS[n][2])
-    haut_trepied = [n for n in G.PARTS if n.startswith("Trepied_") and not any(k in n for k in ("Verrou", "Clip", "Bas_", "Embout", "Entretoise", "Moyeu"))]
+    haut_trepied = [n for n in G.PARTS if n.startswith("Trepied_") and not any(k in n for k in ("Verrou", "Clip", "Bas_", "Embout", "Entretoise", "Rallonge", "Rivet", "Attache", "Moyeu", "Bague"))]
     coupe = G.box_span(-120, 120, -120, 120, TR.H_COLLERETTE - 110, 700).val()
 
     # 1. éclaté : la tête descend sur le manchon, le mors est dans le fond, les vis arrivent par le côté libre
@@ -265,7 +265,7 @@ def serrage():
     a = cq.Assembly(name="coupe")
     garde = G.box_span(-75, 75, 0, 75, -45, 66).rotate((0, 0, 0), (0, 0, 1), 30).val()
     fixes = [(n, s) for n, s in G.flatten(F.assembler(90.0, 0.0, True, False)) if "/SA_Tete_Fixe/" in n or any(k in n for k in ("Moyeu", "Vis_CHC_M4"))]
-    fixes += [(n, cq.Compound.makeCompound(G.PARTS[n][0].vals()).translate(cq.Vector(0, 0, z0))) for n in haut_trepied]
+    fixes += [(n, cq.Compound.makeCompound(G.PARTS[n][0].vals()).translate(cq.Vector(0, 0, z0))) for n in haut_trepied if "Charniere" not in n and "Tube" not in n]
     for i, (n, s) in enumerate(fixes):
         if s.BoundingBox().zmin < 64 and "Couronne" not in n and not ("Vis_FHC" in n or "Insert_M3_C" in n):
             if "Vis_Molette" in n:
@@ -284,6 +284,67 @@ def serrage():
         ("Colonne", sur(12, 210, -24), (420, 960)),
         ("Corps du trépied", sur(38, 30, -26), (1150, 860)),
     ], avec_legende=True)
+
+
+def elargi():
+    """Le trépied élargi : une barre et sa rallonge, vues éclatées, puis le trépied et ses cotes."""
+    from render_explications import rendu
+    noms = TR.enregistrer()
+    yup = lambda p: (p[0], p[2], -p[1])
+    a1 = TR.A_JAMBES[0]
+    e, (p, q) = TR.dirp(a1), TR.rivets(a1)
+    sur = lambda s, h=0.0, y=0.0: yup((p + e * s + cq.Vector(0, 0, h) + e.cross(cq.Vector(0, 0, 1)) * y).toTuple())        # s mm après le rivet du moyeu, h au-dessus
+
+    # 1. une barre : le plat descend, les vis montent, les écrous tombent
+    a, l = cq.Assembly(name="rallonge"), TR.entraxe()
+    garde = G.box_span(-400, 400, -400, 400, p.z - 105, p.z + 105).val()
+    for n in noms:
+        if any(k in n for k in ("_Colonne", "_Moyeu", "_Bague", "Tube_Haut_1", "Tube_Bas_1", "Verrou_1", "Clip_1", "Attache_1", "Entretoise_1", "Rivet_1", "Rallonge_1")):
+            f = cq.Compound.makeCompound(G.PARTS[n][0].vals()).intersect(garde)
+            a.add(cq.Workplane().add(f), name=n, loc=G.TO_YUP * G.trans(0, 0, -38 if "Rallonge" in n else 0), color=G.PARTS[n][2])
+    for piece, loc, nom in TR.visserie():
+        if "rallonge1" in nom:
+            a.add(G.PARTS[piece][0], name=nom, loc=G.TO_YUP * G.trans(0, 0, 34 if piece.startswith("Vis") else -62 if piece.startswith("Rondelle") else -76) * loc, color=G.PARTS[piece][2])
+    c, w = p + e * (l / 2), e.cross(cq.Vector(0, 0, 1))
+    oeil = c + w * 560 + cq.Vector(0, 0, 210) - e * 60
+    v = TR.VIS_PLAT
+    rendu(a, "fourche_trepied_rallonge.png", yup(oeil.toTuple()), yup((c - cq.Vector(0, 0, 12)).toTuple()), 32, [
+        ("Bague orange : la desserrer pour que\nle moyeu coulisse, puis la resserrer", sur(-17, 26, 8), (30, 40)),
+        ("Vis M4 × 12, tête dessus", sur(v[1], 38), (490, 200)),
+        ("Barre d'origine en U,\nsciée au milieu", sur(l - v[1] - 8, 2, 6), (625, 400)),
+        ("Rivet d'origine :\non n'y touche pas", sur(l, 0, 9), (1190, 60)),
+        ("Plat en aluminium, 255 mm :\nil se cale dans le U, par-dessous", sur(l / 2, -38, 6), (560, 930)),
+        ("Rondelle et\nécrou frein M4", sur(l - v[0], -78), (1230, 940)),
+        ("Moyeu", sur(-17, -8, 13), (30, 860)),
+    ])
+
+    # 2. le trépied entier, posé, avec ses cotes au sol ; en gris, la place des pieds d'origine
+    a, rouge = cq.Assembly(name="elargi"), cq.Color(0.75, 0.08, 0.08)
+    for n in noms:
+        a.add(G.PARTS[n][0], name=n, loc=G.TO_YUP, color=G.PARTS[n][2])
+    for piece, loc, nom in TR.visserie():
+        a.add(G.PARTS[piece][0], name=nom, loc=G.TO_YUP * loc, color=G.PARTS[piece][2])
+    a.add(G.cyl_z(1180, 2, z=-4), name="sol", loc=G.TO_YUP, color=cq.Color(0.90, 0.90, 0.88))
+    pied = [TR.dirp(b) * TR.R_PIEDS for b in TR.A_JAMBES]
+    trait = lambda u, v_: cq.Workplane().add(cq.Solid.makeCylinder(2.6, (v_ - u).Length, u, v_ - u))
+    haut = cq.Vector(0, 0, 3)
+    sud, est, ouest = sorted(pied, key=lambda k: k.y)[0], max(pied, key=lambda k: k.x), min(pied, key=lambda k: k.x)
+    for i, (u, v_) in enumerate(((sud, est), (sud, ouest), (est, ouest), (cq.Vector(), est))):
+        a.add(trait(u + haut, v_ + haut), name=f"cote{i}", loc=G.TO_YUP, color=rouge)
+    for i, b in enumerate(TR.A_JAMBES):
+        d = TR.dirp(b) * TR.R_ORIGINE
+        a.add(G.cyl_z(26, 3, d.x, d.y, -1), name=f"origine{i}", loc=G.TO_YUP, color=cq.Color(0.45, 0.46, 0.48))
+    m = (sud + est) * 0.5
+    p0, d, _t, _n, long = TR.jambe(TR.A_JAMBES[TR.JAMBES.index(min(TR.JAMBES, key=lambda b: abs(b - 270)))])
+    rendu(a, "fourche_trepied_elargi.png", (760, 620, 1010), (20, 200, 30), 39, [
+        ("87 cm entre\ndeux pieds", yup((m.x, m.y, 3)), (1240, 930)),
+        ("50 cm de l'axe\nau bout d'un pied", yup((est * 0.68).toTuple()), (880, 660)),
+        ("Pieds d'origine :\n23 cm de l'axe", yup((TR.dirp(TR.A_JAMBES[TR.JAMBES.index(min(TR.JAMBES, key=lambda b: abs(b - 270)))]) * TR.R_ORIGINE).toTuple()), (560, 1010)),
+        ("Dernier tube\nsorti de 15 cm", yup((p0 + d * (long - 110)).toTuple()), (40, 740)),
+        ("Barre rallongée, à plat", yup((TR.rivets(TR.A_JAMBES[TR.JAMBES.index(min(TR.JAMBES, key=lambda b: abs(b - 270)))])[0] * 1.0 + cq.Vector(0, -l / 2, 4)).toTuple()), (40, 470)),
+        ("Bague orange serrée", yup((14, -14, p.z + 26)), (1090, 330)),
+        ("La tête se serre ici,\nà la même hauteur qu'avant", yup((0, 0, TR.H_BORD - 6)), (980, 60)),
+    ])
 
 
 def boite():
@@ -323,24 +384,23 @@ def boite():
 
 def trepied():
     D, noms = F.sur_trepied()
-    pre, f0 = "trepied_fourche_", (0, 520, 0)
+    pre, f0 = "trepied_fourche_", (0, 455, 0)
     assy = D.assemblage(0.0, 40.0, noms)
     r = build_renderer(assy, JOUR)
     r.SetBackground(0.80, 0.86, 0.93)
-    shoot(r, pre + "iso.png", (1350, 1050, -1500), focal=f0, angle=34)
-    shoot(r, pre + "profil.png", (2300, 560, 0), focal=f0, angle=30)
-    shoot(r, pre + "arriere.png", (-1200, 1000, 1500), focal=f0, angle=34)
+    shoot(r, pre + "iso.png", (1500, 1080, -1670), focal=f0, angle=34)
+    shoot(r, pre + "profil.png", (2550, 560, 0), focal=f0, angle=30)
+    shoot(r, pre + "arriere.png", (-1340, 1030, 1670), focal=f0, angle=34)
     r = build_renderer(assy, JOUR, ground=False)
     r.SetBackground(0.80, 0.86, 0.93)
     shoot(r, pre + "detail.png", (-470, 860, 440), focal=(0, 665, 0), angle=34, avec_legende=True)
-    shoot(r, pre + "lest.png", (620, 420, -640), focal=(0, 90, 0), angle=30)
 
 
 def main():
     os.makedirs(RA.OUT, exist_ok=True)
-    choix = sys.argv[1:] or ["ensemble", "roues", "montage", "boite", "serrage", "trepied"]
+    choix = sys.argv[1:] or ["ensemble", "roues", "montage", "boite", "serrage", "elargi", "trepied"]
     F.construire()
-    for nom, vue in (("ensemble", ensemble), ("roues", roues), ("trepied", trepied), ("montage", montage), ("boite", boite), ("serrage", serrage)):
+    for nom, vue in (("ensemble", ensemble), ("roues", roues), ("trepied", trepied), ("montage", montage), ("boite", boite), ("serrage", serrage), ("elargi", elargi)):
         if nom in choix:
             vue()
 

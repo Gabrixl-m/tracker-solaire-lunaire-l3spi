@@ -13,9 +13,9 @@ les plans.
 | [`Dossier_de_conception.pdf`](Dossier_de_conception.pdf) · [Word](Dossier_de_conception.docx) | Analyse fonctionnelle (bête à cornes, pieuvre, FAST), architecture, choix justifiés, amélioration prévue pour la V2 | **Faire valider les 13 écarts du § 6 par l'enseignant** |
 | [`Note_de_calcul.pdf`](Note_de_calcul.pdf) · [Word](Note_de_calcul.docx) | Vent, balourd, couple par axe, réduction, marge, résistance, tenue sur le trépied, consoles de la boîte, basculement, pointage | Faire dans SolidWorks l'étude du moyeu : tout est donné au § 6.2 |
 | [`Justification_DFAM.pdf`](Justification_DFAM.pdf) · [Word](Justification_DFAM.docx) | Matériau, orientation, remplissage, parois, jeux | Imprimer l'éprouvette, remplir la fiche des coupons (§ 6) |
-| [`Plans_et_nomenclature.pdf`](Plans_et_nomenclature.pdf) | 29 feuilles A3 : ensembles, base serrée sur le trépied, boîte de l'électronique et son perçage, pièces du fil rouge, nomenclature (ISO 128, ISO 1101) | Noms et visas dans les cartouches |
+| [`Plans_et_nomenclature.pdf`](Plans_et_nomenclature.pdf) | 30 feuilles A3 : ensembles, base serrée sur le trépied, barre du trépied rallongée, boîte de l'électronique et son perçage, pièces du fil rouge, nomenclature (ISO 128, ISO 1101) | Noms et visas dans les cartouches |
 | [`Fiches_interface.pdf`](Fiches_interface.pdf) · [Word](Fiches_interface.docx) | 11 fiches M / E / I : croquis coté, encombrement, fixation | Mesurer les articles reçus, trancher, **signer à trois équipes** |
-| [`Controle_et_essais.pdf`](Controle_et_essais.pdf) · [Word](Controle_et_essais.docx) | Rapport de contrôle dimensionnel, fiches d'essais | Mesurer 112 cotes, faire 12 essais |
+| [`Controle_et_essais.pdf`](Controle_et_essais.pdf) · [Word](Controle_et_essais.docx) | Rapport de contrôle dimensionnel, fiches d'essais | Mesurer 116 cotes, faire 12 essais |
 | [`Controle_dimensionnel.csv`](Controle_dimensionnel.csv) | Le tableau du contrôle, pour un tableur | — |
 
 **Ce que ce dossier ne contient pas** : les pièces paramétrées et l'assemblage au format SolidWorks, et la simulation SolidWorks. Seul SolidWorks peut les écrire. Les pièces et
@@ -29,7 +29,7 @@ Ils viennent de [`scripts/dossier_l3/`](../scripts/dossier_l3) : si la CAO chang
 Word** : garder ailleurs ceux qui sont déjà remplis.
 
 ```
-python scripts/dossier_l3/plans.py              # les 29 feuilles et la liste des cotes à contrôler
+python scripts/dossier_l3/plans.py              # les 30 feuilles et la liste des cotes à contrôler
 python scripts/dossier_l3/poids_et_vent.py      # éléments finis : poids et vent sur la structure, puis sur le moyeu seul
 python scripts/dossier_l3/midi.py               # écart de pointage de midi, jour par jour
 python scripts/dossier_l3/documents.py          # les cinq documents, en Word et en PDF

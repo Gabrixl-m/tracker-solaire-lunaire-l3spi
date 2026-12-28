@@ -149,13 +149,13 @@ const DATA = [
   ]],
   ["Vent et stabilité", [
    ["Vent de basculement", "À quel vent le trépied bascule-t-il ?",
-    "Entre 39 et 48 km/h, panneau vertical ; entre 50 et 61 km/h, panneau à plat. Le premier chiffre suit la norme du vent, plus sévère.\nC'est calculé sans aucun lest, dans toutes les positions de la tête, avec un vent de tous les côtés. Les pieds sont écartés à 50 cm de l'axe. Avec ceux d'origine, à 23 cm, le trépied basculait dès 23 km/h.", "README terrestre § 8"],
+    "Entre 39 et 48 km/h, panneau vertical ; entre 50 et 61 km/h, panneau à plat. Le premier chiffre suit la norme du vent, plus sévère.\nC'est calculé sans aucun lest, dans toutes les positions de la tête, avec un vent de tous les côtés. Au sol, les pieds sont écartés à 50 cm de l'axe. Avec ceux d'origine, à 23 cm, le trépied basculait dès 23 km/h.", "README terrestre § 8"],
    ["Vent de 5 m/s", "Le vent de démonstration de 5 m/s est-il tenu ?",
     "Oui, dans toutes les positions et sans lest : ce qui retient vaut au moins 4,6 fois ce qui renverse, et encore 3,8 fois sur un sol penché de 3°.\nLes moteurs gardent ×7,6 en élévation et ×3,9 en azimut, et encore ×3,3 et ×1,7 dans le cas le plus faible sur 100.", "README terrestre § 8 et § 9"],
    ["Consignes de vent", "Que faire quand le vent se lève ?",
     "Jusqu'à 29 km/h (8 m/s) : fonctionnement normal, une fois l'axe essayé avec 300 g accrochés à 100 mm. De 29 à 40 km/h : panneau à plat, moteurs coupés. Au-delà de 40 km/h, ou en vigilance météo : rentrer le tracker.", "README terrestre § 8"],
    ["Trépied élargi", "Faut-il lester le trépied ?",
-    "Non : on l'a élargi. Chacune de ses trois barres est sciée au milieu, puis rallongée par un plat en aluminium calé dans son U et tenu par quatre vis. Les pieds passent de 23 à 50 cm de l'axe, et la tête reste à la même hauteur.\nAvec les pieds d'origine, il fallait 8 kg de sable pour tenir le même vent. Les rivets restent en place, et le trépied se replie toujours.", "README terrestre § 8 et § 11"],
+    "Non : on l'a élargi. Chacune de ses trois barres est sciée au milieu, puis rallongée par un plat en aluminium calé dans son U et tenu par quatre vis. Au sol, les pieds passent de 23 à 50 cm de l'axe, et la tête reste à la même hauteur.\nAvec les pieds d'origine, il fallait 8 kg de sable pour tenir le même vent. Les rivets restent en place, et le trépied se replie toujours.", "README terrestre § 8 et § 11"],
    ["Tenir sur le trépied", "Qu'est-ce qui tient la tête sur le trépied ?",
     "Deux vis M5. La tête est posée sur la collerette du trépied, et elle pince son manchon entre deux pièces imprimées. D'après le calcul, il faut 4,2 N·m pour la faire tourner ; un moteur bloqué n'en donne que 2,9.\nLe trépied porte 6,1 kg, électronique comprise. La boîte tire toujours un peu en arrière, et la base tient trois fois ce poids. L'axe d'élévation est à 846 mm du sol.", "README terrestre § 8"]
   ]],

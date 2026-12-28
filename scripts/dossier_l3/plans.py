@@ -20,7 +20,7 @@ import numpy as np
 from mise_en_plan import Dossier, Feuille, Projection, nombre
 
 SORTIE = os.path.join(G.RACINE, "Dossier L3")
-DATE = "27/12/2026"
+DATE = "28/12/2026"
 PROJET = "Tracker solaire 2 axes, cas terrestre (28BYJ-48) · L3 Sciences pour l'ingénieur, coloration Matière"
 ORGANISME = "Université de La Réunion · UFR Sciences et Technologies"
 EPROUVETTE = "d'après l'éprouvette"
@@ -230,7 +230,8 @@ def bague(dos):
 
 
 DENTURE = lambda angle: [["Nombre de dents (au tour)", "132"], ["Pas, mesuré sur le primitif", "3 mm"], ["Diamètre primitif", f"{nombre(2 * F.RP)} mm"], ["Vis sans fin", "tige Tr10 × 3, 1 filet, à droite"],
-                         ["Rapport de réduction", "132 : 1"], ["Entraxe avec la tige", f"{nombre(F.C)} mm, réglable"], ["Angle de flanc", "15°"], ["Jeu entre dents et filet", "0,30 mm"], ["Dents taillées", angle]]
+                         ["Rapport de réduction", "132 : 1"], ["Entraxe avec la tige", f"{nombre(F.C)} mm, réglable"], ["Dents", "hélicoïdales, ouvertes"], ["Angle d'hélice", f"{nombre(math.degrees(F.GAMMA), 1)}°, à droite"],
+                         ["Angle de flanc", "15°"], ["Jeu entre dents et filet", "0,30 mm"], ["Dents taillées", angle]]
 
 
 def dents(roue, z, a0=0.0):
@@ -244,7 +245,7 @@ def couronne(dos):
     p = [s.translate(cq.Vector(0, 0, -zs)) for s in sans_dents(F.p_couronne)]
     e, d = zh - zs, 42 + G.AJ["roulement"]
     f = Feuille(dos, "TS-14", "Couronne d'azimut", "1:1", "PETG, 100 %", masse("Couronne_Azimut"), "1", modele="Couronne_Azimut",
-                notes=["Denture représentée selon l'ISO 2203 ; forme exacte dans le modèle 3D (enveloppe du filet de la tige).", "Essayer d'abord la tige sur le morceau de couronne de l'éprouvette. Imprimer dents dans le plan du plateau, 100 %."])
+                notes=["Denture représentée selon l'ISO 2203 ; profil exact dans le modèle 3D (enveloppe du filet de la tige).", "Essayer d'abord la tige sur le morceau de couronne de l'éprouvette. Imprimer dents dans le plan du plateau, 100 %."])
     a = f.vue(Projection(p, "droite", coupe=0), 105, 240, (0, e / 2), nom="A-A")
     a.axe(0, 0, 0, e, 5)
     for s in (-1, 1):

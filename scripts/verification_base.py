@@ -2,8 +2,8 @@
 """
 Cas terrestre : la base serrée sur le manchon du trépied. Est-ce que ça casse, est-ce que ça glisse ?
 
-  1. casse : éléments finis (gmsh, CalculiX) sur le fond, le mors et le manchon, collés là où ils se touchent. Serrage des deux boulons M5, puis la
-     rafale qui renverse le trépied lesté, dans les deux sens, et un moteur d'azimut bloqué contre sa butée. La collerette, qui porte pourtant la
+  1. casse : éléments finis (gmsh, CalculiX) sur le fond, le mors et le manchon, collés là où ils se touchent. Serrage des deux boulons M5, puis une
+     rafale plus forte que celle qui renverse le trépied lesté, dans les deux sens, et un moteur d'azimut bloqué contre sa butée. La collerette, qui porte pourtant la
      tête, n'est pas comptée : c'est prudent ;
   2. glissement : chaque demi-mâchoire pousse le manchon avec la force des deux boulons ; le couple et l'effort qu'il faut pour faire glisser la
      base valent au moins le frottement de ces deux appuis.
@@ -30,7 +30,7 @@ SERRAGE = 500.0                                # N par boulon M5 : 0,5 N·m, plu
 FROTTEMENT = (0.15, 0.20, 0.30)                # PETG sur plastique lisse : prudent, courant, favorable
 RHO_AIR, CX, S_PANNEAU = 1.2, 1.2, 0.356 * 0.253
 POIDS, BALOURD = 3.11 * 9.81, 0.53             # tête et panneau (N) ; leur centre de gravité est à 17 mm de l'axe au plus (N·m) : generate_fourche.py trepied
-VENTS = (5.0, 10.0, 14.8)                      # m/s : cahier des charges, vent fort, renversement du trépied lesté de 11 kg
+VENTS = (5.0, 10.0, 14.8)                      # m/s : cahier des charges, vent fort, rafale (le trépied lesté de 11 kg bascule avant : verification_positions.py)
 
 
 def vent(v):

@@ -185,29 +185,23 @@ def forme_dents():
 
 
 def une_dent(ou):
-    """(raideur en N/mm, traction maximale en MPa pour 1 N) ; ou : « ligne » (contact sur 6 mm) ou « bout » (2 mm, d'un seul côté)."""
+    """(raideur en N/mm, traction maximale en MPa pour 1 N). La tige ne touche une dent hélicoïdale que sur 2 mm de large ; ou : « milieu » (roue en
+    face de la tige) ou « cote » (roue décalée de 2 mm)."""
     pa, al = 2 * math.pi / F.ZR, F.ALPHA
-    bornes = {"ligne": (-3.0, 3.0), "bout": (1.2, 3.2)}[ou]
-    ws = np.linspace(-4.0, 4.0, 33)
-    bords = [F.bords_creux(w, 12) for w in ws]
-    grille = np.linspace(F.C - F.R_CREUX, F.RT + 0.3, 40)
-    flanc = np.array([np.interp(grille, b[0], b[2]) for b in bords])
+    milieu = {"milieu": 0.0, "cote": 2.0}[ou]
+    grille, _g, flanc = F.bords_creux(0.0, 40)
 
     def contact(x, y, z):
         r, a = np.hypot(x, y), np.arctan2(y, x)
-        i = np.clip(np.searchsorted(ws, z) - 1, 0, len(ws) - 2)
-        f = (z - ws[i]) / (ws[1] - ws[0])
-        j = np.clip(np.searchsorted(grille, r) - 1, 0, len(grille) - 2)
-        g = np.clip((r - grille[j]) / (grille[1] - grille[0]), 0, 1)
-        bord = (flanc[i, j] * (1 - g) + flanc[i, j + 1] * g) * (1 - f) + (flanc[i + 1, j] * (1 - g) + flanc[i + 1, j + 1] * g) * f
-        return (z >= bornes[0]) & (z <= bornes[1]) & (r < F.RT + 1e-3) & (np.hypot(z, F.C - r) < F.RC_V) & (np.abs(a - (bord - pa / 2)) * r < 0.02)
+        bord = np.interp(r, grille, flanc) + F.VRILLE * z - pa / 2
+        return (np.abs(z - milieu) < 1.02) & (r < F.RT + 1e-3) & (r > F.C - F.RC_V) & (np.abs(a - bord) * r < 0.02)
     d = np.array([-math.sin(al), math.cos(al), 0.0])
     fixe = lambda x, y, z: [((np.hypot(x, y) < F.RP - 7.95) | (np.arctan2(y, x) < -2 * pa + 1e-6) | (np.arctan2(y, x) > 3 * pa - 1e-6), (1, 1, 1))]
     X, _n, touches, r = calculer(f"dent_{ou}", [(forme_dents(), None)], 1.1, fixe, {"1 N": lambda x, y, z: [(contact(x, y, z), d)]},
-                                 (0.19, F.C - F.R_CREUX - 0.3, F.RT + 1, -F.PAS / 2, F.PAS / 2, -4.5, 4.5))
+                                 (0.19, F.FOND - 0.3, F.RT + 1, -F.PAS / 2 - 0.6, F.PAS / 2 + 0.6, -5.1, 5.1))
     U, S = r["1 N"]
-    rho, ang = np.hypot(X[:, 0], X[:, 1]), np.arctan2(X[:, 1], X[:, 0])
-    ici = [n for n in S if n not in touches and abs(ang[n]) < 0.55 * pa and rho[n] > F.C - F.R_CREUX - 0.25 and abs(X[n, 2]) < 4.9]
+    rho, ang = np.hypot(X[:, 0], X[:, 1]), np.arctan2(X[:, 1], X[:, 0]) - F.VRILLE * X[:, 2]
+    ici = [n for n in S if n not in touches and abs(ang[n]) < 0.55 * pa and rho[n] > F.FOND - 0.25]
     v = sorted((traction(S[n]) for n in ici), reverse=True)
     charge = contact(*X.T)
     return 1 / float(np.mean([U[n][:3] @ d for n in U if charge[n]])), v[max(2, len(v) // 400)]
@@ -234,6 +228,23 @@ T = COUPLE["fort"]                                             # N·m
 FT, FR = T / F.RP * 1000, T / F.RP * 1000 * math.tan(F.ALPHA)        # N : poussée de la tige sur la denture, et effort qui l'écarte
 
 
+def secteur(el):
+    """Le secteur, avec ses vraies dents seulement devant la tige, à l'élévation el ; ailleurs, la jante s'arrête au fond des creux (prudent, et calcul plus léger)."""
+    vrai, pa = F.tailler, 360.0 / F.ZR
+
+    def tailler(roue, k0, k1, z=0.0):
+        k = round(-el / pa)
+        w = [(200 * math.cos(math.radians(a)), 200 * math.sin(math.radians(a))) for a in ((k - 4) * pa, (k + 4) * pa)]
+        devant = cq.Workplane("XY").polyline([(0, 0)] + w).close().extrude(40).translate((0, 0, -20))
+        lisse = roue.intersect(G.cyl_z(2 * F.FOND, 40, z=-20))
+        return vrai(roue.intersect(devant), k - 4, k + 4, z).union(lisse.cut(devant))
+    F.tailler = tailler
+    try:
+        return F.p_ferrure_secteur().val()
+    finally:
+        F.tailler = vrai
+
+
 def piece(cas):
     """(traction maximale, traction en travers des couches) en MPa."""
     h = np.hypot
@@ -241,7 +252,7 @@ def piece(cas):
     if cas in ("secteur", "secteur contre la butée"):
         contre = cas != "secteur"
         el, couches = F.EL_BUTEES[1] if contre else 45.0, 0
-        forme, a = P("Ferrure_Secteur").moved(rot((1, 0, 0), el - 90.0)), math.radians(90.0 - el)
+        forme, a = secteur(el).moved(rot((1, 0, 0), el - 90.0)), math.radians(90.0 - el)
         vis = [(-F.AX[0] + y, -F.AX[1] + z) for y in F.Y_FERR for z in F.Z_FERR]
         vis = [(y * math.cos(a) + z * math.sin(a), z * math.cos(a) - y * math.sin(a)) for y, z in vis]
 
@@ -393,23 +404,23 @@ def graphique(lignes):
 def main():
     os.makedirs(TMP, exist_ok=True)
     F.construire()
-    for n in ("Ferrure_Secteur", "Palier_Axe", "Berceau", "Moyeu", "Couronne_Azimut"):
+    for n in ("Palier_Axe", "Berceau", "Moyeu", "Couronne_Azimut"):
         G.PARTS[n][0].val().exportBrep(os.path.join(TMP, n + ".brep"))
-    taches = [("structure", "")] + [("dent", o) for o in ("ligne", "bout")] + [("piece", c) for c in PIECES]
+    taches = [("structure", "")] + [("dent", o) for o in ("milieu", "cote")] + [("piece", c) for c in PIECES]
     # « spawn » : un processus simplement copié après la construction de la CAO peut rester bloqué (fils d'exécution d'OpenCascade)
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) // 2), mp_context=multiprocessing.get_context("spawn"), initializer=F.regler) as p:
         r = dict(zip(taches, p.map(tache, taches)))
     part = COUPLE["courant"] / COUPLE["fort"]
     print(f"moteur bloqué : courant {COUPLE['courant']:.2f} N·m à la roue ({COUPLE['courant'] / F.RP * 1000:.0f} N sur la denture), le plus fort {T:.2f} N·m ({FT:.0f} N)")
-    raideur, contact = r["dent", "ligne"]
-    mal_place = r["dent", "bout"][1]
-    print(f"1. DENTS : raideur {raideur:.0f} N/mm ; {contact:.2f} MPa par newton (contact courant), {mal_place:.2f} (contact d'un seul côté)")
+    raideur, contact = r["dent", "milieu"]
+    decale = r["dent", "cote"][1]
+    print(f"1. DENTS : raideur {raideur:.0f} N/mm ; {contact:.2f} MPa par newton (roue en face de la tige), {decale:.2f} (roue décalée de 2 mm)")
     dents = {}
     for nom, couple in (("vent de 10 m/s", 0.03 + VM.VENT_10["élévation"]), ("vent de 20 m/s", 0.03 + 4 * VM.VENT_10["élévation"]), ("moteur courant bloqué", COUPLE["courant"]),
                         ("moteur le plus fort bloqué", T)):
         c, p99 = partage(raideur, couple / F.RP * 1000)
-        dents[nom] = c * contact, p99 * mal_place
-        print(f"   {nom:28s} {couple:5.2f} N·m ; dent la plus chargée {c:5.1f} N : {c * contact:5.1f} MPa ; pire cas sur 100, dent mal placée : {p99 * mal_place:5.1f} MPa")
+        dents[nom] = c * contact, p99 * decale
+        print(f"   {nom:28s} {couple:5.2f} N·m ; dent la plus chargée {c:5.1f} N : {c * contact:5.1f} MPa ; pire cas sur 100, roue décalée : {p99 * decale:5.1f} MPa")
     print("2. PIÈCES, moteur bloqué (MPa) : moteur courant ; le plus fort ; en travers des couches, le plus fort")
     lignes = [("Dent la plus chargée", dents["moteur courant bloqué"][0], dents["moteur le plus fort bloqué"][0], None)]
     for c in PIECES:

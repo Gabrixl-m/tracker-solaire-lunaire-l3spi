@@ -47,7 +47,9 @@ CALE_COURANT, CALE_FORT = 58.7, 95.0         # mN·m, moteur bloqué : courant (
                                              # (45 mN·m à 12 V, batterie en charge à 14,4 V, deux bobines, froid : hypothèse)
 
 # --- le vent : couple à la roue pour 10 m/s, au niveau du panneau, rafales comprises (varie comme le carré) --------
-VENT_10 = {"élévation": 0.38, "azimut": 0.50}        # élévation : 0,35 du projet + 0,03, l'axe étant à 8 mm du plan médian du panneau
+VENT_10 = {"élévation": 0.38, "azimut": 0.65}        # élévation : 0,35 du projet + 0,03, l'axe étant à 8 mm du plan médian du panneau ; azimut : 0,50 du projet
+                                             # + 0,15, la prise au vent de la boîte de l'électronique, à 9 cm de l'axe (verification_positions.py : 0,17 au plus)
+PENTE_MAX = 3.0                              # degrés : trépied mis de niveau avec sa bulle. La boîte décentrée fait forcer le moteur d'azimut s'il penche
 
 # --- masses volumiques (g/cm³), indépendantes de generate_tracker.py -----------------------------------------------
 RHO = {"PETG": 1.27, "Acier": 7.85, "Inox": 7.80, "Alu": 2.70, "Laiton": 8.5, "Autre": 1.5}
@@ -79,12 +81,13 @@ def matiere(nom, mat):
 
 
 def masses(flat, part_key, parts):
-    """[(chemin, pièce, masse en g, x, y, z)] : volume de la CAO x masse volumique ; panneau ramené à sa masse."""
-    r = []
+    """[(chemin, pièce, masse en g, x, y, z)] : volume de la CAO x masse volumique ; panneau ramené à sa masse ; la boîte et son contenu, d'après leurs fiches."""
+    from generate_boite import MASSES, MASSES_TRAVERSEES
+    r, BOITE = [], {**MASSES, **MASSES_TRAVERSEES}
     for chemin, forme in flat:
         k = part_key(chemin)
         c = type(forme).centerOfMass(forme)
-        m = MOTEUR_G if k.startswith("Moteur_") else forme.Volume() / 1000 * RHO[matiere(k, parts[k][1])]
+        m = MOTEUR_G if k.startswith("Moteur_") else 1000 * BOITE[k] if k in BOITE else forme.Volume() / 1000 * RHO[matiere(k, parts[k][1])]
         r.append([chemin, k, m, c.x, c.y, c.z])
     autres = sum(x[2] for x in r if x[1] in PANNEAU and x[1] != "Lamine_PV")
     for x in r:                                                     # le verre reçoit ce qui manque pour retrouver la masse du panneau
@@ -160,8 +163,9 @@ def tirer(m, axe, vent, frottement=FROTTEMENT, n=TIRAGES, graine=1):
         poids = np.abs(couple_poids(ms[:, None], y[:, None], zz[:, None], el[None, :])).max(axis=1)     # pire élévation
         besoin = poids + u(0, 0.05) + u(0.001, 0.004) + souffle * u(0.7, 1.3)          # + câbles, 608ZZ, vent
     else:
-        pente = np.sin(np.radians(u(0, 5)))                                            # trépied de travers, jusqu'à 5°
-        besoin = (u(0.01, 0.04) + c["m_tourne"] * PESANTEUR * pente * u(0.005, 0.025) + u(0, 0.08)
+        pente = np.sin(np.radians(u(0, PENTE_MAX if "excentre" in c else 5)))          # trépied de travers
+        bras = c["excentre"] / 1000 * u(0.85, 1.15) if "excentre" in c else u(0.005, 0.025)
+        besoin = (u(0.01, 0.04) * max(1.0, c["m_tourne"] / 3.2) + c["m_tourne"] * PESANTEUR * pente * bras + u(0, 0.08)
                   + souffle * u(0.5, 1.1))                                             # 6806ZZ, dévers, câbles, vent
     return dispo, besoin, 1000 * besoin / (z * rend) + perte
 
@@ -289,7 +293,7 @@ def main():
     pire = np.abs(couple_poids(m, y, z, el)).max()
     print("1. CE QU'IL FAUT PORTER (volumes de la CAO, pièces imprimées supposées pleines)")
     print(f"   élévation : {m:.2f} kg basculent, centre de gravité à {math.hypot(y, z):.1f} mm de l'axe (première tête : 9,3 mm)")
-    print(f"   azimut : {cao['m_tourne']:.2f} kg tournent, portés par les deux 6806 ; tête complète {cao['m_tete']:.2f} kg")
+    print(f"   azimut : {cao['m_tourne']:.2f} kg tournent avec la boîte, portés par les deux 6806, centre de gravité à {cao['excentre']:.0f} mm de l'axe ; tête complète {cao['m_tete']:.2f} kg")
     print("2. COUPLE DU POIDS À L'AXE D'ÉLÉVATION")
     print(f"   {pire:.3f} N·m au plus sur la CAO ; {m * PESANTEUR * 3 / 1000:.3f} N·m si le centre de gravité réel est à 3 mm de l'axe "
           f"(première tête : 0,098 N·m)")

@@ -11,7 +11,9 @@ Cas terrestre : tête à fourche entièrement imprimée en PETG, deux moteurs 28
     bras (ou la potence) pour régler le jeu ;
   - axe d'élévation au centre de gravité de ce qui bascule ; roulements d'azimut écartés de 32 mm ;
   - butées mécaniques sur les deux axes, dans les pièces imprimées ;
-  - base posée sur la collerette du trépied (generate_trepied.py) et serrée autour de son manchon par un mors et deux boulons M5.
+  - base posée sur la collerette du trépied (generate_trepied.py) et serrée autour de son manchon par un mors et deux boulons M5 ;
+  - boîte de l'électronique (generate_boite.py) debout derrière le panneau, vissée sur deux consoles boulonnées aux pieds des bras : elle tourne
+    avec la tête, aucun câble ne descend au trépied.
 
 La première tête (vis sans fin imprimées, plateau d'aluminium) est archivée dans .modele_terrestre_v1/.
 Repère de la tête : celui de generate_tracker.py (Z vertical, axe d'azimut = Z, élévation = axe X à z = ZT) ; panneau vers +Y à l'azimut 0.
@@ -35,6 +37,7 @@ import numpy as np
 from cadquery import Location, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import generate_boite as BO
 import generate_tracker as G
 import generate_trepied as TR
 from generate_tracker import box_span, cyl_x, cyl_y, cyl_z, goutte, ring_z, rot, trans
@@ -90,6 +93,11 @@ ZM = Z_COLL + TR.MANCHON["h"] / 2             # leur hauteur : au milieu du manc
 JEU_MANCHON = 0.3                             # sur le diamètre, avant serrage
 R_VIS_FOND, A_VIS_FOND = 26.2, (90.0, 184.0, 356.0)      # vis M3 x 12 du fond dans le socle
 L_ENCOCHE = 32.0                              # sortie des câbles, sous le socle
+
+# --- boîte de l'électronique : debout derrière le panneau, couvercle vers l'arrière, sur deux consoles en miroir ------------------------
+Y_BOITE, Z_BOITE = -48.0, 196.0               # dessous de son fond ; son milieu. Le bas du cadre passe à y = -37 (élévation -4,5°), le panneau à plat à z = 291
+X_CONSOLE = (80.0, 104.5, 106.5, 110.5)       # console, du milieu vers l'extérieur : dos et semelle, âme sous la semelle, joue contre le côté de la boîte
+X_VIS_BRAS, Z_VIS_BRAS = (87.0, 101.0), 100.0 # ses deux boulons M5 x 60 à travers le pied du bras
 
 # --- bloc d'entraînement (repère local : x le long de la tige, moteur du côté -x ; y vers la roue ; z vers le tenon) ----
 U0, U1 = 39.5, 47.0                           # joues : le 6800 (5 mm) puis une lèvre de 2,5 mm
@@ -612,7 +620,30 @@ def p_bras(sg):
         for z in zs:                                                  # boulons du palier et du bloc, écrous noyés côté panneau
             b = b.cut(cyl_x(5.6, 40, xc - 5, y, z))
             b = b.cut(hexa(cq.Plane(origin=(xc - 1, y, z), xDir=(0, 0, 1), normal=(1, 0, 0)), 8.25, 1 + 6.0))
+    for x in X_VIS_BRAS:                                              # boulons des consoles de la boîte
+        b = b.cut(cyl_y(5.6, 44, x, -22, Z_VIS_BRAS))
     return b if sg > 0 else b.mirror("YZ")
+
+
+def p_console(sg):
+    """Console de la boîte (sg = 1 : droite) : un pied contre le bras, un dos où la boîte se visse, une semelle qui la porte (1 mm de mousse entre les
+    deux), et une joue à l'extérieur, qui ferme l'angle. Le dos n'a que 8 mm d'épaisseur là où passe le bas du cadre du panneau. S'imprime couchée
+    sur sa joue, sans support, avec les couches dans le plan des efforts."""
+    bas, haut, bout = Z_BOITE - BO.FOND[1] / 2 - 1.0, Z_BOITE + BO.VIS_FOND[1] + 10.0, Y_BOITE - 64.0
+    devant = [(-20, ZP[0]), (-20, Z_ECL), (-37.2, Z_ECL), (-40.2, 114), (-40.2, 139), (-37, 142.2), (-37, haut - 4), (-41, haut), (Y_BOITE, haut)]
+    semelle = [(Y_BOITE, bas), (bout, bas - 64.0 * math.tan(math.radians(BO.DEPOUILLE)))]
+    joue = [(Y_BOITE, 174), (-58, 148), (-66, 132), (bout, 121)]
+    dessous = [(bout, 110), (-104, 105), (-43, 105), (-43, ZP[0])]                       # au-dessus du moteur d'azimut (z = 102,5)
+    ame = [(bout, 108), (-86, 90), (-60, ZP[0])]                                         # à l'extérieur du moteur
+    x0, x1, x2, x3 = X_CONSOLE
+    tranche = lambda a, b, pts: cq.Workplane("YZ").polyline(devant + pts).close().extrude(b - a).translate((a, 0, 0))
+    c = tranche(x0, x1, semelle + dessous).union(tranche(x1, x2, semelle + ame)).union(tranche(x2, x3, joue + ame))
+    for x in X_VIS_BRAS:                                              # écrous glissés par-dessous
+        c = c.cut(cyl_y(5.6, 30, x, -45, Z_VIS_BRAS)).cut(box_span(x - 4.1, x + 4.1, -33.4, -28.0, ZP[0] - 1, Z_VIS_BRAS + 4.75))
+    for dz in (-BO.VIS_FOND[1], BO.VIS_FOND[1]):                      # écrous noyés côté panneau
+        x, z = BO.VIS_FOND[0], Z_BOITE + dz
+        c = c.cut(cyl_y(5.6, 30, x, -50, z)).cut(hexa(cq.Plane(origin=(x, Y_BOITE + 6.0, z), xDir=(1, 0, 0), normal=(0, 1, 0)), 8.25, 12))
+    return c if sg > 0 else c.mirror("YZ")
 
 
 def p_eclisse():
@@ -629,12 +660,13 @@ def p_eclisse():
 # ENREGISTREMENT ET ASSEMBLAGE
 
 IMPRIMEES = {"Fond_Socle": 1, "Mors_Trepied": 1, "Socle": 1, "Couronne_Azimut": 1, "Moyeu": 1, "Bague_Moyeu": 1, "Berceau": 2,
-             "Palier_Axe": 2, "Bras_Droit": 1, "Bras_Gauche": 1, "Potence": 1, "Eclisse": 1, "Ferrure_Secteur": 1, "Ferrure_Gauche": 1, "Support_Fin_Course": 1, "Capteur_Solaire_Boitier": 1, "Capteur_Solaire_Support": 1}
+             "Palier_Axe": 2, "Bras_Droit": 1, "Bras_Gauche": 1, "Potence": 1, "Eclisse": 1, "Console_Boite_Droite": 1, "Console_Boite_Gauche": 1,
+             "Ferrure_Secteur": 1, "Ferrure_Gauche": 1, "Support_Fin_Course": 1, "Capteur_Solaire_Boitier": 1, "Capteur_Solaire_Support": 1}
 # Masse réelle d'une pièce imprimée (g), d'après PrusaSlicer avec les réglages du README § 2 (4 périmètres, 40 % ou 100 %). Les contrôles
 # prennent les pièces pleines, plus lourdes (prudent pour les moteurs) ; le basculement prend celles-ci (plus légère, la tête bascule plus tôt).
 MASSE_IMPRIMEE = {"Fond_Socle": 35.7, "Mors_Trepied": 13.8, "Socle": 73.7, "Couronne_Azimut": 125.9, "Moyeu": 80.9, "Bague_Moyeu": 3.1, "Berceau": 77.3, "Palier_Axe": 48.5,
-                  "Bras_Droit": 210.1, "Bras_Gauche": 192.7, "Potence": 66.2, "Eclisse": 25.1, "Ferrure_Secteur": 80.3, "Ferrure_Gauche": 20.5,
-                  "Support_Fin_Course": 11.1, "Capteur_Solaire_Boitier": 18.3, "Capteur_Solaire_Support": 7.5}
+                  "Bras_Droit": 211.8, "Bras_Gauche": 194.4, "Potence": 66.2, "Eclisse": 25.1, "Console_Boite_Droite": 74.4, "Console_Boite_Gauche": 74.4,
+                  "Ferrure_Secteur": 80.3, "Ferrure_Gauche": 20.5, "Support_Fin_Course": 11.1, "Capteur_Solaire_Boitier": 18.3, "Capteur_Solaire_Support": 7.5}
 BOUTS_TIGE = (-60.0, 45.0)                    # 105 mm : deux morceaux dans une tige de 250 mm ; 11,5 mm dans l'accouplement
 PLAN_EL = cq.Plane(origin=(XS, 0, ZT - C), xDir=(0, 1, 0), normal=(1, 0, 0))
 PLAN_AZ = cq.Plane(origin=(0, -C, ZA), xDir=(1, 0, 0), normal=(0, 0, 1))
@@ -686,6 +718,9 @@ def construire():
     reg("Bras_Gauche", p_bras(-1), petg, G.COL["u"], "Bras gauche, caisson en L")
     reg("Potence", p_potence(), petg, G.COL["socle"], "Cœur et potence d'azimut")
     reg("Eclisse", p_eclisse(), petg, G.COL["chape"], "Éclisse des bras")
+    reg("Console_Boite_Droite", p_console(1), petg, G.COL["chape"], "Console droite de la boîte électronique")
+    reg("Console_Boite_Gauche", p_console(-1), petg, G.COL["chape"], "Console gauche de la boîte électronique")
+    BO.enregistrer()
     reg("Support_Fin_Course", p_support_fdc(), petg, G.COL["chape"], "Support du fin de course d'élévation")
     reg("Micro_Rupteur", p_micro_rupteur(), "PPO (boîte de jonction)", G.COL["black"], "Micro-rupteur du fin de course")
     reg("Tige_Tr10", p_tige(*BOUTS_TIGE), acier, G.COL["steel"], "Tige trapézoïdale Tr10 x 3, 105 mm")
@@ -693,6 +728,8 @@ def construire():
     reg("Vis_FHC_M5x40", p_vis_m5f(40), acier, G.COL["vis"], "Vis fraisée M5 x 40")
     reg("Vis_FHC_M5x25", p_vis_m5f(25), acier, G.COL["vis"], "Vis fraisée M5 x 25")
     reg("Vis_CHC_M5x40", p_vis_chc_m5(40), acier, G.COL["vis"], "Vis CHC M5 x 40 (ISO 4762), serrage sur le trépied")
+    reg("Vis_CHC_M5x60", p_vis_chc_m5(60), acier, G.COL["vis"], "Vis CHC M5 x 60 (ISO 4762), consoles de la boîte")
+    reg("Joint_EPDM_M5", cyl_z(15, BO.JOINT).cut(cyl_z(5.3, 4, z=-1)), BO.CAOUTCHOUC, G.COL["black"], "Rondelle d'étanchéité M5 (EPDM), 15 x 1,5")
     reg("Rondelle_M5", cyl_z(10, 1.0).cut(cyl_z(5.3, 3, z=-1)), acier, G.COL["rondelle"], "Rondelle M5, 10 x 1")
     reg("Ecrou_M5", p_ecrou_m5(), acier, G.COL["rondelle"], "Écrou frein M5")
     reg("Vis_H_M8x40", p_vis_h_m8(40), acier, G.COL["vis"], "Vis H M8 x 40, axe d'élévation")
@@ -749,7 +786,30 @@ def serrage():
     return r
 
 
-def assembler(el=40.0, az=0.0, visserie=True, panneau=True):
+def boite(visserie=True):
+    """La boîte et son contenu, ses deux consoles et leur visserie (repère de la tête)."""
+    a = cq.Assembly(name="SA_Boite")
+    for n in BO.MASSES:
+        G.add(a, n, trans(0, Y_BOITE, Z_BOITE))
+    for nom, piece, loc in BO.traversees():                                               # presse-étoupes, interrupteur, aérateur, antenne
+        G.add(a, piece, trans(0, Y_BOITE, Z_BOITE) * loc, nom)
+    for sg, cote in ((1, "Droite"), (-1, "Gauche")):
+        G.add(a, f"Console_Boite_{cote}")
+    if visserie:
+        vers = lambda x, y, z, s: Location(cq.Plane(origin=(x, y, z), xDir=(1, 0, 0), normal=(0, s, 0)))
+        for i, x in enumerate(sg * v for sg in (1, -1) for v in X_VIS_BRAS):              # têtes devant le bras, écrous dans la console
+            G.add(a, "Rondelle_M5", vers(x, 20.0, Z_VIS_BRAS, 1), f"Rondelle_M5_console_{i}")
+            G.add(a, "Vis_CHC_M5x60", vers(x, 21.0, Z_VIS_BRAS, 1), f"Vis_CHC_M5x60_console_{i}")
+            G.add(a, "Ecrou_M5", vers(x, -28.0, Z_VIS_BRAS, -1) * rot((0, 0, 1), 30), f"Ecrou_M5_console_{i}")
+        for i, (x, dz) in enumerate(BO.TROUS_FOND):                                       # têtes dans la boîte, écrous côté panneau
+            y, z = Y_BOITE - BO.PAROI, Z_BOITE + dz
+            G.add(a, "Joint_EPDM_M5", vers(x, y, z, -1), f"Joint_EPDM_M5_{i}")
+            G.add(a, "Vis_M5x25", vers(x, y - BO.JOINT, z, -1), f"Vis_M5x25_boite_{i}")
+            G.add(a, "Ecrou_M5", vers(x, Y_BOITE + 6.0, z, 1), f"Ecrou_M5_boite_{i}")
+    return a
+
+
+def assembler(el=40.0, az=0.0, visserie=True, panneau=True, electronique=True):
     A = cq.Assembly(name="Tete_Rotative_Fourche")
     f = cq.Assembly(name="SA_Tete_Fixe")
     G.add(f, "Fond_Socle")
@@ -803,6 +863,8 @@ def assembler(el=40.0, az=0.0, visserie=True, panneau=True):
                     G.add(h, "Vis_M5x25", Location(pl), f"Vis_M5x25_palier_{sg}{i}{j}")
                     pl = cq.Plane(origin=(x - sx * 9.0, y, ZT + z), xDir=(0, 1, 0), normal=(sx, 0, 0))
                     G.add(h, "Ecrou_M5", Location(pl) * rot((0, 0, 1), 30), f"Ecrou_M5_palier_{sg}{i}{j}")
+    if electronique:
+        h.add(boite(visserie), name="SA_Boite")
     h.add(panneau_assy(visserie, panneau), name="SA_Panneau", loc=trans(0, 0, ZT) * rot((1, 0, 0), el - 90.0))
     A.add(h, name="SA_Tete_Orientable", loc=rot((0, 0, 1), az))
     return A
@@ -855,7 +917,7 @@ def panneau_assy(visserie=True, panneau=True):
 X_, Y_, Z_ = (1, 0, 0), (0, 1, 0), (0, 0, 1)
 ORIENT = {                                    # rotations (axe, angle) qui posent chaque pièce sur le plateau de l'imprimante
     "Fond_Socle": [(X_, 180)], "Mors_Trepied": [(X_, 180)], "Moyeu": [(X_, 180)], "Berceau": [(X_, 180)], "Palier_Axe": [(Y_, 90)], "Bras_Droit": [(X_, 90)],
-    "Bras_Gauche": [(X_, 90)], "Ferrure_Secteur": [(Y_, 90)], "Ferrure_Gauche": [(Y_, -90)], "Support_Fin_Course": [(Y_, -90)],
+    "Bras_Gauche": [(X_, 90)], "Console_Boite_Droite": [(Y_, 90)], "Console_Boite_Gauche": [(Y_, -90)], "Ferrure_Secteur": [(Y_, 90)], "Ferrure_Gauche": [(Y_, -90)], "Support_Fin_Course": [(Y_, -90)],
     "Capteur_Solaire_Support": [(X_, 180)]}
 
 
@@ -950,7 +1012,7 @@ def interferences(el, az, mobiles=False, tol=0.5):
 def garde(el):
     """Plus petite distance entre le panneau (avec le capteur) et ce qui ne bascule pas."""
     fl = G.flatten(assembler(el, 0.0))
-    mobile = [(n, s) for n, s in fl if any(k in n for k in ("Cadre_Panneau", "Lamine_PV", "Capteur", "Boite_Jonction", "Photodiode"))]
+    mobile = [(n, s) for n, s in fl if "/SA_Panneau/" in n and any(k in n for k in ("Cadre_Panneau", "Lamine_PV", "Capteur", "Boite_Jonction", "Photodiode"))]
     d = G.min_clearance(mobile, [(n, s) for n, s in fl if "/SA_Panneau/" not in n], 60.0)
     return d[0], court(d[1]), court(d[2])
 
@@ -1008,9 +1070,13 @@ def montage():
     panneau = pris("/SA_Panneau/", sauf=("Rondelle_Large", "Ecrou_Frein_M8") + tuple(f"Cale_8x14x1_{c}{i}" for c in "DG" for i in (1, 2, 3)))
     palier_d, palier_g = pris("Palier_Axe_D", "Roulement_608_Axe_D"), pris("Palier_Axe_G", "Roulement_608_Axe_G")
     bas = {n: s.moved(trans(0, 0, -6)) for n, s in bloc_el.items()}
+    consoles, coffret = pris("Console_Boite", "_console_"), pris("/SA_Boite/", sauf=("Console_Boite", "_console_", "Ecrou_M5_boite"))
+    structure.update(consoles)
     reste = {**structure, **panneau, **bloc_el}
     haut, bout = (0, 0, 1), (0, -1, 0)
-    etapes = (("moyeu descendu dans la couronne et les deux 6806", moyeu, socle, haut, (0, 3, 8, 15, 30, 45, 60)),
+    nue = {n: s for n, s in structure.items() if n not in consoles}
+    etapes = (("consoles de la boîte posées contre les bras, par l'arrière", pris("Console_Boite", "Ecrou_M5_console", "Ecrou_M5_boite"), {**nue, **socle}, bout, (0, 3, 8, 15, 30, 60, 100)),
+              ("moyeu descendu dans la couronne et les deux 6806", moyeu, socle, haut, (0, 3, 8, 15, 30, 45, 60)),
               ("bague du moyeu et vis M4, par-dessous, avant le fond", bague, {**ouvert, **moyeu}, (0, 0, -1), (0, 3, 8, 15, 25, 40)),
               ("fond, avec son mors, posé par-dessous", fond, {**ouvert, **moyeu, **bague}, (0, 0, -1), (0, 2, 5, 10, 20, 40)),
               ("berceau d'élévation glissé par le haut du bras droit", bloc_el, structure, haut, (-6, -3, 0, 5, 15, 30, 45, 60, 75, 90)),
@@ -1018,7 +1084,8 @@ def montage():
               ("panneau descendu entre les bras, berceau d'élévation 6 mm plus bas", panneau, {**structure, **bas}, haut, (0, 2, 5, 10, 20, 35, 60, 90, 130)),
               ("palier droit poussé par le côté", palier_d, reste, (1, 0, 0), (0.5, 3, 8, 15, 25, 40)),
               ("palier gauche poussé par le côté", palier_g, reste, (-1, 0, 0), (0.5, 3, 8, 15, 25, 40)),
-              ("support du fin de course posé contre le palier droit", pris("Support_Fin_Course", "Micro_Rupteur"), {**reste, **palier_d}, bout, (0, 3, 8, 20)))
+              ("support du fin de course posé contre le palier droit", pris("Support_Fin_Course", "Micro_Rupteur"), {**reste, **palier_d}, bout, (0, 3, 8, 20)),
+              ("boîte posée sur ses consoles, par l'arrière", coffret, {n: s for n, s in fl.items() if n not in coffret}, bout, (0, 5, 15, 30, 60, 100, 130)))
     r = []
     for nom, mobile, fixe, sens, pas in etapes:
         boites, coince = [(n, s, s.BoundingBox()) for n, s in fixe.items()], ""
@@ -1071,8 +1138,26 @@ def controler():
 # ---------------------------------------------------------------------------
 # SUR LE TRÉPIED
 
-PRISE_AU_VENT = 0.029 * 1.2                   # m² x Cx : la tête vue de face, sans le panneau (290 cm²)
-VUES_DE_BIAIS = ((0.0406 * 1.2, 707.0), (0.0476 * 1.1, 278.0))   # m² x Cx et hauteur (mm) : tête sans panneau, trépied (verification_positions.py)
+PRISE_AU_VENT = 0.030 * 1.2                   # m² x Cx : ce qui dépasse du panneau vertical, vent de face (la boîte est derrière lui)
+VUES_DE_BIAIS = ((0.0682, 695.0), (0.0476 * 1.1, 278.0))         # m² x Cx et hauteur (mm) : tête et boîte dans la pire direction, trépied (verification_positions.py)
+SAC = (260.0, 100.0, 96.0, 4.0)               # sac de sable du lest : longueur, largeur, hauteur (mm), masse (kg) ; deux sacs côte à côte sous la colonne
+
+
+def lest(D):
+    """Le lest dans G.PARTS, à sa place sous le trépied (sol en z = 0) : deux sacs de sable, sanglés au moyeu de la colonne. La boîte de l'électronique
+    n'en fait plus partie : elle est sur la tête."""
+    l, w, h, m, j = *SAC, 6.0
+    noms, zb, e, b = ("Lest_Sac_1", "Lest_Sac_2", "Lest_Sangle"), D.TREPIED_DEMO["colonne"][1] - 10, 2.0, 12.5
+    for nom, sg in zip(noms, (1, -1)):
+        G.reg(nom, box_span(-l / 2, l / 2, *sorted((sg * j / 2, sg * (j / 2 + w))), 0, h).edges().fillet(20), "Sable (sac de lest)", cq.Color(0.72, 0.62, 0.42), "Sac de sable de 4 kg")
+        G.MASS_TARGET[nom] = m
+    y = j / 2 + w + 1
+    tour = box_span(-b, b, -y - e, y + e, h + 0.5, h + 0.5 + e)
+    for sg in (1, -1):
+        tour = tour.union(box_span(-b, b, *sorted((sg * y, sg * (y + e))), 6, h + 0.5 + e))
+    G.reg(noms[2], tour.union(box_span(-b, b, -e / 2, e / 2, h + 0.5 + e, zb - 1)), "Sangle polyester", cq.Color(0.95, 0.75, 0.10),
+          "Sangle à boucle de 25 mm : un tour autour des sacs, puis autour du moyeu de la colonne, tendue à la main")
+    D.NOMS_LEST, D.LESTS = noms, (0.0, m, 2 * m)
 
 
 def sur_trepied():
@@ -1081,8 +1166,7 @@ def sur_trepied():
     import generate_demo_trepied as D
     noms = TR.enregistrer()
     D.TREPIED_DEMO.update(h_plateau=TR.H_COLLERETTE, r_pieds=TR.R_PIEDS, phis=TR.JAMBES, colonne=(TR.COLONNE[0], TR.COLONNE[2]))
-    D.LEST["dy"] = 20.0                                       # le lest s'écarte de la jambe sud
-    D.enregistrer_lest()
+    lest(D)
     D.z_tete = lambda: TR.H_COLLERETTE - Z_COLL               # le fond est posé sur la collerette
 
     def assemblage(az, el, noms_, name="Demo_Trepied", lest=True):

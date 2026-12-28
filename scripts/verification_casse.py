@@ -5,7 +5,8 @@ Cas terrestre : qu'est-ce qui casse si un moteur force, si le panneau est bloqu�
 Calcul par éléments finis (maillage gmsh, solveur CalculiX) sur la CAO de generate_fourche.py :
   - dents     : une dent de la couronne ou du secteur, et le partage de l'effort entre les dents en prise, avec les défauts d'impression ;
   - pieces    : palier, secteur, moyeu et couronne quand un moteur force à fond contre une butée ;
-  - structure : bras, potence, éclisse, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg.
+  - structure : bras, potence, éclisse, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg ;
+  - boite     : la boîte de l'électronique et ses deux consoles, tenues par leurs seuls boulons : son poids, puis 5 kg poussés en haut, 10 kg posés dessus.
 Efforts : un moteur courant bloqué (2,85 N·m à la roue), et le plus fort imaginable (6,45 N·m : voir verification_moteurs.py).
 Matière : PETG imprimé, 1900 MPa. Les roues, les ferrures, les paliers et les berceaux sont pleins (README, § 2). Les autres pièces, remplies
 à 40 %, ont une paroi pleine (4 périmètres, 5 et 4 couches) et un cœur cinq fois plus souple ; la contrainte donnée est celle du plastique
@@ -29,6 +30,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import generate_boite as BO
 import generate_fourche as F
 import generate_tracker as G
 import verification_moteurs as VM
@@ -165,6 +167,10 @@ def calculer(nom, corps, maille, appuis, cas, zone=None, pesanteur=None):
 def traction(s):
     """Plus grande contrainte principale (MPa)."""
     return float(np.linalg.eigvalsh([[s[0], s[3], s[5]], [s[3], s[1], s[4]], [s[5], s[4], s[2]]])[-1])
+
+
+def von_mises(s):
+    return math.sqrt(0.5 * ((s[0] - s[1]) ** 2 + (s[1] - s[2]) ** 2 + (s[2] - s[0]) ** 2) + 3 * (s[3] ** 2 + s[4] ** 2 + s[5] ** 2))
 
 
 def maximum(valeurs):
@@ -351,11 +357,19 @@ def structure():
         ft = couple / F.RP * 1000
         fr = ft * math.tan(F.ALPHA)
         return lambda x, y, z: [(axe(1, x, y, z), (0, -ft, fr)), (joue(1, x, y, z), (0, ft, -fr / 2)), (joue(-1, x, y, z), (0, 0, -fr / 2))]
+
+    def coffret(force, bras_):                                      # ce que chaque console transmet au pied de son bras : effort vers le bas (N) et bras de levier (mm)
+        def e(x, y, z):
+            pied = [(np.abs(y + 20) < 0.02) & (sg * x > F.X_CONSOLE[0]) & (sg * x < F.X_CONSOLE[-1]) for sg in (1, -1)]
+            c = force / 2 * bras_ / 21.0                            # couple repris entre le haut et le bas du pied, à 21 mm l'un de l'autre
+            return [t for p in pied for t in ((p & (z > 82) & (z < 111), (0, 0, -force / 2)), (p & (z > 103), (0, -c, 0)), (p & (z < 90), (0, c, 0)))]
+        return e
+    poids = coffret(BO.MASSE * 9.81, 70.0)                          # la boîte est toujours là
     vent = lambda x, y, z: [(axe(1, x, y, z), (0, -12.6, 0)), (axe(-1, x, y, z), (0, -12.6, 0))] + chaine(4 * VM.VENT_10["élévation"])(x, y, z)      # 20 m/s
-    cas = {"vent de 20 m/s, panneau vertical": vent, "moteur le plus fort, panneau bloqué": chaine(COUPLE["fort"]),
-           "5 kg poussés sur le haut d'un bras": lambda x, y, z: [(axe(1, x, y, z), (-50.0, 0, 0))]}
+    avec = lambda e: lambda x, y, z: e(x, y, z) + poids(x, y, z)
+    cas = {"vent de 20 m/s, panneau vertical": avec(vent), "moteur le plus fort, panneau bloqué": avec(chaine(COUPLE["fort"])),
+           "5 kg poussés sur le haut d'un bras": avec(lambda x, y, z: [(axe(1, x, y, z), (-50.0, 0, 0))]), "10 kg posés sur la boîte": avec(coffret(98.0, 110.0))}
     X, noeuds, touches, r = calculer("structure", [(f, c if creuse else None) for _n, f, c, creuse in corps], 5.0, tube, cas)
-    vm = lambda s: math.sqrt(0.5 * ((s[0] - s[1]) ** 2 + (s[1] - s[2]) ** 2 + (s[2] - s[0]) ** 2) + 3 * (s[3] ** 2 + s[4] ** 2 + s[5] ** 2))
     ecartes = touches | set(map(int, np.nonzero(np.any([bord_colle(X, c) for c in cales], axis=0))[0]))
     m_axe, m_tige = axe(1, *X.T), joue(1, *X.T) | joue(-1, *X.T)
     sortie = {}
@@ -365,7 +379,55 @@ def structure():
         for i, ns in noeuds.items():
             n, (piece_, _f, couches, _c) = [n for n in ns if n in S and n not in ecartes], corps[i]
             if piece_ != "cale":
-                sortie[nom][2][piece_] = maximum(vm(S[k]) for k in n), maximum(float(S[k][couches]) for k in n)
+                sortie[nom][2][piece_] = maximum(von_mises(S[k]) for k in n), maximum(float(S[k][couches]) for k in n)
+    return sortie
+
+
+# ---------------------------------------------------------------------------
+# 4. LA BOÎTE DE L'ÉLECTRONIQUE ET SES CONSOLES
+
+PAROI_BOITE = 2.2                                              # mm : 2,5 mm de polypropylène (1300 MPa) aussi raides que 2,2 mm de PETG
+
+
+def boite():
+    """{cas : (von Mises et traction en travers des couches dans les consoles, von Mises dans la boîte, en MPa ; déplacement du haut de la boîte en mm)}. La boîte
+    n'est liée aux consoles que sous ses quatre vis : on ne compte ni la semelle qui la porte, ni la joue qui la guide (prudent)."""
+    y0, z0, zv, t = F.Y_BOITE, F.Z_BOITE, BO.VIS_FOND[1], PAROI_BOITE
+    corps_ = BO.rectangle(*BO.FOND, 7, 0, BO.P_CORPS, BO.DEPOUILLE).cut(BO.rectangle(BO.FOND[0] - 2 * t, BO.FOND[1] - 2 * t, 5, -t, BO.P_CORPS, BO.DEPOUILLE))
+    r, (l, h, e) = 2 * math.tan(math.radians(BO.DEPOUILLE)) * BO.P_CORPS, BO.COUVERCLE
+    couv = BO.rectangle(l, h, 11, -BO.P_CORPS, e).cut(BO.rectangle(BO.FOND[0] + r - 2 * t, BO.FOND[1] + r - 2 * t, 5, -BO.P_CORPS + 1, e - t + 1))
+    coque = corps_.union(couv).translate((0, y0 - 1.0, z0)).val()                         # 1 mm entre la boîte et les consoles, comblé sous les vis
+    F.regler()
+    garde, F.X_VIS_BRAS, BO.VIS_FOND = (F.X_VIS_BRAS, BO.VIS_FOND), (), (0.0, zv)         # consoles sans leurs trous
+    try:
+        consoles = [F.p_console(sg).val() for sg in (1, -1)]
+    finally:
+        F.X_VIS_BRAS, BO.VIS_FOND = garde
+    cales = [G.cyl_dir(15, 1.0, (x, y0, z0 + z), (0, -1, 0)).val() for x, z in BO.TROUS_FOND]
+    bas, haut = z0 - BO.FOND[1] / 2, z0 + h / 2
+
+    def appuis(x, y, z):
+        pied = np.abs(y + 20) < 0.02
+        boulon = np.any([np.hypot(np.abs(x) - v, z - F.Z_VIS_BRAS) < 7 for v in F.X_VIS_BRAS], axis=0)
+        return [(pied & boulon, (1, 1, 1)), (pied & (z < F.ZP[0] + 2), (0, 1, 0))]
+
+    def avec_poids(zone, force):
+        def e(x, y, z):
+            poids = [((z < bas + t + 0.6) & (z > bas - 2) & (y < y0 - 20) & (y > y0 - 66) & (np.abs(x) < 85), (0, 0, -BO.MASSE * 9.81))]
+            return poids + ([(zone(x, y, z), force)] if zone else [])
+        return e
+    dessus, cote = lambda x, y, z: (z > haut - 0.05) & (y < y0 - BO.P_CORPS), lambda x, y, z: (x > l / 2 - 0.05) & (z > z0 + 40)
+    cas = {"son poids": avec_poids(None, None), "5 kg poussés en haut, vers le panneau": avec_poids(dessus, (0, 49, 0)), "5 kg tirés en haut, vers l'arrière": avec_poids(dessus, (0, -49, 0)),
+           "5 kg poussés en haut, de côté": avec_poids(cote, (-49, 0, 0)), "10 kg posés dessus": avec_poids(dessus, (0, 0, -98))}
+    X, noeuds, touches, r = calculer("boite", [(c, 0) for c in consoles] + [(coque, None)] + [(c, None) for c in cales], 6.5, appuis, cas,
+                                     zone=(3.5, -112, 112, y0 - 1, -19, F.ZP[0] - 1, 150))
+    sous_vis = np.min([np.linalg.norm(X - np.array([x, y0 - 0.5, z0 + z]), axis=1) for x, z in BO.TROUS_FOND], axis=0) < 9.5
+    en_haut = list(map(int, np.nonzero((X[:, 2] > haut - 0.05) & (X[:, 1] < y0 - BO.P_CORPS))[0]))
+    sortie = {}
+    for nom, (U, S) in r.items():
+        c, b = ([n for i in q for n in noeuds[i] if n in S and n not in touches and not sous_vis[n]] for q in ((0, 1), (2,)))
+        sortie[nom] = (maximum(von_mises(S[n]) for n in c), maximum(float(S[n][0]) for n in c), maximum(von_mises(S[n]) for n in b),
+                       float(np.mean([np.linalg.norm(U[n][:3]) for n in en_haut if n in U])))
     return sortie
 
 
@@ -373,7 +435,7 @@ def structure():
 # RAPPORT
 
 def tache(t):
-    return une_dent(t[1]) if t[0] == "dent" else piece(t[1]) if t[0] == "piece" else structure()
+    return une_dent(t[1]) if t[0] == "dent" else piece(t[1]) if t[0] == "piece" else boite() if t[0] == "boite" else structure()
 
 
 def graphique(lignes):
@@ -406,7 +468,7 @@ def main():
     F.construire()
     for n in ("Palier_Axe", "Berceau", "Moyeu", "Couronne_Azimut"):
         G.PARTS[n][0].val().exportBrep(os.path.join(TMP, n + ".brep"))
-    taches = [("structure", "")] + [("dent", o) for o in ("milieu", "cote")] + [("piece", c) for c in PIECES]
+    taches = [("structure", ""), ("boite", "")] + [("dent", o) for o in ("milieu", "cote")] + [("piece", c) for c in PIECES]
     # « spawn » : un processus simplement copié après la construction de la CAO peut rester bloqué (fils d'exécution d'OpenCascade)
     with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) // 2), mp_context=multiprocessing.get_context("spawn"), initializer=F.regler) as p:
         r = dict(zip(taches, p.map(tache, taches)))
@@ -435,9 +497,17 @@ def main():
         if nom.startswith("moteur"):
             v, q = (max(l) for l in zip(*(x for k, x in c.items() if not k.startswith(("palier", "berceau")))))      # ces deux-là ont leur propre calcul
             lignes.append(("Bras, potence, moyeu", v * part, v, q))
+    print("4. BOÎTE ET CONSOLES, tenues par leurs seuls boulons")
+    for nom, (c, q, b, d) in r["boite", ""].items():
+        print(f"   {nom:40s} consoles {c:5.1f} MPa (en travers des couches {q:4.1f}) ; boîte {b:4.1f} MPa ; le haut de la boîte bouge de {d:.1f} mm")
     if "--rien-ecrire" not in sys.argv:
         os.makedirs(VM.SORTIE, exist_ok=True)
         graphique(lignes)
+        with open(os.path.join(VM.SORTIE, "boite.csv"), "w", newline="", encoding="utf-8") as f:
+            e = csv.writer(f)
+            e.writerow(["effort", "consoles_MPa", "consoles_en_travers_des_couches_MPa", "boite_MPa", "haut_de_la_boite_mm", "limite_MPa", "limite_en_travers_MPa"])
+            for nom, v in r["boite", ""].items():
+                e.writerow([nom] + [round(x, 1) for x in v] + [LIMITE, LIMITE_COUCHES])
         with open(os.path.join(VM.SORTIE, "casse.csv"), "w", newline="", encoding="utf-8") as f:
             e = csv.writer(f)
             e.writerow(["piece", "moteur_courant_bloque_MPa", "moteur_le_plus_fort_bloque_MPa", "en_travers_des_couches_MPa", "limite_MPa"])

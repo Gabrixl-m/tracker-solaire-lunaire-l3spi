@@ -3,7 +3,7 @@
 Images de la tête à fourche du cas terrestre, écrites dans docs (extra)/ :
   - fourche_*.png et trepied_fourche_*.png : vues d'ensemble, de détail, pièces à imprimer, tête sur le trépied ;
   - explications/fourche_*.png : vues éclatées et coupes annotées, pour le montage et la pose sur le trépied.
-Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [roues] [montage] [serrage] [trepied]        (tout, si rien n'est précisé)
+Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [roues] [montage] [boite] [serrage] [trepied]        (tout, si rien n'est précisé)
 """
 import math
 import os
@@ -275,6 +275,42 @@ def serrage():
     ], avec_legende=True)
 
 
+def boite():
+    """La boîte de l'électronique : comment elle se fixe, et ce qu'il y a dedans."""
+    from render_explications import rendu
+    yup = lambda x, y, z: (x, z, -y)
+    dedans = ("Boite_Corps", "Batterie", "Regulateur", "Plaque_", "Wattmetres", "Presse_Etoupe", "Interrupteur", "Aerateur", "Antenne_LoRa")
+    recul = lambda n: (-215.0 if "Couvercle" in n else -95.0 if any(k in n for k in dedans) else -60.0 if any(k in n for k in ("Vis_M5x25_boite", "Joint_EPDM"))
+                       else 34.0 if any(k in n for k in ("Vis_CHC_M5x60_console", "Rondelle_M5_console")) else 0.0)
+    garder = ("Bras_", "Potence", "Eclisse", "SA_Boite", "Couronne", "Socle", "Moyeu", "SA_Bloc_Azimut", "Vis_FHC_M5")
+    a = cq.Assembly(name="boite")
+    for i, (n, s) in enumerate(G.flatten(F.assembler(90.0, 0.0))):
+        if any(k in n for k in garder) and not any(k in n for k in ("Bague_Moyeu", "Insert")):
+            a.add(cq.Workplane().add(s.moved(G.trans(0, recul(n), 0))), name=f"p{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
+    xv, zv, z0, zp = *F.BO.VIS_FOND, F.Z_BOITE, F.Z_VIS_BRAS
+    rendu(a, "fourche_boite_eclatee.png", (-560, 400, 660), (10, 172, 118), 33, [
+        ("Console gauche, vissée au pied du bras\n(la droite est son miroir)", yup(-108, -80, 128), (30, 930)),
+        ("2 boulons M5 × 60\npar console", yup(-F.X_VIS_BRAS[1], 56, zp + 4), (30, 60)),
+        ("4 vis M5 × 25, têtes et joints\ndans la boîte", yup(-xv, F.Y_BOITE - 66, z0 + zv + 5), (440, 60)),
+        ("Boîte étanche 220 × 170 × 90,\nvissée par l'intérieur", yup(30, F.Y_BOITE - 140, z0 + 81), (900, 190)),
+        ("Couvercle : il s'ouvre\nvers l'arrière", yup(-60, F.Y_BOITE - 306, z0 - 70), (900, 1010)),
+    ])
+    a = cq.Assembly(name="ouverte")
+    for i, (n, s) in enumerate(G.flatten(F.assembler(20.0, 0.0))):
+        if "Boite_Couvercle" not in n:
+            a.add(cq.Workplane().add(s), name=f"p{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
+    y = F.Y_BOITE
+    rendu(a, "fourche_boite_ouverte.png", (-150, 330, 590), (0, 190, 60), 34, [
+        ("Batterie 12 V 5 Ah,\ndebout, à gauche", yup(-48, y - 78, z0 - 40), (40, 860)),
+        ("Régulateur, contre le fond", yup(76, y - 33, z0 + 66), (1090, 60)),
+        ("Plaque électronique,\ndevant le régulateur", yup(40, y - 61, z0 - 5), (1150, 780)),
+        ("Wattmètres, fusibles", yup(-46, y - 14, z0 + 56), (40, 130)),
+        ("Panneau et\ncapteur solaire", yup(-122, y - 62, z0 + 41), (40, 300)),
+        ("Moteurs, fin de course,\ncapteur Hall : par-dessous", yup(30, y - 62, z0 - 100), (900, 1010)),
+        ("Interrupteur,\nantenne", yup(116, y - 62, z0 + 34), (1300, 560)),
+    ])
+
+
 def trepied():
     D, noms = F.sur_trepied()
     pre, f0 = "trepied_fourche_", (0, 520, 0)
@@ -292,9 +328,9 @@ def trepied():
 
 def main():
     os.makedirs(RA.OUT, exist_ok=True)
-    choix = sys.argv[1:] or ["ensemble", "roues", "montage", "serrage", "trepied"]
+    choix = sys.argv[1:] or ["ensemble", "roues", "montage", "boite", "serrage", "trepied"]
     F.construire()
-    for nom, vue in (("ensemble", ensemble), ("roues", roues), ("trepied", trepied), ("montage", montage), ("serrage", serrage)):
+    for nom, vue in (("ensemble", ensemble), ("roues", roues), ("trepied", trepied), ("montage", montage), ("boite", boite), ("serrage", serrage)):
         if nom in choix:
             vue()
 

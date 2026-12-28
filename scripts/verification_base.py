@@ -3,7 +3,7 @@
 Cas terrestre : la base serrée sur le manchon du trépied. Est-ce que ça casse, est-ce que ça glisse ?
 
   1. casse : éléments finis (gmsh, CalculiX) sur le fond, le mors et le manchon, collés là où ils se touchent. Serrage des deux boulons M5, puis une
-     rafale plus forte que celle qui renverse le trépied lesté, dans les deux sens, et un moteur d'azimut bloqué contre sa butée. La collerette, qui porte pourtant la
+     rafale plus forte que celle qui renverse le trépied lesté, dans les deux sens, ajoutée au décentrage de la boîte, et un moteur d'azimut bloqué contre sa butée. La collerette, qui porte pourtant la
      tête, n'est pas comptée : c'est prudent ;
   2. glissement : chaque demi-mâchoire pousse le manchon avec la force des deux boulons ; le couple et l'effort qu'il faut pour faire glisser la
      base valent au moins le frottement de ces deux appuis.
@@ -29,8 +29,8 @@ from generate_tracker import box_span, cyl_z
 SERRAGE = 500.0                                # N par boulon M5 : 0,5 N·m, plus le frottement de l'écrou frein, soit 0,8 N·m à la clé
 FROTTEMENT = (0.15, 0.20, 0.30)                # PETG sur plastique lisse : prudent, courant, favorable
 RHO_AIR, CX, S_PANNEAU = 1.2, 1.2, 0.356 * 0.253
-POIDS, BALOURD = 3.11 * 9.81, 0.53             # tête et panneau (N) ; leur centre de gravité est à 17 mm de l'axe au plus (N·m) : generate_fourche.py trepied
-VENTS = (5.0, 10.0, 14.8)                      # m/s : cahier des charges, vent fort, rafale (le trépied lesté de 11 kg bascule avant : verification_positions.py)
+POIDS, BALOURD = 6.17 * 9.81, 6.17 * 9.81 * 0.048         # tête, panneau et boîte de l'électronique (N) ; leur centre de gravité est à 48 mm de l'axe (N·m) : verification_positions.py
+VENTS = (5.0, 10.0, 13.5)                      # m/s : cahier des charges, vent fort, rafale (le trépied lesté de 8 kg bascule avant, à 13,1 : verification_positions.py)
 
 
 def vent(v):
@@ -91,10 +91,6 @@ def cas():
             "moteur courant bloqué": torsion(C.COUPLE["courant"]), "moteur le plus fort bloqué": torsion(C.COUPLE["fort"])}
 
 
-def von_mises(s):
-    return math.sqrt(0.5 * ((s[0] - s[1]) ** 2 + (s[1] - s[2]) ** 2 + (s[2] - s[0]) ** 2) + 3 * (s[3] ** 2 + s[4] ** 2 + s[5] ** 2))
-
-
 def casse(maille=2.6):
     """[(cas, pièce, von Mises, traction en travers des couches en MPa, inclinaison de la base en degrés)], serrage compris."""
     os.makedirs(C.TMP, exist_ok=True)
@@ -108,7 +104,7 @@ def casse(maille=2.6):
         for i, piece in enumerate(("fond", "mors", "manchon du trépied")):
             n = [k for k in noeuds[i] if k in S and k not in touches]
             tot = {k: S[k] + (0 if nom == "serrage" else s0[k]) for k in n}
-            lignes.append((nom + ("" if nom == "serrage" else ", serrage compris"), piece, C.maximum(von_mises(s) for s in tot.values()), C.maximum(float(s[2]) for s in tot.values()), math.degrees(math.hypot(*pente))))
+            lignes.append((nom + ("" if nom == "serrage" else ", serrage compris"), piece, C.maximum(C.von_mises(s) for s in tot.values()), C.maximum(float(s[2]) for s in tot.values()), math.degrees(math.hypot(*pente))))
     return lignes
 
 

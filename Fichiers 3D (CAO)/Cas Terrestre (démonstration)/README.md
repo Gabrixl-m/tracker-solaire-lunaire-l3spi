@@ -13,6 +13,9 @@ C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour
 électronique. Le panneau, le capteur solaire et le principe de la commande, communs aux deux cas, sont décrits dans le
 [README principal](../../README.md).
 
+> **En cours : la boîte de l'électronique passe derrière le panneau (§ 6 bis).** La CAO, les images ci-dessus et les fichiers à imprimer sont à
+> jour. Le reste de ce document, les listes d'achat et le dossier L3 décrivent encore la boîte posée sous le trépied.
+>
 > **Cahier des charges L3 : la tête tient dans 350 × 350 × 350 mm** (le panneau, lui, peut déborder). La CAO mesure
 > **348 × 160 × 349 mm** hors panneau, et aucune pièce imprimée ne dépasse 200 mm. Le trépied n'y est pas compté : avec lui, on
 > monte à 889 mm. C'est l'un des 13 écarts à faire valider (§ 9).
@@ -40,6 +43,7 @@ C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour
 4. [Jeux d'ajustement, éprouvette, inserts et parois](#4-jeux-dajustement-éprouvette-inserts-et-parois)
 5. [Ordre de montage](#5-ordre-de-montage)
 6. [Commande : Heltec WiFi LoRa 32 V4 et 28BYJ-48](#6-commande--heltec-wifi-lora-32-v4-et-28byj-48)
+   * [6 bis. La boîte de l'électronique derrière le panneau](#6-bis-la-boîte-de-lélectronique-derrière-le-panneau)
 7. [Capteur solaire de la démonstration](#7-capteur-solaire-de-la-démonstration)
 8. [Sur un trépied](#8-sur-un-trépied)
 9. [Couples, marges et tenue de la version PETG](#9-couples-marges-et-tenue-de-la-version-petg)
@@ -1001,6 +1005,99 @@ Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
 * **Lest** : posé à plat sous le trépied et sanglé au moyeu de la colonne, entre deux sacs de
   sable, le boîtier sert aussi de lest contre le vent (§ 8). Laisser alors du mou aux câbles,
   et tourner la paroi des presse-étoupes à l'opposé du vent dominant.
+
+## 6 bis. La boîte de l'électronique derrière le panneau
+
+| Ce qui la tient | Couvercle enlevé, vue de derrière |
+|---|---|
+| ![La boîte et ses consoles, vue éclatée](../../docs%20%28extra%29/explications/fourche_boite_eclatee.png) | ![La boîte ouverte et son contenu](../../docs%20%28extra%29/explications/fourche_boite_ouverte.png) |
+
+La boîte est une boîte de dérivation étanche du commerce : **IP55, 220 × 170 × 90 mm**. Elle est **debout juste derrière le panneau, couvercle vers
+l'arrière**, sur deux **consoles** imprimées, boulonnées aux pieds des bras. Elle tourne avec la tête :
+
+* **plus aucun câble ne descend au trépied** : rien ne passe par le moyeu, rien ne se tord quand la tête tourne ;
+* elle reste **à l'ombre** : le panneau suit le Soleil, il est toujours devant elle ;
+* **une seule boîte pour tout, 2,8 kg**, dont 1,9 pour la batterie. Vue de derrière : batterie **debout à gauche** ; à droite, le régulateur contre le fond et la plaque électronique devant lui ;
+  wattmètres et fusibles au-dessus de la batterie. Les bornes du régulateur et de la plaque sont tournées vers la droite, où un **couloir de 2 cm** reçoit les fils.
+
+### Ce qu'il faut en plus
+
+| Quoi | Détail |
+|---|---|
+| À imprimer | `Console_Boite_Droite` et `Console_Boite_Gauche` : 5 h 46 et 74 g chacune, sans support, réglages du § 2 (40 %) |
+| Bras | Deux trous Ø5,6 mm de plus dans chaque pied, déjà dans les fichiers. Bras déjà imprimés : les percer, la console sert de gabarit |
+| Consoles sur les bras | 4 vis CHC **M5 × 60**, 4 rondelles, 4 écrous freins |
+| Boîte sur les consoles | 4 vis **M5 × 25** bombées, 4 rondelles larges, 4 **rondelles d'étanchéité** en caoutchouc (EPDM, 15 mm), 4 écrous freins |
+| Mousse, adhésif | Une bande de mousse de 1 mm sur chaque console ; dedans, une plaque de mousse de 10 mm et de l'adhésif double face d'extérieur (type VHB) |
+| Au pied du trépied | Deux sacs de sable de 4 kg et la sangle, comme au § 8, mais sans la boîte au milieu |
+
+Les six presse-étoupes PG7, l'interrupteur, l'aérateur et la traversée d'antenne sont ceux du § 6.
+
+### Perçage de la boîte
+
+![Plan de perçage de la boîte](../../docs%20%28extra%29/explications/boite_percage.png)
+
+* **Les câbles de la tête entrent par le dessous, à droite**, à l'abri de la pluie. À gauche, le berceau d'azimut est à 9 mm sous la boîte : un presse-étoupe n'y tient pas.
+* **Ceux du panneau et du capteur solaire entrent en haut à gauche**, du côté où il n'y a pas d'engrenage. Leur faire faire une boucle plus basse que le trou, pour que l'eau goutte.
+* Percer de préférence dans la **bande lisse, près du couvercle** (62 mm du fond) : un presse-étoupe s'appuie mal sur les ronds en relief. **Aucun trou sur le dessus, ni plus haut que sur le
+  plan** : panneau à plat, son cadre passe tout près.
+* **L'antenne** est à droite, **rabattue vers le bas** : le panneau ne peut pas la toucher.
+* **L'intérieur de la boîte n'a pas été mesuré** (parois comptées à 2,5 mm, coins supposés pris par les vis du couvercle). Avant de percer, poser dedans la batterie, le régulateur et la plaque, et présenter
+  chaque presse-étoupe avec son écrou.
+
+### Montage
+
+1. Glisser les écrous par-dessous dans les consoles, et boulonner les consoles à l'arrière des bras (têtes devant, 2 N·m). À faire avant de poser le panneau.
+2. Poser la boîte **vide** sur les consoles, au milieu, et **marquer les quatre trous rouges à travers les consoles**, depuis le côté du panneau : c'est plus juste que de les tracer. Percer à 5,5 mm (avant-trou
+   de 3), puis les trous des côtés.
+3. Coller la mousse, puis visser la boîte **par l'intérieur** : vis, rondelle large, rondelle en caoutchouc, fond de la boîte. L'écrou se loge dans la console, côté panneau (une goutte de
+   colle le retient). Serrer jusqu'à ce que le caoutchouc s'écrase un peu, pas plus : c'est du plastique.
+4. Coller le régulateur au fond avec un adhésif double face d'extérieur (type VHB), brancher ses six fils, puis poser la plaque devant lui sur ses quatre entretoises, collées sur le régulateur. **Rien de tout cela ne
+   perce la boîte.**
+5. Poser la batterie, bornes en haut, et la caler : une plaque de mousse de 10 mm sous le couvercle l'empêche de bouger. Brancher la
+   batterie en premier, puis le panneau, puis la sortie LOAD.
+
+**Pour enlever la boîte sans l'ouvrir** (réglage du jeu d'azimut, transport) : débrancher les câbles, mettre le panneau entre 20 et 60°, retirer les quatre M5 × 60 par l'avant, **soulever de 2 à 3 cm**, puis
+tirer vers l'arrière. Elle part avec ses consoles.
+
+### Ce que cela change
+
+La batterie est en hauteur : l'ensemble est plus lourd du haut, et le vent le renverse plus tôt. Même calcul des deux côtés, dans la pire des 11 591 positions :
+
+| | Boîte sous le trépied | **Boîte derrière le panneau** |
+|---|---|---|
+| Poids porté par le trépied | 3,1 kg | **6,1 kg** |
+| Lest dehors | boîte + 2 sacs (11 kg) | **2 sacs (8 kg)** |
+| Vent qui renverse, panneau vertical (courant / sévère) | 52 / 41 km/h | **47 / 38 km/h** |
+| Vent qui renverse, panneau à plat | 81 / 67 km/h | **60 / 51 km/h** |
+| Coefficient à 5 m/s (courant / sévère) | ×8,2 / ×5,3 | **×6,9 / ×4,5** |
+| Moteur d'azimut, marge à 5 m/s : cas courant (1 cas sur 100) | ×6,2 (×2,6) | **×3,9 (×1,7)** |
+| Moteur d'élévation | ×7,6 (×3,3) | inchangé |
+| Encombrement de la tête, sans le panneau | 348 × 160 × 349 mm | **348 × 202 × 349 mm** |
+
+| Rafales annoncées | Quoi faire, boîte derrière le panneau |
+|---|---|
+| Jusqu'à 18 km/h | Fonctionnement normal, avec **au moins un sac de 4 kg** (×3,0 dans le calcul sévère). Sans lest, il bascule dès 23 km/h : à éviter dehors |
+| 18 à 29 km/h | Fonctionnement normal avec **les deux sacs**. À 29 km/h, le moteur d'azimut peut perdre des pas dans 1 cas sur 100 : rien ne casse |
+| 29 à **40 km/h** | Panneau à plat, moteurs coupés, deux sacs (×1,6 dans le calcul sévère) |
+| Plus de 40 km/h, ou toute vigilance | Rentrer le tracker |
+
+* **Trépied de niveau, à 3° près** : la boîte est décalée de l'axe, le moteur d'azimut doit la remonter si le trépied penche. Denture d'azimut **toujours graissée**.
+* **À vérifier avant d'adopter cette version : la charge que supporte le trépied.** Elle n'est pas connue. La lire sur l'étiquette ou la notice, et faire l'essai : 9 kg posés sur la colonne
+  pendant dix minutes (neuf bouteilles d'eau d'un litre), les verrous des jambes ne doivent pas glisser.
+* **Si le trépied ne tient pas 6 kg** : laisser la batterie en bas, dans une deuxième boîte étanche. Le trépied ne porte plus que 4,3 kg, mais deux fils repassent par le moyeu.
+
+### Ce qui a été vérifié
+
+* **Aucune collision sur toute la course** : panneau contrôlé tous les degrés (3 mm au moins avec la tête, 12 avec les presse-étoupes, l'antenne et l'interrupteur), pièces mobiles
+  dans 39 positions. Le montage et la sortie de la boîte passent.
+* **À l'intérieur** : tout tient, chaque écrou de presse-étoupe et ses fils ont leur place, et les vis de droite restent accessibles sans rien démonter.
+* **Solidité** : consoles à 2,4 MPa sous le poids, 17,7 avec 10 kg posés sur la boîte (limite 45). La structure reste à 10,8 MPa, et à 11,7 entre les couches (limite 16).
+* **Base serrée sur le trépied** : ×2,6 à 5 m/s, ×1,7 à 10 m/s. Le poids de la boîte la fait pencher de 0,35° en permanence : l'origine se règle avec la boîte en place.
+* **Cotes de la boîte** : l'étiquette pour l'extérieur, des photos au réglet pour le corps et les entrées, à 2 mm près.
+
+Les calculs sont dans `scripts/generate_boite.py`, `verification_positions.py`, `verification_casse.py`, `verification_base.py` et `verification_moteurs.py`. Comme le reste, rien n'est encore
+mesuré sur une vraie maquette.
 
 ## 7. Capteur solaire de la démonstration
 

@@ -1,7 +1,7 @@
 lest,calcul_du_vent,pente_limite_sans_vent_deg,coefficient_5_m_s,coefficient_5_m_s_pente_3_deg,coefficient_8_m_s,vent_de_basculement_km_h,pire_azimut_deg,pire_elevation_deg,vent_souffle_vers_deg,vent_de_basculement_panneau_a_plat_km_h,poussee_en_haut_N
-sans lest,courant,8.8,1.91,1.28,0.75,24.9,46.0,-4.5,340.0,37.6,3.8
-sans lest,sévère,8.8,1.25,0.84,0.49,20.1,48.0,-4.5,340.0,31.5,3.8
-"boîtier électronique, 3 kg",courant,15.2,3.49,2.83,1.37,33.6,48.0,-4.5,340.0,51.3,7.1
-"boîtier électronique, 3 kg",sévère,15.2,2.29,1.86,0.89,27.2,50.0,-4.5,340.0,43.0,7.1
-"boîtier et deux sacs, 11 kg",courant,28.0,7.71,6.95,3.01,50.0,52.0,-4.5,340.0,76.8,15.9
-"boîtier et deux sacs, 11 kg",sévère,28.0,5.04,4.55,1.97,40.4,54.0,-4.5,335.0,64.2,15.9
+sans lest,courant,6.1,2.46,1.25,0.96,28.2,66.0,-4.5,315.0,36.0,4.9
+sans lest,sévère,6.1,1.59,0.81,0.62,22.7,66.0,-4.5,320.0,30.4,4.9
+un sac de 4 kg,courant,11.0,4.68,3.42,1.83,39.0,66.0,-4.5,315.0,49.6,9.3
+un sac de 4 kg,sévère,11.0,3.04,2.21,1.19,31.4,66.0,-4.5,320.0,42.0,9.3
+"deux sacs, 8 kg",courant,15.4,6.9,5.59,2.7,47.3,54.0,-4.5,350.0,60.3,13.7
+"deux sacs, 8 kg",sévère,15.4,4.48,3.62,1.75,38.1,56.0,-4.5,345.0,51.0,13.7

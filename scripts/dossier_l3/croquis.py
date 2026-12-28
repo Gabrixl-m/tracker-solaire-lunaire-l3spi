@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Croquis cotés des fiches d'interface (PNG à 300 points par pouce, à leur vraie taille sur la page).
 
-Les pièces de la tête, le moteur, le panneau et les capteurs viennent de la CAO ; la batterie, le régulateur et le boîtier sont des boîtes aux cotes
-de la liste des composants. Comme sur les plans, une cote est mesurée entre deux points du dessin : elle ne peut pas être fausse.
+Les pièces de la tête, la boîte de l'électronique, le moteur, le panneau et les capteurs viennent de la CAO ; la batterie, le régulateur et la plaque
+y sont des pavés, aux cotes de la liste des composants. Comme sur les plans, une cote est mesurée entre deux points du dessin : elle ne peut pas être fausse.
 
     python scripts/dossier_l3/croquis.py [nom ...]      (sortie : dossier_l3/ dans le dossier temporaire du système ; il faut poppler, « pdftoppm »)"""
 import math
@@ -54,6 +54,18 @@ def boite(x, y, z):
     return box_span(0, x, 0, y, 0, z).val()
 
 
+def dans_boite(*noms):
+    """Pièces de la boîte de l'électronique, dans son repère : vue de derrière, x va à droite et z en haut ; le fond est en y = 0, le couvercle vers -y."""
+    return [x for n in noms for x in piece(n)]
+
+
+def lisser(pts, fois=3):
+    """Coins arrondis (Chaikin), pour dessiner un câble."""
+    for _ in range(fois):
+        pts = [pts[0]] + [(a[0] * p + b[0] * (1 - p), a[1] * p + b[1] * (1 - p)) for a, b in zip(pts, pts[1:]) for p in (0.75, 0.25)] + [pts[-1]]
+    return pts
+
+
 # ---------------------------------------------------------------------------- Énergie
 def batterie():
     f = Croquis("batterie", 165, 70)
@@ -68,30 +80,31 @@ def batterie():
     w.h(0, 88, 1, "bas")
     w.v(0, 70, 1, "droite")
     f.etiquette(88, 64, "de dessus")
-    f.vue(Projection([boite(100, 70, 88)], "iso"), 139, 38, ech=0.26)
-    f.etiquette(139, 64, "couchée dans le boîtier")
-    f.etiquette(139, 11, "100 × 88 de face,\n70 en profondeur", 2.5)
+    f.vue(Projection(dans_boite("Boite_Corps", "Batterie_12V"), "face"), 139, 38, ech=0.22)
+    f.etiquette(139, 64, "debout dans la boîte")
+    f.etiquette(139, 14, "vue de derrière,\nsans le couvercle", 2.5)
     return f.enregistrer()
 
 
 def regulateur():
     f = Croquis("regulateur", 165, 77)
-    v = f.vue(Projection(boite(110, 25, 80), "face"), 48, 46, ech=0.5)
+    v = f.vue(Projection(boite(110, 25, 80), "face"), 42, 46, ech=0.5)
     v.h(0, 110, 1, "bas")
     v.v(0, 80, 1, "gauche")
-    f.etiquette(48, 73, "de face")
+    f.etiquette(42, 73, "de face")
     for i in range(6):                                                    # bornes à vis, en bas
         f.rond(*v.S(20 + 14 * i, 8), 1.6, FIN)
     f.etiquette(*v.S(55, 46), "6 bornes à vis : panneau,\nbatterie, sortie LOAD", 2.5)
-    p = Projection([boite(110, 25, 80), box_span(-20, 130, -3, 0, -8, 88).val()], "droite", coupe=55)
-    w = f.vue(p, 118, 46, (12.5, 40), ech=0.5)
-    w.h(0, 25, 1, "bas", va=0, vb=0)
-    w.h(0, 35, 2, "bas", va=0, vb=6, libre=True)
-    a = [w.S(25 + 10 * math.sin(math.radians(t)), 6 - 14 * (1 - math.cos(math.radians(t)))) for t in range(0, 91, 6)]
-    f.trait(a, 0.35)
-    f.etiquette(118, 73, "sous la porte, en coupe")
-    w.note(-1.5, 60, ["porte"], -14, 4)
-    f.etiquette(147, 52, "35 mm avec\nla courbure\ndes fils", 2.5)
+    p = Projection(dans_boite("Boite_Corps", "Boite_Couvercle"), "dessus", coupe=15, entieres=dans_boite("Batterie_12V", "Regulateur_Charge", "Plaque_Electronique"))
+    w = f.vue(p, 120, 46, (0, -45), ech=0.32)
+    w.v(-33.5, -8.5, 1, "droite", ua=80, ub=80)
+    w.v(-90, 0, 1, "gauche", ua=-100, ub=-100, libre=True)
+    w.h(0, 80, 1, "bas", va=-33.5, vb=-33.5)
+    f.etiquette(120, 73, "dans la boîte, vue de dessus")
+    f.etiquette(120, 9, "les six bornes regardent à droite", 2.5)
+    f.etiquette(*w.S(0, 9), "fond, côté panneau", 2.2)
+    for x, y, q in ((-48, -46, "batterie"), (40, -24, "régulateur"), (33, -56, "plaque")):
+        f.etiquette(*w.S(x, y), q, 2.0)
     return f.enregistrer()
 
 
@@ -157,8 +170,8 @@ def fusibles():
         f.fleche(b, y - 14, math.pi)
         f.etiquette((a + b) / 2, y - 19, t, 2.6)
     f.etiquette(15, 49, "avant F2, rien ne\nprotège le fil", 2.2)
-    f.etiquette(132, 48, "paroi du boîtier", 2.2)
-    f.etiquette(80, 48, "sous la porte", 2.2)
+    f.etiquette(132, 49, "côté droit\nde la boîte", 2.2)
+    f.etiquette(80, 48, "collé au fond", 2.2)
     f.etiquette(82, 7, "fil AWG 18 (0,82 mm²) partout ; porte-fusibles en ligne pour fusibles 5 × 20 mm", 2.5)
     return f.enregistrer()
 
@@ -218,47 +231,49 @@ def positions():
 
 
 def boitier():
-    """Le boîtier vu de face, porte ouverte : la plaque, la batterie, et la place du régulateur sous la porte."""
-    f = Croquis("boitier", 165, 92)
-    fond = box_span(0, 226, 0, 120, 0, 0.5).val()
-    plaque = box_span(12, 109, 36, 107, 6, 8).val()
-    bat = box_span(119.5, 219.5, 18, 106, 0, 70).val()
-    v = f.vue(Projection([fond, plaque, bat], "dessus"), 64.5, 46, (113, 60), ech=0.43)
-    v.h(0, 226, 2, "bas")
-    v.v(0, 120, 1, "gauche")
-    v.h(12, 109, 1, "haut", va=107, vb=107)
-    v.h(119.5, 219.5, 1, "haut", va=106, vb=106)
-    v.v(36, 107, 1, "droite", ua=109, ub=109)
-    v.v(18, 106, 2, "droite", ua=219.5, ub=219.5)
-    f.etiquette(*v.S(60.5, 74), "plaque : Heltec,\nESP32-C3, ADS1115", 2.4)
-    f.etiquette(*v.S(169.5, 66), "batterie\ncouchée", 2.6)
-    f.etiquette(*v.S(60.5, 22), "wattmètres A4 et A5", 2.4)
-    w = f.vue(Projection([box_span(0, 80, 0, 0.5, 0, 120).val(), box_span(0, 70, -10, 0, 18, 106).val()], "face"), 149, 46, (40, 60), ech=0.3)
-    w.h(0, 80, 2, "bas")
-    w.h(0, 70, 1, "bas", va=18, vb=18)
-    f.etiquette(149, 70, "profondeur", 2.6)
+    """La boîte de l'électronique : vue de derrière sans le couvercle, puis coupée dans la profondeur."""
+    f = Croquis("boitier", 165, 109)
+    dedans = dans_boite("Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Wattmetres")
+    v = f.vue(Projection(dans_boite("Boite_Corps") + dedans, "face"), 64, 54, (0, 0), ech=0.38)
+    b = v.p.boite
+    v.h(b[0], b[2], 2, "bas")
+    v.v(b[1], b[3], 2, "gauche")
+    v.h(-92, -4, 1, "bas", va=-75, vb=-75)
+    v.v(-75, 25, 1, "gauche", ua=-92, ub=-92)
+    v.h(0, 80, 1, "haut", va=67, vb=67)
+    v.v(-43, 67, 1, "droite", ua=80, ub=80)
+    f.etiquette(64, 104, "de derrière, sans le couvercle")
+    f.etiquette(*v.S(-48, -20), "batterie,\nbornes en haut", 2.4)
+    f.etiquette(*v.S(33, 18), "plaque : Heltec,\nESP32-C3,\nADS1115", 2.4)
+    for x, q in ((-63, "A4"), (-31, "A5")):
+        f.etiquette(*v.S(x, 53), q, 2.0)
+    f.etiquette(*v.S(48, -62), "place des fils", 2.0)
+    w = f.vue(Projection(dans_boite("Boite_Corps", "Boite_Couvercle"), "droite", coupe=40, entieres=dedans), 140, 54, (-45, 0), ech=0.38)
+    w.h(-90, 0, 2, "bas")
+    w.h(-78, -8, 1, "bas", va=-75, vb=-75)
+    f.etiquette(140, 104, "en profondeur")
+    for y, q in ((-18.5, "régulateur"), (-50, "plaque")):
+        f.texte(*w.S(y, 12), q, 2.4, "c", 90)
     return f.enregistrer()
 
 
 def cables():
-    """Le chemin des câbles à travers l'axe d'azimut."""
-    f = Croquis("cables", 165, 98)
-    E = garder(ensemble(90.0, 0.0), "Couronne_Azimut", "Potence", "Moyeu", "Socle", "Fond_Socle", "Mors_Trepied", "Roulement_6806", "Bague_Moyeu", "Eclisse", "Vis_CHC_M4")
-    tour = 90 - G.P["phi_box"]                                       # coupe par la sortie des câbles du socle
-    a, b = ([x.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), tour) for n, q in E for x in q if n.startswith("Vis_") == vis] for vis in (False, True))
-    v = f.vue(Projection(a, "droite", coupe=0, entieres=b), 52, 48, (0, 52), ech=0.66)
-    v.axe(0, F.Z_COLL, 0, 111, 6)
-    zf = F.Z_FOND + 3.6
-    q = [(0, 116), (0, 26), (2, zf + 3), (7, zf), (24, zf), (35, zf), (40.5, zf - 3), (42, zf - 8), (42, -16)]
+    """Le chemin des câbles, vu de derrière : de chaque pièce à la boîte, sans quitter la tête."""
+    f = Croquis("cables", 165, 106)
+    E = garder(ensemble(90.0), "Boite_Corps", "Boite_Couvercle", "Console_Boite", "Bras_", "Eclisse", "Potence", "Berceau", "Palier", "Moteur_", "Cadre_Panneau", "Ferrure", "Socle", "Couronne", "Presse_Etoupe",
+               "Support_Fin_Course", "Micro_Rupteur", "Capteur_Solaire", "Fond_Socle")
+    v = f.vue(Projection([x for _n, q in E for x in q], "face"), 62, 50, (0, 172), ech=0.25)
     f.c.setLineCap(1)
-    f.trait([v.S(*t) for t in q], 1.6, couleur=0.45)
-    f.fleche(*v.S(42, -20), math.pi / 2, 4)
-    v.note(7.3, 42, ["Ø14,6 dans le moyeu"], 34, 8)
-    v.note(29.5, F.Z_BAS - 7.6, ["sortie du socle : 32 × 8,", "ouverte par-dessous"], 19, 5)
-    v.note(-22, F.Z_FOND, ["fond plat"], -7, -9, vers=-1)
-    f.etiquette(128, 66, "6 câbles : moteurs M1 et M2,\nmicro-rupteur, capteur Hall,\ncapteur solaire, panneau", 2.5)
-    f.etiquette(118, 89, "vers la fourche : boucle de 15 à 20 cm\nprès de l'axe d'élévation", 2.5)
-    f.etiquette(122, 12, "le long d'une jambe du trépied,\npuis vers le boîtier", 2.5)
+    for nom, pts, (x, y), a in (("M1", [(59, 78), (59, 56), (92, 52), (128, 84), (150, 130), (154, 208)], (150, 150), "g"), ("S2", [(52, 78), (52, 44), (110, 36), (186, 70), (196, 180), (190, 300), (152, 330)], (201, 180), "g"),
+                                ("B1", [(30, 78), (30, 58), (16, 50), (2, 58), (0, 80)], (11, 34), "c"), ("M2", [(8, 78), (8, 40), (-50, 34), (-80, 48), (-80, 72)], (-60, 18), "c"),
+                                ("PV", [(-142, 240), (-168, 236), (-178, 206), (-196, 230), (-186, 280), (-120, 284), (-72, 296)], (-177, 187), "c"),
+                                ("X6", [(-142, 236), (-160, 226), (-172, 180), (-214, 196), (-208, 290), (-150, 344), (-60, 352), (-14, 334)], (-218, 262), "d")):
+        f.trait([v.S(*p) for p in lisser(pts)], 0.8, couleur=0.4)
+        f.etiquette(*v.S(x, y), nom, 2.8, a)
+    f.etiquette(62, 102, "vu de derrière, panneau à plat")
+    for i, (a, b) in enumerate((("M1, M2 : moteurs", "5 × AWG 24, 0,5 m"), ("S2 : micro-rupteur", "2 × AWG 26, 0,5 m"), ("B1 : capteur Hall", "3 × AWG 26, 0,5 m"), ("PV : panneau", "2 × AWG 20, 0,8 m"), ("X6 : capteur solaire", "6 × AWG 26 blindé, 0,8 m"))):
+        f.etiquette(121, 86 - 11 * i, a + "\n" + b, 2.5, "g")
+    f.etiquette(121, 28, "Rien ne passe par le moyeu,\nni par le trépied : la boîte\ntourne avec la tête.", 2.5, "g")
     return f.enregistrer()
 
 

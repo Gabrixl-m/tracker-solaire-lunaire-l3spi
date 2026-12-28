@@ -1,7 +1,7 @@
 ﻿Plan;Pièce;Repère;Cote à mesurer;Nominal;Tolérance;Moyen;Mesuré;Écart;Conforme (oui/non)
 TS-01;Tête du tracker, vues extérieures;1;Hauteur de la structure;349;≤ 350;réglet;;;
 TS-01;Tête du tracker, vues extérieures;2;Largeur de la structure;348;≤ 350;réglet;;;
-TS-01;Tête du tracker, vues extérieures;3;Profondeur de la structure;160;≤ 350;réglet;;;
+TS-01;Tête du tracker, vues extérieures;3;Profondeur de la structure;202;≤ 350;réglet;;;
 TS-02;Coupe A-A par les deux axes;1;Perpendicularité : axe d'élévation, réf. A;;Ø0,5;comparateur;;;
 TS-03;Axe d'azimut, coupe B-B;1;Écart entre les appuis des 6806;32;± 0,3;pied à coulisse;;;
 TS-03;Axe d'azimut, coupe B-B;2;Entraxe de la tige et de la couronne;67,4;réglé au montage;pied à coulisse;;;
@@ -11,6 +11,7 @@ TS-07;Base serrée sur le trépied;2;Manchon, en haut;Ø20,65;± 0,3;pied à cou
 TS-07;Base serrée sur le trépied;3;Hauteur du manchon;16,2;± 0,3;pied à coulisse;;;
 TS-07;Base serrée sur le trépied;4;Collerette;Ø39,4;± 0,5;pied à coulisse;;;
 TS-07;Base serrée sur le trépied;5;Manchon, en bas;Ø20,97;± 0,3;pied à coulisse;;;
+TS-08;Boîte de l'électronique sur ses consoles;1;Entraxe des vis de la boîte;80;± 0,3;pied à coulisse;;;
 TS-10;Socle;1;Logement du 6806 haut;Ø42,15;d'après l'éprouvette;pied à coulisse;;;
 TS-10;Socle;2;Coaxialité : logement du 6806 haut, réf. A;;Ø0,2;comparateur;;;
 TS-10;Socle;3;Logement du 6806 bas;Ø42,15;d'après l'éprouvette;pied à coulisse;;;
@@ -102,3 +103,11 @@ TS-26;Capteur solaire, boîtier;5;Logement des photodiodes;5,7 × 4,6;± 0,3;pie
 TS-26;Capteur solaire, boîtier;6;Entraxe des inserts;24;± 0,3;pied à coulisse;;;
 TS-27;Capteur solaire, équerre;1;Entraxe des vis du boîtier;24;± 0,3;pied à coulisse;;;
 TS-27;Capteur solaire, équerre;2;Entraxe des vis du cadre;18;± 0,3;pied à coulisse;;;
+TS-29;Console de la boîte;1;Entraxe des trous du pied;14;± 0,3;pied à coulisse;;;
+TS-29;Console de la boîte;2;Entraxe des vis de la boîte;80;± 0,3;pied à coulisse;;;
+TS-29;Console de la boîte;3;Recul de la face d'appui de la boîte;28;± 0,3;pied à coulisse;;;
+TS-29;Console de la boîte;4;Épaisseur du dos;7,8;± 0,3;pied à coulisse;;;
+TS-29;Console de la boîte;5;Hauteur de la semelle;34;± 0,3;pied à coulisse;;;
+TS-29;Console de la boîte;6;Parallélisme : face d'appui de la boîte, réf. A;;0,3;comparateur;;;
+TS-30;Boîte de l'électronique, perçage;1;Entraxe des trous du fond, en long;176;± 1;réglet;;;
+TS-30;Boîte de l'électronique, perçage;2;Entraxe des trous du fond, en large;80;± 1;réglet;;;

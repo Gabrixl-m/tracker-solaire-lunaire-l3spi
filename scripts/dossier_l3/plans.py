@@ -364,7 +364,13 @@ def _bras(dos, sg):
     for z in zm:
         a.axe(xc, z, xe, z, 3)
     a.v(0, 29, 2, autre, ub=sg * 60)
-    a.ref(sg * 104, 0, "A", 0, -1)
+    xv, zv = [sg * (x - 20.3) for x in F.X_VIS_BRAS], F.Z_VIS_BRAS - zb                                     # boulons des consoles de la boîte
+    for x in xv:
+        a.croix((x, zv), 5.6, 1.5)
+    a.h(sg * 41.7, xv[0], 1, "bas", libre=True, va=0, vb=zv)
+    a.h(xv[0], xv[1], 1, "bas", va=zv, vb=zv, dehors="d" if sg > 0 else "g")
+    a.note(xv[0] - sg * 2, zv + 2, ["2 × Ø5,6", f"à {nombre(zv)} de A, pour les", "consoles de la boîte"], -sg * 8, 24, vers=-sg)
+    a.ref(122 if sg > 0 else -112, 0, "A", 0, -1)
     a.geo(xe, 60, sg * 5, -10, [("perpendicularite", "0,3", "A")], "Face extérieure du bras")
     g = f.vue(Projection(p, "gauche" if sg > 0 else "droite"), 248, 190, (0, 100), ech=0.5, nom=("C", 262))
     a.fleche_vue("C", xc, 150, -sg, 0, 14)
@@ -740,6 +746,9 @@ def rupture(v, u0, u1, h):
 
 BASCULE = ("Cadre", "Lamine", "Cellules", "Boite_Jonction", "Capteur_Solaire", "Photodiode", "Ferrure", "Vis_CHC_M3x12", "Ecrou_M3_ferrure", "Ecrou_M3_Capteur", "Vis_CHC_M3x10_capteur", "Insert_M3_L_capteur",
            "Vis_H_M8", "Cale_8x14", "Rondelle_Large", "Ecrou_Frein")
+CONTENU, TRAVERSE = ("Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Wattmetres"), ("Presse_Etoupe", "Interrupteur", "Aerateur", "Antenne_LoRa")
+VIS_BOITE = ("Vis_CHC_M5x60", "Rondelle_M5_console", "Ecrou_M5_console", "Joint_EPDM", "Vis_M5x25_boite", "Ecrou_M5_boite")
+BOITE = ("Boite_Corps", "Boite_Couvercle", "Console_Boite") + CONTENU + TRAVERSE + VIS_BOITE
 
 
 def vues_exterieures(dos):
@@ -748,9 +757,9 @@ def vues_exterieures(dos):
     ech, zb = 0.2, F.Z_COLL
     fixe = [x.BoundingBox() for n, S in E if not n.startswith(BASCULE) for x in S]             # la structure, sans ce qui bascule avec le panneau
     y0, y1, zh = min(b.ymin for b in fixe), max(b.ymax for b in fixe), max(b.zmax for b in fixe)
-    f = Feuille(dos, "TS-01", "Tête du tracker, vues extérieures", "1:5", "voir nomenclature", "3,1 kg avec le panneau", "1", type_doc="Plan d'ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
-                notes=["Panneau dessiné à 40° d'élévation, azimut 0°. Repères : voir TS-02 à TS-06.", "Cotes d'encombrement : la structure, sans le panneau ni ce qui bascule avec lui. Limite du cahier des charges : 350 mm sur chaque dimension.",
-                       "Le trépied, sous la tête, n'est pas compté dans cet encombrement."])
+    f = Feuille(dos, "TS-01", "Tête du tracker, vues extérieures", "1:5", "voir nomenclature", "6,1 kg, tout compris", "1", type_doc="Plan d'ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
+                notes=["Panneau dessiné à 40° d'élévation, azimut 0°. Repères : voir TS-02 à TS-08.", "Cotes d'encombrement : la structure, sans le panneau ni ce qui bascule avec lui. Limite du cahier des charges : 350 mm sur chaque dimension.",
+                       "La boîte de l'électronique est comptée dans cet encombrement (TS-08) ; le trépied, sous la tête, ne l'est pas."])
     D = ((0, 1, 0), (-1, 0, 0))
     v = f.vue(Projection(tout, D), 82, 205, (0, 230), ech=ech)
     v.axe(0, zb, 0, 480, 4)
@@ -782,7 +791,7 @@ def vues_exterieures(dos):
 
 def coupe_ensemble(dos):
     a, b = separer(ensemble(90.0), ("Tige_Tr10_Elevation",))
-    f = Feuille(dos, "TS-02", "Coupe A-A par les deux axes", "1:2", "voir nomenclature", "3,1 kg avec le panneau", "1", type_doc="Plan d'ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
+    f = Feuille(dos, "TS-02", "Coupe A-A par les deux axes", "1:2", "voir nomenclature", "6,1 kg, tout compris", "1", type_doc="Plan d'ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
                 notes=["Panneau à plat (élévation 90°), azimut 0°. Repères : nomenclature TS-06.", "Aligner les deux 608 en faisant coulisser les paliers, puis serrer les vis M5.",
                        "Référence A : axe commun des deux 6806 (azimut). À contrôler au montage aussi : les deux 608 coaxiaux à Ø0,2 près."])
     v = f.vue(Projection(a, "face", coupe=0, entieres=b), 142, 150, (0, 185), ech=0.5, nom=("A-A", 250))
@@ -798,11 +807,11 @@ def coupe_ensemble(dos):
 
 def axe_azimut(dos):
     pieds = tuple(f"Vis_FHC_M5x40_{i}" for i in range(4, 8)) + tuple(f"Ecrou_M5_base_{i}" for i in range(4, 8))              # boulons des bras, absents ici
-    E = [q for q in ensemble(90.0) if not q[0].startswith(BASCULE + pieds + ("Bras", "Palier", "Support", "Micro", "Roulement_608", "Vis_FHC_M5x25", "Ecrou_M5_bout", "Vis_CHC_M3x8", "Insert_M3_C_fdc"))
+    E = [q for q in ensemble(90.0) if not q[0].startswith(BASCULE + BOITE + pieds + ("Bras", "Palier", "Support", "Micro", "Roulement_608", "Vis_FHC_M5x25", "Ecrou_M5_bout", "Vis_CHC_M3x8", "Insert_M3_C_fdc"))
          and "Elevation" not in q[0] and "palier" not in q[0]]
     a, b = separer(E, ("Tige_Tr10_Azimut", "Bague_Arret"))
     f = Feuille(dos, "TS-03", "Axe d'azimut, coupe B-B", "1:1", "voir nomenclature", "", "1", type_doc="Plan de sous-ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
-                notes=["Bras et panneau non représentés. Repères : nomenclature TS-06.", "Les bagues extérieures des 6806 sont fixes dans le socle, les bagues intérieures tournent avec le moyeu.",
+                notes=["Bras, boîte et panneau non représentés. Repères : nomenclature TS-06.", "Les bagues extérieures des 6806 sont fixes dans le socle, les bagues intérieures tournent avec le moyeu.",
                        "La poussée du vent est reprise par les deux 6806, écartés de 32 mm entre appuis.", "Régler le jeu de la denture en faisant coulisser le berceau sur la potence (0,15 mm de papier)."])
     zb = F.Z_COLL
     v = f.vue(Projection(a, "droite", coupe=0, entieres=b), 150, 190, (-20, 54), nom=("B-B", 262))
@@ -902,6 +911,113 @@ def base_trepied(dos):
     f.fermer()
 
 
+def boite_consoles(dos):
+    """La boîte de l'électronique sur ses consoles : coupe par les vis de droite, et vue de derrière sans le couvercle."""
+    E, X, z0, zv, y0 = ensemble(90.0), F.BO.VIS_FOND[0], F.Z_BOITE, F.BO.VIS_FOND[1], F.Y_BOITE
+    a = [x for n, S in E if n.startswith(("Console_Boite_Droite", "Boite_Corps", "Boite_Couvercle", "Bras_Droit", "Joint_EPDM")) for x in S if x.BoundingBox().xmax > 0]
+    b = [x for n, S in E if n.startswith(CONTENU + TRAVERSE + VIS_BOITE) and not n.startswith("Joint_EPDM") for x in S if x.BoundingBox().xmax > 60 or n.startswith(CONTENU + TRAVERSE)]
+    f = Feuille(dos, "TS-08", "Boîte de l'électronique sur ses consoles", "1:1", "voir nomenclature", "3,0 kg", "1", type_doc="Plan de sous-ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
+                notes=["Panneau et partie gauche non représentés dans la coupe. Vue de derrière à 1:2, perspective à 1:5. Repères : nomenclature TS-06.",
+                       "Mousse de 1 mm sous la boîte. Vis de la boîte : écraser un peu les rondelles en caoutchouc, pas plus.",
+                       "Régulateur collé au fond, plaque sur 4 entretoises devant lui, batterie calée par de la mousse. L'intérieur de la boîte est supposé : le vérifier avant de percer (TS-30)."])
+    v = f.vue(Projection(a, "droite", coupe=X, entieres=b), 122, 160, (-59, 182), nom=("A-A", 279))
+    v.v(z0 - zv, z0 + zv, 1, "droite", ua=-22, ub=-22, libre=True, x=v.S(-4, 0)[0], ctrl=("Entraxe des vis de la boîte", None, None, "± 0,3"))
+    v.h(y0 - F.BO.PROFONDEUR, y0, 2, "bas", libre=True, va=z0 - 80, vb=116)
+    v.h(y0, -20, 2, "bas", libre=True, va=116, vb=82)
+    for n, u, z, x, y in [(18, -42, 128, 214, 132), (52, 20.5, 104, 214, 116), (53, -5, 100, 214, 104), (8, 10, 88, 214, 92), (38, -31, 97.5, 214, 80), (36, y0 - 7.2, z0 + zv + 2, 28, 258), (54, y0 - 3.2, z0 + zv - 6, 28, 246),
+                          (57, y0 - 24, z0 + 50, 28, 234), (58, y0 - 53, z0 + 30, 28, 222), (56, y0 - 74, z0 + 8, 28, 190), (55, y0 - 88.8, z0 - 30, 28, 160), (60, y0 - 62, z0 - 90, 28, 84)]:
+        v.bulle(u, z, n, x, y)
+    dedans = [x for n, S in E if n.startswith(BOITE) and not n.startswith("Boite_Couvercle") for x in S]
+    w = f.vue(Projection(dedans, "face"), 312, 202, (0, z0 - 6), ech=0.5, nom=("Vue de derrière, sans le couvercle", 266))
+    w.trace_coupe("A", u=X, sens=-1, ext=(3, 4))
+    for n, u, z, x, y in [(59, -32, z0 + 56, 240, 256), (60, -122, z0 + 41, 240, 240), (62, -115, z0, 240, 206), (56, -60, z0 - 40, 240, 184), (19, -108, 100, 240, 164), (57, 74, z0 + 66, 384, 256), (61, 121, z0 + 52, 384, 240),
+                          (58, 34, z0, 384, 220), (63, 120, z0 - 20, 384, 192), (18, 107.5, 100, 384, 164)]:
+        w.bulle(u, z, n, x, y)
+    avec_bras = dedans + [x for n, S in E if n.startswith(("Bras_", "Eclisse")) for x in S]
+    f.vue(Projection(avec_bras, ((-0.9, -1.2, 0.8), (1.2, -0.9, 0))), 298, 114, ech=0.2)
+    f.fermer()
+
+
+def console(dos):
+    """La console droite ; la gauche est son miroir."""
+    x0, z0 = F.X_CONSOLE[0], F.ZP[0]
+    p = piece("Console_Boite_Droite", dx=-x0, dy=20, dz=-z0)
+    zb, zv, yb = F.Z_BOITE - z0, F.BO.VIS_FOND[1], F.Y_BOITE + 20                       # milieu de la boîte ; demi-entraxe de ses vis ; sa face d'appui
+    xs, zs, xb = [x - x0 for x in F.X_VIS_BRAS], F.Z_VIS_BRAS - z0, F.BO.VIS_FOND[0] - x0
+    f = Feuille(dos, "TS-29", "Console de la boîte", "1:1", "PETG, 40 %", masse("Console_Boite_Droite"), "2", modele="Console_Boite_Droite et _Gauche",
+                notes=["Console droite dessinée. La gauche est son symétrique : fichier Console_Boite_Gauche.", "Imprimer couchée sur la joue : les couches restent dans le plan des efforts.", "Référence A : face d'appui contre le bras."])
+    g = f.vue(Projection(p, "face"), 62, 165, (15.25, 82))
+    for x in xs:
+        g.croix((x, zs), 5.6, 1.5)
+    for s in (-1, 1):
+        g.croix((xb, zb + s * zv), 5.6, 1.5)
+    g.trace_coupe("A", u=(xb + xs[0]) / 2, sens=1, ext=(24, 14))
+    g.h(0, 30.5, 2, "bas")
+    g.h(xs[0], xs[1], 1, "bas", va=zs, vb=zs, ctrl=("Entraxe des trous du pied",))
+    g.v(0, zs, 1, "gauche", ub=xs[0])
+    g.v(0, zb - zv, 2, "gauche", ub=xb)
+    g.v(zb - zv, zb + zv, 2, "gauche", ua=xb, ub=xb, ctrl=("Entraxe des vis de la boîte",))
+    g.note(xb + 2, zb + zv + 2, ["4 × Ø5,6"], 9, 12)
+    a = f.vue(Projection(p, "gauche", coupe=-(xb + xs[0]) / 2), 170, 165, (46, 82), nom=("A-A", 262))
+    for z in (zb - zv, zb + zv):
+        a.axe(17, z, 28, z, 4)
+    a.axe(0, zs, 23, zs, 4)
+    a.h(0, 92, 2, "bas")
+    a.h(0, -yb, 1, "haut", va=29, vb=164, ctrl=("Recul de la face d'appui de la boîte",))
+    a.h(20.2, -yb, 1, "bas", y=a.S(0, 47)[1], va=47, vb=47, dehors="g", ctrl=("Épaisseur du dos",))
+    a.v(0, 34, 1, "gauche", ub=-yb, libre=True, ctrl=("Hauteur de la semelle",))
+    a.v(0, 164, 1, "droite", ua=38, ub=-yb, libre=True)
+    a.ref(0, 4, "A", -1, 0, L=14)
+    a.geo(-yb, 128, 14, 8, [("parallelisme", "0,3", "A")], "Face d'appui de la boîte")
+    a.note(17.3, zb + zv - 2, ["2 logements d'écrou", "M5, 8,25 sur plats,", "profondeur 5"], -21, 7)
+    a.note(9, 4, ["2 fentes d'écrou", "8,2 × 5,4, ouvertes", "par-dessous"], -14, -13)
+    a.note(62, 44, ["joue de 4"], 10, 12)
+    f.vue(Projection(p, ((-1, -1.1, 0.7), (1.1, -1, 0))), 322, 185, ech=0.85)
+    f.fermer()
+
+
+def boite_percee(dos):
+    """Le perçage de la boîte du commerce : fond vu du côté du panneau, dessous et deux côtés."""
+    B, c, k = F.BO, piece("Boite_Corps"), piece("Boite_Couvercle")
+    ou = {r: (u, p) for r, _pc, _paroi, u, p in B.TRAVERSEES}
+    L, H = B.FOND[0] / 2, B.FOND[1] / 2
+    f = Feuille(dos, "TS-30", "Boîte de l'électronique, perçage", "1:2", "boîte IP55 du commerce", "", "1", modele="Tete_Rotative_Fourche", tolerances=False,
+                notes=["Cotes en mm, à 1 mm près, prises depuis les bords du fond. Gauche et droite : boîte vue de derrière, côté couvercle.", "Fond : marquer les 4 trous à travers les consoles, boîte vide posée dessus. C'est plus juste que de les tracer.",
+                       "Côtés : présenter chaque presse-étoupe avec son écrou avant de percer. L'intérieur de la boîte n'a pas été mesuré.",
+                       "Aucun trou sur le dessus, ni plus haut que sur ce plan : panneau à plat, son cadre passe tout près.", "Diamètres de S1, de l'aérateur et de l'antenne : selon les articles reçus."])
+    m = f.vue(Projection(c, "arriere"), 200, 150, (0, 0), ech=0.5, nom=("Fond, vu du côté du panneau", 90))
+    X, Z = B.VIS_FOND
+    for x, z in B.TROUS_FOND:
+        m.croix((-x, z), B.D_FOND, 2)
+    m.h(-X, X, 1, "bas", va=-Z, vb=-Z, ctrl=("Entraxe des trous du fond, en long", "réglet", None, "± 1"))
+    m.v(-Z, Z, 1, "droite", ua=X, ub=X, ctrl=("Entraxe des trous du fond, en large", "réglet", None, "± 1"))
+    m.dia((X, -Z), B.D_FOND, 150, 12, pre="4 × ", vers=-1)
+    d = f.vue(Projection(c + k, ((0, 0, -1), (-1, 0, 0))), 200, 238, (0, -45), ech=0.5, nom=("Dessous", 267))
+    for r in ("M1", "M2", "B1", "S2"):
+        d.croix((-ou[r][0], -ou[r][1]), 12.5, 2)
+    for i, r in enumerate(("S2", "B1", "M2")):
+        d.h(-L, -ou[r][0], i + 1, "bas", libre=True, va=0, vb=-ou[r][1], pre=r + " : ")
+    d.v(-ou["M2"][1], 0, 1, "gauche", ua=-ou["S2"][0], ub=-L, libre=True)
+    d.note(-ou["M1"][0], -ou["M1"][1] + 6.3, ["M1"], -46, 12)
+    g = f.vue(Projection(c + k, "gauche"), 90, 150, (45, 0), ech=0.5, nom=("Côté gauche", 90))
+    for r in ("PV", "X6", "Air"):
+        g.croix((ou[r][1], ou[r][0]), 12.5, 2)
+    g.v(ou["X6"][0], H, 1, "droite", ua=ou["X6"][1], ub=0, libre=True, pre="X6 : ")
+    g.v(ou["Air"][0], H, 2, "droite", ua=ou["Air"][1], ub=0, libre=True, pre="Air : ")
+    g.note(ou["PV"][1] - 4.5, ou["PV"][0] + 4.5, ["PV"], -28, 26)
+    g.h(0, ou["X6"][1], 1, "haut", libre=True, va=H, vb=ou["X6"][0])
+    s = f.vue(Projection(c + k, "droite"), 312, 150, (-45, 0), ech=0.5, nom=("Côté droit", 90))
+    for r, dd in (("S1", 12.0), ("LoRa", 6.5)):
+        s.croix((-ou[r][1], ou[r][0]), dd, 2)
+    s.v(ou["S1"][0], H, 1, "droite", ua=-ou["S1"][1], ub=0, libre=True, pre="S1 : ", dehors="d")
+    s.v(ou["LoRa"][0], H, 2, "droite", ua=-ou["LoRa"][1], ub=0, libre=True, pre="LoRa : ")
+    s.h(-ou["S1"][1], 0, 1, "haut", libre=True, va=ou["S1"][0], vb=H)
+    f.tableau(27, 80, [["Rep.", "Ø", "Ce qui passe"], ["M1", "12,5", "moteur d'élévation, presse-étoupe PG7 dans l'entrée prédécoupée"], ["M2", "12,5", "moteur d'azimut, presse-étoupe PG7"], ["B1", "12,5", "capteur Hall, presse-étoupe PG7"],
+                       ["S2", "12,5", "fin de course, presse-étoupe PG7"], ["PV", "12,5", "panneau, presse-étoupe PG7 dans l'entrée prédécoupée du haut"], ["X6", "12,5", "capteur solaire, presse-étoupe PG7"], ["Air", "12", "aérateur à membrane M12"],
+                       ["S1", "12", "interrupteur étanche"], ["LoRa", "6,5", "traversée SMA de l'antenne, rabattue vers le bas"]], (12, 12, 110), 5.2)
+    f.fermer()
+
+
 # (repère, désignation, matière ou norme, plan, quantité, débuts des noms à compter dans la CAO)
 NOMENCLATURE = (
     ("Pièces imprimées", (
@@ -911,7 +1027,8 @@ NOMENCLATURE = (
         (10, "Berceau du moteur", "PETG 100 %", "TS-19", 2, "Berceau_"), (11, "Palier de l'axe d'élévation", "PETG 100 %", "TS-20", 2, "Palier_Axe"),
         (12, "Ferrure droite et secteur d'élévation", "PETG 100 %", "TS-21", 1, "Ferrure_Secteur"), (13, "Ferrure gauche", "PETG 100 %", "TS-22", 1, "Ferrure_Gauche"),
         (14, "Support du fin de course", "PETG 40 %", "TS-25", 1, "Support_Fin_Course"), (15, "Capteur solaire, boîtier", "PETG noir 100 %", "TS-26", 1, "Capteur_Solaire_Boitier"),
-        (16, "Capteur solaire, équerre", "PETG 40 %", "TS-27", 1, "Capteur_Solaire_Support"), (17, "Mors du trépied", "PETG 100 %", "TS-28", 1, "Mors_Trepied"))),
+        (16, "Capteur solaire, équerre", "PETG 40 %", "TS-27", 1, "Capteur_Solaire_Support"), (17, "Mors du trépied", "PETG 100 %", "TS-28", 1, "Mors_Trepied"),
+        (18, "Console de la boîte, droite", "PETG 40 %", "TS-29", 1, "Console_Boite_Droite"), (19, "Console de la boîte, gauche", "PETG 40 %", "TS-29", 1, "Console_Boite_Gauche"))),
     ("Moteurs, transmission, roulements", (
         (20, "Panneau solaire SOL10P, 10 W, percé", "Velleman, fourni", "TS-24", 1, "Cadre_Panneau"), (21, "Moteur pas à pas 28BYJ-48, 12 V", "réducteur 63,68 : 1", "", 2, "Moteur_"),
         (22, "Tige Tr10 × 3, 1 filet, longueur 105", "acier", "TS-23", 2, "Tige_Tr10"), (23, "Accouplement flexible 5 × 10, Ø20 × 25", "aluminium", "", 2, "Accouplement"),
@@ -919,23 +1036,30 @@ NOMENCLATURE = (
         (26, "Roulement 6800ZZ, 10 × 19 × 5", "ISO 15", "", 4, "Roulement_6800"), (27, "Bague d'arrêt Ø10", "DIN 705 A", "", 4, "Bague_Arret"))),
     ("Rondelles et cales", (
         (28, "Rondelle de calage 10 × 16 × 0,5", "DIN 988", "", 4, "Cale_10x16"), (29, "Rondelle de calage 8 × 14 × 1", "DIN 988", "", 8, "Cale_8x14"),
-        (33, "Rondelle large M8", "DIN 9021", "", 2, "Rondelle_Large_M8"), (37, "Rondelle large M5", "DIN 9021", "", 16, "Vis_M5x25"),
-        (52, "Rondelle M5, 10 × 1", "ISO 7089", "", 4, "Rondelle_M5"))),
+        (33, "Rondelle large M8", "DIN 9021", "", 2, "Rondelle_Large_M8"), (37, "Rondelle large M5", "DIN 9021", "", 20, "Vis_M5x25"),
+        (52, "Rondelle M5, 10 × 1", "ISO 7089", "", 8, "Rondelle_M5"), (54, "Rondelle d'étanchéité M5", "caoutchouc EPDM", "", 4, "Joint_EPDM_M5"))),
     ("Vis, écrous, inserts", (
         (30, "Vis H M8 × 40", "ISO 4017", "", 1, "Vis_H_M8x40"), (31, "Vis H M8 × 30", "ISO 4017", "", 1, "Vis_H_M8x30"), (32, "Écrou frein M8", "DIN 985", "", 2, "Ecrou_Frein_M8"),
-        (34, "Vis fraisée M5 × 40", "ISO 10642", "", 8, "Vis_FHC_M5x40"), (35, "Vis fraisée M5 × 25", "ISO 10642", "", 4, "Vis_FHC_M5x25"), (36, "Vis à tête bombée M5 × 25", "ISO 7380", "", 16, "Vis_M5x25"),
-        (38, "Écrou frein M5", "DIN 985", "", 30, "Ecrou_M5"), (39, "Vis CHC M4 × 60", "ISO 4762", "", 4, "Vis_CHC_M4x60"), (40, "Écrou M4", "ISO 4032", "", 4, "Ecrou_M4"),
+        (34, "Vis fraisée M5 × 40", "ISO 10642", "", 8, "Vis_FHC_M5x40"), (35, "Vis fraisée M5 × 25", "ISO 10642", "", 4, "Vis_FHC_M5x25"), (36, "Vis à tête bombée M5 × 25", "ISO 7380", "", 20, "Vis_M5x25"),
+        (38, "Écrou frein M5", "DIN 985", "", 38, "Ecrou_M5"), (39, "Vis CHC M4 × 60", "ISO 4762", "", 4, "Vis_CHC_M4x60"), (40, "Écrou M4", "ISO 4032", "", 4, "Ecrou_M4"),
         (41, "Vis CHC M3 × 8", "ISO 4762", "", 2, "Vis_CHC_M3x8"), (42, "Vis CHC M3 × 10", "ISO 4762", "", 8, "Vis_CHC_M3x10"), (43, "Vis CHC M3 × 12", "ISO 4762", "", 11, "Vis_CHC_M3x12"),
         (44, "Vis fraisée M3 × 10", "ISO 10642", "", 6, "Vis_FHC_M3x10"), (45, "Écrou M3", "ISO 4032", "", 14, "Ecrou_M3"), (46, "Insert M3 long (5,7 mm)", "laiton, à chaud", "", 5, "Insert_M3_L"),
-        (47, "Insert M3 court (3 mm)", "laiton, à chaud", "", 8, "Insert_M3_C"), (51, "Vis CHC M5 × 40", "ISO 4762", "", 2, "Vis_CHC_M5x40"))),
+        (47, "Insert M3 court (3 mm)", "laiton, à chaud", "", 8, "Insert_M3_C"), (51, "Vis CHC M5 × 40", "ISO 4762", "", 2, "Vis_CHC_M5x40"),
+        (53, "Vis CHC M5 × 60", "ISO 4762", "", 4, "Vis_CHC_M5x60"))),
     ("Capteurs", (
         (48, "Micro-rupteur à levier, 2 vis M2 × 12 et écrous", "SPS75GCC ou KW12-3", "", 1, "Micro_Rupteur"), (49, "Aimant Ø5 × 2 et capteur Hall A3144", "origine d'azimut", "", 1, None),
-        (50, "Photodiode BPW34", "capteur solaire", "", 4, "Photodiode"))))
+        (50, "Photodiode BPW34", "capteur solaire", "", 4, "Photodiode"))),
+    ("Boîte de l'électronique", (
+        (55, "Boîte de dérivation 220 × 170 × 90, percée", "IP55", "TS-30", 1, "Boite_Corps"), (56, "Batterie au plomb étanche 12 V, 5 Ah", "100 × 88 × 70, 1,9 kg", "", 1, "Batterie_12V"),
+        (57, "Régulateur de charge SOL10UC3", "Velleman", "", 1, "Regulateur_Charge"), (58, "Plaque électronique, avec ses cartes", "schéma électrique", "", 1, "Plaque_Electronique"),
+        (59, "Wattmètre INA219", "schéma électrique", "", 2, None), (60, "Presse-étoupe PG7 et son écrou", "étanche", "", 6, "Presse_Etoupe_PG7"),
+        (61, "Interrupteur étanche S1, sous capuchon", "12 V, 3 A au moins", "", 1, "Interrupteur_S1"), (62, "Aérateur à membrane M12", "IP67", "", 1, "Aerateur_M12"),
+        (63, "Antenne 868 MHz sur traversée SMA", "étanche", "", 1, "Antenne_LoRa"))))
 
 
 def nomenclature(dos):
     noms = [n.split("/")[-1] for n, _s in G.flatten(F.assembler(40.0, 0.0))]
-    f = Feuille(dos, "TS-06", "Nomenclature", "sans", "", "3,1 kg avec le panneau", "1", type_doc="Nomenclature", modele="Tete_Rotative_Fourche", tolerances=False,
+    f = Feuille(dos, "TS-06", "Nomenclature", "sans", "", "6,1 kg, tout compris", "1", type_doc="Nomenclature", modele="Tete_Rotative_Fourche", tolerances=False,
                 notes=["Quantités comptées sur l'assemblage 3D. L'électronique est dans le schéma électrique et la liste des composants.", "Achats : Liste-visserie.pdf et Liste-composants.md."])
     W = (10, 10, 76, 40, 14)
     x, y = 27, 279
@@ -956,9 +1080,10 @@ def nomenclature(dos):
     f.fermer()
 
 
-FEUILLES = dict(vues_exterieures=vues_exterieures, coupe_ensemble=coupe_ensemble, axe_azimut=axe_azimut, axe_elevation=axe_elevation, bloc_moteur=bloc_moteur, nomenclature=nomenclature, base_trepied=base_trepied, socle=socle, fond=fond, mors=mors, moyeu=moyeu, bague=bague, couronne=couronne, potence=potence, eclisse=eclisse, bras_droit=bras_droit,
+FEUILLES = dict(vues_exterieures=vues_exterieures, coupe_ensemble=coupe_ensemble, axe_azimut=axe_azimut, axe_elevation=axe_elevation, bloc_moteur=bloc_moteur, nomenclature=nomenclature, base_trepied=base_trepied,
+                boite_consoles=boite_consoles, socle=socle, fond=fond, mors=mors, moyeu=moyeu, bague=bague, couronne=couronne, potence=potence, eclisse=eclisse, bras_droit=bras_droit,
                 bras_gauche=bras_gauche, berceau=berceau, palier=palier, ferrure_secteur=ferrure_secteur, ferrure_gauche=ferrure_gauche,
-                tige=tige, cadre=cadre, support=support, capteur_boitier=capteur_boitier, capteur_support=capteur_support)
+                tige=tige, cadre=cadre, support=support, capteur_boitier=capteur_boitier, capteur_support=capteur_support, console=console, boite_percee=boite_percee)
 
 
 def main():

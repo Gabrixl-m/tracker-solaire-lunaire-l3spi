@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Étude statique « poids + vent » du cahier des charges L3, sur les pièces de generate_fourche.py (gmsh et CalculiX).
 
-  1. toute la structure, collée là où elle est boulonnée : poids de tout ce qui tourne, et vent de face sur le panneau vertical, à 5 m/s
-     (cahier des charges) et à 20 m/s ;
+  1. toute la structure, collée là où elle est boulonnée : poids de tout ce qui tourne, boîte de l'électronique comprise, et vent de face sur le
+     panneau vertical : sans vent, à 5 m/s (cahier des charges) et à 20 m/s ; la boîte est derrière le panneau, elle ne prend pas ce vent-là ;
   2. le moyeu seul, la pièce la plus chargée : plein et d'une seule matière, c'est l'étude à refaire dans SolidWorks pour comparer les
      deux logiciels ; puis comme il est imprimé (paroi pleine, cœur à 40 %).
 
@@ -43,17 +43,13 @@ def peser():
     d = {}
     for chemin, k, m, *c in VM.masses(G.flatten(F.assembler(0.0, 0.0)), G.part_key, G.PARTS):
         nom = [p for p in chemin.split("/") if p.startswith("SA_")][-1]
-        nom = {"SA_Cadre": "bascule", "SA_Panneau": "bascule", "SA_Bloc_Azimut": "bloc azimut", "SA_Bloc_Elevation": "bloc élévation", "SA_Tete_Orientable": "structure"}.get(nom, "fixe")
+        nom = {"SA_Cadre": "bascule", "SA_Panneau": "bascule", "SA_Bloc_Azimut": "bloc azimut", "SA_Bloc_Elevation": "bloc élévation", "SA_Boite": "boîte", "SA_Tete_Orientable": "structure"}.get(nom, "fixe")
         d.setdefault(nom, []).append([F.MASSE_IMPRIMEE.get(k, m) / 1000, *c])
     r = {}
     for nom, l in d.items():
         a = np.array(l)
         r[nom] = (a[:, 0].sum(), *(a[:, 0] @ a[:, 1:] / a[:, 0].sum()))
     return r
-
-
-def von_mises(s):
-    return math.sqrt(0.5 * ((s[0] - s[1]) ** 2 + (s[1] - s[2]) ** 2 + (s[2] - s[0]) ** 2) + 3 * (s[3] ** 2 + s[4] ** 2 + s[5] ** 2))
 
 
 def peau(nom):
@@ -80,6 +76,7 @@ def structure(masses):
     axe = lambda sg, x, y, z: (np.abs(h(y, z - zt) - r608) < 0.06) & ((x > F.XD - 10.51) & (x < F.XD - 3.49) if sg > 0 else (x > F.XG + 3.49) & (x < F.XG + 10.51))
     joue = lambda s, x, y, z: (np.abs(h(x - F.XS, z - ze) - F.D6800 / 2) < 0.06) & (s * y > F.U0 - 0.01) & (s * y < F.U0 + 5.11)
     p_bascule, p_az = masses["bascule"][0] * g, masses["bloc azimut"][0] * g
+    boite = C.coffret(masses["boîte"][0] * g, -20 - masses["boîte"][2])                          # la boîte, son contenu et ses consoles, sur les pieds des bras
     p_el = masses["bloc élévation"][0] * g - F.MASSE_IMPRIMEE["Berceau"] / 1000 * g              # le berceau d'élévation est dans le calcul
 
     def charge(v):
@@ -88,8 +85,8 @@ def structure(masses):
         fr = ft * math.tan(F.ALPHA)
         return lambda x, y, z: [(axe(1, x, y, z), (0, -f / 2 - ft, -p_bascule / 2 + fr)), (axe(-1, x, y, z), (0, -f / 2, -p_bascule / 2)),
                                 (joue(1, x, y, z), (0, ft, (-fr - p_el) / 2)), (joue(-1, x, y, z), (0, 0, (-fr - p_el) / 2)),
-                                ((np.abs(z - F.ZP[0]) < 0.02) & (y < -50) & (y > -88) & (np.abs(x) < 20), (0, 0, -p_az))]
-    cas = {f"structure, {v} m/s": charge(v) for v in VENTS}
+                                ((np.abs(z - F.ZP[0]) < 0.02) & (y < -50) & (y > -88) & (np.abs(x) < 20), (0, 0, -p_az))] + boite(x, y, z)
+    cas = {f"structure, {v} m/s": charge(v) for v in (0, *VENTS)}
     X, noeuds, touches, r = C.calculer("poids_et_vent", [(f, c if creuse else None) for _n, f, c, creuse in corps], 5.0, tube, cas, pesanteur={k: g * 1000 * VISSERIE for k in cas})
     ecartes = touches | set(map(int, np.nonzero(np.any([C.bord_colle(X, c) for c in cales], axis=0))[0]))
     m_axe, lignes = axe(1, *X.T), []
@@ -98,8 +95,8 @@ def structure(masses):
         for i, ns in noeuds.items():
             n, (piece, _f, couches, _c) = [n for n in ns if n in S and n not in ecartes], corps[i]
             if piece != "cale":
-                lignes.append((nom, piece, C.maximum(von_mises(S[k]) for k in n), C.maximum(float(S[k][couches]) for k in n), u))
-    return lignes, (X, peau("poids_et_vent"), {k: von_mises(s) for k, s in r["structure, 5 m/s"][1].items()})
+                lignes.append((nom, piece, C.maximum(C.von_mises(S[k]) for k in n), C.maximum(float(S[k][couches]) for k in n), u))
+    return lignes, (X, peau("poids_et_vent"), {k: C.von_mises(s) for k, s in r["structure, 5 m/s"][1].items()})
 
 
 # ---------------------------------------------------------------------------
@@ -107,7 +104,7 @@ def structure(masses):
 
 def moyeu(masses):
     forme, r_tube = G.PARTS["Moyeu"][0].val(), (30 + G.AJ["moyeu"]) / 2
-    tourne = [masses[k] for k in ("bascule", "bloc azimut", "bloc élévation", "structure")]
+    tourne = [masses[k] for k in ("bascule", "bloc azimut", "bloc élévation", "boîte", "structure")]
     m = sum(t[0] for t in tourne) - F.MASSE_IMPRIMEE["Moyeu"] / 1000
     cx, cy = (sum(t[0] * t[i] for t in tourne) / m for i in (1, 2))                              # le moyeu, centré, ne compte pas
     appui = lambda x, y, z: [((np.abs(np.hypot(x, y) - r_tube) < 0.05) & ((z < F.Z_BAS + 7.01) | ((z > 57.99) & (z < 65.01))), (1, 1, 1))]
@@ -130,9 +127,9 @@ def moyeu(masses):
         for k, (U, S) in r.items():
             libres = [n for n in S if n not in touches]
             u = float(np.linalg.norm(np.mean([U[n][:3] for n in map(int, np.nonzero(haut)[0]) if n in U], axis=0)))
-            lignes.append((f"{nom}, {k}", "moyeu", C.maximum(von_mises(S[n]) for n in libres), C.maximum(float(S[n][2]) for n in libres), u))
+            lignes.append((f"{nom}, {k}", "moyeu", C.maximum(C.von_mises(S[n]) for n in libres), C.maximum(float(S[n][2]) for n in libres), u))
         if couches is None:
-            champ = (X, peau("moyeu_plein"), {n: von_mises(s) for n, s in r["5 m/s"][1].items()})
+            champ = (X, peau("moyeu_plein"), {n: C.von_mises(s) for n, s in r["5 m/s"][1].items()})
     return lignes, champ, dict(masse=m, x=cx, y=cy, poids=m * g, bras=F.ZT - F.ZP[0], vents={v: sum(vent(v)) for v in VENTS})
 
 
@@ -193,12 +190,12 @@ def figure(champs):
     fig, axes = plt.subplots(1, 2, figsize=(10, 5.4), gridspec_kw=dict(width_ratios=[1.25, 1]))
     for ax, (titre, champ, regard) in zip(axes, champs):
         image, arete = rendre(champ, regard)
-        p = ax.imshow(image, cmap=teinte, vmin=0, vmax=0.8, interpolation="nearest")
+        p = ax.imshow(image, cmap=teinte, vmin=0, vmax=2.5, interpolation="nearest")
         ax.imshow(np.where(arete[..., None], np.array([0.1, 0.1, 0.12, 0.9]), 0.0), interpolation="antialiased")
         ax.set_title(titre, loc="left", fontsize=10.5, fontweight="bold", color=VM.ENCRE)
         ax.axis("off")
-    barre = fig.colorbar(p, ax=axes, orientation="horizontal", fraction=0.045, pad=0.04, extend="max", ticks=[0, 0.2, 0.4, 0.6, 0.8])
-    barre.ax.set_xticklabels(["0", "0,2", "0,4", "0,6", "0,8"])
+    barre = fig.colorbar(p, ax=axes, orientation="horizontal", fraction=0.045, pad=0.04, extend="max", ticks=[0, 0.5, 1, 1.5, 2, 2.5])
+    barre.ax.set_xticklabels(["0", "0,5", "1", "1,5", "2", "2,5"])
     barre.set_label("contrainte de von Mises (MPa) ; le PETG imprimé tient 45 MPa, et 16 en travers des couches", color=VM.ENCRE2)
     fig.savefig(os.path.join(VM.SORTIE, "poids_et_vent.png"), dpi=150, bbox_inches="tight", facecolor="white")
     plt.close(fig)

@@ -8,12 +8,14 @@ entre les pieds, on compare le moment qui renverse et celui qui retient. Deux ca
   - courant : coefficient de force de 1,2 sur le panneau, au centre ;
   - sévère  : 1,8, avec la force décalée d'un quart du panneau (NF EN 1991-1-4, § 7.4.3, panneaux de signalisation), un vent incliné de ±10°, et 30 %
               de traînée en plus sur la tête et les jambes.
-Sous 35° d'incidence, la force sur le panneau baisse comme le sinus de l'angle. Le lest est supposé sanglé à la colonne, sangle tendue.
+Sous 35° d'incidence, la force sur le panneau baisse comme le sinus de l'angle. La boîte de l'électronique est derrière le panneau, sur la tête : elle
+prend le vent quand il ne l'abrite pas. De la tête et de la boîte, on compte donc ce que le vent voit dépasser du panneau, dans chaque position.
+Le lest (des sacs de sable) est supposé sanglé à la colonne, sangle tendue.
 
 Tout est calculé, rien n'est mesuré. La masse et la hauteur du trépied sont estimées : le dernier cas les prend toutes dans le mauvais sens.
 Écrit « docs (extra)/verification_moteurs/ » : stabilite_positions.csv et stabilite_positions.png.
 Utilisation : python scripts/verification_positions.py            (deux minutes)
-              python scripts/verification_positions.py gardes     (collisions sur toute la course ; 8 minutes de plus sur 4 cœurs, sous Linux)
+              python scripts/verification_positions.py gardes     (collisions sur toute la course ; 8 minutes de plus sur 4 cœurs)
 """
 import csv
 import math
@@ -34,7 +36,8 @@ AZ = np.unique(np.r_[np.arange(-170.0, 170.1, 2.0), -170.6, 170.6])
 EL = np.unique(np.r_[np.arange(-4.5, 94.6, 1.5), 0.0, 90.0])
 VENTS = np.radians(np.arange(0.0, 360.0, 5.0))                       # direction vers laquelle souffle le vent
 COURANT, SEVERE = dict(cf=1.2, ecart=0.0, pentes=(0.0,), autres=1.0), dict(cf=1.8, ecart=0.25, pentes=(-10.0, 0.0, 10.0), autres=1.3)
-LESTS = ((0.0, "sans lest"), (3.0, "boîtier électronique, 3 kg"), (11.0, "boîtier et deux sacs, 11 kg"))
+LESTS = ((0.0, "sans lest"), (4.0, "un sac de 4 kg"), (8.0, "deux sacs, 8 kg"))
+PAS_VENT, EL_VUES = 15.0, (-4.5, 0.0, 15.0, 30.0, 45.0, 60.0, 75.0, 90.0, 94.5)          # vues de la tête : directions du vent et élévations calculées
 CX_TETE, CX_JAMBES, Z_LEST = 1.2, 1.1, 0.05
 FROTTEMENT_SOL = 0.3                                                 # caoutchouc sur sol lisse, prudent
 
@@ -58,10 +61,23 @@ class Corps:
         self.axe, self.collerette, self.pieds, self.jambes = (D.z_tete() + F.ZT) / 1000, (D.z_tete() + F.Z_COLL) / 1000, D.TREPIED_DEMO["r_pieds"] / 1000, D.TREPIED_DEMO["phis"]
         self.panneau = np.array([G.P["pan_H"], G.P["pan_L"], G.P["pan_T"]]) / 1000        # largeur (le long de l'axe), longueur, épaisseur
         self.dos = G.P["pan_back"] / 1000
-        for nom, l, cx in (("tete", groupes["fixe"] + groupes["tourne"], CX_TETE), ("trep", groupes["trepied"], CX_JAMBES)):
-            v = [silhouette(l, p) for p in range(0, 180, 30)]
-            setattr(self, "s_" + nom, cx * max(a for a, _z in v))
-            setattr(self, "z_" + nom, float(np.mean([z for _a, z in v])))
+        v = [masque(facettes(groupes["trepied"]), p) for p in range(0, 180, 30)]
+        self.s_trep, self.z_trep = CX_JAMBES * max(aire(m)[0] for m in v), float(np.mean([aire(m)[1] for m in v]))
+        self.vues(facettes(groupes["fixe"] + groupes["tourne"]), facettes(groupes["bascule"]))
+
+    def vues(self, tete, panneau):
+        """Surface de la tête et de la boîte qui dépasse du panneau, hauteur de son centre et distance de ce centre à l'axe d'azimut : [direction du vent par
+        rapport à la tête, élévation]. Un vent opposé donne la même vue, en miroir."""
+        angles = np.arange(0.0, 180.0, PAS_VENT)
+        t = np.zeros((3, len(angles), len(EL_VUES)))
+        for i, a in enumerate(angles):
+            m = masque(tete, a)
+            for j, e in enumerate(EL_VUES):
+                c, s, h = math.cos(math.radians(e - 90)), math.sin(math.radians(e - 90)), self.axe * 1000          # repère Y vers le haut : l'élévation tourne autour de x
+                p = [(np.column_stack([v[:, 0], (v[:, 1] - h) * c - v[:, 2] * s + h, (v[:, 1] - h) * s + v[:, 2] * c]), f) for v, f in panneau]
+                t[:, i, j] = aire(m & ~masque(p, a))
+        fin = np.array([[np.interp(EL, EL_VUES, l) for l in k] for k in t])
+        self.s_tete, self.z_tete, self.u_tete = CX_TETE * fin[0], fin[1], fin[2]
 
     def variante(self, m_trepied=None, hausse=0.0, pieds=None):
         """Le même, avec un trépied plus léger, plus haut ou plus étroit que prévu."""
@@ -74,19 +90,34 @@ class Corps:
         return c
 
 
-def silhouette(pieces, psi, pas=1.0):
-    """(aire vue en m², hauteur de son centre en m) dans un vent horizontal ; les pièces sont dans le repère de l'assemblage, Y vers le haut, en mm."""
+def facettes(pieces):
+    """[(points, triangles)] des pièces, dans le repère de l'assemblage (Y vers le haut, en mm)."""
+    r = []
+    for _n, forme in pieces:
+        pts, tri = forme.tessellate(0.4, 0.3)
+        r.append((np.array([(v.x, v.y, v.z) for v in pts]), np.array(tri)))
+    return r
+
+
+def masque(mailles, psi):
+    """Ce que voit un vent horizontal qui souffle vers psi : image de 1 mm par point, [hauteur, largeur], l'axe d'azimut au milieu."""
     from PIL import Image, ImageDraw
     c, s = math.cos(math.radians(psi)), math.sin(math.radians(psi))
     im = Image.new("1", (900, 1100))
     d = ImageDraw.Draw(im)
-    for _n, forme in pieces:
-        pts, tri = forme.tessellate(0.4, 0.3)
-        p = [((-v.x * s - v.z * c) / pas + 450, v.y / pas) for v in pts]
-        for t in tri:
-            d.polygon([p[i] for i in t], fill=1)
-    a = np.asarray(im)
-    return a.sum() * (pas / 1000) ** 2, (a.sum(1) * np.arange(a.shape[0])).sum() / a.sum() * pas / 1000
+    for v, f in mailles:
+        q = np.column_stack([-v[:, 0] * s - v[:, 2] * c + 450, v[:, 1]])[f].reshape(-1, 6)
+        for t in q[np.ptp(q[:, 1::2], axis=1) + np.ptp(q[:, ::2], axis=1) > 0.2].tolist():
+            d.polygon(t, fill=1)
+    return np.asarray(im)
+
+
+def aire(m):
+    """(aire en m², hauteur de son centre, distance de ce centre à l'axe, en m)"""
+    if not m.any():
+        return 0.0, 0.0, 0.0
+    n = m.sum()
+    return n * 1e-6, (m.sum(1) * np.arange(m.shape[0])).sum() / n / 1000, abs((m.sum(0) * (np.arange(m.shape[1]) - 449.5)).sum() / n) / 1000
 
 
 class Positions:
@@ -110,17 +141,25 @@ class Positions:
         self.aretes = [(math.cos(math.radians(p + 60)), math.sin(math.radians(p + 60))) for p in c.jambes]                       # normales sortantes
         self.bras = c.pieds / 2                                                                                                  # du centre à une arête
 
+    def prise(self, psi):
+        """(surface au vent de la tête et de la boîte, hauteur et écart de son centre à l'axe) pour un vent qui souffle vers psi (radians), dans chaque position."""
+        t = np.degrees(psi) - AZ
+        i, w = np.floor(t / PAS_VENT).astype(int), (t / PAS_VENT % 1.0)[:, None]
+        n = self.c.s_tete.shape[0]
+        return [(1 - w) * v[i % n] + w * v[(i + 1) % n] for v in (self.c.s_tete, self.c.z_tete, self.c.u_tete)]
+
     def efforts(self, cf, ecart, pentes, autres):
-        """Pour chaque vent : (direction, force sur le panneau, son point d'application, traînées [(m², hauteur)]), par unité de pression."""
+        """Pour chaque vent : (direction, force sur le panneau, son point d'application, traînées [(m², hauteur, écart à l'axe d'azimut)]), par unité de pression."""
         c, aire = self.c, self.c.panneau[0] * self.c.panneau[1]
         pts = [(0.0, 0.0)] + ([(ecart, 0), (-ecart, 0), (0, ecart), (0, -ecart)] if ecart else [])
         for pente in np.radians(pentes):
             for psi in VENTS:
+                s_tete, z_tete, u_tete = self.prise(psi)
                 w = np.array([math.cos(psi) * math.cos(pente), math.sin(psi) * math.cos(pente), math.sin(pente)])
                 s = np.tensordot(w, self.normale, 1)
                 force = cf * aire * np.sign(s) * np.minimum(1.0, np.abs(s) / math.sin(math.radians(35))) * self.normale
                 tranche = CX_TETE * c.panneau[1] * c.panneau[2] * np.sqrt(np.maximum(0.0, 1 - s * s))
-                freine = [(autres * c.s_tete, c.z_tete), (autres * c.s_trep, c.z_trep), (autres * tranche, c.axe)]
+                freine = [(autres * s_tete, z_tete, u_tete), (autres * c.s_trep, c.z_trep, 0.0), (autres * tranche, c.axe, 0.0)]
                 for du, dv in pts:
                     yield psi, w, force, self.centre + du * c.panneau[0] * self.large + dv * c.panneau[1] * self.long, freine
 
@@ -129,7 +168,7 @@ class Positions:
         r, qui = np.full((3,) + self.haut.shape, -1e9), np.zeros((3,) + self.haut.shape)
         for psi, w, f, p, freine in self.efforts(**vent):
             for i, (mx, my) in enumerate(self.aretes):
-                m = (f[0] * mx + f[1] * my) * p[2] + f[2] * (self.bras - p[0] * mx - p[1] * my) + (w[0] * mx + w[1] * my) * sum(s * z for s, z in freine)
+                m = (f[0] * mx + f[1] * my) * p[2] + f[2] * (self.bras - p[0] * mx - p[1] * my) + (w[0] * mx + w[1] * my) * sum(s * z for s, z, _u in freine)
                 k = m > r[i]
                 r[i][k], qui[i][k] = m[k], math.degrees(psi)
         return r, qui
@@ -149,10 +188,11 @@ class Positions:
         """(moment qui décolle la tête de la collerette, couple qui la fait tourner), les pires, en N·m."""
         q, z0, p, pire = pression(v), self.c.collerette, self.masse_tete * G0, [0.0, 0.0]
         for _psi, w, f, a, freine in self.efforts(**vent):
-            h, d = a[2] - z0, sum(s * (z - z0) for s, z in (freine[0], freine[2]))
+            h, d = a[2] - z0, sum(s * (z - z0) for s, z, _u in (freine[0], freine[2]))
             mx = q * (a[1] * f[2] - h * f[1] - d * w[1]) - p * self.cdg_tete[1]
             my = q * (h * f[0] - a[0] * f[2] + d * w[0]) + p * self.cdg_tete[0]
-            pire = [max(pire[0], float(np.hypot(mx, my).max())), max(pire[1], float(np.abs(q * (a[0] * f[1] - a[1] * f[0])).max()))]
+            tourne = np.abs(a[0] * f[1] - a[1] * f[0]) + freine[0][0] * freine[0][2]                   # panneau et boîte, dans le même sens (prudent)
+            pire = [max(pire[0], float(np.hypot(mx, my).max())), max(pire[1], float((q * tourne).max()))]
         return pire
 
 
@@ -173,7 +213,8 @@ def calculer(c):
     ecarts = {n: float(np.hypot(*g[:2]).max()) * 1000 for n, g in (("tête et panneau", p.cdg_tete), ("ensemble sans lest", p.cdg))}
     print(f"{len(AZ)} azimuts x {len(EL)} élévations = {len(AZ) * len(EL)} positions ; vent de {len(VENTS)} directions")
     print(f"  masse sans lest {p.masse:.2f} kg ; centre de gravité, au plus loin de l'axe : " + ", ".join(f"{n} {v:.0f} mm" for n, v in ecarts.items()))
-    print(f"  surfaces au vent, Cx compris : tête {c.s_tete * 1e4:.0f} cm² à {c.z_tete * 1000:.0f} mm du sol, trépied {c.s_trep * 1e4:.0f} cm² à {c.z_trep * 1000:.0f} mm")
+    print(f"  surfaces au vent, Cx compris : tête et boîte, ce qui dépasse du panneau, {c.s_tete.min() * 1e4:.0f} à {c.s_tete.max() * 1e4:.0f} cm² à {c.z_tete.mean() * 1000:.0f} mm du sol, "
+          f"trépied {c.s_trep * 1e4:.0f} cm² à {c.z_trep * 1000:.0f} mm")
     vents = {"courant": p.renverse(**COURANT), "sévère": p.renverse(**SEVERE)}
     plat, lignes, cartes = np.abs(EL - 90.0) < 0.01, [], {}
     for lest, nom in LESTS:
@@ -189,19 +230,19 @@ def calculer(c):
             cartes[lest, hyp] = t.min(0)
             print(f"  {hyp:8s} 5 m/s : x{v / pression(5):.1f} (x{pente3:.1f} sur une pente de 3°) ; 8 m/s : x{v / pression(8):.1f} ; bascule à {km_h(v):.0f} km/h "
                   f"(azimut {AZ[i[1]]:g}°, élévation {EL[i[2]]:g}°, vent vers {qui[i]:.0f}°) ; panneau à plat : {km_h(a_plat):.0f} km/h")
-    print("\nbase serrée sur le manchon (à comparer à verification_base.py : 8,5 N·m pour la décoller, 4,2 pour la faire tourner) :")
+    print("\nbase serrée sur le manchon (à comparer à verification_base.py : 9,1 N·m pour la décoller, 4,2 pour la faire tourner) :")
     for v in (5.0, 8.0):
         for hyp, h in (("courant", COURANT), ("sévère", SEVERE)):
             m, t = p.base(v, **h)
             print(f"  {v:g} m/s, {hyp} : {m:.1f} N·m pour la décoller, {t:.2f} pour la tourner")
-    glisse = max(float((pression(5) * (np.hypot(f[0] + w[0] * sum(s for s, _z in fr), f[1] + w[1] * sum(s for s, _z in fr)))).max()) for _p, w, f, _a, fr in p.efforts(**SEVERE))
+    glisse = max(float((pression(5) * (np.hypot(f[0] + w[0] * sum(s for s, _z, _u in fr), f[1] + w[1] * sum(s for s, _z, _u in fr)))).max()) for _p, w, f, _a, fr in p.efforts(**SEVERE))
     print(f"glissement sur le sol à 5 m/s : {glisse:.1f} N, pour {FROTTEMENT_SOL * p.masse * G0:.0f} N de frottement sans lest")
     planche = Positions(c.variante(pieds=0.60))                         # une planche carrée de 60 cm : arêtes à 30 cm du centre
     r = {n: planche.renverse(**h)[0] for n, h in (("courant", COURANT), ("sévère", SEVERE))}
-    print("\npieds sanglés sur une planche de 60 x 60 cm, lest de 11 kg : bascule à " + ", ".join(f"{km_h(le_pire(planche.retient(11.0) / np.maximum(x, 1e-9))[0]):.0f} km/h ({n})" for n, x in r.items()))
+    print(f"\npieds sanglés sur une planche de 60 x 60 cm, lest de {LESTS[-1][0]:g} kg : bascule à " + ", ".join(f"{km_h(le_pire(planche.retient(LESTS[-1][0]) / np.maximum(x, 1e-9))[0]):.0f} km/h ({n})" for n, x in r.items()))
     for hyp, h in (("courant", COURANT), ("sévère", SEVERE)):
         v = np.arange(8.0, 30.0, 0.25)
-        print(f"  base décollée de la collerette (8,5 N·m) à partir de {3.6 * next(x for x in v if p.base(x, **h)[0] > 8.5):.0f} km/h ({hyp}), panneau dans la pire position")
+        print(f"  base décollée de la collerette (9,1 N·m) à partir de {3.6 * next(x for x in v if p.base(x, **h)[0] > 9.1):.0f} km/h ({hyp}), panneau dans la pire position")
     faux = Positions(c.variante(m_trepied=0.6, hausse=0.06, pieds=0.22))
     r = faux.renverse(**SEVERE)[0]
     print("\ntout faux dans le mauvais sens (trépied de 0,6 kg, 6 cm plus haut, pieds à 22 cm, pente de 3°, vent sévère de 5 m/s) : "
@@ -228,13 +269,13 @@ def dessiner(cartes):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10})
     virgule = FuncFormatter(lambda v, _p: f"{v:g}".replace(".", ","))
     fig, (g, d) = plt.subplots(1, 2, figsize=(11.5, 4.8), gridspec_kw=dict(width_ratios=(1.25, 1)))
-    t = cartes[3.0, "sévère"] / pression(5)
+    t = cartes[LESTS[-1][0], "sévère"] / pression(5)
     rampe = LinearSegmentedColormap.from_list("bleu", ("#dbe9fa", "#8fbdf0", "#257de0", "#123f73"))
-    im = g.pcolormesh(AZ, EL, t.T, cmap=rampe, vmin=2.0, vmax=math.ceil(np.percentile(t, 98)), shading="gouraud", rasterized=True)
+    im = g.pcolormesh(AZ, EL, t.T, cmap=rampe, vmin=math.floor(t.min()), vmax=math.ceil(np.percentile(t, 98)), shading="gouraud", rasterized=True)
     i = np.unravel_index(np.argmin(t), t.shape)
     g.plot(AZ[i[0]], EL[i[1]], "o", ms=8, mfc=VM.ORANGE, mec="white", mew=1.5, clip_on=False)
     g.annotate(f"le plus faible : ×{VM.fr(t.min(), 1)}", (AZ[i[0]], EL[i[1]]), xytext=(-9, 9), textcoords="offset points", ha="right", color=VM.ENCRE, fontweight="bold")
-    VM.axe_propre(g, "Coefficient de stabilité à 5 m/s, avec 3 kg de lest", "azimut (°)", "élévation (°)")
+    VM.axe_propre(g, f"Coefficient de stabilité à 5 m/s, avec {LESTS[-1][0]:g} kg de sable", "azimut (°)", "élévation (°)")
     g.grid(False)
     g.set_xticks(range(-150, 151, 50))
     g.set_yticks((0, 30, 60, 90))
@@ -242,17 +283,17 @@ def dessiner(cartes):
     b.outline.set_visible(False)
     b.ax.tick_params(colors=VM.ENCRE2, length=0)
     b.set_label("retient / renverse", color=VM.ENCRE2)
-    for (lest, _n), coul, nom, dy in zip(LESTS, ("#7fb2ee", "#257de0", "#123f73"), ("sans lest", "3 kg", "11 kg"), (2, -4, -4)):
+    for (lest, _n), coul, nom, dy in zip(LESTS, ("#7fb2ee", "#257de0", "#123f73"), [f"{l:g} kg" if l else "sans lest" for l, _n in LESTS], (2, -4, 0)):
         v = np.array([km_h(x) for x in cartes[lest, "sévère"].min(0)])
         d.plot(EL, v, color=coul, lw=2.2, solid_capstyle="round")
         d.annotate(nom, (EL[-1], v[-1]), xytext=(6, dy), textcoords="offset points", color=VM.ENCRE)
-    for v, texte, dy in ((18, "5 m/s : cahier des charges", -11), (28.8, "8 m/s : limite de suivi", 4)):
+    for v, texte, dy in ((18, "5 m/s : cahier des charges", -11), (28.8, "8 m/s : limite de suivi", -11)):
         d.axhline(v, color=VM.ENCRE2, lw=1.2, ls=(0, (6, 4)))
         d.annotate(texte, (-4, v), xytext=(0, dy), textcoords="offset points", color=VM.ENCRE2, fontsize=8.5)
     VM.axe_propre(d, "Vent qui renverse, au pire azimut", "élévation du panneau (°) ; 0 : vertical, 90 : à plat", "vent (km/h)")
     d.set_xlim(-4.5, 106)
     d.set_xticks((0, 30, 60, 90))
-    d.set_ylim(0, 1.12 * km_h(cartes[11.0, "sévère"].min(0).max()))
+    d.set_ylim(0, 1.12 * km_h(cartes[LESTS[-1][0], "sévère"].min(0).max()))
     fig.text(0.995, 0.012, "vent sévère (coefficient de 1,8, force décalée), de tous les côtés", ha="right", color=VM.ENCRE2, fontsize=8.5)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(os.path.join(VM.SORTIE, "stabilite_positions.png"), dpi=150)
@@ -272,7 +313,8 @@ def gardes():
     travaux = ([("garde", float(e)) for e in [-4.5] + list(range(-4, 95)) + [94.5]] + [("élévation", float(e)) for e in [-4.4] + list(range(0, 91, 5)) + [94.4]]
                + [("azimut", float(a)) for a in range(-170, 171, 20)])
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    with multiprocessing.get_context("fork").Pool(min(4, os.cpu_count() or 1)) as pool:
+    # « spawn » : un processus simplement copié après la construction de la CAO peut rester bloqué (fils d'exécution d'OpenCascade)
+    with multiprocessing.get_context("spawn").Pool(min(4, os.cpu_count() or 1), initializer=F.construire) as pool:
         r = pool.map(_controle, travaux, chunksize=1)
     d = min((x for (q, _v), x in r if q == "garde"), key=lambda x: x[0])
     print(f"panneau, tous les degrés de {travaux[0][1]:g} à 94,5° : au moins {d[0]:.1f} mm ({d[1]} / {d[2]})")

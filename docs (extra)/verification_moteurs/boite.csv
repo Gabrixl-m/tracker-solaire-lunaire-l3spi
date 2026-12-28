@@ -1,0 +1,6 @@
+effort,consoles_MPa,consoles_en_travers_des_couches_MPa,boite_MPa,haut_de_la_boite_mm,limite_MPa,limite_en_travers_MPa
+son poids,2.4,0.5,0.9,1.1,45.0,16.0
+"5 kg poussés en haut, vers le panneau",10.3,1.5,3.1,5.1,45.0,16.0
+"5 kg tirés en haut, vers l'arrière",14.8,3.3,4.7,7.4,45.0,16.0
+"5 kg poussés en haut, de côté",2.8,0.8,1.8,1.2,45.0,16.0
+10 kg posés dessus,17.7,4.2,7.1,8.7,45.0,16.0

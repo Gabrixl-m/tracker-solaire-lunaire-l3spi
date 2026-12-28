@@ -204,7 +204,7 @@ def cinematique():
     d.ligne([(120.5, 6), (120.5, 108)], TRAIT, 0.6)
     # légende et détail du bloc moteur
     d.texte(124, 104, "Classes", 9, MARINE, True, "left")
-    for y, n, c, t in ((97, "0", B0, "base : trépied, socle,\ncouronne d'azimut"), (86, "1", B1, "fourche : moyeu, potence,\nbras, blocs moteurs"), (75, "2", B2, "panneau : cadre, ferrures,\nsecteur, capteur solaire")):
+    for y, n, c, t in ((97, "0", B0, "base : trépied, socle,\ncouronne d'azimut"), (86, "1", B1, "fourche : moyeu, potence,\nbras, moteurs, boîte"), (75, "2", B2, "panneau : cadre, ferrures,\nsecteur, capteur solaire")):
         d.texte(126, y, n, 11, c, True)
         d.texte(130, y, t, 7.8, ha="left")
     d.texte(124, 63, "Un bloc moteur (× 2)", 9, MARINE, True, "left")
@@ -305,7 +305,7 @@ def position():
     d.texte(120, 54.5, "Fixé au bout de l'axe, il tourne\navec lui.", 7.4, ha="left")
     d.texte(120, 45.5, "La puce AS5600", 8, MARINE, True, "left")
     d.texte(120, 35, "Fixe, en face, elle lit l'angle vrai\nà tout moment, même après une\ncoupure ou des pas perdus.\n4096 positions par tour : 0,09°.", 7.4, ha="left")
-    d.texte(124, 8.5, "Il faut le bout de chaque axe libre, une puce en face et ses fils.\nEn azimut, ce centre est pris par le passage des câbles.", 7.6, GRIS)
+    d.texte(124, 8.5, "Il faut une puce et ses fils en face de chaque axe, à 0,5 mm près.\nEn azimut, le centre est libre, mais il n'y a que 14,6 mm.", 7.6, GRIS)
     return d.fermer()
 
 
@@ -337,7 +337,7 @@ def midi(j=355):
         d.fleche(p, q, coul, 1.6, z=6, taille=11)
     d.texte(cx - 19, cy - 8.4, "Soleil", 8, "#9a7200", True, zorder=7)
     d.texte(cx, cy + 24, "panneau : il fait\nle tour par le nord", 8, BLEU, True, zorder=7, bbox=dict(fc="white", ec="none", pad=0.6))
-    d.texte(cx, 3.2, "24° au sud que l'azimut n'atteint pas (butées, câbles)", 7.4, ORANGE)
+    d.texte(cx, 3.2, "24° au sud que l'azimut n'atteint pas (butées)", 7.4, ORANGE)
     # écart de pointage
     ax = d.fig.add_axes([97 / d.L, 17 / d.H, 64 / d.L, 56 / d.H])
     f = lambda tr: ([x[0] for x in tr if 11.2 < x[0] < 13], [x[5] for x in tr if 11.2 < x[0] < 13])
@@ -378,13 +378,16 @@ def basculement():
     d.ax.add_patch(Rectangle(P(-46, 465), k * 92, k * 64, fc="#3a3a3c", ec="black", lw=0.8, zorder=3))           # corps du trépied
     d.ax.add_patch(Rectangle(P(-40, 540), k * 80, k * 330, fc=PALE, ec=MARINE, lw=1.2, zorder=3))
     d.ax.add_patch(Rectangle(P(-15, 668), k * 30, k * 356, fc=BLEU, ec=MARINE, lw=1.0, zorder=4))
+    d.ax.add_patch(Rectangle(P(-138, 658), k * 90, k * 170, fc="#dfe3e8", ec=MARINE, lw=1.0, zorder=4))          # la boîte, derrière le panneau
+    d.texte(*P(-93, 743), "boîte", 6.5, MARINE, zorder=5)
+    xp = -115 + 73                                                  # où passe le poids, sans lest (verification_positions.py)
     for y in (250, 430, 610, 790, 970):
         d.fleche(P(560, y), P(420, y), "#7fa3cc", 1.2, taille=8)
     d.texte(*P(490, 1050), "vent", 8.5, GRIS)
     d.fleche(P(300, 846), P(24, 846), ORANGE, 2.2, z=6, taille=13)
     d.texte(*P(245, 905), "F : poussée du vent", 8.5, ORANGE, True)
-    d.fleche(P(-8, 440), P(-8, 210), MARINE, 2.2, z=6, taille=13)
-    d.texte(*P(-100, 330), "P : poids", 8.5, MARINE, True, "right")
+    d.fleche(P(xp, 440), P(xp, 210), MARINE, 2.2, z=6, taille=13)
+    d.texte(*P(-125, 330), "P : poids", 8.5, MARINE, True, "right")
     d.ax.add_patch(Circle(P(-115, 0), 1.3, fc=ORANGE, ec="black", lw=0.8, zorder=8))
     d.texte(*P(-150, 45), "arête d'appui", 8, ORANGE, ha="right")
     # cotes
@@ -394,14 +397,14 @@ def basculement():
         d.texte(m[0] + dec[0], m[1] + dec[1], t, 8, rotation=90 if vertical else 0, bbox=dict(fc="white", ec="none", pad=0.5), zorder=8)
     d.ligne([P(-420, 846), P(-20, 846)], GRIS, 0.5, "--")
     cote(P(-400, 0), P(-400, 846), "846", (0, 0), True)
-    d.ligne([P(-8, 210), P(-8, -30)], GRIS, 0.5, "--")
-    cote(P(-115, 110), P(-8, 110), "b", (0, 2.6))
+    d.ligne([P(xp, 210), P(xp, -30)], GRIS, 0.5, "--")
+    cote(P(-115, 110), P(xp, 110), "b", (0, 2.6))
     d.texte(107, 80, "Ce qui renverse", 9, ORANGE, True, "left")
-    d.texte(107, 72, "le vent sur le panneau, à 846 mm du sol,\net un peu sur la tête et les jambes :\n0,086 × v²  (N·m, v en m/s)", 8, ha="left")
+    d.texte(107, 72, "le vent sur le panneau, à 846 mm du sol,\net un peu sur la boîte et les jambes :\n0,081 × v²  (N·m, v en m/s)", 8, ha="left")
     d.texte(107, 57, "Ce qui retient", 9, MARINE, True, "left")
-    d.texte(107, 49, "le poids de l'ensemble, 39 N sans lest,\nqui passe à b = 106 mm de l'arête d'appui\ndans la pire position : 4,1 N·m", 8, ha="left")
+    d.texte(107, 49, "le poids de l'ensemble, 68 N sans lest,\nque la boîte tire en arrière. Au pire, il\npasse à b = 73 mm de l'arête : 5,0 N·m", 8, ha="left")
     d.texte(107, 34, "À la limite, les deux sont égaux", 9, MARINE, True, "left")
-    d.texte(107, 26, "0,086 × v² = 4,1   d'où   v = 6,9 m/s\nÀ 5 m/s : 2,1 N·m contre 4,1,\nun coefficient de 1,9 sans aucun lest.", 8, ha="left")
+    d.texte(107, 26, "0,081 × v² = 5,0   d'où   v = 7,8 m/s\nÀ 5 m/s : 2,0 N·m contre 5,0,\nun coefficient de 2,5 sans aucun lest.", 8, ha="left")
     d.texte(107, 11, "Dimensions en mm. Triangle des pieds :\n230 du centre aux pointes, donc 115 aux côtés.", 7.2, GRIS, ha="left")
     return d.fermer()
 

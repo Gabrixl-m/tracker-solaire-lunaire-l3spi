@@ -21,7 +21,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = os.path.join(RACINE, "Liste-visserie.pdf")
 POLICES = "/usr/share/fonts/truetype/dejavu/"
 
-# (désignation, quantité, pièces de la CAO à compter ; () : boîtier électronique ou article absent de la CAO)
+# (désignation, quantité, pièces de la CAO à compter ; () : dans la boîte de l'électronique, ou absent de la CAO)
 LISTE = (
     ("Tige, roulements, accouplements", (
         ("<b>Tige trapézoïdale Tr10 × 3</b>, <b>un seul filet</b>, acier, 250 mm au moins (à couper en 2 × 105 mm)", 1, ()),
@@ -33,8 +33,9 @@ LISTE = (
     ("Vis", (
         ("<b>Fraisée M5 × 40</b> (ISO 10642), clé 3", 8, ("Vis_FHC_M5x40",)),
         ("<b>Fraisée M5 × 25</b> (ISO 10642), clé 3", 4, ("Vis_FHC_M5x25",)),
-        ("<b>Tête bombée M5 × 25</b> (ISO 7380), clé 3 : pas plus longues", 16, ("Vis_M5x25",)),
+        ("<b>Tête bombée M5 × 25</b> (ISO 7380), clé 3 : pas plus longues", 20, ("Vis_M5x25",)),
         ("<b>CHC M5 × 40</b> (ISO 4762 / DIN 912), clé 4 : serrage sur le trépied", 2, ("Vis_CHC_M5x40",)),
+        ("<b>CHC M5 × 60</b> (ISO 4762 / DIN 912), clé 4 : consoles de la boîte de l'électronique", 4, ("Vis_CHC_M5x60",)),
         ("<b>Tête hexagonale M8 × 40</b> (ISO 4017)", 1, ("Vis_H_M8x40",)),
         ("<b>Tête hexagonale M8 × 30</b> (ISO 4017)", 1, ("Vis_H_M8x30",)),
         ("<b>CHC M4 × 60</b> (ISO 4762 / DIN 912), clé 3", 4, ("Vis_CHC_M4x60",)),
@@ -43,23 +44,21 @@ LISTE = (
         ("<b>CHC M3 × 12</b> (ISO 4762 / DIN 912)", 11, ("Vis_CHC_M3x12",)),
         ("<b>Fraisée M3 × 10</b> (ISO 10642), clé 2", 6, ("Vis_FHC_M3x10",)),
         ("<b>Vis M2 × 12</b>, tête cylindrique (micro-rupteur)", 2, ()),
-        ("<b>Vis M3 × 6</b> (CHC ou cylindrique), pour les entretoises M3", 12, ()),
-        ("<b>Vis M2,5 × 6</b>, pour les entretoises M2,5", 8, ()),
-        ("<b>Vis inox M3 ou M4</b> (fixation du régulateur sous la porte)", 4, ()))),
+        ("<b>Vis M3 × 6</b> (CHC ou cylindrique), pour les entretoises M3", 6, ()),
+        ("<b>Vis M2,5 × 6</b>, pour les entretoises M2,5", 4, ()))),
     ("Écrous", (
-        ("<b>Écrou frein M5</b> (DIN 985, Nylstop), 8 mm sur plats", 30, ("Ecrou_M5",)),
+        ("<b>Écrou frein M5</b> (DIN 985, Nylstop), 8 mm sur plats", 38, ("Ecrou_M5",)),
         ("<b>Écrou frein M8</b> (DIN 985)", 2, ("Ecrou_Frein_M8",)),
         ("<b>Écrou hexagonal M4</b> (ISO 4032 / DIN 934)", 4, ("Ecrou_M4",)),
         ("<b>Écrou hexagonal M3</b> (ISO 4032 / DIN 934), 5,5 mm sur plats", 14, ("Ecrou_M3",)),
-        ("<b>Écrou M2</b> (micro-rupteur)", 2, ()),
-        ("<b>Écrou frein</b> (Nylstop), M3 ou M4 selon les vis du régulateur", 4, ()))),
+        ("<b>Écrou M2</b> (micro-rupteur)", 2, ()))),
     ("Rondelles", (
-        ("<b>Rondelle large M5</b> (DIN 9021), 5,3 × 15 × 1,2 mm", 16, ("Vis_M5x25",)),
-        ("<b>Rondelle M5</b> (ISO 7089 / DIN 125), 5,3 × 10 × 1 mm : serrage sur le trépied", 4, ("Rondelle_M5",)),
+        ("<b>Rondelle large M5</b> (DIN 9021), 5,3 × 15 × 1,2 mm", 20, ("Vis_M5x25",)),
+        ("<b>Rondelle M5</b> (ISO 7089 / DIN 125), 5,3 × 10 × 1 mm : serrage sur le trépied (4), consoles de la boîte (4)", 8, ("Rondelle_M5",)),
         ("<b>Rondelle large M8</b> (DIN 9021), 8,4 × 24 × 2 mm", 2, ("Rondelle_Large_M8",)),
         ("<b>Rondelle de calage 8 × 14 × 1 mm</b> (DIN 988)", 8, ("Cale_8x14x1",)),
         ("<b>Rondelle de calage 10 × 16 × 0,5 mm</b> (DIN 988)", 4, ("Cale_10x16x05",)),
-        ("<b>Rondelle d'étanchéité EPDM</b> (vis du régulateur)", 4, ()))),
+        ("<b>Rondelle d'étanchéité M5</b> en caoutchouc (EPDM), 5,3 × 15 mm environ : fond de la boîte", 4, ("Joint_EPDM_M5",)))),
     ("Inserts à chaud et entretoises", (
         ("<b>Insert M3 × 5,7 mm</b>, laiton moleté, Ø ext. ≈ 4,6 mm (long)", 5, ("Insert_M3_L",)),
         ("<b>Insert M3 × 3 mm</b>, laiton moleté, Ø ext. ≈ 4,6 mm (court)", 8, ("Insert_M3_C",)),
@@ -67,7 +66,8 @@ LISTE = (
         ("<b>Entretoise M2,5, 6 mm</b>", 4, ()))),
 )
 # pièces du commerce de la CAO qui ne sont pas de la visserie : listées dans Liste-composants.md, ou découpées dans la tige
-AILLEURS = {"Tige_Tr10", "Cadre_Panneau", "Lamine_PV", "Cellules_PV", "Boite_Jonction", "Photodiode_BPW34", "Micro_Rupteur", "Moteur_Azimut_28BYJ", "Moteur_Elevation_28BYJ"}
+AILLEURS = {"Tige_Tr10", "Cadre_Panneau", "Lamine_PV", "Cellules_PV", "Boite_Jonction", "Photodiode_BPW34", "Micro_Rupteur", "Moteur_Azimut_28BYJ", "Moteur_Elevation_28BYJ",
+            "Boite_Corps", "Boite_Couvercle", "Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Wattmetres", "Presse_Etoupe_PG7", "Interrupteur_S1", "Aerateur_M12", "Antenne_LoRa"}
 
 
 def controler():

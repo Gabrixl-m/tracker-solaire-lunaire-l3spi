@@ -29,7 +29,7 @@ void baseImparfaite() {                                                  // pos�
 void enMemoire(const char *cle, const void *v, size_t n) { mondeMemoire(cle, const_cast<void *>(v), n, true); }
 void dejaInstalle() {                                                    // la mise en route a été faite un jour (commandes M puis O)
   const uint8_t oui = 1;
-  const float ref[2] = {7.5f, 7.5f};
+  const float ref[2] = {9.375f, 9.375f};                                 // mA par volt : 1,875 bobine de 200 ohms
   float etalon[4];                                                       // étalonnage au papier calque, à 1 % près
   for (int i = 0; i < 4; i++) etalon[i] = tirer(0.99, 1.01) / sensibilite[i];
   enMemoire("etalon", etalon, 16);
@@ -279,7 +279,7 @@ int main(int argc, char **argv) {
     s2Mort = true;
     double quand;
     tempsQuand("fin de course S2 introuvable", 0.05, 24, quand);
-    verifier(quand == quand && etat() == ARRET, "S2 ne bascule plus : alarme à %.0f h, %.0f min contre la butée basse", floor(5 + quand), EL.contreButee / 120.0 / 60);
+    verifier(quand == quand && etat() == ARRET, "S2 ne bascule plus : alarme à %.0f h, %.0f min contre la butée basse", floor(5 + quand), EL.contreButee / CADENCE / 60);
   } else if (essai == "aimant_absent") {
     beauJour();
     aimantPresent = false;
@@ -416,7 +416,7 @@ int main(int argc, char **argv) {
     baseImparfaite();
     dejaInstalle(); positionEnMemoire(-120); gnssPresent = true;
     commencer(date(2026, 9, 10, 8.0), 60, -120);
-    for (double h : {0.1, 0.35, 0.6}) a(h, [] { redemarrer = coupure = true; });
+    for (double h : {0.1, 0.25, 0.45}) a(h, [] { redemarrer = coupure = true; });
     double quand;
     tempsQuand("--> suivi", 0.02, 9, quand);
     verifier(demarrages == 4 && originesJustes() && quand < 1.6 && AZ.contreButee == 0, "trois coupures pendant la recherche des origines : trouvées quand même, au bout de %.0f min", quand * 60);
@@ -472,7 +472,7 @@ int main(int argc, char **argv) {
     vivre(73);                                                           // 6 h le surlendemain ; puis une matinée
     vivre(78);
     verifier(etat() == SUIVI && originesJustes() && ecartVrai() < 1.2, "après le chaos, il suit de nouveau, origines justes (%.2f° du Soleil), en %s", ecartVrai(), ETATS[etat()]);
-    verifier(EL.angle > -4.5 && EL.angle < 94.5 && fabs(AZ.angle) < 170.6, "%d démarrages ; %.0f s en tout contre une butée", demarrages, (EL.contreButee + AZ.contreButee) / 120.0);
+    verifier(EL.angle > -4.5 && EL.angle < 94.5 && fabs(AZ.angle) < 170.6, "%d démarrages ; %.0f s en tout contre une butée", demarrages, (EL.contreButee + AZ.contreButee) / CADENCE);
   } else if (essai == "essai_moteurs") {                                 // M sur un tracker en service : au soleil, puis garé à plat
     usbBranche = true;
     beauJour();

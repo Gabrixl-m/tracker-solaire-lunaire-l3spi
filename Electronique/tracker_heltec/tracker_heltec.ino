@@ -225,7 +225,7 @@ void essai() {
     if (interrompre) return;
     if (tracker.present && courantMoteur[a] > MOTEUR_MINI_MA) {
       reference[a] = courantMoteur[a] / (tracker.V - 0.9f);
-      Serial.printf("  courant : %.0f mA, soit %.0f ohms par bobine (200 attendus)\n", courantMoteur[a], 1500 / reference[a]);
+      Serial.printf("  courant : %.0f mA, soit %.0f ohms par bobine (200 attendus)\n", courantMoteur[a], 1000 * BOBINES / reference[a]);
     }
     if (isnan(e)) Serial.print("  capteur : pas assez de lumière, ou pas en face. À refaire face au Soleil (devant une lampe : commande L d'abord)\n");
     else if (e < -0.5) Serial.printf("  capteur : À L'ENVERS, changer le signe de SENS_CAPTEUR_%s dans reglages.h\n", a ? "AZ" : "EL");

@@ -152,8 +152,9 @@ button.b:hover { border-color: var(--muted); }
 button.b[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 
 .sheet {
-  position: absolute; z-index: 6; top: 74px; right: max(18px, env(safe-area-inset-right, 0px)); width: min(430px, 32vw);
-  max-height: calc(100% - 110px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  --haut: max(74px, calc(var(--barh, 0px) + 6px));
+  position: absolute; z-index: 6; top: var(--haut); right: max(18px, env(safe-area-inset-right, 0px)); width: min(430px, 32vw);
+  max-height: calc(100% - var(--haut) - 36px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
   padding: 18px 18px 14px; box-sizing: border-box; box-shadow: 0 24px 60px rgba(0,0,0,.5); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   animation: sheetin .35s cubic-bezier(.2,.7,.2,1) both;
 }

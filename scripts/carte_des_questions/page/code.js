@@ -168,13 +168,16 @@ function boxFor(k) {          // image finale (et images du mouvement) à l'écr
   const ox = clamp(W / 2 - (bb[0] + bb[2]) / 2 * w, W - w, 0);
   return { ox, oy: H - h, w, h };
 }
+/* La barre de boutons passe sur deux lignes quand la fenêtre est étroite : la fiche et les thèmes commencent toujours dessous. */
+const barEl = document.querySelector('.bar');
+function mesurerBarre() { BARH = barEl.offsetHeight; appEl.style.setProperty('--barh', BARH + 'px'); }
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
   W = sceneEl.clientWidth; H = sceneEl.clientHeight;
   [hcv, hgl, xseq].forEach(c => { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   stacked = W < 900;
-  BARH = document.querySelector('.bar').offsetHeight;
+  mesurerBarre();
   const top = stacked ? BARH : 0, hh = (H - top) / 2;
   RECTS = stacked ? [{ x: 0, y: top, w: W, h: hh, st: 1 }, { x: 0, y: top + hh, w: W, h: hh, st: 1 }] : [{ x: 0, y: 0, w: W / 2, h: H }, { x: W / 2, y: 0, w: W / 2, h: H }];
   BOX = [boxFor(0), boxFor(1)];
@@ -182,6 +185,7 @@ function resize() {
   if (NV && NV.vue) NV.vue.redim();
 }
 window.addEventListener('resize', resize);
+new ResizeObserver(() => { mesurerBarre(); if (K >= 0) layoutDots(true); }).observe(barEl);   // les boutons apparaissent en entrant dans un cas
 
 function placeHalf(k, R, textA, LS) {
   const b = HALF[k], L = LS ? { left: LS.left - R.x, top: LS.top - R.y, dw: LS.dw, dh: LS.dh, hz: LS.top - R.y + FG_HZ * LS.dh } : layHero(k, R);

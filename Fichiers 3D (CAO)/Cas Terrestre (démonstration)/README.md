@@ -73,6 +73,10 @@ en frottement. La tête fait les trois :
 5. **Deux bras en caisson de 40 × 20 à 40 mm**, serrés avec la potence, l'éclisse et le moyeu par des **boulons M5 qui traversent** les
    pièces. Plus de plateau d'aluminium : **toute la structure est imprimée**.
 
+| Azimut : la couronne, sa tige, son moteur | Élévation : le secteur, sa tige, son moteur |
+|---|---|
+| ![Couronne à dents hélicoïdales](../../docs%20%28extra%29/explications/fourche_roue_azimut.png) | ![Secteur à dents hélicoïdales](../../docs%20%28extra%29/explications/fourche_roue_elevation.png) |
+
 | Axe | Roue | Rapport | Couple disponible à la roue | 90° en | Résolution |
 |---|---|---|---|---|---|
 | Élévation | Secteur de 132 dents au tour, Ø126 mm | 132 : 1 | 1,14 N·m | 19 min | 0,0007° par demi-pas |

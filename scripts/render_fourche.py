@@ -3,7 +3,7 @@
 Images de la tête à fourche du cas terrestre, écrites dans docs (extra)/ :
   - fourche_*.png et trepied_fourche_*.png : vues d'ensemble, de détail, pièces à imprimer, tête sur le trépied ;
   - explications/fourche_*.png : vues éclatées et coupes annotées, pour le montage et la pose sur le trépied.
-Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [montage] [serrage] [trepied]        (tout, si rien n'est précisé)
+Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [roues] [montage] [serrage] [trepied]        (tout, si rien n'est précisé)
 """
 import math
 import os
@@ -79,6 +79,19 @@ def ensemble():
     for el, nom, haut, recul in ((0.0, "vertical", 45, 0.78), (92.0, "a_plat", 0, 0.66)):
         f3 = (0, f0[1] + haut, 0)
         shoot(scene(tete(el)), f"fourche_{nom}.png", cam(f3, (900, 330, 1000), recul), focal=f3, angle=34)
+
+
+def roues():
+    """Chaque grande roue avec sa tige et son moteur, le reste de la tête caché : les dents hélicoïdales et le filet qui les pousse."""
+    tout = G.flatten(F.assembler(40.0, 0.0))
+    for nom, roue, f, off, angle in (("Azimut", "Couronne_Azimut", (-19, F.ZA - 2, 36), (-50, 163, 254), 24), ("Elevation", "Ferrure_Secteur", (F.XS, F.ZT - 42, 22), (250, 70, 142), 25)):
+        a = cq.Assembly(name="roue")
+        for i, (n, s) in enumerate(tout):
+            if roue in n or any(f"SA_Bloc_{nom}/{k}" in n for k in ("Tige", "Accouplement", "Moteur", "Bague", "Roulement")):
+                a.add(cq.Workplane().add(s), name=str(i), color=G.PARTS[G.part_key(n)][2], loc=G.TO_YUP)
+        r = build_renderer(a, SUN, ground=False, fin=True)
+        r.SetBackground(1, 1, 1)
+        shoot(r, f"explications/fourche_roue_{nom.lower()}.png", cam(f, off, 1.0), focal=f, angle=angle)
 
 
 # ---------------------------------------------------------------------------
@@ -279,9 +292,9 @@ def trepied():
 
 def main():
     os.makedirs(RA.OUT, exist_ok=True)
-    choix = sys.argv[1:] or ["ensemble", "montage", "serrage", "trepied"]
+    choix = sys.argv[1:] or ["ensemble", "roues", "montage", "serrage", "trepied"]
     F.construire()
-    for nom, vue in (("ensemble", ensemble), ("trepied", trepied), ("montage", montage), ("serrage", serrage)):
+    for nom, vue in (("ensemble", ensemble), ("roues", roues), ("trepied", trepied), ("montage", montage), ("serrage", serrage)):
         if nom in choix:
             vue()
 

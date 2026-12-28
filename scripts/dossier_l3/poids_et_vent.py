@@ -2,7 +2,7 @@
 """Étude statique « poids + vent » du cahier des charges L3, sur les pièces de generate_fourche.py (gmsh et CalculiX).
 
   1. toute la structure, collée là où elle est boulonnée : poids de tout ce qui tourne, boîte de l'électronique comprise, et vent de face sur le
-     panneau vertical, à 5 m/s (cahier des charges) et à 20 m/s ; la boîte est derrière le panneau, elle ne prend pas ce vent-là ;
+     panneau vertical : sans vent, à 5 m/s (cahier des charges) et à 20 m/s ; la boîte est derrière le panneau, elle ne prend pas ce vent-là ;
   2. le moyeu seul, la pièce la plus chargée : plein et d'une seule matière, c'est l'étude à refaire dans SolidWorks pour comparer les
      deux logiciels ; puis comme il est imprimé (paroi pleine, cœur à 40 %).
 
@@ -86,7 +86,7 @@ def structure(masses):
         return lambda x, y, z: [(axe(1, x, y, z), (0, -f / 2 - ft, -p_bascule / 2 + fr)), (axe(-1, x, y, z), (0, -f / 2, -p_bascule / 2)),
                                 (joue(1, x, y, z), (0, ft, (-fr - p_el) / 2)), (joue(-1, x, y, z), (0, 0, (-fr - p_el) / 2)),
                                 ((np.abs(z - F.ZP[0]) < 0.02) & (y < -50) & (y > -88) & (np.abs(x) < 20), (0, 0, -p_az))] + boite(x, y, z)
-    cas = {f"structure, {v} m/s": charge(v) for v in VENTS}
+    cas = {f"structure, {v} m/s": charge(v) for v in (0, *VENTS)}
     X, noeuds, touches, r = C.calculer("poids_et_vent", [(f, c if creuse else None) for _n, f, c, creuse in corps], 5.0, tube, cas, pesanteur={k: g * 1000 * VISSERIE for k in cas})
     ecartes = touches | set(map(int, np.nonzero(np.any([C.bord_colle(X, c) for c in cales], axis=0))[0]))
     m_axe, lignes = axe(1, *X.T), []

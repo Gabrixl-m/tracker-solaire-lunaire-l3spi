@@ -1312,7 +1312,7 @@ encore un quart (47 → 60 km/h).
 
 Le lest ne corrige pas le vrai défaut, l'écartement des pieds (23 cm). Pour tenir davantage,
 il faut fixer les trois pieds sur une **planche de 60 × 60 cm** qui porte les deux sacs :
-l'ensemble ne bascule alors qu'à 80 km/h (65 dans le calcul sévère). Le serrage du manchon devient la limite : panneau vertical, la base se décolle à 56 km/h (41 dans le calcul
+l'ensemble ne bascule alors qu'à 80 km/h (65 dans le calcul sévère). Le serrage du manchon devient la limite : panneau vertical, la base se décolle à 58 km/h (43 dans le calcul
 sévère). Cette solution demande de sangler ou de visser les pieds du trépied sur la planche.
 
 ## 8 bis. Bilan d'énergie sur un an : toit de l'Université de La Réunion
@@ -1508,7 +1508,7 @@ l'axe, il doit les remonter dès que le trépied penche. Moins un moteur force, 
 | La position est fausse après une coupure | Le panneau arrive sur une **butée** et le moteur cale contre elle | Butées dans les pièces imprimées, calculées pour |
 | Le Heltec plante en plein mouvement | Tout s'arrête en 2 secondes, bobines coupées | Sécurité « silence » du C3, et son chien de garde |
 | Un moteur est mort, un fil est coupé, il n'y a plus de courant | Le panneau **reste où il est** | La tige à un filet bloque la roue ; en plus, le moteur coupé retient l'arbre |
-| Le vent pousse très fort (20 m/s), moteurs coupés | Rien ne bouge | La roue pousse 1,6 N·m. Même sans aucun frottement, le moteur n'en recevrait que 12 mN·m, et il en retient au moins 44 |
+| Le vent pousse très fort (20 m/s), moteurs coupés | Rien ne bouge | La roue d'élévation pousse 1,6 N·m, celle d'azimut 2,8 (la boîte prend aussi le vent). Même sans aucun frottement, les moteurs n'en recevraient que 12 et 21 mN·m, et ils en retiennent au moins 44 |
 | Quelqu'un appuie sur le bord du panneau | Les dents encaissent jusqu'à environ 3 kg au bord | Ne pas le faire : on tourne le panneau par le moteur ou par la tige |
 | Le réducteur d'un moteur s'use ou casse | Le moteur tourne sans rien entraîner, le panneau reste bloqué | Moteur à 3 €, tenu par 2 vis et une vis d'accouplement : **en garder un de rechange** |
 
@@ -1530,7 +1530,7 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 * **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 6 fois en dessous de sa limite (26 fois sans la
   boîte de l'électronique, qui tire toujours dessus), et l'axe bouge de 1 mm (`scripts/dossier_l3/poids_et_vent.py`).
 * **La boîte de l'électronique** : sous son poids, les consoles travaillent à 2,4 MPa. Avec 10 kg posés dessus, à 17,7 (limite 45), et le moyeu à 11,7 en travers des couches (limite 16).
-* **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 4 mm et rien ne dépasse 14 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
+* **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 4 mm et rien ne dépasse 18 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
 * **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 10 MPa. La première tête pliait de 35 mm.
 
 ### À valider avant de laisser la tête seule dehors
@@ -1607,7 +1607,7 @@ l'enseignant avant de commander et d'imprimer.
 | `scripts/verification_positions.py` | **Le tracker tient-il debout dans toutes les positions ?** 11 591 positions, vent de tous les côtés, sol en pente, collisions sur toute la course (§ 8) |
 | `scripts/dossier_l3/poids_et_vent.py` | L'étude statique du cahier des charges : poids et vent sur la structure, puis sur le moyeu seul |
 | `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces cinq calculs |
-| **[`Dossier L3/`](../../Dossier%20L3/README.md)** et `scripts/dossier_l3/` | **Les documents du projet** : 26 feuilles de plans avec la nomenclature, dossier de conception, note de calcul, justification DFAM, fiches d'interface, contrôle et essais |
+| **[`Dossier L3/`](../../Dossier%20L3/README.md)** et `scripts/dossier_l3/` | **Les documents du projet** : 29 feuilles de plans avec la nomenclature, dossier de conception, note de calcul, justification DFAM, fiches d'interface, contrôle et essais |
 | [`Electronique/moteurs_esp32c3/`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
 | **[`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/tracker_heltec.ino)** | **Le programme du Heltec** : origines, suivi du Soleil, pannes, énergie, LoRa, écran (§ 6) |
 | `scripts/essai_programme_heltec.py`, `scripts/essai_heltec/` | Les deux programmes ensemble, dans un monde simulé : journées entières, pannes, coupures |
@@ -1632,7 +1632,7 @@ python scripts/verification_casse.py               # moteur bloqué : contrainte
 python scripts/verification_base.py                # la base serrée sur le trépied (une minute ; gmsh et CalculiX)
 python scripts/verification_positions.py           # stabilité dans toutes les positions (2 minutes) ; « gardes » : collisions sur toute la course
 python scripts/dossier_l3/poids_et_vent.py         # poids et vent de 5 m/s (3 minutes ; gmsh et CalculiX)
-python scripts/dossier_l3/plans.py                 # les 26 feuilles de plans (3 minutes), puis documents.py pour le reste du dossier L3
+python scripts/dossier_l3/plans.py                 # les 29 feuilles de plans (1 à 3 minutes), puis documents.py pour le reste du dossier L3
 python scripts/essai_programme_moteurs.py          # programme de l'ESP32-C3, simulé sur PC
 python scripts/essai_programme_heltec.py           # les deux programmes ensemble : journées, pannes, coupures (une minute)
 python scripts/generate_liste_visserie.py          # Liste-visserie.pdf, comparée à la CAO
@@ -1654,7 +1654,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Pourquoi mettre l'électronique en hauteur ? » | **Pour qu'aucun câble ne traverse l'axe qui tourne**, et pour garder la batterie à l'ombre du panneau. Le prix : il faut lester le trépied, et rentrer le tracker dès 40 km/h de vent (§ 6 bis et § 8). |
 | « 1,4 kg de panneau pour un moteur de 30 g ? » | **Le moteur ne porte pas 1,4 kg.** L'axe passe par le centre de gravité : le poids ne fait presque aucun couple. En azimut, ce sont les roulements qui portent (§ 9). |
 | « Et si un moteur force contre quelque chose ? » | **Il cale, et rien ne casse.** Bloqué, il ne consomme pas plus, et la dent la plus chargée travaille à 19 MPa pour 45 admis (32 avec le moteur le plus fort imaginable). Il perd des pas : on refait les origines (§ 9). |
-| « Et si un moteur meurt en plein vent ? » | **Le panneau reste où il est.** La tige ne laisse pas la roue tourner. À 20 m/s, même sans aucun frottement, le moteur coupé ne recevrait que le quart de ce qu'il retient (§ 9). |
+| « Et si un moteur meurt en plein vent ? » | **Le panneau reste où il est.** La tige ne laisse pas la roue tourner. À 20 m/s, même sans aucun frottement, un moteur coupé ne recevrait pas la moitié de ce qu'il retient (§ 9). |
 | « Et si le programme se trompe ? » | **Trois barrières** : l'ESP32-C3 refuse un ordre hors course, il s'arrête si le Heltec se tait, et des butées dans les pièces arrêtent la tête (§ 6). |
 | « Et si un moteur tombe en panne quand personne ne regarde ? » | **Le programme le voit et s'arrête** : il mesure le courant pendant chaque mouvement, et vérifie avec les photodiodes que le panneau a vraiment tourné. Il prévient par LoRa et ne réessaie qu'une fois, le lendemain (§ 6). |
 | « Pourquoi une fourche et pas un contrepoids ? » | **Un contrepoids ajoute 0,9 kg** pour équilibrer un panneau décentré. La fourche fait passer l'axe par le centre de gravité : rien à ajouter (§ 1). |
@@ -1684,7 +1684,7 @@ la réponse courte et l'endroit où elle est détaillée.
 |---|---|
 | « Vous lubrifiez au MoS₂, comme sur la Lune ? » | **Non : sur Terre, une graisse suffit.** On prend une graisse PTFE, prévue pour les plastiques (§ 1). |
 | « Graisser les tiges, c'est facultatif ? » | **Non, c'est obligatoire.** À sec, le rendement tombe de 0,37 à 0,14 : à 8 m/s de vent, le moteur d'azimut décroche plus d'une fois sur deux (§ 9). |
-| « Si vous graissez, le frottement baisse : la vis n'est plus irréversible ? » | **Bonne question : c'est juste.** La pente du filet est de 6,4° : la tige bloque la roue dès que le frottement dépasse 0,11, et la graisse donne 0,10 à 0,33. Mais **le moteur coupé retient l'arbre** : à 20 m/s et sans aucun frottement, il ne recevrait que 12 mN·m, et il en retient 44 (§ 9). |
+| « Si vous graissez, le frottement baisse : la vis n'est plus irréversible ? » | **Bonne question : c'est juste.** La pente du filet est de 6,4° : la tige bloque la roue dès que le frottement dépasse 0,11, et la graisse donne 0,10 à 0,33. Mais **le moteur coupé retient l'arbre** : à 20 m/s et sans aucun frottement, il ne recevrait que 12 mN·m en élévation et 21 en azimut, et il en retient 44 (§ 9). |
 | « Il faut aussi graisser les roulements ? » | **Non.** Les roulements ZZ sont graissés à vie : on ne les ouvre pas (§ 3). |
 | « ZZ ou 2RS, c'est pareil ? » | **Mêmes cotes, mais les joints des 2RS frottent** : avec des moteurs si faibles, c'est du couple perdu pour rien. On prend des ZZ (§ 3). |
 
@@ -1722,7 +1722,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Qu'est-ce qui consomme le plus ? » | **Le Heltec**, pas les moteurs : 3 à 22 Wh/jour selon son mode, puis l'ESP32-C3 (3 Wh/jour), et 3 Wh/jour pour les moteurs (§ 8 bis). |
 | « Le Soleil passe au zénith à La Réunion : le tracker suit-il ? » | **Oui, sauf une heure autour de midi, de fin novembre à mi-janvier.** Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord, avec un écart qui monte à 14°. C'est 0,2 % de la production de ces journées (§ 8 bis). On l'accepte pour la V1 ; la V2 suivra le Soleil par le sud (§ 12). |
 | « Le capteur solaire marche par temps couvert ? » | **Non.** Quand le signal est trop faible, le tracker suit la position calculée du Soleil (§ 7). |
-| « Pourquoi l'azimut ne fait-il pas un tour complet ? » | **Les butées l'interdisent** : ±168°. Elles protégeaient les câbles, qui ne traversent plus l'axe depuis que l'électronique est sur la tête : la V2 pourra les enlever. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith : 0,01 % de perte par an (§ 8 bis). (§ 12). |
+| « Pourquoi l'azimut ne fait-il pas un tour complet ? » | **Les butées l'interdisent** : ±168°. Elles protégeaient les câbles, qui ne traversent plus l'axe depuis que l'électronique est sur la tête : la V2 pourra les enlever. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith : 0,01 % de perte par an (§ 8 bis et § 12). |
 | « Qu'amélioreriez-vous dans une V2 ? » | **Les 24° autour du sud que l'azimut n'atteint pas.** Avec une course de 385° au lieu de 336° et un départ un peu avant midi, l'écart ne dépasserait plus 2°, toute l'année (§ 12). |
 | « À La Réunion, le Soleil est au sud à midi ? » | **Non, au nord presque toute l'année** (21° de latitude sud). En été austral, il passe presque au zénith : l'azimut doit alors tourner vite, mais un retard coûte très peu (bibliographie du README principal). |
 | « IP55, donc la boîte peut aller sous l'eau ? » | **Non.** IP55 veut dire protégée contre la poussière et les jets d'eau, pas contre l'immersion. Les câbles entrent par le bas ou font une boucle, et l'aérateur à membrane évite la condensation (§ 6). |

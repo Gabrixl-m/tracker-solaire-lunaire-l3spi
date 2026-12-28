@@ -54,9 +54,19 @@ def plateau():
     shoot(scene(assy), "fourche_pieces_a_imprimer.png", (larg / 2, 1.22 * larg, prof / 2 + 0.40 * larg), focal=(larg / 2, 0, prof / 2 + 5), angle=39)
 
 
-def tete(el, panneau=True):
+BOITE = ("Boite_Corps", "Boite_Couvercle", "Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Wattmetres", "Presse_Etoupe", "Interrupteur", "Aerateur", "Antenne_LoRa",
+         "Vis_M5x25_boite", "Joint_EPDM")
+
+
+def tete(el, panneau=True, boite=True):
+    """La tête seule. boite=False : sans la boîte de l'électronique, qui cache la mécanique vue de derrière ; ses deux consoles restent."""
     root = cq.Assembly(name="tete")
-    root.add(F.assembler(el, 0.0, True, panneau), name="Tete", loc=G.TO_YUP)
+    if boite:
+        root.add(F.assembler(el, 0.0, True, panneau), name="Tete", loc=G.TO_YUP)
+        return root
+    for i, (n, s) in enumerate(G.flatten(F.assembler(el, 0.0, True, panneau))):
+        if not any(k in n for k in BOITE):
+            root.add(cq.Workplane().add(s), name=f"p{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
     return root
 
 
@@ -68,11 +78,12 @@ def ensemble():
     shoot(r, "fourche_iso.png", cam(f0, (900, 330, 1000), 0.66), focal=f0, angle=34)
     shoot(r, "fourche_arriere.png", cam(f0, (-850, 280, -950), 0.66), focal=f0, angle=34)
     shoot(r, "fourche_cote.png", cam(f0, (1300, 20, 80), 0.68), focal=f0, angle=34)
+    r = scene(tete(40.0, boite=False))
     f1 = (150, zt - 45, 0)
     shoot(r, "fourche_detail_elevation.png", cam(f1, (330, 70, 360), 0.8), focal=f1, angle=34)
     f2 = (0, 82, 55)
     shoot(r, "fourche_detail_azimut.png", cam(f2, (-280, 70, 330), 0.85), focal=f2, angle=34)
-    r = scene(tete(40.0, False))
+    r = scene(tete(40.0, False, False))
     shoot(r, "fourche_structure.png", cam((0, zt - 120, 0), (780, 230, 900), 0.6), focal=(0, zt - 120, 0), angle=34)
     for nom in ("detail_elevation", "detail_azimut", "structure"):
         RA.legende(os.path.join(RA.OUT, f"fourche_{nom}.png"), fond=tuple(round(255 * v) for v in CIEL))
@@ -267,7 +278,7 @@ def serrage():
         ("Moyeu et ses vis M4 :\nils tournent", sur(12, 240, 30), (40, 220)),
         ("Fond", sur(27, 210, 5), (60, 420)),
         ("Collerette : elle\nporte la tête", sur(18.5, 210, F.Z_COLL - 0.5), (60, 640)),
-        ("7 mm libres pour les fils,\nsur un fond plat", sur(20, 30, F.Z_FOND + 3.5), (1080, 230)),
+        ("7 mm libres : passage gardé\npour des fils, vide ici", sur(20, 30, F.Z_FOND + 3.5), (1080, 230)),
         ("Manchon du trépied,\nserré sur toute sa hauteur", sur(9.3, 30, 4), (1120, 400)),
         ("Mors, tiré par\nles 2 vis M5", sur(18, 30, 2), (1160, 600)),
         ("Colonne", sur(12, 210, -24), (420, 960)),
@@ -279,8 +290,7 @@ def boite():
     """La boîte de l'électronique : comment elle se fixe, et ce qu'il y a dedans."""
     from render_explications import rendu
     yup = lambda x, y, z: (x, z, -y)
-    dedans = ("Boite_Corps", "Batterie", "Regulateur", "Plaque_", "Wattmetres", "Presse_Etoupe", "Interrupteur", "Aerateur", "Antenne_LoRa")
-    recul = lambda n: (-215.0 if "Couvercle" in n else -95.0 if any(k in n for k in dedans) else -60.0 if any(k in n for k in ("Vis_M5x25_boite", "Joint_EPDM"))
+    recul = lambda n: (-215.0 if "Couvercle" in n else -60.0 if any(k in n for k in ("Vis_M5x25_boite", "Joint_EPDM")) else -95.0 if any(k in n for k in BOITE)
                        else 34.0 if any(k in n for k in ("Vis_CHC_M5x60_console", "Rondelle_M5_console")) else 0.0)
     garder = ("Bras_", "Potence", "Eclisse", "SA_Boite", "Couronne", "Socle", "Moyeu", "SA_Bloc_Azimut", "Vis_FHC_M5")
     a = cq.Assembly(name="boite")

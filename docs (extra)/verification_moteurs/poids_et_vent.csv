@@ -1,4 +1,12 @@
 calcul,piece,von_mises_MPa,en_travers_des_couches_MPa,deplacement_mm,securite,securite_en_travers
+"structure, 0 m/s",bras droit,1.22,0.5,0.775,36.9,32.3
+"structure, 0 m/s",bras gauche,1.15,0.4,0.775,39.2,39.9
+"structure, 0 m/s",potence,0.73,0.39,0.775,61.7,40.9
+"structure, 0 m/s",éclisse,0.91,0.51,0.775,49.3,31.4
+"structure, 0 m/s",moyeu,2.3,2.2,0.775,19.5,7.3
+"structure, 0 m/s",palier droit,0.05,0.02,0.775,827.7,1056.3
+"structure, 0 m/s",palier gauche,0.05,0.02,0.775,908.4,1038.2
+"structure, 0 m/s",berceau d'élévation,0.1,0.07,0.775,451.6,232.3
 "structure, 5 m/s",bras droit,1.38,0.5,0.956,32.5,31.7
 "structure, 5 m/s",bras gauche,1.24,0.4,0.956,36.4,39.8
 "structure, 5 m/s",potence,0.85,0.48,0.956,53.0,33.1

@@ -426,7 +426,7 @@ python scripts/verification_moteurs.py                # cas terrestre : effort e
 python scripts/verification_casse.py                  # cas terrestre : contraintes quand un moteur force (gmsh, CalculiX)
 python scripts/verification_base.py                   # cas terrestre : la base serrée sur le trépied (gmsh, CalculiX)
 python scripts/verification_positions.py              # cas terrestre : stabilité dans toutes les positions de la tête
-python scripts/dossier_l3/plans.py                    # cas terrestre : les 26 feuilles de plans du dossier L3 (les autres documents : voir son README)
+python scripts/dossier_l3/plans.py                    # cas terrestre : les 29 feuilles de plans du dossier L3 (les autres documents : voir son README)
 python scripts/generate_liste_visserie.py             # Liste-visserie.pdf, comparée à la CAO
 python scripts/generate_demo_trepied.py               # tête NEMA (modèle idéal personnel) sur trépied : STEP, contrôles, stabilité
 xvfb-run -a python scripts/render_fourche.py                       # rendus du cas terrestre (fourche)

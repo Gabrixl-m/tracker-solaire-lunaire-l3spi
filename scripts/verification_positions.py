@@ -230,7 +230,7 @@ def calculer(c):
             cartes[lest, hyp] = t.min(0)
             print(f"  {hyp:8s} 5 m/s : x{v / pression(5):.1f} (x{pente3:.1f} sur une pente de 3°) ; 8 m/s : x{v / pression(8):.1f} ; bascule à {km_h(v):.0f} km/h "
                   f"(azimut {AZ[i[1]]:g}°, élévation {EL[i[2]]:g}°, vent vers {qui[i]:.0f}°) ; panneau à plat : {km_h(a_plat):.0f} km/h")
-    print("\nbase serrée sur le manchon (à comparer à verification_base.py : 8,5 N·m pour la décoller, 4,2 pour la faire tourner) :")
+    print("\nbase serrée sur le manchon (à comparer à verification_base.py : 9,1 N·m pour la décoller, 4,2 pour la faire tourner) :")
     for v in (5.0, 8.0):
         for hyp, h in (("courant", COURANT), ("sévère", SEVERE)):
             m, t = p.base(v, **h)
@@ -242,7 +242,7 @@ def calculer(c):
     print(f"\npieds sanglés sur une planche de 60 x 60 cm, lest de {LESTS[-1][0]:g} kg : bascule à " + ", ".join(f"{km_h(le_pire(planche.retient(LESTS[-1][0]) / np.maximum(x, 1e-9))[0]):.0f} km/h ({n})" for n, x in r.items()))
     for hyp, h in (("courant", COURANT), ("sévère", SEVERE)):
         v = np.arange(8.0, 30.0, 0.25)
-        print(f"  base décollée de la collerette (8,5 N·m) à partir de {3.6 * next(x for x in v if p.base(x, **h)[0] > 8.5):.0f} km/h ({hyp}), panneau dans la pire position")
+        print(f"  base décollée de la collerette (9,1 N·m) à partir de {3.6 * next(x for x in v if p.base(x, **h)[0] > 9.1):.0f} km/h ({hyp}), panneau dans la pire position")
     faux = Positions(c.variante(m_trepied=0.6, hausse=0.06, pieds=0.22))
     r = faux.renverse(**SEVERE)[0]
     print("\ntout faux dans le mauvais sens (trépied de 0,6 kg, 6 cm plus haut, pieds à 22 cm, pente de 3°, vent sévère de 5 m/s) : "

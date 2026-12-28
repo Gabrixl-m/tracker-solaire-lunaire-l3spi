@@ -343,6 +343,7 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | **`scripts/verification_moteurs.py`** | **Les 28BYJ-48 portent-ils la tête terrestre, et avec quel effort ?** 200 000 tirages de toutes les incertitudes ; graphiques dans `docs (extra)/verification_moteurs/` |
 | **`scripts/verification_casse.py`** | **Qu'est-ce qui casse si un moteur force ?** Éléments finis (gmsh, CalculiX) sur les dents, les pièces et la structure du cas terrestre |
 | **`scripts/verification_base.py`** | **La tête serrée sur le trépied tient-elle ?** Éléments finis sur le fond, le mors et le manchon ; glissement et basculement de la base |
+| **`scripts/verification_positions.py`** | **Le tracker terrestre tient-il debout dans toutes les positions de la tête ?** Toute la course des deux axes, vent de tous les côtés, sol en pente, collisions |
 | `scripts/essai_programme_moteurs.py` | Compile et essaie sur PC le programme de l'ESP32-C3 (`Electronique/moteurs_esp32c3/`), avec une fausse carte et deux rotors simulés |
 | **`scripts/essai_programme_heltec.py`** | **Les deux programmes ensemble, dans un monde simulé** (`scripts/essai_heltec/`) : journées entières, nuages, pannes, coupures ; image dans `docs (extra)/programme_heltec/` |
 | **`scripts/dossier_l3/`** | **Écrit les documents du projet L3** : plans cotés sur la CAO, schémas, étude « poids et vent » (éléments finis), textes en Word et en PDF ; mode d'emploi dans [`Dossier L3/`](Dossier%20L3/README.md) |
@@ -350,7 +351,7 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | `scripts/render_fourche.py` | Rendus du cas terrestre (`docs (extra)/fourche_*.png`, `trepied_fourche_*.png`) et vues éclatées du montage (`docs (extra)/explications/fourche_*.png`) |
 | **`scripts/generate_trepied.py`** | Le trépied du groupe, relevé sur photos : manchon, corps, niveau, molette, manivelle, jambes ; utilisé par `generate_fourche.py` |
 | `scripts/generate_demo_trepied.py` | Lest et calcul de la stabilité (basculement, vent), utilisés par `generate_fourche.py` ; et un trépied simplifié, pour la tête du modèle idéal personnel |
-| `scripts/verification_stabilite.py` | Vérifie par un calcul indépendant la stabilité sur le trépied de la tête du modèle idéal personnel (vent de toutes les directions, glissement, planche lestée, incertitudes) ; **non relancé pour la fourche** |
+| `scripts/verification_stabilite.py` | Vérifie par un calcul indépendant la stabilité sur le trépied de la tête du modèle idéal personnel (vent de toutes les directions, glissement, planche lestée, incertitudes) ; pour la fourche, voir `verification_positions.py` |
 | `scripts/optimisation_angle.py` | Calcule l'angle φ optimal des jambes à partir des masses de la CAO |
 | `scripts/generate_schema_electrique.py` | Écrit le schéma électrique au format QElectroTech (symboles, composants, fils) |
 | `scripts/generate_implantation_fritzing.py` | Écrit l'implantation du boîtier au format Fritzing (Heltec V4, ULN2003A, ESP32-C3, ADS1115 et borniers dessinés à l'échelle ; `--nema` : ancien modèle à TMC2209 ; `--apercu` : images PNG sans Fritzing) |
@@ -424,6 +425,7 @@ python scripts/generate_fourche.py                    # cas terrestre (fourche, 
 python scripts/verification_moteurs.py                # cas terrestre : effort et marges des moteurs
 python scripts/verification_casse.py                  # cas terrestre : contraintes quand un moteur force (gmsh, CalculiX)
 python scripts/verification_base.py                   # cas terrestre : la base serrée sur le trépied (gmsh, CalculiX)
+python scripts/verification_positions.py              # cas terrestre : stabilité dans toutes les positions de la tête
 python scripts/dossier_l3/plans.py                    # cas terrestre : les 26 feuilles de plans du dossier L3 (les autres documents : voir son README)
 python scripts/generate_liste_visserie.py             # Liste-visserie.pdf, comparée à la CAO
 python scripts/generate_demo_trepied.py               # tête NEMA (modèle idéal personnel) sur trépied : STEP, contrôles, stabilité

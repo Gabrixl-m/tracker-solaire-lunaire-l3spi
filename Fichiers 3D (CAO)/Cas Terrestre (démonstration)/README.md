@@ -1156,11 +1156,12 @@ Imprimer ensuite `Fond_Socle` et `Mors_Trepied` en premier (3 h 30, 50 g) et les
 | | Ce que la base reçoit | Ce qu'elle tient | Marge |
 |---|---|---|---|
 | Vent de 5 m/s et balourd, au pied de la tête | 1,1 N·m | 8,5 N·m avant de se décoller | ×7,6 |
-| Rafale qui renverse le trépied lesté (14,8 m/s) | 5,6 N·m | 8,5 N·m | ×1,5 : le trépied bascule avant |
+| Rafale de 53 km/h (14,8 m/s), panneau vertical | 5,6 N·m | 8,5 N·m | ×1,5 : le trépied, même lesté, bascule avant |
 | Vent de 10 m/s, qui fait tourner la tête | 0,5 N·m | 4,2 N·m avant de glisser | ×8 |
 | Moteur d'azimut courant, bloqué contre sa butée | 2,9 N·m | 4,2 N·m | ×1,5 |
 
 * **Rien ne casse** : le fond et le mors restent au moins 1,8 fois sous leur limite, même dans la rafale.
+* **C'est vrai dans toutes les positions** : avec le vent sévère décrit plus bas, venant de tous les côtés, la base reçoit au plus 1,5 N·m à 5 m/s et 3,2 à 8 m/s.
 * Avec le moteur le plus fort imaginable (6,5 N·m), la base **glisserait** avant de casser : il faudrait seulement refaire l'orientation.
 * Ces chiffres supposent un frottement de 0,2 entre le PETG et le manchon. Son plastique n'est pas connu : c'est l'essai du § 9 qui le dira. Si la base glisse, coller une bande de
   papier de verre fin dans le mors.
@@ -1191,19 +1192,31 @@ assemble le tout et fait les contrôles.
 triangle d'appui sont donc à 11,5 cm du centre, alors que l'axe est à 85 cm du sol et que le
 panneau déporte son centre de gravité.
 
-Le calcul est fait dans toutes les orientations du panneau, avec un vent perpendiculaire au
-panneau (coefficient de force 1,2) et la prise au vent de la tête et des jambes.
-(Le second calcul indépendant, `scripts/verification_stabilite.py`, n'a **pas** été relancé pour
-cette tête.)
+`scripts/verification_positions.py` fait le calcul dans **toutes les positions que permettent les butées** : 11 591, de −170,6° à 170,6° en azimut et de −4,5° à 94,5° en élévation, avec un
+vent venant de 72 directions. Il prend deux vents :
+* **courant** : coefficient de force de 1,2 sur le panneau, au centre ;
+* **sévère** : 1,8, avec la force décalée d'un quart du panneau (la norme européenne du vent pour les panneaux de signalisation, NF EN 1991-1-4, § 7.4.3), un vent incliné de 10°, et
+  30 % de traînée en plus sur la tête et les jambes.
 
-| Lest sous le trépied | Pente de basculement (pire orientation) | Vent de basculement (pire orientation) |
-|---|---|---|
-| Aucun | 8,8° | **7,4 m/s (27 km/h)** |
-| Boîtier électronique seul (3 kg) | 15,2° | 10,0 m/s (36 km/h) |
-| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 27,9° | **14,8 m/s (53 km/h)** |
+Le tableau donne chaque fois **la pire de toutes les positions** :
 
-**Le trépied est maintenant le point faible, avant les moteurs** : c'est lui qu'il faut lester. **Le vent de démonstration du cahier des charges, 5 m/s (18 km/h), est
-tenu même sans lest** (basculement à 7,4 m/s : un vent deux fois plus fort en effort).
+| Lest sous le trépied | Sans vent : bascule à | À 5 m/s, coefficient (courant / sévère) | Vent qui renverse (courant / sévère) | Le même, panneau à plat |
+|---|---|---|---|---|
+| Aucun | 8,8° de pente | ×1,9 / ×1,3 | 25 / 20 km/h | 38 / 32 km/h |
+| Boîtier électronique seul (3 kg) | 15,2° | **×3,5 / ×2,3** | 34 / 27 km/h | 51 / 43 km/h |
+| **Boîtier + 2 sacs de sable de 4 kg (11 kg)** | 27,9° | **×7,7 / ×5,0** | 50 / 40 km/h | 77 / 64 km/h |
+
+![Stabilité dans toutes les positions](../../docs%20%28extra%29/verification_moteurs/stabilite_positions.png)
+
+* **Boîtier sanglé (3 kg), aucune position n'est instable** par le vent de démonstration du cahier des charges, 5 m/s (18 km/h) : ce qui retient vaut au moins 2,3 fois ce qui renverse. Et si
+  toutes les estimations étaient fausses dans le mauvais sens (trépied de 0,6 kg, 6 cm plus haut, pieds à 22 cm) sur un sol penché de 3°, il resterait ×1,6.
+* **Sans lest, ce n'est pas sûr dehors** : ×1,3 sur un sol plat, et moins de 1 dès que le sol penche de 3°. **Toujours sangler le boîtier.**
+* **Une main suffit à le renverser** : pousser le haut du panneau avec 0,4 kg sans lest, 0,7 kg avec 3 kg, 1,6 kg avec 11 kg. Ne pas s'y appuyer.
+* Le pire est toujours le panneau vertical, avec un vent qui pousse vers le creux entre deux pieds. Tourner le trépied n'y change rien : le panneau tourne toute la journée.
+* **Aucune collision, sur toute la course** : contrôle du panneau tous les degrés (il garde au moins 3 mm), et de toutes les pièces mobiles dans 39 positions. Le panneau ne descend jamais
+  à moins de 123 mm au-dessus de la collerette, et la partie fixe de la tête s'arrête à 88 ; la fourche passe 8 cm au-dessus du trépied, quel que soit l'azimut.
+* **Le trépied est le point faible, avant les moteurs** : c'est lui qu'il faut lester. L'ancien calcul donnait 27, 36 et 53 km/h : il comptait trop peu de prise au vent pour la tête et les
+  jambes de ce trépied.
 
 ### Version lestée, sans toucher au trépied
 
@@ -1212,7 +1225,7 @@ tenu même sans lest** (basculement à 7,4 m/s : un vent deux fois plus fort en 
 | ![Lest sous le trépied](../../docs%20%28extra%29/trepied_fourche_lest.png) | ![Sur un trépied](../../docs%20%28extra%29/trepied_fourche_iso.png) |
 
 Sans modifier le trépied, **seul le poids compte** : le vent qui renverse l'ensemble croît
-comme la racine carrée de la masse totale. **Un lest de 11 kg au lieu de 3 kg gagne 17 km/h** (36 → 53 km/h). Mettre le **panneau à plat** (élévation 90°) double environ le vent de basculement (chiffre d'une tête plus ancienne, **non recalculé** pour celle-ci).
+comme la racine carrée de la masse totale. **Un lest de 11 kg au lieu de 3 kg gagne 16 km/h** (34 → 50 km/h). Mettre le **panneau à plat** (élévation 90°) fait gagner encore la moitié (50 → 77 km/h).
 
 La tête imprimée reste donc telle qu'elle est. La version lestée ajoute seulement :
 
@@ -1231,10 +1244,10 @@ La tête imprimée reste donc telle qu'elle est. La version lestée ajoute seule
 
 | Rafales | Quoi faire |
 |---|---|
-| Jusqu'à 18 km/h (5 m/s) | Fonctionnement normal |
+| Jusqu'à 18 km/h (5 m/s) | Fonctionnement normal, **boîtier électronique sanglé** (3 kg) |
 | 18 à 29 km/h (8 m/s) | Fonctionnement normal **avec le lest de 11 kg**, une fois l'essai du § 9 réussi avec 300 g |
-| 29 à 70 km/h | Panneau à plat, moteurs coupés ; lest de 11 kg en place |
-| Plus de 70 km/h, ou toute vigilance | Rentrer le tracker |
+| 29 à 50 km/h | Panneau à plat, moteurs coupés ; lest de 11 kg en place (coefficient de 1,6 au moins à 50 km/h) |
+| Plus de 50 km/h, ou toute vigilance | Rentrer le tracker |
 
 * **À vérifier sur le vrai trépied** : la charge qu'il supporte. Une forte rafale lui fait
   porter jusqu'à 11 kg de lest en plus des 3,1 kg de la tête. Faire l'essai : soulever le
@@ -1243,17 +1256,17 @@ La tête imprimée reste donc telle qu'elle est. La version lestée ajoute seule
 * **Sur un toit** : placer l'ensemble à 2 m au moins du bord (le vent y accélère) et
   l'attacher par une longe à un point fixe, pour que rien ne puisse tomber du bâtiment.
 * **Mettre le panneau à plat** dès qu'on laisse le tracker sans surveillance, la nuit et par
-  ciel couvert : il ne produit rien, et il tient alors deux fois plus de vent.
-* **En intérieur, sans lest** : ça tient, sur un sol à peu près plat.
+  ciel couvert : il ne produit rien, et il tient alors une fois et demie plus de vent.
+* **En intérieur, sans lest** : ça tient sur un sol à peu près plat, mais une main qui s'appuie sur le panneau le renverse. Sangler quand même le boîtier.
 * **Colonne** : la garder descendue et bloquée par la molette. Chaque centimètre de hauteur en plus rend l'ensemble plus facile à renverser, et la colonne sortie
   bouge davantage.
 
 ### Pour aller plus loin : élargir la base
 
 Le lest ne corrige pas le vrai défaut, l'écartement des pieds (23 cm). Pour tenir davantage,
-il faut fixer les trois pieds sur une **planche de 60 × 60 cm** qui porte 10 kg de lest :
-l'ensemble ne bascule alors qu'à 89 km/h (103 km/h avec une planche de 80 × 80 cm) : chiffres d'une tête plus ancienne, **non recalculés** pour celle-ci. Cette
-solution demande de sangler ou de visser les pieds du trépied sur la planche.
+il faut fixer les trois pieds sur une **planche de 60 × 60 cm** qui porte 11 kg de lest :
+l'ensemble ne bascule alors qu'à 80 km/h (64 dans le calcul sévère). Le serrage du manchon devient la limite : panneau vertical, la base se décolle à 65 km/h (49 dans le calcul
+sévère). Cette solution demande de sangler ou de visser les pieds du trépied sur la planche.
 
 ## 8 bis. Bilan d'énergie sur un an : toit de l'Université de La Réunion
 
@@ -1339,7 +1352,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
   de 1,2 à 1,4 jour en mode 1, de 2,6 à 3,6 jours en mode 2 et de **4,6 à 8,7 jours** en mode 3 (le plus long en novembre, le plus court en juillet).
 * C'est **la saison des pluies et des cyclones (janvier à mars)** qui compte : beaucoup de rayonnement en
   moyenne, mais des séries de jours couverts. **Le vrai danger n'est pas l'énergie, c'est le vent** : en cas
-  d'alerte cyclonique, il faut rentrer le tracker : le trépied lesté bascule à 53 km/h (§ 8), bien en dessous des rafales d'un cyclone.
+  d'alerte cyclonique, il faut rentrer le tracker : le trépied lesté bascule entre 40 et 50 km/h (§ 8), bien en dessous des rafales d'un cyclone.
 
 ### 5. Le suivi deux axes vaut-il le coup ici ?
 
@@ -1511,7 +1524,7 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 | Chaîne embase → azimut → fourche → élévation → cadre ; axe d'élévation au plus près du centre de gravité | ✅ Centre de gravité à 0,2 mm de l'axe |
 | Réduction pour le 28BYJ-48, maintien moteur coupé | ✅ 132 : 1 ; marge ×7,6 à 5 m/s ; le panneau tient moteurs coupés |
 | Élévation 15° à 90°, azimut ≥ 180° | ✅ Élévation de −3° à 92°, azimut ±168° ; **butées mécaniques** dans les pièces et fin de course modélisés |
-| Vent de démonstration 5 m/s | ✅ Moteurs : ×2,6 dans le cas le plus faible sur 100. Pièces : coefficient de 26. Trépied : basculement à 27 km/h sans lest ; la base, serrée dessus, tient 7 fois plus que ce vent |
+| Vent de démonstration 5 m/s | ✅ Moteurs : ×2,6 dans le cas le plus faible sur 100. Pièces : coefficient de 26. Trépied : coefficient de 2,3 au moins dans toutes les positions, **boîtier sanglé** (1,3 sans lest) ; la base, serrée dessus, tient 5 fois plus que ce vent |
 | Montage symétrique en élévation | ✅ Le même palier et un 608 de chaque côté |
 | Matériau PETG ou ASA ; pas de PLA | ✅ PETG, **y compris toute la structure** |
 | Pièces FDM ≤ 200 × 200 × 200 mm, parois ≥ 1,6 mm | ✅ La plus grande fait 200 mm. ⚠️ Trois zones plus minces, sans risque (§ 4) |
@@ -1539,8 +1552,9 @@ l'enseignant avant de commander et d'imprimer.
 | `scripts/verification_moteurs.py` | **Les moteurs portent-ils la tête, et avec quel effort ?** Marges, comparaison avec la première tête, jeu des dentures (§ 9) |
 | `scripts/verification_casse.py` | **Qu'est-ce qui casse si un moteur force ?** Éléments finis sur les dents, les pièces et la structure (§ 9) |
 | `scripts/verification_base.py` | **La base serrée sur le trépied** : contraintes, glissement, basculement de la tête (§ 8) |
+| `scripts/verification_positions.py` | **Le tracker tient-il debout dans toutes les positions ?** 11 591 positions, vent de tous les côtés, sol en pente, collisions sur toute la course (§ 8) |
 | `scripts/dossier_l3/poids_et_vent.py` | L'étude statique du cahier des charges : poids et vent sur la structure, puis sur le moyeu seul |
-| `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces quatre calculs |
+| `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces cinq calculs |
 | **[`Dossier L3/`](../../Dossier%20L3/README.md)** et `scripts/dossier_l3/` | **Les documents du projet** : 26 feuilles de plans avec la nomenclature, dossier de conception, note de calcul, justification DFAM, fiches d'interface, contrôle et essais |
 | [`Electronique/moteurs_esp32c3/`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
 | **[`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/tracker_heltec.ino)** | **Le programme du Heltec** : origines, suivi du Soleil, pannes, énergie, LoRa, écran (§ 6) |
@@ -1562,6 +1576,7 @@ python scripts/generate_fourche.py pieces          # seulement les STL et STEP �
 python scripts/verification_moteurs.py             # effort et marges des moteurs (2 minutes)
 python scripts/verification_casse.py               # moteur bloqué : contrainte dans chaque pièce (7 minutes ; gmsh et CalculiX)
 python scripts/verification_base.py                # la base serrée sur le trépied (une minute ; gmsh et CalculiX)
+python scripts/verification_positions.py           # stabilité dans toutes les positions (2 minutes) ; « gardes » : collisions sur toute la course
 python scripts/dossier_l3/poids_et_vent.py         # poids et vent de 5 m/s (3 minutes ; gmsh et CalculiX)
 python scripts/dossier_l3/plans.py                 # les 26 feuilles de plans (3 minutes), puis documents.py pour le reste du dossier L3
 python scripts/essai_programme_moteurs.py          # programme de l'ESP32-C3, simulé sur PC
@@ -1620,9 +1635,9 @@ la réponse courte et l'endroit où elle est détaillée.
 
 | Question piège | Réponse |
 |---|---|
-| « La tige bloque le panneau : il ne risque donc rien dans le vent ? » | **Le panneau ne tourne pas, mais l'ensemble peut se renverser.** Les pieds du trépied ne sont qu'à 23 cm de l'axe : sans lest, il bascule à 27 km/h (§ 8). |
+| « La tige bloque le panneau : il ne risque donc rien dans le vent ? » | **Le panneau ne tourne pas, mais l'ensemble peut se renverser.** Les pieds du trépied ne sont qu'à 23 cm de l'axe : sans lest, il bascule entre 20 et 25 km/h (§ 8). |
 | « La tête est juste posée sur le trépied ? » | **Non, elle est serrée dessus** : deux vis M5 pincent le manchon du trépied sur toute sa hauteur. Il faut 4,2 N·m pour la faire tourner, contre 2,9 pour un moteur bloqué, et le trépied bascule avant que la base ne bouge (§ 8). |
-| « Il suffit de l'alourdir un peu ? » | **Il en faut beaucoup.** Le vent de basculement croît comme la racine carrée de la masse : 36 km/h avec 3 kg de lest, 53 km/h avec 11 kg. D'où les consignes : à plat au-dessus de 29 km/h, rentré au-dessus de 70 km/h (§ 8). |
+| « Il suffit de l'alourdir un peu ? » | **Il en faut beaucoup.** Le vent de basculement croît comme la racine carrée de la masse : 34 km/h avec 3 kg de lest, 50 km/h avec 11 kg. D'où les consignes : à plat au-dessus de 29 km/h, rentré au-dessus de 50 km/h (§ 8). |
 | « Un moteur pas à pas tient sa position : pourquoi le couper ? » | **Le maintenir alimenté coûterait environ 1 W par moteur** et chaufferait leur support en PETG. Les tiges tiennent le panneau gratuitement (§ 6 et § 7). |
 | « En coupant les moteurs, vous perdez la position ? » | **Non.** La tige ne bouge pas : le moteur repart d'où il s'est arrêté, à un demi-pas près (moins de 0,001° au panneau). Après une coupure de courant, on refait les origines (§ 6). |
 | « Sans codeur, comment savez-vous où est le panneau ? » | Par le **comptage des demi-pas** depuis deux origines : un micro-rupteur en élévation, un capteur Hall en azimut. Les marges de couple évitent les pas perdus, et les photodiodes corrigent sur la vraie cible, le Soleil (§ 6 et § 7). |

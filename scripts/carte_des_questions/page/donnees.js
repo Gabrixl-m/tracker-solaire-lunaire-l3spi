@@ -147,13 +147,13 @@ const DATA = [
   ]],
   ["Vent et stabilité", [
    ["Vent de basculement", "À quel vent le trépied bascule-t-il ?",
-    "Sans lest : 27 km/h (7,4 m/s). Avec le boîtier électronique (3 kg) : 36 km/h. Avec 11 kg de lest : 53 km/h. Les pieds ne sont qu'à 23 cm de l'axe : le trépied est le point faible, avant les moteurs.", "README terrestre § 8"],
+    "Sans lest : entre 20 et 25 km/h. Avec le boîtier électronique sanglé (3 kg) : 27 à 34 km/h. Avec 11 kg de lest : 40 à 50 km/h. Le premier chiffre suit la norme du vent, plus sévère.\nC'est calculé dans toutes les positions de la tête, avec un vent de tous les côtés. Les pieds ne sont qu'à 23 cm de l'axe : le trépied est le point faible, avant les moteurs.", "README terrestre § 8"],
    ["Vent de 5 m/s", "Le vent de démonstration de 5 m/s est-il tenu ?",
-    "Oui, même sans lest : le trépied bascule à 7,4 m/s, soit un effort deux fois supérieur à celui de 5 m/s. Les moteurs gardent ×7,6 en élévation et ×6,2 en azimut, et encore ×3,3 et ×2,6 dans le cas le plus faible sur 100.", "README terrestre § 8 et § 9"],
+    "Oui, dans toutes les positions, à condition de sangler le boîtier électronique (3 kg) sous le trépied : ce qui retient vaut au moins 2,3 fois ce qui renverse. Sans lest, il ne reste que 1,3 : pas assez dehors.\nLes moteurs gardent ×7,6 en élévation et ×6,2 en azimut, et encore ×3,3 et ×2,6 dans le cas le plus faible sur 100.", "README terrestre § 8 et § 9"],
    ["Consignes de vent", "Que faire quand le vent se lève ?",
-    "Jusqu'à 18 km/h (5 m/s) : fonctionnement normal. Jusqu'à 29 km/h (8 m/s) : avec le lest de 11 kg, une fois l'axe essayé avec 300 g accrochés à 100 mm. De 29 à 70 km/h : panneau à plat, moteurs coupés, lest en place. Au-delà de 70 km/h, ou en vigilance météo : rentrer le tracker.", "README terrestre § 8"],
+    "Jusqu'à 18 km/h (5 m/s) : fonctionnement normal, boîtier sanglé. Jusqu'à 29 km/h (8 m/s) : avec le lest de 11 kg, une fois l'axe essayé avec 300 g accrochés à 100 mm. De 29 à 50 km/h : panneau à plat, moteurs coupés, lest en place. Au-delà de 50 km/h, ou en vigilance météo : rentrer le tracker.", "README terrestre § 8"],
    ["Lester le trépied", "Il suffit d'alourdir un peu le trépied ?",
-    "Il en faut beaucoup : le vent de basculement croît comme la racine carrée de la masse. 3 kg de lest donnent 36 km/h, 11 kg donnent 53 km/h.", "README terrestre § 8 et § 11"],
+    "Il en faut beaucoup : le vent de basculement croît comme la racine carrée de la masse. 3 kg de lest donnent 34 km/h, 11 kg donnent 50 km/h, dans le calcul courant.", "README terrestre § 8 et § 11"],
    ["Tenir sur le trépied", "Qu'est-ce qui tient la tête sur le trépied ?",
     "Deux vis M5. La tête est posée sur la collerette du trépied, et elle pince son manchon entre deux pièces imprimées. D'après le calcul, il faut 4,2 N·m pour la faire tourner ; un moteur bloqué n'en donne que 2,9.\nLa tête et le panneau pèsent 3,1 kg, à 17 mm de l'axe au plus : l'ensemble est presque équilibré. L'axe d'élévation est à 846 mm du sol.", "README terrestre § 8"]
   ]],
@@ -223,7 +223,7 @@ const DATA = [
    ["Passage au zénith", "À La Réunion, le Soleil passe presque au zénith : le tracker suit-il ?",
     "Oui, sauf une heure autour de midi, de fin novembre à mi-janvier. Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord en près d'une heure, avec un écart qui monte à 14°. C'est 0,2 % de la production de ces journées. On l'accepte pour cette V1 ; la V2 devra suivre le Soleil par le sud.", "README terrestre § 8 bis et § 12"],
    ["Saison des cyclones", "La saison des cyclones pose-t-elle un problème ?",
-    "Pas pour l'énergie : janvier à mars donne encore 54 à 61 Wh par jour. Le problème est le vent : même lesté, le trépied bascule à 53 km/h, très en dessous des rafales d'un cyclone. En cas d'alerte, il faut rentrer le tracker.", "README terrestre § 8 et § 8 bis"],
+    "Pas pour l'énergie : janvier à mars donne encore 54 à 61 Wh par jour. Le problème est le vent : même lesté, le trépied bascule entre 40 et 50 km/h, très en dessous des rafales d'un cyclone. En cas d'alerte, il faut rentrer le tracker.", "README terrestre § 8 et § 8 bis"],
    ["Fiabilité des chiffres", "Ces chiffres sont-ils mesurés ?",
     "Non : ce sont des estimations. Le rayonnement vient de moyennes mensuelles pour Saint-Denis (Weather Spark, réanalyse de modèle météo) et PVGIS n'a pas pu être consulté ; la consommation du Heltec dépend du programme. Les deux wattmètres A4 (panneau) et A5 (tracker) donneront les vraies valeurs.", "README terrestre § 8 bis"]
   ]],

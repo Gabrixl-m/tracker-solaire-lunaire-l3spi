@@ -1073,6 +1073,7 @@ def controler():
 # SUR LE TRÉPIED
 
 PRISE_AU_VENT = 0.029 * 1.2                   # m² x Cx : la tête vue de face, sans le panneau (290 cm²)
+VUES_DE_BIAIS = ((0.0406 * 1.2, 707.0), (0.0476 * 1.1, 278.0))   # m² x Cx et hauteur (mm) : tête sans panneau, trépied (verification_positions.py)
 
 
 def sur_trepied():
@@ -1096,7 +1097,7 @@ def sur_trepied():
         root.add(assembler(el, az), name="Tete", loc=G.TO_YUP * trans(0, 0, D.z_tete()))
         return root
     D.assemblage = assemblage
-    D.ANNEXES = ((PRISE_AU_VENT, 700.0), D.ANNEXES[1])
+    D.ANNEXES = VUES_DE_BIAIS
     G.build_panel = lambda with_panel=True: panneau_assy()
     G.P["pan_back"] = -G.P["pan_T"] / 2 - AX[1]                # centre du panneau, vu de l'axe d'élévation
     return D, noms

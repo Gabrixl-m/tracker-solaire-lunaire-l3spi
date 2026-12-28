@@ -338,10 +338,10 @@ def elargi():
     p0, d, _t, _n, long = TR.jambe(TR.A_JAMBES[TR.JAMBES.index(min(TR.JAMBES, key=lambda b: abs(b - 270)))])
     rendu(a, "fourche_trepied_elargi.png", (760, 620, 1010), (20, 200, 30), 39, [
         ("87 cm entre\ndeux pieds", yup((m.x, m.y, 3)), (1240, 930)),
-        ("50 cm de l'axe\nau bout d'un pied", yup((est * 0.68).toTuple()), (880, 660)),
+        ("Par terre : 50 cm\nde l'axe au pied", yup((est * 0.68).toTuple()), (880, 655)),
         ("Pieds d'origine :\n23 cm de l'axe", yup((TR.dirp(TR.A_JAMBES[TR.JAMBES.index(min(TR.JAMBES, key=lambda b: abs(b - 270)))]) * TR.R_ORIGINE).toTuple()), (560, 1010)),
         ("Dernier tube\nsorti de 15 cm", yup((p0 + d * (long - 110)).toTuple()), (40, 740)),
-        ("Barre rallongée, à plat", yup((TR.rivets(TR.A_JAMBES[TR.JAMBES.index(min(TR.JAMBES, key=lambda b: abs(b - 270)))])[0] * 1.0 + cq.Vector(0, -l / 2, 4)).toTuple()), (40, 470)),
+        ("Barre à plat :\n28,3 cm de rivet à rivet", yup((TR.rivets(TR.A_JAMBES[TR.JAMBES.index(min(TR.JAMBES, key=lambda b: abs(b - 270)))])[0] * 1.0 + cq.Vector(0, -l / 2, 4)).toTuple()), (40, 470)),
         ("Bague orange serrée", yup((14, -14, p.z + 26)), (1090, 330)),
         ("La tête se serre ici,\nà la même hauteur qu'avant", yup((0, 0, TR.H_BORD - 6)), (980, 60)),
     ])

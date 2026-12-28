@@ -1192,11 +1192,11 @@ démonter ni ajouter autour** :
 
 * chacune des trois **barres** qui relient les jambes au moyeu est une tôle pliée en **U à l'envers**. On la **scie en deux au milieu** ; ses deux rivets d'origine restent en place ;
 * on écarte les deux moitiés et on **cale dedans, par-dessous, un plat en aluminium**. Deux vis M4 le tiennent dans chaque moitié ;
-* pour garder la même hauteur, on **sort de 15 cm le dernier tube** de chaque jambe.
+* pour garder la même hauteur, on **sort de 15 cm le dernier tube** de chaque jambe. Tube rentré, le pied ne serait qu'à 40 cm.
 
 | | D'origine | **Élargi** |
 |---|---|---|
-| De l'axe au bout d'un pied ; d'un pied à l'autre | 23 cm ; 40 cm | **50 cm ; 87 cm** |
+| Par terre, de l'axe au bout d'un pied ; d'un pied à l'autre | 23 cm ; 40 cm | **50 cm ; 87 cm** |
 | Une barre, de rivet à rivet | 153 mm | **283 mm** |
 | Une jambe, par rapport à la verticale | 22° | **44°** |
 | Hauteur de la collerette, de l'axe d'élévation | 540 mm ; 846 mm | inchangées |

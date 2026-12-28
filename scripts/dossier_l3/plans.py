@@ -230,7 +230,8 @@ def bague(dos):
 
 
 DENTURE = lambda angle: [["Nombre de dents (au tour)", "132"], ["Pas, mesuré sur le primitif", "3 mm"], ["Diamètre primitif", f"{nombre(2 * F.RP)} mm"], ["Vis sans fin", "tige Tr10 × 3, 1 filet, à droite"],
-                         ["Rapport de réduction", "132 : 1"], ["Entraxe avec la tige", f"{nombre(F.C)} mm, réglable"], ["Angle de flanc", "15°"], ["Jeu entre dents et filet", "0,30 mm"], ["Dents taillées", angle]]
+                         ["Rapport de réduction", "132 : 1"], ["Entraxe avec la tige", f"{nombre(F.C)} mm, réglable"], ["Inclinaison des dents", f"{nombre(math.degrees(F.GAMMA), 1)}°, hélice à droite"], ["Forme des dents", "roue creuse"],
+                         ["Angle de flanc", "15°"], ["Jeu entre dents et filet", "0,30 mm"], ["Dents taillées", angle]]
 
 
 def dents(roue, z, a0=0.0):

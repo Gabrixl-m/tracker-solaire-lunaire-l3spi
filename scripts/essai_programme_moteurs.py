@@ -10,9 +10,10 @@ mouvement, le retour à zéro ; puis on compare son compte de demi-pas à la pos
 Vérifie aussi : une seule bobine de chaque paire à la fois, sorties à 0 à l'arrêt, arrêt si le Heltec se tait, refus d'un
 ordre pendant un mouvement. Et les garde-fous de course : un ordre qui sort de la course est refusé sans rien bouger, un axe dont
 l'origine est inconnue ne fait qu'une course complète, et 20 000 ordres tirés au hasard ne le font jamais atteindre une butée.
-Deux modes : demi-pas (PAS = 1) et pas entiers (PAS = 2).
+Deux réglages : celui du programme (deux bobines longtemps, une seule brièvement) et le demi-pas régulier de la fiche du moteur.
 
-Cela ne remplace pas l'essai sur la vraie carte : ni le couple, ni l'électronique, ni la liaison série réelle ne sont testés.
+Cela ne remplace pas l'essai sur la vraie carte : ni l'électronique ni la liaison série réelle ne sont testées. Le couple l'est à part, avec un vrai
+modèle du moteur, de la tige et de la tête : scripts/simulation_moteurs.py.
 
 Utilisation : python scripts/essai_programme_moteurs.py      (il faut g++ ; quelques secondes)
 """
@@ -180,6 +181,14 @@ int main() {
 """
 
 
+def regler(source, deux, une):
+    """Le même programme avec d'autres durées de phase (µs) : à deux bobines, à une seule."""
+    source, n = re.subn(r"DEUX_BOBINES_US = \d+, UNE_BOBINE_US = \d+;", f"DEUX_BOBINES_US = {deux}, UNE_BOBINE_US = {une};", source)
+    if n != 1:
+        sys.exit("durées des phases introuvables dans le programme")
+    return source
+
+
 def main():
     source = open(PROGRAMME, encoding="utf-8").read()
     code = 0
@@ -187,16 +196,14 @@ def main():
         for nom, texte in (("Arduino.h", CARTE), ("essai.cpp", ESSAI), ("hasard.cpp", HASARD)):
             with open(os.path.join(d, nom), "w", encoding="utf-8") as f:
                 f.write(texte)
-        for pas, nom in ((1, "demi-pas"), (2, "pas entiers, deux bobines")):
-            src, n = re.subn(r"(const uint8_t\s+PAS = )\d;", rf"\g<1>{pas};", source)
-            if n != 1:
-                sys.exit("constante PAS introuvable dans le programme")
+        for durees, nom in ((None, "réglage du programme"), ((8333, 8333), "demi-pas régulier, 120 par seconde")):
+            src = source if durees is None else regler(source, *durees)
             with open(os.path.join(d, "programme.cpp"), "w", encoding="utf-8") as f:
                 f.write(src)
             sortie = os.path.join(d, "essai")
             subprocess.run(["g++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-I", d, os.path.join(d, "programme.cpp"),
                             os.path.join(d, "essai.cpp"), "-o", sortie], check=True)
-            print(f"PAS = {pas} ({nom})")
+            print(nom)
             r = subprocess.run([sortie], capture_output=True, text=True)
             print(r.stdout.rstrip())
             code = code or r.returncode

@@ -11,7 +11,7 @@ MODÈLE (tout est estimé : à confirmer avec les deux wattmètres A4 et A5, voi
   sur Weather Spark (réanalyse) pour Saint-Denis : à confirmer avec PVGIS (inaccessible depuis l'environnement de calcul).
   La courbe de la journée suit un ciel clair (Haurwitz) mis à l'échelle pour retrouver la moyenne du mois.
 * Séparation direct / diffus : corrélation d'Erbs ; panneau suiveur : plan toujours perpendiculaire au Soleil,
-  avec la vitesse des moteurs (0,080 °/s sur les deux axes), le seuil de correction et la course d'azimut (±168° autour de
+  avec la vitesse des moteurs (0,112 °/s sur les deux axes), le seuil de correction et la course d'azimut (±168° autour de
   CENTRE_AZ, à cause des butées de la tête : il reste 24° que le panneau ne peut pas viser, tournés vers le sud) ;
   panneau fixe de comparaison : incliné de 20°, plein nord ; albédo 0,2.
 * Panneau Velleman SOL10P : 0,61 A sous 1000 W/m², courant proportionnel au rayonnement, tension de la batterie
@@ -41,7 +41,7 @@ I_1000 = 0.61            # A sous 1000 W/m² (Velleman SOL10P)
 V_BAT = 13.0             # V : tension de travail imposée par la batterie (régulateur PWM)
 RENDEMENT = 0.95         # régulateur PWM et câbles
 ALBEDO = 0.2
-VIT_AZ = VIT_EL = 120 / (132 * 4075.77 / 360)       # 0,0803 °/s : moteurs à 120 demi-pas par seconde, roues de 132 dents
+VIT_AZ = VIT_EL = 2 / 0.012 / (132 * 4075.77 / 360)  # 0,1115 °/s : 2 demi-pas en 12 ms (programme de l'ESP32-C3), roues de 132 dents
 CENTRE_AZ, COURSE_AZ = 0.0, 168.0    # ° : azimut visé au milieu de la course (0 = nord : la perte est alors de 0,01 % par an, contre
                                      # 1,1 à 1,8 % avec le milieu à l'est, au sud ou à l'ouest) ; course de chaque côté (programme du C3)
 SEUIL = 0.25                         # °, écart qui déclenche une correction (README § 7)
@@ -57,7 +57,7 @@ FIXE = {"abaisseur U1 (courant propre)": 0.05,
         "capteur Hall A3144 (≈ 4,5 mA sous 5 V)": 0.03,
         "wattmètres, ADS1115, tirages": 0.02}
 P_C3 = 0.12              # W : ESP32-C3 (pilote les moteurs), éveillé en continu, WiFi coupé (≈ 24 mA sous 5 V)
-P_MOTEUR = 1.1           # W : un 28BYJ-48 de 12 V en demi-pas (1 à 2 bobines de 200 Ω alimentées)
+P_MOTEUR = 1.35          # W : un 28BYJ-48 de 12 V, 1,875 bobine de 200 Ω alimentée en moyenne (programme de l'ESP32-C3)
 BATTERIE_WH = 60.0       # 12 V 5 Ah
 BATTERIE_UTILE = 30.0    # on n'en utilise que la moitié
 
@@ -317,7 +317,7 @@ def graphiques(res):
     for ax in (a1, a2):
         ax.set_xticks(mois)
         ax.set_xticklabels(MOIS, rotation=45)
-    a1.legend(fontsize=7, loc="center right")
+    a1.legend(fontsize=7, loc="center", bbox_to_anchor=(0.62, 0.69))
     fig.tight_layout()
     fig.savefig(os.path.join(SORTIE, "5_autonomie.png"), dpi=130)
     plt.close(fig)

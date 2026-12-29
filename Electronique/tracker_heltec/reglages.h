@@ -31,7 +31,8 @@ const float LAMPE_MINI  = 0.010;       // V : le même quand on suit une lampe
 const float K_PANNEAU = 1.0, K_TRACKER = 1.0;
 
 // ---------- Les moteurs, vus par le wattmètre du tracker (A5) ----------
-const float MOTEUR_MINI_MA = 40;       // mA de plus que ça pendant un mouvement, sinon : moteur débranché (90 mA attendus)
+const float BOBINES = 1.875;           // bobines alimentées, en moyenne, pendant un mouvement : 2 pendant 10,5 ms, 1 pendant 1,5 ms (ESP32-C3)
+const float MOTEUR_MINI_MA = 40;       // mA de plus que ça pendant un mouvement, sinon : moteur débranché (110 mA attendus)
 const float MOTEUR_MAXI_MA = 250;      // et pas plus que ça, sinon : court-circuit
 
 // ---------- La radio ----------

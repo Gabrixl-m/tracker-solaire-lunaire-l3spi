@@ -23,6 +23,7 @@
 #include "carte/monde.h"
 
 const double DEG = M_PI / 180, K = 132 * 4075.77 / 360;                 // K : demi-pas par degré
+const double CADENCE = 2 / 0.012;                                        // demi-pas par seconde (programme de l'ESP32-C3)
 std::mt19937 hasard(1);
 double tirer(double a, double b) { return std::uniform_real_distribution<double>(a, b)(hasard); }
 double bruit(double s) { return std::normal_distribution<double>(0, s)(hasard); }
@@ -84,6 +85,7 @@ struct Axe {
   double chemin = 0;                                                     // ° parcourus
   uint8_t phases() const { uint8_t v = 0; for (int i = 0; i < 4; i++) v |= (niveau[1][broches[i]] & 1) << i; return v; }
   int bobines() const { const uint8_t v = phases(); int n = 0; for (int i = 0; i < 4; i++) n += (v >> i & 1) && i != bobineCoupee; return branche ? n : 0; }
+  int tenue() const { const uint8_t v = phases(); return !v ? 0 : v & (v - 1) ? 10000 : 1400; }     // µs : deux bobines alimentées, ou une seule
   void tourner(int d) {                                                  // d demi-pas demandés par les bobines
     for (int s = d > 0 ? 1 : -1; d; d -= s) {
       const double nv = vis + s * sensMoteur / K;
@@ -226,7 +228,8 @@ void avancer(uint64_t us) {
     const bool constant = T - changementA > 300000;
     if (!constant) pas = std::min<uint64_t>(pas, 68100 - T % 68100);
     if (c3.h && c3Alimente) {
-      if (tourne) pas = std::min<uint64_t>(pas, T - phaseA < 8000 ? phaseA + 8000 - T : 100);
+      const uint64_t tenue = EL.tenue() + AZ.tenue();                    // rien à voir avant : la phase en cours est tenue au moins ce temps
+      if (tourne) pas = std::min<uint64_t>(pas, T - phaseA < tenue ? phaseA + tenue - T : 100);
       if (!versC3.empty()) pas = std::min<uint64_t>(pas, versC3.front().quand > T ? versC3.front().quand - T : 50);
     }
     T += pas;

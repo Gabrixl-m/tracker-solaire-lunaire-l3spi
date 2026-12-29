@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Le passage de midi en été, à La Réunion : pourquoi le panneau quitte le Soleil près d'une heure, et ce qui l'éviterait.
+"""Le passage de midi en été, à La Réunion : pourquoi le panneau quitte le Soleil pendant trois quarts d'heure, et ce qui l'éviterait.
 
 De fin novembre à mi-janvier, le Soleil passe à midi au sud du zénith, là où l'azimut s'arrête (à ± 168° du nord). La tête doit alors changer
-de côté par le nord : 270° environ, à 0,080°/s. La V1 garde ce comportement. Deux pistes pour la V2, à combiner : donner à l'azimut un peu plus d'un
+de côté par le nord : 270° environ, à 0,112°/s. La V1 garde ce comportement. Deux pistes pour la V2, à combiner : donner à l'azimut un peu plus d'un
 tour, pour suivre le Soleil par le sud, et commencer à tourner avant midi. Simulation indépendante du programme du Heltec, avec sa règle : un moteur
 à la fois, une correction dès 0,25° d'écart sur le ciel.
 
@@ -10,7 +10,7 @@ tour, pour suivre le Soleil par le sud, et commencer à tourner avant midi. Simu
 import math
 
 LATITUDE = math.radians(-20.9)
-VITESSE, SEUIL = 0.080, 0.25                             # °/s ; °
+VITESSE, SEUIL = 2 / 0.012 / (132 * 4075.77 / 360), 0.25  # °/s (0,112 : programme de l'ESP32-C3) ; °
 V1, V2 = (-168.0, 168.0), (-115.0, 270.0)                # course d'azimut, en degrés depuis le nord, vers l'est : 336°, et 385° pour la V2
 R, D = math.radians, math.degrees
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()

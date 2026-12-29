@@ -37,7 +37,7 @@ FLANC = math.radians(15.0)                   # flanc du filet trapézoïdal
 DENTS = 132                                  # les deux axes
 R_ROUE = PAS * DENTS / (2 * math.pi)         # 63,03 mm
 DEMI_PAS_TOUR = 4075.77                      # demi-pas par tour de l'arbre de sortie du moteur
-FREQUENCE = 120.0                            # demi-pas par seconde
+CADENCE = 2 / 0.012                          # demi-pas par seconde, en moyenne (programme de l'ESP32-C3)
 
 # --- le moteur (fiche du 28BYJ-48 de 12 V) ------------------------------------------------------------------------
 COUPLE_FICHE = 34.3                          # mN·m, minimum garanti à 120 Hz sous 12 V : démarre et tourne sous cette charge
@@ -308,11 +308,11 @@ def main():
     for nom, p in cas:
         print(f"   {nom:40s} {float(couple_moteur(*p)):5.1f}")
     degre = DENTS * DEMI_PAS_TOUR / 360
-    print(f"   vitesse : {FREQUENCE / DEMI_PAS_TOUR * 60:.2f} tr/min à l'arbre, {FREQUENCE / degre:.4f}°/s au panneau ; {degre:.2f} demi-pas par degré ; "
-          f"90° en {90 * degre / FREQUENCE / 60:.0f} min, 180° en {180 * degre / FREQUENCE / 60:.0f} min")
+    print(f"   vitesse : {CADENCE / DEMI_PAS_TOUR * 60:.2f} tr/min à l'arbre, {CADENCE / degre:.4f}°/s au panneau ; {degre:.2f} demi-pas par degré ; "
+          f"90° en {90 * degre / CADENCE / 60:.0f} min, 180° en {180 * degre / CADENCE / 60:.0f} min")
     inertie = (m * 0.356 ** 2 / 12) / DENTS ** 2 + 0.5 * 7.85e3 * math.pi * 0.005 ** 4 * 0.105 + 5e-7          # panneau, tige, accouplement
     print(f"   inertie ramenée au rotor : {inertie / 63.68 ** 2 * 1e10:.1f}e-10 kg·m² (moins de 5 % de celle d'un petit rotor) : "
-          "le démarrage direct à 120 Hz de la fiche s'applique")
+          "le moteur démarre sans rampe (essayé dans simulation_moteurs.py)")
     print("4. RENDEMENT DE LA TIGE SUR LA ROUE (entre parenthèses, la vis imprimée de la première tête)")
     print("   " + ", ".join(f"µ {fr(k)} : {fr(float(rendement(k)))} ({fr(float(rendement_ancien(k)))})" for k in (0.10, 0.18, 0.33, 0.60)))
 

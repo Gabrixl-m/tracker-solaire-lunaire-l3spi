@@ -2,8 +2,9 @@
 // sur les ordres du Heltec WiFi LoRa 32 V4 (liaison série, 115200 bauds).
 //
 // ATTENTION : programme PAS ENCORE ESSAYÉ sur une vraie carte. Il a été compilé pour elle (Arduino IDE : carte « ESP32C3 Dev
-// Module », USB CDC On Boot : Enabled) et simulé sur PC, seul (scripts/essai_programme_moteurs.py) puis avec le programme du
-// Heltec (scripts/essai_programme_heltec.py). Reste à le valider moteur par moteur : commande M du programme du Heltec.
+// Module », USB CDC On Boot : Enabled) et simulé sur PC : seul (scripts/essai_programme_moteurs.py), avec le programme du Heltec
+// (scripts/essai_programme_heltec.py), puis avec un vrai modèle du moteur, de la tige et de la tête (scripts/simulation_moteurs.py).
+// Reste à le valider moteur par moteur : commande M du programme du Heltec.
 //
 // Câblage (voir Electronique/Schema_Electrique.pdf, folio 1) :
 //   GPIO 0, 1, 3, 4   -> IN1 à IN4 de l'ULN2003A d'élévation   (moteur M1)
@@ -28,7 +29,7 @@
 //   Si tout cela échouait, les butées de la tête arrêtent le panneau et le moteur cale : il ne consomme pas plus, et
 //   les pièces sont calculées pour (README du cas terrestre, § 9).
 //
-// Un mouvement, étape par étape : la dernière phase de CET axe est remise une période (le rotor y est déjà, il se
+// Un mouvement, étape par étape : la dernière phase de CET axe est remise 10 ms (le rotor y est déjà, il se
 // recale), puis les phases avancent, puis la dernière est tenue MAINTIEN_MS avant de couper (le rotor finit son pas).
 
 #include <Arduino.h>
@@ -36,9 +37,10 @@
 const uint8_t PIN_RX = 20, PIN_TX = 21;
 
 const uint8_t  PHASES[8] = {0b0001, 0b0011, 0b0010, 0b0110, 0b0100, 0b1100, 0b1000, 0b1001};   // IN1 = bit 0
-const uint32_t PERIODE_US = 8333;      // 120 demi-pas par seconde (100 si un moteur décroche : 10000)
-const uint8_t  PAS = 1;                // 1 = demi-pas. 2 = pas entier, deux bobines à la fois : même vitesse, environ
-                                       // 30 % de couple en plus (mesures publiées), 1,4 W au lieu de 1,1, plus de bruit
+// Presque tout le temps deux bobines à la fois : le moteur tire environ 30 % plus fort qu'avec une seule (mesures publiées). Et juste
+// une étape à une bobine entre deux paires : elle coupe l'élan du rotor, qui sinon rebondit, et peut alors sauter 8 demi-pas d'un coup.
+// Ces deux durées sont les meilleures trouvées par scripts/simulation_moteurs.py ; 8333 et 8333 redonnent le demi-pas régulier de la fiche.
+const uint32_t DEUX_BOBINES_US = 10500, UNE_BOBINE_US = 1500;      // 2 demi-pas en 12 ms : 167 demi-pas par seconde, 1,35 W
 const uint32_t MAINTIEN_MS = 30;       // dernière phase tenue avant de couper les bobines
 const uint32_t SILENCE_MS = 2000;
 
@@ -124,7 +126,7 @@ void traiter(const char *l) {
       fait = 0;
       ecrire(*axe, PHASES[axe->phase]);                      // recalage : le rotor est déjà sur cette phase
       dernierPasUs = micros();
-      dureePasUs = PERIODE_US;
+      dureePasUs = DEUX_BOBINES_US;
       Serial1.println("OK");
       break;
     }
@@ -162,11 +164,10 @@ void loop() {
   dernierPasUs += dureePasUs;
   if (restant == 0) { fin(); return; }                                    // la dernière phase a été tenue
 
-  uint8_t pas = (PAS == 2 && (axe->phase & 1) && restant >= 2) ? 2 : 1;   // phases impaires : deux bobines à la fois
-  axe->phase = (axe->phase + sens * pas + 8) & 7;
+  axe->phase = (axe->phase + sens + 8) & 7;
   ecrire(*axe, PHASES[axe->phase]);
-  fait += sens * pas;
-  axe->position += sens * pas;
-  restant -= pas;
-  dureePasUs = (restant == 0) ? MAINTIEN_MS * 1000UL : PERIODE_US * pas;
+  fait += sens;
+  axe->position += sens;
+  restant--;
+  dureePasUs = (restant == 0) ? MAINTIEN_MS * 1000UL : (axe->phase & 1) ? DEUX_BOBINES_US : UNE_BOBINE_US;      // phases impaires : deux bobines
 }

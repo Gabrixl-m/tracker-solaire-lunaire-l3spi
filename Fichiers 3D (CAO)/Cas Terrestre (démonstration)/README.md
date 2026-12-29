@@ -85,11 +85,11 @@ en frottement. La tête fait les trois :
 
 | Axe | Roue | Rapport | Couple disponible à la roue | 90° en | Résolution |
 |---|---|---|---|---|---|
-| Élévation | Secteur de 132 dents au tour, Ø126 mm | 132 : 1 | 1,14 N·m | 19 min | 0,0007° par demi-pas |
-| Azimut | Couronne de 132 dents, Ø126 mm | 132 : 1 | 1,14 N·m | 19 min | 0,0007° par demi-pas |
+| Élévation | Secteur de 132 dents au tour, Ø126 mm | 132 : 1 | 1,14 N·m | 13 min | 0,0007° par demi-pas |
+| Azimut | Couronne de 132 dents, Ø126 mm | 132 : 1 | 1,14 N·m | 13 min | 0,0007° par demi-pas |
 
 (Couple : cas courant, moteur dans la moyenne et denture graissée ; le § 9 donne aussi le cas le plus défavorable.) C'est lent pour une
-mise en position (0,08°/s), sans importance pour le suivi, qui ne fait que des corrections de 0,5° (§ 7).
+mise en position (0,11°/s), sans importance pour le suivi, qui ne fait que des corrections de 0,5° (§ 7).
 
 ### Ce qui change par rapport à la première tête
 
@@ -110,7 +110,7 @@ mise en position (0,08°/s), sans importance pour le suivi, qui ne fait que des 
 | Impression | 18 pièces, 41 h, 560 g | 21 pièces, 103 h, 1370 g |
 
 En contrepartie, elle est plus longue à imprimer, plus lourde (3,3 kg contre 2,5 avec le panneau, et 6,1 kg avec la boîte de
-l'électronique) et un peu plus lente (0,080 °/s contre 0,106 et 0,088).
+l'électronique).
 
 ### Tenir dans 350 × 350 × 350 mm
 
@@ -264,7 +264,7 @@ Le **28BYJ-48 12 V** est livré avec sa carte **ULN2003** dans les kits courants
 | Fixation | corps Ø28 mm, deux oreilles à 35 mm d'entraxe, bossage Ø9 × 1,5 mm |
 | Masse | environ 30 g |
 
-> **Moteurs en 12 V (confirmé).** La fiche technique est celle du 28BYJ-48 **12 V**. Il est alimenté en **12 V**, par le 12 V du tracker (après le wattmètre A5), directement sur la carte ULN2003 (elle accepte 5 à 12 V). **Un 12 V alimenté en 5 V ne donnerait qu'environ 2,4 fois moins de couple (5/12) : ne jamais le brancher sur le 5 V de U1.** À réception, vérifier l'étiquette « 12V » et les 200 Ω entre le fil rouge et chaque autre fil. Le couple annoncé (34,3 mN·m) est mesuré à 120 Hz ; la fiche indique 100 pas/s en fonctionnement : si un moteur décroche à 120 phases/s, descendre à 100 (90° passent alors de 19 à 22 minutes).
+> **Moteurs en 12 V (confirmé).** La fiche technique est celle du 28BYJ-48 **12 V**. Il est alimenté en **12 V**, par le 12 V du tracker (après le wattmètre A5), directement sur la carte ULN2003 (elle accepte 5 à 12 V). **Un 12 V alimenté en 5 V ne donnerait qu'environ 2,4 fois moins de couple (5/12) : ne jamais le brancher sur le 5 V de U1.** À réception, vérifier l'étiquette « 12V » et les 200 Ω entre le fil rouge et chaque autre fil. Le couple annoncé (34,3 mN·m) est mesuré à 120 demi-pas par seconde. Le programme va à 167, avec deux bobines à la fois : en simulation, il tient mieux la charge que le réglage de la fiche, et ralentir n'aide presque pas (§ 6 et § 9).
 
 Sources : [fiche technique 28BYJ-48](https://cdn.shopify.com/s/files/1/0015/7571/4865/files/datasheet_28BYJ-48.pdf),
 [fiche 52Pi](https://wiki.52pi.com/images/3/3a/Stepper-Motor-28BJY-48-Datasheet.pdf). Ces cotes
@@ -393,7 +393,16 @@ endroits. Pour chaque axe :
 3. tourner la tige pour faire sortir le papier. Il reste environ 0,3 mm de jeu : **au bord du panneau, on doit sentir à peu près 1 mm de
    battement** ;
 4. faire parcourir **toute la course** à la tige, à la main (desserrer l'accouplement côté moteur) ou au moteur, la main sur l'interrupteur : ni point
-   dur, ni endroit où rien ne bouge plus. Sinon, reculer le berceau de 0,1 mm.
+   dur, ni endroit où rien ne bouge plus. Sinon, reculer le berceau de 0,1 mm ;
+5. **faire le test à la ficelle, sans moteur** : accouplement serré sur la tige seule, y enrouler quatre tours de fil à coudre et y pendre **125 g, un pot de
+   yaourt plein**. La tige doit tourner **toute seule** et dérouler le fil, dans les deux sens, à cinq ou six endroits de la course. Une tête bien montée tourne
+   déjà avec 40 à 110 g. Sinon, quelque chose serre : reculer le berceau de 0,1 mm, regraisser, desserrer puis recaler les bagues d'arrêt contre les 6800.
+
+**C'est le test le plus important du montage.** Le moteur lève deux fois ce poids (§ 9, essai 1). En simulation, aucune tête qui le réussit n'est restée bloquée (§ 9).
+
+| Le moteur seul : il doit **lever 250 g** | La tête sans moteur : **125 g** doivent la faire tourner |
+|---|---|
+| ![Moteur au bord d'une table, plaquette de beurre pendue à l'accouplement](../../docs%20%28extra%29/explications/fourche_ficelle_moteur.png) | ![Bloc d'azimut sans moteur, pot de yaourt pendu à l'accouplement](../../docs%20%28extra%29/explications/fourche_ficelle_tete.png) |
 
 La roue n'a pas besoin d'être exactement en face de la tige : jusqu'à 2 mm de décalage dans la largeur des dents, rien ne change.
 
@@ -489,7 +498,7 @@ tracker (I²C, fin de course, Hall) : il en manque 3.
 USB-C) reçoit les ordres du Heltec par une **liaison série** et écrit elle-même les 8 phases des deux moteurs :
 * **liaison UART à 3,3 V des deux côtés, sans adaptation** : GPIO 47 du Heltec (TX) vers GPIO 20 du C3 (RX), et
   GPIO 21 du C3 (TX) vers GPIO 48 du Heltec (RX), plus un 0 V commun. Le Heltec dit « élévation, +747 demi-pas » ;
-  le C3 fait tourner le moteur à 120 phases par seconde, puis répond « terminé ». Le Heltec n'a plus à cadencer les
+  le C3 fait tourner le moteur, à 167 demi-pas par seconde, puis répond « terminé ». Le Heltec n'a plus à cadencer les
   phases, mais il doit rester éveillé pendant un mouvement et demander « ? » toutes les secondes : c'est la sécurité ci-dessous ;
 * **ses 8 sorties** pilotent IN1 à IN4 des deux ULN2003A : **GPIO 0, 1, 3, 4 pour l'élévation et GPIO 5, 6, 7, 10 pour
   l'azimut**. Ces GPIO évitent les broches de démarrage (2, 8, 9) et l'USB (18, 19). Les GPIO 20 et 21 sont l'UART ;
@@ -511,9 +520,10 @@ journée de suivi, ordres faux, coupures), **pas encore essayé en vrai**. Ces e
   simulation, l'azimut dérivait de 770 demi-pas (0,57°) en une journée ; il en perd maintenant 0 ;
 * la dernière phase est tenue 30 ms avant de couper les bobines, pour que le rotor finisse son pas ;
 * **les courses sont écrites dedans** : un ordre qui sortirait de la course est refusé (voir « Origines, courses et surveillance ») ;
-* **réserve de couple** : la constante `PAS = 2` allume toujours deux bobines (pas entiers, même vitesse). Des mesures publiées donnent
-  27 à 37 % de couple en plus qu'en demi-pas. Le moteur vibre davantage et consomme 1,4 W au lieu de 1,1 W pendant les mouvements :
-  à n'utiliser que si l'essai du § 9 montre qu'il manque de couple, ce qui serait surprenant avec cette tête.
+* **les bobines ne sont plus commandées en demi-pas régulier.** Le programme en alimente deux à la fois pendant 10,5 ms, puis une seule pendant 1,5 ms, et
+  ainsi de suite. Deux bobines tirent environ 30 % plus fort qu'une seule (mesures publiées) ; la courte étape à une bobine coupe l'élan du rotor, qui
+  sinon rebondit à chaque pas et peut en sauter huit d'un coup. En simulation (§ 9), **trois fois moins de têtes perdent des pas à 29 km/h** qu'avec le demi-pas
+  régulier des fiches. Le moteur consomme 1,35 W au lieu de 1,1 pendant les mouvements, mais ils durent moins longtemps.
 
 | GPIO | Connecteur | Signal | Vers |
 |---|---|---|---|
@@ -586,15 +596,15 @@ sont reliées aux sorties de l'ESP32-C3 (3,3 V suffisent), et le + de la carte a
 * **À l'arrêt, les 8 sorties à 0** : une bobine alimentée en continu dissipe environ 1,4 W (deux bobines : 12 V, 200 Ω) et
   chaufferait le berceau en PETG. Les tiges tiennent le panneau moteurs coupés. Les
   sorties sont mises à 0 entre deux corrections.
-* **Séquence demi-pas**, 8 phases (IN1 à IN4 sur les bits 0 à 3 du quartet de chaque moteur) :
+* **Séquence des bobines**, 8 phases (IN1 à IN4 sur les bits 0 à 3 du quartet de chaque moteur) :
 
 ```cpp
 // 8 phases pour un 28BYJ-48 sur ULN2003 : IN1 = bit 0 ... IN4 = bit 3
 const uint8_t PHASES[8] = {0b0001, 0b0011, 0b0010, 0b0110, 0b0100, 0b1100, 0b1000, 0b1001};
 // une phase = un digitalWrite() sur 4 sorties de l'ESP32-C3 (GPIO 0, 1, 3, 4 ou 5, 6, 7, 10)
 // pour tourner à l'envers : parcourir le tableau dans l'autre sens
-// vitesse : 120 phases par seconde (environ 1,8 tr/min de l'arbre de sortie), pas plus tant
-// que le couple n'a pas été mesuré à plus haute fréquence
+// durée de chaque phase : 10,5 ms si deux bobines sont alimentées, 1,5 ms si une seule l'est,
+// soit 167 phases par seconde en moyenne (environ 2,5 tr/min de l'arbre de sortie)
 ```
 
 * **Ordre des fils** : bleu, rose, jaune, orange pour IN1 à IN4 sur les cartes courantes, rouge au
@@ -640,7 +650,7 @@ const uint8_t PHASES[8] = {0b0001, 0b0011, 0b0010, 0b0110, 0b0100, 0b1100, 0b100
 3. tant qu'une origine n'est pas connue, le C3 n'accepte qu'**une course complète au total** sur cet axe. Si la tête arrive quand même sur une
    butée, le moteur cale contre elle, sans rien casser (§ 9).
 
-Cela prend **une demi-heure** en général, une heure au plus. La toute première fois, sans rien en mémoire, jusqu'à 3 h 30 si la tête est loin de
+Cela prend **une demi-heure** au plus. La toute première fois, sans rien en mémoire, jusqu'à 2 h 30 si la tête est loin de
 l'aimant : la monter à peu près au milieu de sa course.
 
 ### Le programme du Heltec
@@ -706,7 +716,7 @@ Il est dans [`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/t
 Le **bouton PRG** du Heltec (couvercle enlevé) allume l'écran et change de page ; appuyé 2 secondes, il gare le panneau, ou le remet en route. Quand la carte dort, l'ordinateur
 ne la voit pas : appuyer sur PRG avant de brancher l'USB.
 
-**Pour une démonstration en intérieur**, l'allumer une heure avant (il cherche d'abord ses origines), puis taper `L`. Il suit la lampe lentement : 5 minutes pour
+**Pour une démonstration en intérieur**, l'allumer une heure avant (il cherche d'abord ses origines), puis taper `L`. Il suit la lampe lentement : 4 minutes pour
 20°. C'est la vitesse des moteurs.
 
 **L'heure.** La carte n'a pas de pile : après une coupure, elle ne sait plus l'heure. Trois façons de la retrouver, toutes seules sauf la dernière :
@@ -720,7 +730,7 @@ ne la voit pas : appuyer sur PRG avant de brancher l'USB.
 
 | Ce qui arrive | Comment il le voit | Ce qu'il fait |
 |---|---|---|
-| Moteur débranché, plus de 12 V, court-circuit | Courant mesuré par A5 pendant le mouvement (90 mA attendus) : moins de 40, ou plus de 250 | S'arrête en 2 ou 3 secondes |
+| Moteur débranché, plus de 12 V, court-circuit | Courant mesuré par A5 pendant le mouvement (110 mA attendus) : moins de 40, ou plus de 250 | S'arrête en 2 ou 3 secondes |
 | Un fil de moteur coupé | Le courant tombe à 75 % de celui mesuré par `M` | Prévient. Si le moteur n'avance plus, s'arrête (ligne suivante) |
 | Panneau bloqué, accouplement desserré | Trois corrections de suite que les photodiodes ne voient pas, puis un essai de 2° pour être sûr | S'arrête en 4 minutes environ |
 | Des pas perdus | Écart de plus de 0,5° à l'origine, le soir | Prévient et repart de la bonne origine. **Deux soirs de suite : il s'arrête** |
@@ -803,10 +813,10 @@ partagent le bus I²C de l'ADS1115 : aucune broche en plus.
   * le panneau produit environ 30 Wh par jour avec 4 heures de plein soleil (8 W) ; **à La Réunion, 43 à 70 Wh par
     jour** selon la saison (§ 8 bis) ;
   * le tracker consomme surtout par le Heltec, en continu : quelques dixièmes de watt,
-    soit 5 à 20 Wh par jour. Les moteurs ne tournent que 11 % du temps, retour du soir compris (2,9 Wh par jour, § 8 bis) ;
+    soit 5 à 20 Wh par jour. Les moteurs ne tournent que 8 % du temps, retour du soir compris (2,6 Wh par jour, § 8 bis) ;
   * la batterie de 12 V et 5 Ah stocke 60 Wh. On n'en utilise que la moitié pour ne pas
     l'abîmer, soit 30 Wh : le tracker tient **1 à 2 jours sans aucun soleil** selon le mode du
-    Heltec (32 Wh par jour au pire, 13,5 au mieux, ESP32-C3, moteurs et capteurs compris : § 8 bis). Une journée de beau temps (≈ 30 Wh) remplit cette
+    Heltec (32 Wh par jour au pire, 13 au mieux, ESP32-C3, moteurs et capteurs compris : § 8 bis). Une journée de beau temps (≈ 30 Wh) remplit cette
     moitié. Pour tenir plus longtemps, il faut réduire la consommation du Heltec : WiFi coupé
     hors des mises à jour, écran éteint, sommeil léger entre deux corrections.
 * **Étalonnage.** DFRobot demande d'étalonner le courant du SEN0291 :
@@ -1143,21 +1153,21 @@ avec les moteurs coupés entre deux corrections :
 5. Si le ciel est couvert (signal trop faible), le panneau suit la position calculée, avec
    la même règle.
 6. Le soir, il se gare à plat, puis revient vers l'est pour le lever du lendemain, **en un seul mouvement lent** : à
-   120 demi-pas par seconde, la tête tourne à 0,08°/s, soit **environ 37 minutes pour
+   167 demi-pas par seconde, la tête tourne à 0,11°/s, soit **environ 27 minutes pour
    un demi-tour** (180°). C'est long, mais la nuit n'a aucune importance.
 
 **Une correction n'est pas un à-coup.**
 * 0,5°, c'est le diamètre apparent du Soleil. Cela représente **747 demi-pas** de moteur, sur les deux axes
   (4076 demi-pas par tour de l'arbre, roues de 132 dents), de 0,0007° chacun.
-* La correction dure **6 secondes** et glisse sans saut. Il n'y a pas de rampe : à 120 demi-pas
-  par seconde, le moteur démarre sans décrocher.
+* La correction dure **4,5 secondes** et glisse sans saut. Il n'y a pas de rampe : à cette
+  vitesse, le moteur démarre sans décrocher (§ 9, essayé en simulation : une rampe n'apporte rien).
 * Les sorties de l'ESP32-C3 sont à 0 hors mouvement : **aucun courant dans les bobines**. Comme la tige
   bloque le moteur quand il est coupé, il repart exactement de là où il s'était arrêté.
 
 **Pourquoi pas un suivi continu.** Il faudrait garder les moteurs alimentés en permanence :
 environ 1,4 W par moteur (deux bobines à 12 V, 60 mA chacune, à 200 Ω), de quoi chauffer et ramollir
 leur support en PETG, et un gaspillage pour un panneau qui produit 8 W en plein soleil. Avec la
-cadence ci-dessus, les moteurs sont alimentés environ 6 % du temps pour le suivi (9 à 15 % avec le retour de la nuit, § 8 bis), et l'écart de pointage ne
+cadence ci-dessus, les moteurs sont alimentés environ 4 % du temps pour le suivi (6 à 11 % avec le retour de la nuit, § 8 bis), et l'écart de pointage ne
 dépasse jamais 0,25°, soit 0,001 % de puissance perdue.
 
 **Pour une vidéo en accéléré** (time-lapse), on peut descendre le seuil à 0,05° et la
@@ -1364,7 +1374,7 @@ le tracker posé sur le toit d'un bâtiment du **campus du Moufia de l'Universit
 |---|---|
 | Rayonnement horizontal (kWh/m²/jour) | janv. 6,9 · févr. 6,4 · mars 6,0 · avr. 5,2 · mai 4,5 · juin 4,0 · juil. 4,1 · août 4,9 · sept. 6,0 · oct. 6,9 · nov. 7,5 · déc. 7,2 (moyenne 5,8, soit environ 2100 kWh/m² par an) |
 | Panneau Velleman SOL10P | 0,61 A sous 1000 W/m², courant proportionnel au rayonnement, tension imposée par la batterie (13 V, régulateur PWM) : **7,9 W** en plein soleil, 7,5 W après les pertes du régulateur et des câbles (95 %) |
-| Suivi deux axes | Panneau toujours face au Soleil, avec la **vitesse réelle des moteurs** (0,080 °/s), le seuil de correction de 0,25°, la **course d'azimut de ±168° centrée sur le nord**, et le retour vers l'est la nuit. Comparé à un panneau **fixe incliné de 20°, plein nord** |
+| Suivi deux axes | Panneau toujours face au Soleil, avec la **vitesse réelle des moteurs** (0,112 °/s), le seuil de correction de 0,25°, la **course d'azimut de ±168° centrée sur le nord**, et le retour vers l'est la nuit. Comparé à un panneau **fixe incliné de 20°, plein nord** |
 | Chaleur du toit | Courant du panneau quasi inchangé avec la température ; à 60 °C la tension du panneau (≈ 15 V) reste au-dessus des 13 V de la batterie : pas de perte notable |
 | Consommation | Heltec en trois modes, plus les postes fixes et les moteurs (détail ci-dessous) |
 
@@ -1379,14 +1389,14 @@ le tracker posé sur le toit d'un bâtiment du **campus du Moufia de l'Universit
 | **Heltec V4**, sommeil léger entre les corrections (mode 3) | 0,12 W | ≈ 3 Wh |
 | **ESP32-C3** (pilote des moteurs), éveillé en continu, WiFi coupé (≈ 24 mA sous 5 V) | 0,12 W + pertes de l'abaisseur | ≈ 3,3 Wh |
 | Abaisseur U1 (courant propre), régulateur A6 (< 6 mA), capteur Hall (4,5 mA), wattmètres, ADS1115 | 0,17 W | ≈ 4 Wh |
-| **Moteurs** (2 × 28BYJ-48 de 12 V, 1,1 W en demi-pas) : suivi du Soleil, panneau garé à plat, retour vers l'est | 1,1 W pendant 2 à 3 h 30 par jour | ≈ 2,9 Wh (7600 à 12 800 s de marche par jour) |
-| **Total** | | **≈ 13,5 Wh** (mode 3) · **≈ 18,4 Wh** (mode 2) · **≈ 32 Wh** (mode 1) |
+| **Moteurs** (2 × 28BYJ-48 de 12 V, un seul à la fois) : suivi du Soleil, panneau garé à plat, retour vers l'est | 1,35 W pendant 1 h 30 à 2 h 35 par jour | ≈ 2,6 Wh (5500 à 9300 s de marche par jour) |
+| **Total** | | **≈ 13 Wh** (mode 3) · **≈ 18 Wh** (mode 2) · **≈ 32 Wh** (mode 1) |
 
 Le Heltec est de loin le plus gros consommateur, devant l'ESP32-C3 : **ce sont leur mode de fonctionnement et leur
 programme qui décident du bilan, pas les moteurs**. Le programme écrit pour lui est en **mode 3** : WiFi et écran éteints, sommeil léger entre deux corrections
 (il dort 80 % de la journée en simulation, § 6). Le C3 pourrait dormir entre deux mouvements (sommeil léger,
-réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une fois le programme au point. Les moteurs tournent **6 % du temps pour suivre le Soleil**
-(1 h 25 par jour en moyenne), et 11 % en comptant le panneau garé à plat le soir et le retour vers l'est. Cela ne fait que 2,9 Wh par jour.
+réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une fois le programme au point. Les moteurs tournent **4 % du temps pour suivre le Soleil**
+(1 h par jour en moyenne), et 8 % en comptant le panneau garé à plat le soir et le retour vers l'est. Cela ne fait que 2,6 Wh par jour.
 
 ### 2. Ce que produit le panneau, sur l'année
 
@@ -1408,10 +1418,10 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 
 | | Mode 1 (Heltec toujours éveillé) | Mode 2 (WiFi coupé, écran éteint) | Mode 3 (sommeil léger) |
 |---|---|---|---|
-| Consommation par an | 11,7 kWh | 6,7 kWh | 4,9 kWh |
-| **Meilleur mois : novembre** | ×2,2 | ×3,7 | ×5,0 |
-| **Pire mois : juillet** | ×1,4 | ×2,4 | ×3,3 |
-| Rapport sur l'année | ×1,7 | ×3,0 | ×4,1 |
+| Consommation par an | 11,6 kWh | 6,6 kWh | 4,8 kWh |
+| **Meilleur mois : novembre** | ×2,2 | ×3,8 | ×5,2 |
+| **Pire mois : juillet** | ×1,4 | ×2,4 | ×3,4 |
+| Rapport sur l'année | ×1,7 | ×3,0 | ×4,2 |
 
 * **Le système produit plus qu'il ne consomme tous les mois**, même avec le Heltec éveillé en continu
   (×1,4 au pire). Le meilleur rapport est en **novembre**, le moins bon en **juillet**.
@@ -1423,9 +1433,9 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 ![Autonomie](../../docs%20%28extra%29/energie_reunion/5_autonomie.png)
 
 * **Sans aucun soleil**, les 30 Wh utiles de la batterie (la moitié de 60 Wh, pour ne pas l'abîmer) tiennent
-  **0,9 jour** (mode 1), **1,6 jour** (mode 2) ou **2,2 jours** (mode 3).
+  **0,9 jour** (mode 1), **1,7 jour** (mode 2) ou **2,3 jours** (mode 3).
 * **Avec un panneau réduit à 15 % de sa moyenne** (ciel très couvert), la durée tenable dépend du mode :
-  de 1,2 à 1,4 jour en mode 1, de 2,6 à 3,6 jours en mode 2 et de **4,6 à 8,7 jours** en mode 3 (le plus long en novembre, le plus court en juillet).
+  de 1,2 à 1,4 jour en mode 1, de 2,7 à 3,8 jours en mode 2 et de **4,8 à 10 jours** en mode 3 (le plus long en novembre, le plus court en juillet).
 * C'est **la saison des pluies et des cyclones (janvier à mars)** qui compte : beaucoup de rayonnement en
   moyenne, mais des séries de jours couverts. **Le vrai danger n'est pas l'énergie, c'est le vent** : en cas
   d'alerte cyclonique, il faut rentrer le tracker : le trépied bascule entre 39 et 48 km/h (§ 8), bien en dessous des rafales d'un cyclone.
@@ -1435,21 +1445,21 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 ![Gain du suivi et écart de pointage](../../docs%20%28extra%29/energie_reunion/6_gain_du_suivi_et_ecart.png)
 
 * Le suivi rapporte **≈ 4 kWh par an** de plus qu'un panneau fixe. Ce qui est propre au suivi consomme
-  **≈ 2,5 kWh par an** : 1,2 pour l'ESP32-C3, 1,05 pour les moteurs, 0,26 pour le capteur Hall. Le **gain net est d'environ
-  1,4 kWh par an** (+9 %), à condition que le Heltec soit nécessaire de toute façon (c'est lui qui envoie la
+  **≈ 2,4 kWh par an** : 1,2 pour l'ESP32-C3, 0,93 pour les moteurs, 0,26 pour le capteur Hall. Le **gain net est d'environ
+  1,5 kWh par an** (+10 %), à condition que le Heltec soit nécessaire de toute façon (c'est lui qui envoie la
   télémétrie et qui consomme le plus). Faire dormir le C3 entre deux corrections gagnerait encore presque 1 kWh.
 * **Le Soleil passe presque au zénith** : sa déclinaison atteint −23,4° au solstice de décembre alors que la
   latitude est de −20,9°. Il passe à **2,5° du zénith** le 21 décembre, et **tout près (0,2°) le 26 novembre et
   le 16 janvier**. Du 26 novembre au 16 janvier, il passe à midi **au sud**, du côté que l'azimut n'atteint pas
-  (24° autour du sud, à cause des butées) : le panneau change alors de côté **par le nord**, en près d'une heure.
-  L'écart de pointage monte à 14° et dépasse 0,5° pendant une heure : **0,2 % de la production de ces journées**, et 0,01 % sur
+  (24° autour du sud, à cause des butées) : le panneau change alors de côté **par le nord**, en 40 minutes.
+  L'écart de pointage monte à 11° et dépasse 0,5° pendant 42 minutes : **0,1 % de la production de ces journées**, et 0,01 % sur
   l'année. Tourner la zone interdite vers l'est ou vers l'ouest coûterait cent fois plus : d'où la consigne « aimant au sud » (§ 5).
   **On garde ce comportement pour la V1** ; la V2 devra viser aussi le sud (§ 12).
 
 ### 6. Ce qu'il faut retenir pour la soutenance
 1. **Meilleure production : octobre à janvier, pic en novembre (≈ 70 Wh/jour).** Plus faible : juin et juillet (≈ 43).
-2. **Meilleur rapport production / consommation : novembre** (×2,2 à ×5,0 selon le programme du Heltec) ; le moins bon :
-   juillet (×1,4 à ×3,3). Il reste supérieur à 1 toute l'année.
+2. **Meilleur rapport production / consommation : novembre** (×2,2 à ×5,2 selon le programme du Heltec) ; le moins bon :
+   juillet (×1,4 à ×3,4). Il reste supérieur à 1 toute l'année.
 3. **La consommation est dominée par le Heltec et l'ESP32-C3**, pas par les moteurs : c'est la première chose à optimiser
    (WiFi coupé, écran éteint, sommeil léger).
 4. **Les chiffres sont à confirmer** avec PVGIS pour le rayonnement et avec A4 et A5 pour la consommation réelle.
@@ -1459,6 +1469,8 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 **En bref.**
 * **Les deux moteurs ont ce qu'il faut** : à 5 m/s, le vent du cahier des charges, l'élévation n'utilise qu'un sixième de son couple et l'azimut, qui fait tourner la boîte
   de l'électronique, un quart. Il en reste **3,9 fois** en cas courant, et **1,7 fois** dans le cas le plus défavorable sur 100.
+* **Simulés en mouvement, ils font bien tourner la tête** : 10 000 têtes toutes différentes par axe, 18 km/h de vent toujours contre, **aucune n'est restée bloquée**.
+  Le vrai danger est un montage trop serré. Un **test à la ficelle** l'attrape avant même de monter le moteur (§ 4).
 * **Un moteur bloqué, qui force à fond, ne casse rien** : la pièce la plus chargée, une dent, travaille à 40 % de ce que tient le PETG.
 * **Un moteur mort ne fait rien tomber** : le panneau reste où il est.
 * Quatre conditions : **graisser** les tiges, poser le trépied **de niveau** (3° au plus), **tester chaque moteur** avant de le monter, et **garder un petit jeu** dans les
@@ -1483,7 +1495,8 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 | Bas du trépied : tubes, verrous, barres, moyeu | Photos du trépied ouvert, à 5 mm près | **Réel**, sauf l'épaisseur des tubes (1 mm) et l'intérieur du U, estimés : à mesurer |
 | Ouverture des articulations du haut jusqu'à 44° | Pas visible sur les photos | **Supposé** : à essayer sur une seule barre (§ 8) |
 | Hauteur et masse du trépied, frottement de la base sur le manchon (0,2) | Estimation | **Supposé** : à mesurer, et essai 8 |
-| Couple d'un moteur bloqué (59 mN·m, 95 au pire) | Une mesure publiée, puis une majoration | **Supposé**, pris fort exprès |
+| Moteur en mouvement : courants, rebonds du rotor, jeu du réducteur | Réglé sur la fiche et sur deux essais publiés (« La simulation », plus bas) | **Supposé** : ce ne sont pas nos moteurs |
+| Couple d'un moteur bloqué (59 mN·m, 95 au pire) | Une mesure publiée, puis une majoration ; la simulation donne 54, et 81 dans 1 cas sur 100 | **Supposé**, pris fort exprès |
 | Défauts d'impression des dents (±0,05 mm), raideur du remplissage | Valeurs courantes | **Supposé** |
 
 Le calcul tire au hasard 200 000 combinaisons de toutes ces incertitudes à la fois : batterie de 11,5 à 13,8 V, moteur de 25 à 45 mN·m, bobine
@@ -1524,8 +1537,65 @@ l'axe, il doit les remonter dès que le trépied penche. Moins un moteur force, 
   1,14 disponibles.
 * **Fluide** : au moins quatre dents portent ensemble, et le jeu est le même partout (0,30 mm, soit 0,27° au panneau). Il reste du jeu même si
   toutes les erreurs s'ajoutent : entraxe 0,1 mm trop court, dents 0,1 mm trop épaisses, roue décalée de 1,5 mm, tige de travers de 0,5°.
-* **Démarrage** : l'inertie du panneau, vue à travers la tige et le réducteur, est négligeable. Le moteur démarre directement à 120 demi-pas par
-  seconde, comme sur sa fiche.
+* **Démarrage** : l'inertie du panneau, vue à travers la tige et le réducteur, est négligeable. Le moteur démarre directement à sa vitesse, sans rampe.
+
+### La simulation : le moteur fait-il vraiment tourner la tête ?
+
+Les marges ci-dessus comparent des couples. Reste la vraie crainte : **le moteur force, il bourdonne, et rien ne bouge.** Sans moteurs pour essayer, la tête a été
+simulée **en mouvement** (`scripts/simulation_moteurs.py`), point par point, toutes les 50 µs : le vrai programme de l'ESP32-C3, le courant dans les bobines, le rotor qui
+rebondit à chaque pas, le jeu du réducteur, les dents qui frottent (plus fort au départ qu'en route), l'inertie de la tête, les rafales. Chaque tête simulée est
+différente : moteur plus ou moins fort, batterie plus ou moins chargée, graisse plus ou moins bonne, trépied plus ou moins penché. Le vent, le dévers et les câbles
+poussent **toujours contre** le moteur.
+
+**Résultat : oui, les deux moteurs font tourner la tête.**
+
+| Une correction de 0,5° ; 10 000 têtes par case | Sans vent | **18 km/h** (5 m/s, cahier des charges) | 29 km/h (8 m/s) | 36 km/h (10 m/s) |
+|---|---|---|---|---|
+| **Azimut : ne bougent pas** | 0 | **0** | 0 | 10 |
+| Azimut : perdent des pas | 0 | 5 | 125 | 781 |
+| **Élévation : ne bougent pas** | 0 | **0** | 0 | 0 |
+| Élévation : perdent des pas | 0 | 0 | 2 | 79 |
+
+Perdre des pas, ce n'est pas bloquer : la tête tourne un peu moins que demandé (0,1° au pire à 18 km/h, 0,4° à 29), et le programme retrouve ses origines le soir. Sur
+80 journées entières, 27 640 mouvements avec 18 km/h de vent toujours contre : **aucun pas perdu**.
+
+![Marge de chaque tête simulée, et effet du jeu des dents](../../docs%20%28extra%29/verification_moteurs/simulation.png)
+
+La simulation retrouve, par un autre chemin, les marges du calcul : ×4,2 en azimut (au lieu de ×3,9) et ×8,4 en élévation (au lieu de ×7,6), à 18 km/h.
+
+**Ce qui peut vraiment bloquer la tête** (azimut, 18 km/h, une seule chose change à la fois) :
+
+| Ce qui ne va pas | Ne bougent pas | Perdent des pas |
+|---|---|---|
+| **Dents montées trop près** : 0,06 mm de trop · 0,1 mm de trop | **23 %** · **63 %** | 12 % · 9 % |
+| **Tige pincée dans ses roulements** : 15 mN·m rien que pour la tourner · 30 mN·m | 3 % · **46 %** | 8 % · 23 % |
+| Câble qui tire, branche : 0,4 N·m de plus à la roue · 0,8 N·m | 0,1 % · 4 % | 2 % · 10 % |
+| Moteurs à 60 % de leur force | 4 % | 28 % |
+| Aucune graisse | 0,3 % | 5 % |
+| Batterie à 11 V · à 10 V | 0,1 % · 0,1 % | 0,2 % · 3 % |
+| Trépied penché jusqu'à 10° | 0 | 0,3 % |
+
+**Ce n'est donc pas la force du moteur qu'il faut craindre, c'est un montage trop serré.** Le test à la ficelle (§ 4) l'attrape, sans moteur : sur 10 000 têtes montées
+n'importe comment, 4152 le réussissent, et **aucune de celles-là n'est restée bloquée**. Parmi les autres, 40 % l'étaient.
+
+**La simulation a aussi corrigé le programme.** Avec le demi-pas régulier de la fiche, trois fois plus de têtes perdaient des pas à 29 km/h, et 2 sur 2000 restaient bloquées. D'où
+la nouvelle commande des bobines (§ 6). Et si l'on achète **trois moteurs pour monter les deux plus forts**, aucune tête sur 1000 ne perd un pas en azimut à 29 km/h.
+
+**Le moteur simulé ressemble-t-il aux vrais ?** Il est réglé sur des essais publiés :
+
+| Essai | Vrai moteur | Moteur simulé |
+|---|---|---|
+| 5 V, demi-pas, 100 par seconde : poids levé au bout d'un bras de 1 cm | 300 g ([essai publié](http://www.jangeox.be/2013/10/stepper-motor-28byj-48_25.html)) | 301 g |
+| 5 V, pas entiers, 333 par seconde : le même | 380 g (même essai) | 342 g |
+| 5 V, pas entiers, 500 par seconde | décroche (même essai) | décroche |
+| 5 V, à vide : vitesse maximale au démarrage | 800 demi-pas par seconde (même essai) | 800 |
+| 12 V, 120 demi-pas par seconde : couple | 350 gf·cm au moins ([fiche technique](https://www.aksotronik.com.pl/media/products_files/009433.pdf)) | 323 |
+| Moteur coupé : couple pour tourner l'arbre | 630 à 650 gf·cm ([forum Arduino](https://forum.arduino.cc/t/28byj-48-5v-stepper-100-rpm/575338)) | 494 |
+
+Quand il s'en écarte, c'est en tirant **moins fort** que les vrais : la simulation est prudente.
+
+**Ce qu'elle ne remplace pas.** Rien n'est mesuré sur cette tête. Le frottement de l'acier sur le PETG graissé, la raideur des dents et les défauts d'impression sont supposés, avec de larges
+fourchettes. En doublant celles du moteur, 3 têtes sur 1000 perdent des pas à 18 km/h, et aucune ne bloque. Les essais du bas de ce paragraphe restent à faire.
 
 ### Et si un moteur force, ou lâche ?
 
@@ -1534,7 +1604,7 @@ l'axe, il doit les remonter dès que le trépied penche. Moins un moteur force, 
 | Ce qui arrive | Ce qui se passe | Ce qui protège |
 |---|---|---|
 | Une branche, une main, un câble bloque le panneau | Le moteur **cale** : il bourdonne et perd des pas. Il ne chauffe pas plus et ne consomme pas plus (60 mA par bobine, tourné ou bloqué : c'est la résistance de 200 Ω qui fixe le courant) | Les pièces tiennent tout ce qu'un moteur bloqué peut donner (tableau suivant) |
-| Un moteur tourne longtemps (37 minutes pour le retour du soir) | Il tiédit : les fiches annoncent 35 à 40 °C de plus que l'air, au bobinage | Le retour se fait le soir, presque sans effort. Le jour, les moteurs sont coupés 94 % du temps |
+| Un moteur tourne longtemps (27 minutes pour le retour du soir) | Il chauffe : au bobinage, 45 °C environ de plus que l'air (estimation d'après les fiches), moins sur le boîtier | Le retour se fait le soir, à la fraîche. Le jour, les moteurs sont coupés plus de 90 % du temps. Au premier retour, le toucher : on doit pouvoir y laisser le doigt |
 | Le programme se trompe et demande d'aller trop loin | L'ordre est **refusé** (« LIMIT »), rien ne bouge | La course de chaque axe est écrite dans l'ESP32-C3 (§ 6) |
 | La position est fausse après une coupure | Le panneau arrive sur une **butée** et le moteur cale contre elle | Butées dans les pièces imprimées, calculées pour |
 | Le Heltec plante en plein mouvement | Tout s'arrête en 2 secondes, bobines coupées | Sécurité « silence » du C3, et son chien de garde |
@@ -1566,14 +1636,15 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 
 ### À valider avant de laisser la tête seule dehors
 
-1. **Chaque moteur, avant tout montage.** Arbre horizontal, bras de 100 mm, une masse au bout : à 12 V et 120 demi-pas par seconde, il doit lever
-   **25 g** au moins, 35 g pour un bon exemplaire. Mesurer **200 Ω** entre le fil rouge et chaque autre fil, et compter les demi-pas d'un tour :
-   **environ 4076**. Un moteur qui n'y arrive pas : le changer.
+1. **Chaque moteur, avant tout montage.** Le tenir au bord d'une table, arbre horizontal, accouplement (Ø20) serré dessus. Enrouler une ficelle sur l'accouplement et
+   y pendre **250 g, une plaquette de beurre** : sous 12 V, la commande `M` doit la monter de 7 cm puis la redescendre, sans à-coup ; 350 g pour un bon exemplaire.
+   Mesurer **200 Ω** entre le fil rouge et chaque autre fil, et compter les demi-pas d'un tour : **environ 4076**. Un moteur qui n'y arrive pas : le changer.
+   **En essayer trois, et monter les deux plus forts, le meilleur en azimut.**
 2. **La tige sur l'éprouvette** (§ 4), avant d'imprimer la couronne et le secteur.
 3. **L'électronique sur l'établi**, sans la tête : les deux cartes programmées, les deux moteurs posés sur la table, S2 et le capteur Hall à la main. Commande `M` (sens et
    courant des moteurs), puis `O` : basculer S2 et passer l'aimant à la main. Vérifier l'écran, une trame LoRa reçue, et `L` devant une lampe (§ 6).
 4. **L'axe d'élévation seul**, avant d'imprimer le reste (30 h d'impression : bras droit, palier, berceau, secteur) : bras serré dans un étau, moteur
-   branché. Il doit faire toute sa course sans point dur.
+   branché. D'abord le test à la ficelle, sans moteur (§ 4), puis toute la course au moteur, sans point dur.
 5. **La tête montée, sur la batterie** : panneau à plat (90°), une masse accrochée au cadre à **100 mm de l'axe, du côté du capteur** ; le moteur
    ramène le panneau de 90° à 75°, donc il la soulève. Un trait de crayon sur la roue montre s'il a perdu des pas.
 
@@ -1586,7 +1657,8 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
    vrai, qu'un moteur qui force ne casse rien. Le faire une fois, sur chaque axe.
 8. **Le trépied élargi**, tubes sortis : 9 kg posés sur sa colonne pendant dix minutes, rien ne doit glisser ni plier (§ 8). Puis **la base**, avec le fond et le mors seuls : serrés à 0,8 N·m, ils ne doivent pas tourner quand on tire **1,5 kg à 200 mm de l'axe** (3 N·m, un moteur bloqué). Le
    manchon non plus ne doit pas tourner dans le trépied. Ni fissure, ni marque.
-9. **L'azimut**, de −168° à +168°, **boîte de l'électronique en place** et tous câbles branchés, sans point dur ni pas perdu.
+9. **L'azimut** : le test à la ficelle, sans moteur (§ 4), puis de −168° à +168° au moteur, **boîte de l'électronique en place** et tous câbles branchés, sans point
+   dur ni pas perdu.
 10. **Une journée complète** surveillée, puis resserrer les M5. Le soir, le programme écrit de combien les origines ont bougé : presque rien (§ 6).
 
 ### Ce que change le PETG dans la durée
@@ -1602,7 +1674,7 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 | Exigence | État de cette tête |
 |---|---|
 | Structure ≤ 350 × 350 × 350 mm (panneau hors enveloppe) | ⚠️ La tête : **348 × 202 × 349 mm** mesuré sur la CAO, boîte de l'électronique comprise. Avec le trépied : 889 mm de haut |
-| Erreur de pointage ≤ 5° | ⚠️ 0,3° le plus souvent ; jusqu'à 14° autour de midi (44 minutes au plus), du 26 novembre au 17 janvier (§ 8 bis). Accepté pour la V1, à résoudre dans la V2 (§ 12) |
+| Erreur de pointage ≤ 5° | ⚠️ 0,3° le plus souvent ; jusqu'à 11° autour de midi (29 minutes au plus), du 27 novembre au 16 janvier (§ 8 bis). Accepté pour la V1, à résoudre dans la V2 (§ 12) |
 | Chaîne embase → azimut → fourche → élévation → cadre ; axe d'élévation au plus près du centre de gravité | ✅ Centre de gravité à 0,2 mm de l'axe |
 | Réduction pour le 28BYJ-48, maintien moteur coupé | ✅ 132 : 1 ; marge ×7,6 en élévation et ×3,9 en azimut à 5 m/s ; le panneau tient moteurs coupés |
 | Élévation 15° à 90°, azimut ≥ 180° | ✅ Élévation de −3° à 92°, azimut ±168° ; **butées mécaniques** dans les pièces et fin de course modélisés |
@@ -1633,12 +1705,13 @@ l'enseignant avant de commander et d'imprimer.
 | `scripts/generate_boite.py` | La boîte de l'électronique : cotes, contenu, perçages. Contrôle que tout tient dedans, et dessine le plan de perçage (§ 6 bis) |
 | `scripts/generate_trepied.py` | Le trépied du groupe, relevé sur photos, et ses barres rallongées ; ses cotes à mesurer sont en haut du fichier (§ 8) |
 | `scripts/verification_moteurs.py` | **Les moteurs portent-ils la tête, et avec quel effort ?** Marges, comparaison avec la première tête, jeu des dentures (§ 9) |
+| `scripts/simulation_moteurs.py` et `scripts/simulation_moteurs/` | **Les moteurs font-ils vraiment tourner la tête ?** Le vrai programme de l'ESP32-C3, le moteur, la tige et la tête simulés en mouvement ; des milliers de têtes toutes différentes ; ce qui peut bloquer (§ 9) |
 | `scripts/verification_casse.py` | **Qu'est-ce qui casse si un moteur force ?** Éléments finis sur les dents, les pièces, la structure, la boîte et ses consoles (§ 9) |
 | `scripts/verification_base.py` | **La base serrée sur le trépied** : contraintes, glissement, basculement de la tête (§ 8) |
 | `scripts/verification_positions.py` | **Le tracker tient-il debout dans toutes les positions ?** 11 591 positions, vent de tous les côtés, sol en pente, collisions sur toute la course (§ 8) |
 | `scripts/verification_trepied.py` | **Le trépied élargi est-il assez solide ?** Effort dans les barres, les jambes et les verrous (§ 8) |
 | `scripts/dossier_l3/poids_et_vent.py` | L'étude statique du cahier des charges : poids et vent sur la structure, puis sur le moyeu seul |
-| `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces six calculs |
+| `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces sept calculs |
 | **[`Dossier L3/`](../../Dossier%20L3/README.md)** et `scripts/dossier_l3/` | **Les documents du projet** : 30 feuilles de plans avec la nomenclature, dossier de conception, note de calcul, justification DFAM, fiches d'interface, contrôle et essais |
 | [`Electronique/moteurs_esp32c3/`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
 | **[`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/tracker_heltec.ino)** | **Le programme du Heltec** : origines, suivi du Soleil, pannes, énergie, LoRa, écran (§ 6) |
@@ -1660,6 +1733,7 @@ python scripts/generate_fourche.py                 # pièces, assemblages, contr
 python scripts/generate_fourche.py pieces          # seulement les STL et STEP à imprimer (2 minutes)
 python scripts/generate_boite.py plan              # la boîte de l'électronique : contrôle, plan de perçage
 python scripts/verification_moteurs.py             # effort et marges des moteurs (2 minutes)
+python scripts/simulation_moteurs.py               # les moteurs et la tête en mouvement (g++ ; 2 minutes, 12 avec --long)
 python scripts/verification_casse.py               # moteur bloqué : contrainte dans chaque pièce (7 minutes ; gmsh et CalculiX)
 python scripts/verification_base.py                # la base serrée sur le trépied (une minute ; gmsh et CalculiX)
 python scripts/verification_positions.py           # stabilité dans toutes les positions (2 minutes) ; « gardes » : collisions sur toute la course
@@ -1683,6 +1757,7 @@ la réponse courte et l'endroit où elle est détaillée.
 |---|---|
 | « Pourquoi des 28BYJ-48, si faibles ? » | **Ils sont imposés.** Ils donnent 34 mN·m contre 340 pour un NEMA 17. On a donc dessiné la tête pour qu'ils suffisent : panneau équilibré, rapport de 132, vis en acier (§ 1). |
 | « Les 28BYJ-48 suffisent-ils vraiment ? » | **Oui.** À 5 m/s, ils n'utilisent qu'un quart de leur couple au plus ; il en reste ×3,9 en cas courant, ×1,7 dans le cas le plus faible sur 100. À 8 m/s, ×2,3 en cas courant. Conditions : graisser, poser le trépied de niveau, et tester chaque moteur, ils sont très dispersés (§ 9). |
+| « Et si le moteur force sans que rien ne bouge ? » | **Cela n'arrive que si la tête est montée trop serrée.** Dans la simulation, 20 000 têtes toutes différentes tournent avec 18 km/h de vent ; avec des dents montées 0,1 mm trop près, deux sur trois restent bloquées. D'où le test à la ficelle, avant de monter le moteur (§ 4 et § 9). |
 | « Une batterie de 2 kg sur la tête : le moteur ne la porte pas ? » | **Non, ce sont les roulements.** La boîte n'est pas sur la partie qui bascule : le moteur d'élévation ne la sent pas. Celui d'azimut la fait tourner, et ne doit la soulever que si le trépied penche : d'où la limite de 3° (§ 9). |
 | « Pourquoi mettre l'électronique en hauteur ? » | **Pour qu'aucun câble ne traverse l'axe qui tourne**, et pour garder la batterie à l'ombre du panneau. Le prix : un trépied élargi, qui porte 6,1 kg, et un tracker à rentrer dès 40 km/h de vent (§ 6 bis et § 8). |
 | « 1,4 kg de panneau pour un moteur de 30 g ? » | **Le moteur ne porte pas 1,4 kg.** L'axe passe par le centre de gravité : le poids ne fait presque aucun couple. En azimut, ce sont les roulements qui portent (§ 9). |
@@ -1740,7 +1815,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | Question piège | Réponse |
 |---|---|
 | « Votre panneau de 10 W produit 10 W ? » | **Non.** 10 W est une puissance de crête, à 25 °C sous 1000 W/m². Avec le régulateur PWM, le panneau travaille à la tension de la batterie (environ 13 V) : il donne environ 8 W en plein soleil, et environ 30 Wh par jour avec 4 heures de plein soleil (§ 6) ; à La Réunion, 43 à 70 Wh par jour selon la saison (§ 8 bis). |
-| « Le suivi deux axes rapporte donc plus d'énergie qu'il n'en coûte ? » | **Oui, mais de peu.** Il rapporte environ 4 kWh par an de plus qu'un panneau fixe, et ce qui lui est propre (moteurs, ESP32-C3, capteurs) en consomme environ 2,5. Si on lui compte aussi la carte Heltec, qui envoie les mesures et consomme 3 à 22 Wh par jour, le gain peut disparaître. C'est un démonstrateur : le principe devient vraiment rentable sur de grands panneaux (§ 8 bis, à confirmer avec les deux wattmètres). |
+| « Le suivi deux axes rapporte donc plus d'énergie qu'il n'en coûte ? » | **Oui, mais de peu.** Il rapporte environ 4 kWh par an de plus qu'un panneau fixe, et ce qui lui est propre (moteurs, ESP32-C3, capteurs) en consomme environ 2,4. Si on lui compte aussi la carte Heltec, qui envoie les mesures et consomme 3 à 22 Wh par jour, le gain peut disparaître. C'est un démonstrateur : le principe devient vraiment rentable sur de grands panneaux (§ 8 bis, à confirmer avec les deux wattmètres). |
 | « Une erreur de pointage de 5° fait perdre 5 % ? » | **Non : 0,4 %.** La perte suit le cosinus de l'erreur. À 1°, elle n'est que de 0,015 %. Le suivi à 0,25° près sert à éviter que le panneau oscille, pas à gagner de la puissance (README principal, § 4). |
 | « Pourquoi un régulateur PWM et pas un MPPT ? » | Un MPPT tirerait environ 10 W au lieu de 8. Le PWM est plus simple et moins cher ; on accepte de perdre 20 % (§ 6). |
 | « Une batterie au lithium serait mieux ? » | **Pas avec ce régulateur** : le SOL10UC3 ne charge que le plomb, le gel et l'EFB (§ 6). |
@@ -1751,10 +1826,10 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Il faut poser le trépied parfaitement de niveau et plein nord ? » | **Non, à peu près suffit.** Avec ses photodiodes, le programme mesure de combien la base est tournée et penchée, et corrige le calcul. Même 25° d'erreur de boussole sont rattrapés (§ 7). |
 | « Et s'il n'a ni GPS ni internet ? » | **Il suit quand même**, avec ses photodiodes seules. L'heure ne sert qu'au calcul, pour les nuages, le matin et le soir (§ 6). |
 | « Vous pouvez émettre en LoRa en continu ? » | **Non.** Dans la bande 868 MHz, on n'occupe le canal que 1 % du temps : un message de 38 octets par minute en SF9 (§ 6). |
-| « Quel est le meilleur mois de l'année pour votre tracker à La Réunion ? » | **Novembre** : ≈ 70 Wh/jour produits (suiveur), et le meilleur rapport production / consommation (×2,2 à ×5,0 selon le programme du Heltec). Le moins bon est **juillet** (≈ 43 Wh/jour, ×1,4 à ×3,3). Estimations à confirmer avec PVGIS et les wattmètres (§ 8 bis). |
+| « Quel est le meilleur mois de l'année pour votre tracker à La Réunion ? » | **Novembre** : ≈ 70 Wh/jour produits (suiveur), et le meilleur rapport production / consommation (×2,2 à ×5,2 selon le programme du Heltec). Le moins bon est **juillet** (≈ 43 Wh/jour, ×1,4 à ×3,4). Estimations à confirmer avec PVGIS et les wattmètres (§ 8 bis). |
 | « Le tracker consomme-t-il plus qu'il ne produit ? » | **Non** : même avec le Heltec éveillé en continu (32 Wh/jour tout compris), la production moyenne reste 1,4 à 2,2 fois plus grande. Avec WiFi coupé et sommeil léger, ×2,4 à ×5 (§ 8 bis). |
 | « Qu'est-ce qui consomme le plus ? » | **Le Heltec**, pas les moteurs : 3 à 22 Wh/jour selon son mode, puis l'ESP32-C3 (3 Wh/jour), et 3 Wh/jour pour les moteurs (§ 8 bis). |
-| « Le Soleil passe au zénith à La Réunion : le tracker suit-il ? » | **Oui, sauf une heure autour de midi, de fin novembre à mi-janvier.** Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord, avec un écart qui monte à 14°. C'est 0,2 % de la production de ces journées (§ 8 bis). On l'accepte pour la V1 ; la V2 suivra le Soleil par le sud (§ 12). |
+| « Le Soleil passe au zénith à La Réunion : le tracker suit-il ? » | **Oui, sauf 40 minutes autour de midi, de fin novembre à mi-janvier.** Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord, avec un écart qui monte à 11°. C'est 0,1 % de la production de ces journées (§ 8 bis). On l'accepte pour la V1 ; la V2 suivra le Soleil par le sud (§ 12). |
 | « Le capteur solaire marche par temps couvert ? » | **Non.** Quand le signal est trop faible, le tracker suit la position calculée du Soleil (§ 7). |
 | « Pourquoi l'azimut ne fait-il pas un tour complet ? » | **Les butées l'interdisent** : ±168°. Elles protégeaient les câbles, qui ne traversent plus l'axe depuis que l'électronique est sur la tête : la V2 pourra les enlever. Les 24° qui manquent sont tournés vers le sud, où le Soleil ne passe qu'à midi, l'été, presque au zénith : 0,01 % de perte par an (§ 8 bis et § 12). |
 | « Qu'amélioreriez-vous dans une V2 ? » | **Les 24° autour du sud que l'azimut n'atteint pas.** Avec une course de 385° au lieu de 336° et un départ un peu avant midi, l'écart ne dépasserait plus 2°, toute l'année (§ 12). |
@@ -1764,7 +1839,7 @@ la réponse courte et l'endroit où elle est détaillée.
 ## 12. Amélioration prévue pour la V2 : viser aussi le sud
 
 **Dans la V1, le modèle décrit ici, l'azimut ne peut pas viser 24° autour du sud** : à cause des butées, il s'arrête à ±168° du nord. De fin
-novembre à mi-janvier, le Soleil de midi passe justement là. La tête doit alors faire le tour par le nord, en près d'une heure, et l'écart monte à 14° (§ 8 bis).
+novembre à mi-janvier, le Soleil de midi passe justement là. La tête doit alors faire le tour par le nord, en 40 minutes, et l'écart monte à 11° (§ 8 bis).
 
 **On l'accepte pour la V1.** Cela coûte 0,01 % de la production de l'année, et la soutenance de mai n'est pas concernée. Mais ces jours-là, la limite de 5° du cahier
 des charges est dépassée : c'est l'un des 13 écarts à faire valider.
@@ -1777,9 +1852,9 @@ des charges est dépassée : c'est l'un des 13 écarts à faire valider.
 
 | Sur un an, en simulation (`scripts/dossier_l3/midi.py`) | Pire écart | Jours à plus de 5° |
 |---|---|---|
-| V1 | 14,1° | 53 |
-| Course de 385° seule | 6,3° | 3 |
-| Départ avant midi seul, sans toucher à la mécanique | 3,8° | 0 |
-| **Les deux ensemble (V2)** | **1,8°** | **0** |
+| V1 | 10,7° | 51 |
+| Course de 385° seule | 4,4° | 0 |
+| Départ avant midi seul, sans toucher à la mécanique | 3,4° | 0 |
+| **Les deux ensemble (V2)** | **1,3°** | **0** |
 
 Si l'enseignant tient aux butées, une butée flottante (une petite pièce entre les deux ergots, qui recule d'un cran avant de bloquer) donne le même résultat.

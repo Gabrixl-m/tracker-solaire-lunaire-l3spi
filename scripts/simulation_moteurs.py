@@ -5,7 +5,7 @@ Cas terrestre : les deux 28BYJ-48 font-ils vraiment tourner la tête ? Simulatio
 verification_moteurs.py compare des couples. Ici, tout bouge, point par point, toutes les 50 µs (scripts/simulation_moteurs/) :
   - le programme de l'ESP32-C3, compilé tel quel, qui allume et éteint les bobines ;
   - le moteur : courants, aimant, rotor qui rebondit à chaque pas, jeu et souplesse du réducteur ;
-  - la tige Tr10 x 3, les deux faces de ses dents, leur frottement (plus fort au départ qu'en route), les roulements ;
+  - la vis sans fin imprimée, les deux faces des dents, leur frottement (plus fort au départ qu'en route), les roulements ;
   - la tête, avec son inertie, le dévers du trépied, les câbles et un vent en rafales.
 Une tête simulée est une tête parmi d'autres : moteur plus ou moins fort, batterie plus ou moins chargée, graisse plus ou moins bonne, etc., tirés au
 hasard. Le vent, le dévers et les câbles poussent toujours contre le moteur. On compte celles qui perdent des pas et celles qui ne bougent pas.
@@ -14,7 +14,7 @@ hasard. Le vent, le dévers et les câbles poussent toujours contre le moteur. O
   2. une correction de 0,5° par des milliers de têtes, selon le vent, avec ce programme et avec un demi-pas régulier ;
   3. de combien on peut multiplier l'effort avant de perdre un pas ;
   4. ce qui peut bloquer la tête : on change une chose à la fois ;
-  5. le test à la ficelle : la tige tourne-t-elle avec un petit poids, sans moteur ;
+  5. le test à la ficelle : la vis tourne-t-elle avec un petit poids, sans moteur ;
   6. des journées entières.
 
 Rien n'est mesuré sur une vraie tête. Ce qui est supposé est écrit dans le § 9 du README du cas terrestre.
@@ -37,9 +37,9 @@ ICI = os.path.join(RACINE, "scripts", "simulation_moteurs")
 SORTIE = os.path.join(RACINE, "docs (extra)", "verification_moteurs")
 COEURS = max(1, min(8, os.cpu_count() or 1))
 
-TRI = 24.5                                   # mN·m : essai 1 du README, 250 g pendus à l'accouplement de Ø20 (ou 25 g au bout de 100 mm)
+TRI = 24.5                                   # mN·m : essai 1 du README, 250 g pendus à la molette de Ø20 (ou 25 g au bout de 100 mm)
 FICELLE = 125                                # g : test à la ficelle, tête montée, sans moteur (un pot de yaourt)
-SEC = dict(mu0=0.45, mu1=0.60, mu2=0.80)     # frottement sans graisse, comme dans verification_moteurs.py
+SEC = dict(mu0=0.54, mu1=0.72, mu2=0.96)     # frottement sans graisse, comme dans verification_moteurs.py
 AXES = {"A": "azimut", "E": "élévation"}
 VENTS = {0: "sans vent", 5: "5 m/s (18 km/h)", 8: "8 m/s (29 km/h)", 10: "10 m/s (36 km/h)"}
 
@@ -196,7 +196,7 @@ def main():
         n = 200 * fois
         jeux = (0.40, 0.30, 0.20, 0.10, 0.05, 0, -0.02, -0.04, -0.06, -0.08, -0.10, -0.15, -0.20)
         pires = [(f"jeu des dents {fr(j, 2)} mm", dict(jeu=j)) for j in jeux] + [("sans graisse", SEC), ("sans graisse, 8 m/s", dict(SEC, vent=8))]
-        pires += [(f"roulements de la tige pincés : {x} mN·m", dict(tige_mNm=x)) for x in (5, 10, 15, 20, 30)] + [(f"câble ou branche : {fr(x)} N·m à la roue", dict(dur=x)) for x in (0.2, 0.4, 0.8, 1.2)]
+        pires += [(f"roulements de la vis pincés : {x} mN·m", dict(vis_mNm=x)) for x in (5, 10, 15, 20, 30)] + [(f"câble ou branche : {fr(x)} N·m à la roue", dict(dur=x)) for x in (0.2, 0.4, 0.8, 1.2)]
         pires += [(f"trépied penché, jusqu'à {x}°", dict(pente=x)) for x in (6, 10)] + [(f"batterie à {fr(x)} V", dict(V=x)) for x in (11, 10, 9)]
         pires += [(f"moteurs à {round(100 * x)} % de leur force", dict(force=x)) for x in (0.8, 0.6)] + [("moteurs pas triés", dict(tri_mNm=0)), ("3 moteurs testés, les 2 plus forts montés, 8 m/s", dict(tri_mNm=0, achat=3, vent=8))]
         pires += [("moteur mal connu : fourchettes deux fois plus larges", dict(large=1))]
@@ -209,7 +209,7 @@ def main():
             if "jeu" in o and a == "A":
                 courbe.append((o["jeu"], rate, rien))
 
-        print("\n5. Le test à la ficelle : la plus petite masse, pendue à l'accouplement de Ø20, qui fait tourner la tige sans moteur")
+        print("\n5. Le test à la ficelle : la plus petite masse, pendue à la molette de Ø20, qui fait tourner la vis sans moteur")
         bien = {a: lance(sim, "ficelle", 500 * fois, axe=a, vent=5, tri_mNm=TRI) for a in AXES}
         mal = {a: lance(sim, "ficelle", 1000 * fois, axe=a, vent=5, tri_mNm=TRI, montage=1) for a in AXES}
         for a in AXES:

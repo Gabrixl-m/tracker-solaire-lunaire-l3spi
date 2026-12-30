@@ -2,18 +2,18 @@ calcul,piece,von_mises_MPa,en_travers_des_couches_MPa,inclinaison_deg,securite,s
 serrage,fond,15.5,3.3,0.06,2.9,4.9
 serrage,mors,16.0,7.3,0.06,2.8,2.2
 serrage,manchon du trépied,19.6,4.0,0.06,,
-"rafale, dans l'axe des boulons, serrage compris",fond,20.1,5.8,0.9,2.2,2.7
-"rafale, dans l'axe des boulons, serrage compris",mors,17.5,9.4,0.9,2.6,1.7
-"rafale, dans l'axe des boulons, serrage compris",manchon du trépied,20.1,12.7,0.9,,
-"rafale, en travers, serrage compris",fond,19.5,11.1,0.53,2.3,1.4
-"rafale, en travers, serrage compris",mors,17.9,6.3,0.53,2.5,2.5
-"rafale, en travers, serrage compris",manchon du trépied,24.7,13.8,0.53,,
+"rafale, dans l'axe des boulons, serrage compris",fond,19.9,5.8,0.89,2.3,2.8
+"rafale, dans l'axe des boulons, serrage compris",mors,17.5,9.3,0.89,2.6,1.7
+"rafale, dans l'axe des boulons, serrage compris",manchon du trépied,19.9,12.6,0.89,,
+"rafale, en travers, serrage compris",fond,19.0,10.9,0.52,2.4,1.5
+"rafale, en travers, serrage compris",mors,17.9,6.3,0.52,2.5,2.5
+"rafale, en travers, serrage compris",manchon du trépied,24.5,13.6,0.52,,
 "moteur courant bloqué, serrage compris",fond,17.3,3.4,0.01,2.6,4.7
-"moteur courant bloqué, serrage compris",mors,16.4,7.0,0.01,2.7,2.3
-"moteur courant bloqué, serrage compris",manchon du trépied,19.4,3.3,0.01,,
-"moteur le plus fort bloqué, serrage compris",fond,19.8,3.6,0.02,2.3,4.5
-"moteur le plus fort bloqué, serrage compris",mors,17.8,6.5,0.02,2.5,2.5
-"moteur le plus fort bloqué, serrage compris",manchon du trépied,20.7,3.8,0.02,,
-"glissement, frottement 0,15","couple 3,1 N·m ; basculement 7,1 N·m ; soulèvement 361 N",,,,,
-"glissement, frottement 0,2","couple 4,2 N·m ; basculement 9,1 N·m ; soulèvement 461 N",,,,,
-"glissement, frottement 0,3","couple 6,2 N·m ; basculement 13,0 N·m ; soulèvement 661 N",,,,,
+"moteur courant bloqué, serrage compris",mors,16.6,7.0,0.01,2.7,2.3
+"moteur courant bloqué, serrage compris",manchon du trépied,19.0,3.4,0.01,,
+"moteur le plus fort bloqué, serrage compris",fond,19.1,3.5,0.02,2.4,4.6
+"moteur le plus fort bloqué, serrage compris",mors,17.5,6.6,0.02,2.6,2.4
+"moteur le plus fort bloqué, serrage compris",manchon du trépied,20.0,3.7,0.02,,
+"glissement, frottement 0,15","couple 3,1 N·m ; basculement 7,0 N·m ; soulèvement 357 N",,,,,
+"glissement, frottement 0,2","couple 4,2 N·m ; basculement 9,0 N·m ; soulèvement 457 N",,,,,
+"glissement, frottement 0,3","couple 6,2 N·m ; basculement 12,9 N·m ; soulèvement 657 N",,,,,

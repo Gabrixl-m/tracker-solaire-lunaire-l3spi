@@ -1,4 +1,4 @@
-// Un 28BYJ-48 et ce qu'il entraîne, calculés dans le temps (un point toutes les 50 µs) : bobines, aimant, réducteur, accouplement, tige Tr10 x 3,
+// Un 28BYJ-48 et ce qu'il entraîne, calculés dans le temps (un point toutes les 50 µs) : bobines, aimant, réducteur, vis sans fin imprimée,
 // denture, tête. Unités : SI (m, kg, s, N, A, V, rad). Le frottement sec est traité exactement : une pièce qui n'est pas assez poussée reste arrêtée.
 #pragma once
 #include <algorithm>
@@ -23,33 +23,33 @@ struct Moteur {
   double visqueux = 5e-7;
   double pertes = 0.33;                                // part du couple transmis perdue dans les dents (rendement 0,75)
   double jeu = 0.087;                                  // de l'arbre de sortie (5 degrés)
-  double raideur = 7, amorti = 2.4e-3;                 // réducteur et accouplement, vus de la sortie
+  double raideur = 7, amorti = 2.4e-3;                 // réducteur, vu de la sortie
   double V = 12, chute = 0.9;                          // alimentation, ULN2003A
   double seule = 0, somme = 0, ecart = 0;              // établissement du courant pendant un point : une bobine seule, ou la paire
   void preparer() { seule = std::exp(-DT * R / L); somme = std::exp(-DT * R / (L * (1 - couplage))); ecart = std::exp(-DT * R / (L * (1 + couplage))); }
 };
 
 struct Tete {
-  double J_tige = 5e-6, frottement_tige = 1.5e-3;      // tige, bagues, accouplement ; ses deux 6800
-  double voile = 0, angle_voile = 0;                   // tige un peu tordue : ce frottement varie, une fois par tour, de cette part
-  double graisse = 0;                                  // N·m·s/rad : la graisse freine un peu plus quand la tige tourne vite
-  double mu = 0.18, repos = 1.2;                       // acier graissé sur PETG ; au repos, multiplié par « repos »
+  double J_vis = 6.5e-7, frottement_vis = 1.5e-3;      // vis, molette, bagues intérieures des 6800 ; ces deux roulements
+  double voile = 0, angle_voile = 0;                   // vis un peu tordue : ce frottement varie, une fois par tour, de cette part
+  double graisse = 0;                                  // N·m·s/rad : la graisse freine un peu plus quand la vis tourne vite
+  double mu = 0.22, repos = 1.2;                       // PETG graissé sur PETG ; au repos, multiplié par « repos »
   double jeu = 0.30e-3;                                // de la denture ; négatif : elle est montée trop serrée
   double k = 4e5, c = 1200;                            // une face de dent, le berceau
   double J = 0.087, frottement = 0.05, repos_tete = 1.5;   // ce qui tourne ; ses roulements
   double oppose = 0;                                   // couple qui s'oppose au mouvement : dévers ou balourd, câbles
 };
 
-constexpr double AVANCE = 3e-3 / (2 * PI), R_TIGE = 4.25e-3, R_ROUE = 3e-3 * 132 / (2 * PI);
-const double HELICE = std::hypot(R_TIGE, AVANCE), TAN_FLANC = std::tan(15 * PI / 180);
-const double NORMALE = 1 / std::sqrt(1 + TAN_FLANC * TAN_FLANC + (AVANCE / R_TIGE) * (AVANCE / R_TIGE));
+constexpr double AVANCE = 3e-3 / (2 * PI), R_VIS = 4.25e-3, R_ROUE = 3e-3 * 132 / (2 * PI);
+const double HELICE = std::hypot(R_VIS, AVANCE), TAN_FLANC = std::tan(25 * PI / 180);
+const double NORMALE = 1 / std::sqrt(1 + TAN_FLANC * TAN_FLANC + (AVANCE / R_VIS) * (AVANCE / R_VIS));
 
 struct Etat {
   double i[4] = {0, 0, 0, 0};
   double th = 0, w = 0;                                // rotor
-  double ph = 0, wp = 0;                               // tige
+  double ph = 0, wp = 0;                               // vis
   double ps = 0, ws = 0;                               // roue et tête
-  double arbre = 0, moteur = 0, poussee = 0;           // couple à l'arbre de sortie, couple électrique au rotor, force de la tige sur la roue
+  double arbre = 0, moteur = 0, poussee = 0;           // couple à l'arbre de sortie, couple électrique au rotor, force de la vis sur la roue
 };
 
 // Vitesse après frottement sec : ce qui n'a pas assez d'élan pour vaincre le frottement s'arrête.
@@ -90,17 +90,17 @@ inline double rotor(Etat &e, const Moteur &m, unsigned sorties, double angle_sor
   return To;
 }
 
-// Tige, denture, tête. exterieur : couple sur la tête (vent, dévers, câbles), positif dans le sens positif.
+// Vis, denture, tête. exterieur : couple sur la tête (vent, dévers, câbles), positif dans le sens positif.
 inline void tete(Etat &e, const Tete &t, double To, double exterieur) {
   const double x = AVANCE * e.ph - R_ROUE * e.ps, v = AVANCE * e.wp - R_ROUE * e.ws;
   const double p = x - t.jeu / 2, q = -x - t.jeu / 2;
   const double Np = p > 0 ? std::max(0.0, t.k * p + t.c * v) : 0, Nq = q > 0 ? std::max(0.0, t.k * q - t.c * v) : 0;   // les deux faces des dents
-  const double mu = t.mu * (e.wp == 0 ? t.repos : 1), denture = mu * (Np + Nq) * R_TIGE * R_TIGE / HELICE;
-  const double limite = t.frottement_tige * (1 + t.voile * std::sin(e.ph + t.angle_voile)) * (e.wp == 0 ? 1.3 : 1) + 1e-6 + denture;
-  const double libre = e.wp + DT * (To - (Np - Nq) * AVANCE * NORMALE - t.graisse * e.wp) / t.J_tige;
-  e.wp = freiner(libre, DT * limite / t.J_tige);
-  const double retient = (libre - e.wp) * t.J_tige / DT * denture / limite;                  // part du frottement prise par les dents
-  e.poussee = (Np - Nq) * NORMALE - retient * AVANCE / (R_TIGE * R_TIGE);
+  const double mu = t.mu * (e.wp == 0 ? t.repos : 1), denture = mu * (Np + Nq) * R_VIS * R_VIS / HELICE;
+  const double limite = t.frottement_vis * (1 + t.voile * std::sin(e.ph + t.angle_voile)) * (e.wp == 0 ? 1.3 : 1) + 1e-6 + denture;
+  const double libre = e.wp + DT * (To - (Np - Nq) * AVANCE * NORMALE - t.graisse * e.wp) / t.J_vis;
+  e.wp = freiner(libre, DT * limite / t.J_vis);
+  const double retient = (libre - e.wp) * t.J_vis / DT * denture / limite;                  // part du frottement prise par les dents
+  e.poussee = (Np - Nq) * NORMALE - retient * AVANCE / (R_VIS * R_VIS);
   e.ws = freiner(e.ws + DT * (R_ROUE * e.poussee + exterieur) / t.J, DT * t.frottement * (e.ws == 0 ? t.repos_tete : 1) / t.J);
   e.ph += DT * e.wp;
   e.ps += DT * e.ws;

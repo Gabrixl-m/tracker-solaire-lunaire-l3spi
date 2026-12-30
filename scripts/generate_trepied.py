@@ -57,7 +57,7 @@ R_ORIGINE = 230.0                             # mesuré : axe -> bout des pieds,
 R_PIEDS = 500.0                               # choisi : barres rallongées, tubes du bas sortis de 15 cm, collerette à la même hauteur
 R_EMBOUT = 10.0
 PLAT = dict(long=255.0, large=12.0, e=3.0)    # rallonge : plat en aluminium, calé sous le dessus du U (large : à ajuster à l'intérieur du U)
-VIS_PLAT, D_VIS = (24.0, 60.0), 4.5           # deux vis M4 par moitié de barre : distance au rivet, trou
+VIS_PLAT, D_VIS = (43.0,), 5.3                # une vis M5 par moitié de barre, au milieu du recouvrement : distance au rivet, trou
 
 A0 = 108.0                                    # met la jambe de face des photos (78°) à 30°, sous la sortie des câbles de la tête
 JAMBES = tuple((A0 - a) % 360 for a in A_JAMBES)                     # 30°, 270° (sud) et 150°, dans le repère de la tête
@@ -268,7 +268,7 @@ def le_long(forme, a, cote_jambe=False):
 
 
 def p_demi_barre():
-    """Moitié de la barre d'origine : U renversé, scié au milieu ; le rivet en x = 0, deux trous pour la rallonge."""
+    """Moitié de la barre d'origine : U renversé, scié au milieu ; le rivet en x = 0, un trou pour la rallonge."""
     b, l = BARRE, BARRE["long"] / 2 - 0.5
     u = box_span(-4.0, l, -b["large"] / 2, b["large"] / 2, -b["haut"] / 2, b["haut"] / 2).edges("|Y and <X").fillet(3.9)
     creux = b["large"] / 2 - b["e"]
@@ -279,7 +279,7 @@ def p_demi_barre():
 
 
 def p_rallonge():
-    """Plat percé de quatre trous, calé dans les deux moitiés de la barre ; x compté depuis le rivet du moyeu."""
+    """Plat percé de deux trous, calé dans les deux moitiés de la barre ; x compté depuis le rivet du moyeu."""
     l, z = entraxe(), BARRE["haut"] / 2 - BARRE["e"]
     p = box_span((l - PLAT["long"]) / 2, (l + PLAT["long"]) / 2, -PLAT["large"] / 2, PLAT["large"] / 2, z - PLAT["e"], z)
     for x in VIS_PLAT:
@@ -304,11 +304,11 @@ def p_moyeu():
 
 
 def vis_d_une_barre():
-    """[(pièce, distance au rivet du moyeu, hauteur au-dessus de l'axe des rivets)] : quatre vis, tête dessus, écrou frein dans le creux du U."""
+    """[(pièce, distance au rivet du moyeu, hauteur au-dessus de l'axe des rivets)] : deux vis, tête dessus, écrou frein dans le creux du U."""
     l, z = entraxe(), BARRE["haut"] / 2
     dessous = z - BARRE["e"] - PLAT["e"]
-    return [(piece, x, dz) for x in (*VIS_PLAT, l - VIS_PLAT[1], l - VIS_PLAT[0])
-            for piece, dz in (("Vis_M4x12_bombee", z), ("Rondelle_M4", dessous - 0.8), ("Ecrou_frein_M4", dessous - 0.8 - 5.0))]
+    return [(piece, x, dz) for x in (*VIS_PLAT, *(l - v for v in reversed(VIS_PLAT)))
+            for piece, dz in (("Vis_M5x12", z), ("Rondelle_M5", dessous - 1.0), ("Ecrou_M5", dessous - 1.0 - 5.0))]
 
 
 def visserie():
@@ -364,7 +364,7 @@ PRIORITE = ("Niveau", "Vis_Molette", "Molette", "Manchon", "Manivelle", "Clip", 
 
 
 def enregistrer():
-    """Pièces du trépied dans G.PARTS (« Trepied_... », déjà en place) ; renvoie leurs noms."""
+    """Pièces du trépied dans G.PARTS (« Trepied_... », déjà en place), et la vis de ses rallonges (rondelles et écrous M5 : generate_fourche.py) ; renvoie leurs noms."""
     p = pieces()
     ordre = sorted(p, key=lambda n: next(i for i, k in enumerate(PRIORITE) if n.startswith(k)))
     boites, noms = {}, []
@@ -379,10 +379,7 @@ def enregistrer():
     for n, (_w, couleur, matiere, quoi) in p.items():
         G.reg(f"Trepied_{n}", cq.Workplane().add(boites[n][0]), matiere, couleur, f"Trépied du groupe : {quoi}")
         noms.append(f"Trepied_{n}")
-    for nom, forme, quoi in (("Vis_M4x12_bombee", cyl_z(7.6, 2.2).edges(">Z").fillet(1.5).union(cyl_z(4.0, 12.0, z=-12.0)), "Vis M4 x 12 à tête bombée (ISO 7380) : rallonges du trépied"),
-                             ("Rondelle_M4", cyl_z(9.0, 0.8).cut(cyl_z(4.3, 2, z=-1)), "Rondelle M4 (ISO 7089)"),
-                             ("Ecrou_frein_M4", cq.Workplane("XY").polygon(6, 7.0 / math.cos(math.radians(30))).extrude(5.0).cut(cyl_z(4.0, 7, z=-1)), "Écrou frein M4 (DIN 985)")):
-        G.reg(nom, forme, VISSERIE, G.COL["vis" if nom.startswith("Vis") else "rondelle"], quoi)
+    G.reg("Vis_M5x12", cyl_z(9.5, 2.7).edges(">Z").fillet(1.8).union(cyl_z(4.2, 12.0, z=-12.0)), VISSERIE, G.COL["vis"], "Vis M5 x 12 à tête bombée (ISO 7380) : rallonges du trépied")
     return noms
 
 

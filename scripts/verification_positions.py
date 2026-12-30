@@ -259,13 +259,13 @@ def calculer(c):
         q = Positions(c.variante(**base))
         k = 1 / np.maximum(r[n][0], 1e-9)
         print(f"\n{texte.format(base['pieds'] * 100)}, vent sévère : bascule à {km_h(le_pire(q.retient() * k)[0]):.0f} km/h ; à 5 m/s sur une pente de 3°, x{le_pire(q.retient(3.0) * k)[0] / pression(5):.1f}")
-    print("\nbase serrée sur le manchon (à comparer à verification_base.py : 9,1 N·m pour la décoller, 4,2 pour la faire tourner) :")
+    print("\nbase serrée sur le manchon (à comparer à verification_base.py : 9,0 N·m pour la décoller, 4,2 pour la faire tourner) :")
     for v in (5.0, 8.0):
         for nom, h in hyp.items():
             m, t = p.base(v, **h)
             print(f"  {v:g} m/s, {nom} : {m:.1f} N·m pour la décoller, {t:.2f} pour la tourner")
     for nom, h in hyp.items():
-        print(f"  décollée de la collerette (9,1 N·m) à partir de {3.6 * next(x for x in np.arange(8.0, 30.0, 0.25) if p.base(x, **h)[0] > 9.1):.0f} km/h ({nom}), panneau dans la pire position")
+        print(f"  décollée de la collerette (9,0 N·m) à partir de {3.6 * next(x for x in np.arange(8.0, 30.0, 0.25) if p.base(x, **h)[0] > 9.0):.0f} km/h ({nom}), panneau dans la pire position")
     return lignes, cartes
 
 

@@ -29,8 +29,8 @@ from generate_tracker import box_span, cyl_z
 SERRAGE = 500.0                                # N par boulon M5 : 0,5 N·m, plus le frottement de l'écrou frein, soit 0,8 N·m à la clé
 FROTTEMENT = (0.15, 0.20, 0.30)                # PETG sur plastique lisse : prudent, courant, favorable
 RHO_AIR, CX, S_PANNEAU = 1.2, 1.2, 0.356 * 0.253
-POIDS, BALOURD = 6.17 * 9.81, 6.17 * 9.81 * 0.048         # tête, panneau et boîte de l'électronique (N) ; leur centre de gravité est à 48 mm de l'axe (N·m) : verification_positions.py
-VENTS = (5.0, 10.0, 13.5)                      # m/s : cahier des charges, vent fort, rafale (le trépied élargi bascule avant, à 13,4 : verification_positions.py)
+POIDS, BALOURD = 5.76 * 9.81, 5.76 * 9.81 * 0.049         # tête, panneau et boîte de l'électronique (N) ; leur centre de gravité est à 49 mm de l'axe (N·m) : verification_positions.py
+VENTS = (5.0, 10.0, 13.5)                      # m/s : cahier des charges, vent fort, rafale (le trépied élargi bascule avant, à 13,0 : verification_positions.py)
 
 
 def vent(v):

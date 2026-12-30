@@ -9,7 +9,8 @@ Cas terrestre : les deux 28BYJ-48 de 12 V peuvent-ils lever, faire tourner et te
   5. marges : tirage aléatoire de toutes les incertitudes à la fois ;
   6. effort demandé à l'arbre du moteur, en part de son couple garanti ; comparaison avec la première tête (.modele_terrestre_v1/) ;
   7. engrènement vis / roue : jeu, défauts d'impression et de montage ;
-  8. moteur bloqué, moteur coupé, et masses à accrocher pour l'essai réel.
+  8. moteur bloqué, moteur coupé, et masses à accrocher pour l'essai réel ;
+  9. usure de la vis imprimée, en un an.
 La tenue des pièces en PETG quand un moteur force est calculée par scripts/verification_casse.py.
 
 Tout est calculé : rien n'a été mesuré sur une vraie maquette. Le § 9 du README du cas terrestre dit ce qui vient de fiches
@@ -63,6 +64,10 @@ FROTTEMENT = (0.12, 0.22, 0.40)              # PETG sur PETG, graissé (mini, le
 FROTTEMENT_SEC = (0.54, 0.72, 0.96)          # de l'acier, 0,55 à 0,80 à sec ; majorés de 20 %, parce que deux plastiques identiques accrochent davantage
 PERTE_VIS = (0.4, 3.0)                       # mN·m : roulements de la vis
 VENTS = (0, 5, 8, 10)
+
+# --- l'usure ---------------------------------------------------------------------------------------------------------
+USURE = {"graissée": 1e-4, "à sec": 5e-4}     # mm³ par N et par m : PETG imprimé, essai pion sur disque mouillé et à sec (Jagadeesha et Pradeep Kumar, Manipal)
+COURSE_AN = {"azimut": 122000, "élévation": 108000}      # degrés par an, à La Réunion : suivi du soleil au-dessus de 5°, retour, et panneau à plat la nuit
 
 # --- la première tête, pour comparer : vis sans fin imprimées module 0,8, roues de 100 et 120 dents, centre de gravité à 9 mm de l'axe
 ANCIENNE = dict(dents={"élévation": 100, "azimut": 120}, vent={"élévation": 0.35, "azimut": 0.50}, perte=(0.2, 2.0),
@@ -203,6 +208,16 @@ def jeu_denture(d_entraxe=0.0, decalage=0.0, equerrage=0.0, epaisseur=0.0, phase
         jeux.append(min(e[-1]) + min(e[1]))
         ecarts.append(np.sort(np.array(e[1]) - min(e[1])))
     return (min(jeux), max(jeux), ecarts) if detail else min(jeux)
+
+
+def usure(m, axe, vent=5):
+    """(glissement en km par an, {cas : mm perdus par an sur le flanc du filet}). Prudent : du vent toute l'année, et une seule dent qui porte."""
+    import generate_fourche as F
+    force = float(np.median(tirer(m, axe, vent, n=40000)[1])) / R_ROUE * 1000 / math.cos(FLANC)                     # N, perpendiculaire au flanc
+    tour = math.hypot(2 * math.pi * R_VIS, PAS)                                                                 # mm de filet par tour
+    course = COURSE_AN[axe] / 360 * DENTS * tour / 1000                                                         # m par an
+    surface = tour * (F.RC_V - (F.C - F.RT)) / math.cos(FLANC)                                                  # mm² : le flanc, sur un tour de filet
+    return course / 1000, {k: v * force * course / surface for k, v in USURE.items()}
 
 
 # ---------------------------------------------------------------------------
@@ -360,6 +375,10 @@ def main():
     besoin = lambda v: 0.05 + VENT_10["élévation"] * (v / 10) ** 2
     print("   essai de l'axe d'élévation, de 90° à 75°, masse accrochée au cadre à 100 mm de l'axe, côté capteur : "
           + ", ".join(f"{v} m/s → {besoin(v) / (PESANTEUR * 0.1) * 1000:.0f} g" for v in VENTS))
+    print("9. USURE DE LA VIS IMPRIMÉE EN UN AN (vent de 5 m/s tous les jours, une seule dent qui porte ; coefficients d'essais publiés, pas de cette vis)")
+    for axe in COURSE_AN:
+        km, perdu = usure(mod["nouvelle"], axe)
+        print(f"   {axe} : {km:.1f} km de glissement ; " + ", ".join(f"{k} {v:.3f} mm" for k, v in perdu.items()))
     if "--rien-ecrire" not in sys.argv:
         graphiques(mod)
         with open(os.path.join(SORTIE, "marges.csv"), "w", newline="", encoding="utf-8") as f:

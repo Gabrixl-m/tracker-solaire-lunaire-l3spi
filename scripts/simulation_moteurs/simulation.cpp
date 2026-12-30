@@ -173,7 +173,7 @@ static void tirer(Hasard &h, char axe_, Moteur &m, Tete &t, Vent &v) {
   }
   const double w = opt("vent", 5), q = w * w / 100;
   t.mu = h.t(opt("mu0", 0.12), opt("mu1", 0.22), opt("mu2", 0.40)); t.repos = h.u(1.0, 1.5);
-  m.jeu += h.u(1, 6) * PI / 180;                           // douille à méplats au bout de la vis, sur l'arbre du moteur
+  m.jeu += h.u(2, 10) * PI / 180;                          // douille à méplats au bout de la vis, sur l'arbre du moteur
   t.frottement_vis = h.u(0.4e-3, 3.0e-3); t.voile = h.u(0, 1); t.angle_voile = h.u(0, 2 * PI);
   t.jeu = h.u(0.08e-3, 0.40e-3); t.k = h.u(2e5, 8e5); t.repos_tete = h.u(1.0, 2.0); t.graisse = h.u(0, 1e-3);
   if (axe_ == 'A') {                                       // mêmes hypothèses que verification_moteurs.py : roulements, dévers, câbles, vent

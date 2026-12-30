@@ -1,7 +1,7 @@
 charge,un_pied_N,barre_tire_N,barre_pousse_N,un_clip_N,tube_du_haut_MPa,tube_du_bas_MPa,barre_MPa,colonne_MPa,la_tete_descend_mm,elle_penche_deg,securite
-poids du tracker,26,39,2,33,12.7,16.6,2.8,4.6,0.7,0.03,6.6
-vent de 5 m/s,30,44,4,39,14.2,18.7,5.2,7.7,0.7,0.06,5.9
-vent de 8 m/s,37,51,7,47,16.8,22.1,9.2,12.5,0.7,0.1,5.0
-vent de 40 km/h,41,55,8,52,18.3,24.1,11.6,15.3,0.7,0.12,4.6
-10 kg posés sur la tête,66,101,8,85,32.5,42.8,7.9,14.3,1.9,0.11,2.6
-"quelqu'un s'appuie dessus, 20 kg",107,163,13,137,52.4,68.9,13.1,24.0,3.0,0.18,1.6
+poids du tracker,26,40,2,34,12.8,16.8,2.8,4.5,0.8,0.03,6.6
+vent de 5 m/s,30,44,4,39,14.3,18.9,5.2,7.6,0.8,0.06,5.8
+vent de 8 m/s,37,51,7,48,16.9,22.2,9.2,12.4,0.8,0.1,5.0
+vent de 40 km/h,42,56,8,53,18.4,24.2,11.6,15.3,0.8,0.12,4.5
+10 kg posés sur la tête,67,101,8,85,32.7,42.9,7.9,14.3,1.9,0.11,2.6
+"quelqu'un s'appuie dessus, 20 kg",107,163,13,137,52.6,69.1,13.1,24.0,3.0,0.18,1.6

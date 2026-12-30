@@ -5,10 +5,10 @@ Cas terrestre : qu'est-ce qui casse si un moteur force, si le panneau est bloqu�
 Calcul par éléments finis (maillage gmsh, solveur CalculiX) sur la CAO de generate_fourche.py :
   - dents     : une dent de la couronne ou du secteur, et le partage de l'effort entre les dents en prise, avec les défauts d'impression ;
   - pieces    : vis sans fin (avec et sans la vis M4 qui lui sert de cœur), berceau, palier, secteur, moyeu et couronne quand un moteur force à fond ;
-  - structure : bras, potence, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg ;
+  - structure : bras, éclisse, potence, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg ;
   - boite     : la boîte de l'électronique et ses deux consoles, tenues par leurs crochets et leurs boulons : son poids, puis 5 kg poussés en haut, 10 kg posés dessus.
 Efforts : un moteur courant bloqué (2,4 N·m à la roue), et le plus fort imaginable (5,7 N·m : voir verification_moteurs.py).
-Matière : PETG imprimé, 1900 MPa. Les vis sans fin, les roues, les ferrures, les paliers et les berceaux sont pleins (README, § 2). Les autres pièces, remplies
+Matière : PETG imprimé, 1900 MPa. Les vis sans fin, les roues, les ferrures, les paliers, les berceaux, le moyeu et l'éclisse sont pleins (README, § 2). Les autres pièces, remplies
 à 40 %, ont une paroi pleine (4 périmètres, 5 et 4 couches) et un cœur cinq fois plus souple ; la contrainte donnée est celle du plastique
 lui-même. Limites : 45 MPa en traction, 16 en travers des couches.
 
@@ -324,7 +324,7 @@ def piece(cas):
         _X, noeuds, touches, r = calculer(cas.replace(" ", "_"), [(f, None) for f in forme] + ([(acier, "acier")] if coeur else []), 0.9, appuis, {"bloqué": efforts})
         S = {n: v for n, v in r["bloqué"][1].items() if any(n in noeuds[i] for i in range(3))}
     else:
-        _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, couches if cas.startswith("moyeu") else None)], MAILLE, appuis, {"bloqué": efforts})
+        _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, None)], MAILLE, appuis, {"bloqué": efforts})
         S = r["bloqué"][1]
     libres = [n for n in S if n not in touches]
     return maximum(traction(S[n]) for n in libres), maximum(float(S[n][couches]) for n in libres)
@@ -340,21 +340,21 @@ PIECES = ("secteur", "secteur contre la butée", "palier et son doigt de butée"
 def corps_structure():
     """Pièces de structure (nom, forme, axe des couches, remplie à 40 % ?) sans leurs trous de vis, à leur place, avec les cales qui les collent là où elles sont
     boulonnées ; et l'étendue de ces cales (x0, x1, z0, z1), larges de 40 mm en y."""
-    garde = {k: getattr(F, k) for k in ("trou_insert", "TROUS_PIED", "V_M5", "VIS_PALIER")}
+    garde = {k: getattr(F, k) for k in ("trou_insert", "TROUS_PIED", "V_M5", "VIS_PALIER", "CRETES")}
     F.regler()
     F.trou_insert = lambda wp, *a, **k: wp
-    F.TROUS_PIED, F.V_M5, F.VIS_PALIER = [], (), ()
+    F.TROUS_PIED, F.V_M5, F.VIS_PALIER, F.CRETES = [], (), (), dict(haut=(), bas=(), potence=(), h=2.0)
     try:
         palier = F.p_palier_axe().val()
         l = [("bras droit", F.p_bras(1).val(), 1, True), ("bras gauche", F.p_bras(-1).val(), 1, True), ("potence", F.p_potence().val(), 2, True),
-             ("moyeu", F.p_moyeu().val(), 2, True), ("palier droit", palier, 0, False),
+             ("éclisse", F.p_eclisse().val(), 2, False), ("moyeu", F.p_moyeu().val(), 2, False), ("palier droit", palier, 0, False),
              ("palier gauche", palier.moved(trans(F.XG + F.XD, 0, 0) * rot((0, 0, 1), 180)), 0, False),
              ("berceau d'élévation", F.p_berceau().val().moved(cq.Location(F.PLAN_EL)), 2, False)]
     finally:
         for k, v in garde.items():
             setattr(F, k, v)
     zt, ze, xd, xg = F.ZT, F.ZT - F.C, F.XD, F.XG
-    cales = ((xd + 10, xd + 10.1, zt - F.Z_JUPE, zt - 17), (xg - 10.1, xg - 10, zt - F.Z_JUPE, zt - 17),
+    cales = ((xd + 10, xd + 10.1, zt - F.Z_JUPE, F.H_PROF), (xg - 10.1, xg - 10, zt - F.Z_JUPE, F.H_PROF),
              (xd + 10, xd + 10.1, ze + F.V0, ze + F.V1))
     return l + [("cale", box_span(x0, x1, -20, 20, z0, z1).val(), 0, False) for x0, x1, z0, z1 in cales], cales
 

@@ -1,7 +1,7 @@
 vis,reference,nombre,ce_qu_elle_fait,cas_le_plus_dur,effort_par_vis_N,ce_qui_cederait_en_premier,securite
-Pieds des bras,M5 × 40,4,tiennent les deux bras sur le moyeu,5 kg poussés sur le haut d'un bras,414,les pièces s'écartent un peu,1.2
-Boulon central,M8 × 90,1,"serre la potence, le moyeu et sa bague ; garde les couches du tube comprimées","moteur d'azimut le plus fort, bloqué",1875,la potence tourne,1.1
-Berceaux,M5 × 25,4,bloquent chaque berceau une fois le jeu des dents réglé,"moteur le plus fort, bloqué",21,plastique sous l'écrou,1.4
+Pieds des bras,M5 × 40,4,"serrent l'éclisse, les deux bras et le moyeu : une seule poutre",5 kg poussés sur le haut d'un bras,110,les pièces s'écartent,4.5
+Boulon central,M8 × 80,1,"serre la potence, le moyeu et sa bague ; garde les couches du tube comprimées","moteur d'azimut le plus fort, bloqué",315,plastique sous la rondelle,4.8
+Berceaux,M5 × 25,4,bloquent chaque berceau une fois le jeu des dents réglé,"moteur le plus fort, bloqué",21,le berceau glisse,4.8
 Paliers de l'axe,M5 × 25,4,tiennent le panneau en haut des bras,le tracker entier soulevé par son panneau,17,le palier glisse,6.0
 Consoles de la boîte,M5 × 25,2,gardent le crochet de chaque console dans son encoche,5 kg tirés vers le haut,25,plastique,55.0
 Fond de la boîte,M5 × 25,2,"plaquent la boîte contre ses consoles, qui portent son poids","5 kg tirés en arrière, en haut de la boîte",51,plastique sous l'écrou,27.2

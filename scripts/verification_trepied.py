@@ -24,7 +24,7 @@ import generate_trepied as TR
 import verification_moteurs as VM
 
 E_ALU, LIMITE, G0 = 69000.0, 110.0, VM.PESANTEUR
-MASSE_TETE, DECALAGE = 5.76, 49.0                                    # kg, et mm entre son centre de gravité et l'axe (verification_positions.py)
+MASSE_TETE, DECALAGE = 5.84, 48.0                                    # kg, et mm entre son centre de gravité et l'axe (verification_positions.py)
 MASSE_TREPIED = 1.0                                                  # kg, estimée ; comptée en haut des jambes (sans elle, le calcul renverse le trépied trop tôt)
 S_PANNEAU, S_TETE = 0.0901, 0.0802                                   # m² ; tête et boîte dans la pire direction, Cx compris
 Z_VENT = 846.0 - (TR.H_BORD - TR.JAMBE["z"])                         # mm, de l'articulation des jambes à l'axe d'élévation

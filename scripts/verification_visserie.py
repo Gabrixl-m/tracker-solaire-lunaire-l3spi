@@ -50,8 +50,12 @@ def cisaillement(d, force):
 
 def vis():
     """[(groupe, référence, nombre, ce qu'elle fait, cas le plus dur, effort par vis en N, {ce qui pourrait céder : rapport})]"""
-    # pied d'un bras : 5 kg poussés de côté tout en haut ; le pied pivote autour de son bout, les deux vis tirent
-    bras = KG5 * (F.ZT - F.ZP[0]) / (F.TROUS_PIED[-1][0] - 20.15) / 2
+    # pied d'un bras : 5 kg poussés de côté tout en haut ; l'éclisse tire en haut, le moyeu en bas (ou l'inverse). Les crêtes, à 45°, cherchent à sortir de leurs
+    # rainures : ce sont les deux vis du pied qui les y gardent
+    levier = (F.ZP[1] - F.ECLISSE["ep"] / 2) - (F.ZP[0] - 5.5)
+    bras = KG5 * (F.ZT - sum(F.ZP) / 2) / levier * (1 - GLISSE) / (1 + GLISSE) / 2
+    # potence : ses deux crêtes l'empêchent de tourner, tant que le boulon central les garde dans leurs rainures
+    potence = FORT * 1000 / 12.0 * (1 - GLISSE) / (1 + GLISSE)      # N : à 12 mm de l'axe en moyenne
     # fond : 10 kg posés derrière la boîte, plus la boîte ; une vis tire, les deux autres sont près du bord qui appuie
     couple = (KG10 * 110 + BO.MASSE * g * 90)
     loin, pres = F.R_VIS_FOND + 31, 31 - F.R_VIS_FOND / 2
@@ -66,12 +70,12 @@ def vis():
     barre = 160.0                                               # N : verification_trepied.py, quelqu'un de 20 kg appuyé sur la tête
     f5, f8 = serre(5, COUPLE[5]) * TASSE, serre(8, COUPLE[8]) * TASSE
     return [
-        ("Pieds des bras", "M5 × 40", 4, "tiennent les deux bras sur le moyeu", "5 kg poussés sur le haut d'un bras", bras,
-         {"vis": tirage(5, bras), "plastique sous l'écrou": PETG * ecrou(8, 5.6) / bras, "les pièces s'écartent un peu": f5 / bras}),
-        ("Boulon central", "M8 × 90", 1, "serre la potence, le moyeu et sa bague ; garde les couches du tube comprimées", "moteur d'azimut le plus fort, bloqué", f8,
-         {"vis": tirage(8, f8), "plastique sous la rondelle": PETG * RONDELLE_8 / (f8 / TASSE), "la potence tourne": GLISSE * f8 * 16 / (FORT * 1000)}),
+        ("Pieds des bras", "M5 × 40", 4, "serrent l'éclisse, les deux bras et le moyeu : une seule poutre", "5 kg poussés sur le haut d'un bras", bras,
+         {"vis": tirage(5, bras), "plastique sous l'écrou": PETG * ecrou(8, 5.6) / bras, "les pièces s'écartent": f5 / bras}),
+        ("Boulon central", "M8 × 80", 1, "serre la potence, le moyeu et sa bague ; garde les couches du tube comprimées", "moteur d'azimut le plus fort, bloqué", potence,
+         {"vis": tirage(8, f8), "plastique sous la rondelle": PETG * RONDELLE_8 / (f8 / TASSE), "la potence tourne": f8 / potence}),
         ("Berceaux", "M5 × 25", 4, "bloquent chaque berceau une fois le jeu des dents réglé", "moteur le plus fort, bloqué", ECARTE / 2,
-         {"le berceau glisse": 2 * f5 * GLISSE / ECARTE, "vis": tirage(5, f5), "plastique sous l'écrou": PETG * ecrou(8, 5.6) / (f5 / TASSE)}),
+         {"le berceau glisse": 2 * f5 * GLISSE / ECARTE, "vis": tirage(5, f5)}),
         ("Paliers de l'axe", "M5 × 25", 4, "tiennent le panneau en haut des bras", "le tracker entier soulevé par son panneau", lever / 2,
          {"le palier glisse": 2 * f5 * GLISSE / lever, "vis": cisaillement(5, lever / 2)}),
         ("Consoles de la boîte", "M5 × 25", 2, "gardent le crochet de chaque console dans son encoche", "5 kg tirés vers le haut", KG5 / 2,
@@ -99,7 +103,7 @@ def vis():
 
 # ce que la tête précédente avait, et pourquoi il n'y en a plus autant : (groupe, vis avant, vis maintenant, raison)
 RETIREES = (
-    ("Éclisse et cœur de la potence", 8, 1, "un boulon central M8 fait le travail de 8 vis M5 ; l'éclisse, elle, n'apportait que 0,4 mm de raideur au vent"),
+    ("Éclisse et cœur de la potence", 8, 1, "un boulon central M8 tient la potence ; l'éclisse reste, prise sous les 4 boulons des pieds et calée par des crêtes"),
     ("Tube du moyeu", 4, 0, "le même boulon central le traverse et le garde comprimé"),
     ("Berceaux et paliers", 16, 8, "chaque pièce entoure ou coiffe déjà un tenon : deux boulons en diagonale suffisent"),
     ("Consoles et boîte", 8, 4, "un crochet porte le poids de la boîte, un boulon l'empêche de se décrocher"),
@@ -154,7 +158,7 @@ def main():
     for nom, a, m, raison in RETIREES:
         print(f"  {nom:34s} {a:2d} -> {m} : {raison}")
     assert avant - enleve + 2 == total, f"le compte n'y est pas : {avant} - {enleve} + 2 (cœurs des vis sans fin) != {total}"
-    assert all(l[-1] >= 1 for l in lignes), "une vis ne tient pas"
+    assert all(l[-1] >= 2 for l in lignes), "une vis tient moins de deux fois l'effort le plus dur"
     from generate_liste_visserie import LISTE
     assert sum(e[2] for e in ENDROITS) == sum(q for _t, l in LISTE[1:] for _d, q, _c in l), "compte différent de Liste-visserie.pdf"
     print("petites pièces, avant et maintenant : " + " et ".join(str(sum(e[i] for e in ENDROITS)) for i in (1, 2)))

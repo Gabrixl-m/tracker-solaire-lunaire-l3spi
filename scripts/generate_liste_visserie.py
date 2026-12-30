@@ -29,7 +29,7 @@ LISTE = (
         ("<b>Roulement 608ZZ</b>, 8 × 22 × 7 mm : axe d'élévation", 2, ("Roulement_608",)),
         ("<b>Plat en aluminium 12 × 3 mm</b>, 1 m (à couper en 3 × 255 mm) : barres du trépied. <b>Mesurer d'abord l'intérieur du U</b>", 1, ()))),
     ("Vis", (
-        ("<b>Tête hexagonale M8 × 90</b> (ISO 4014 ou 4017), clé 13 : boulon central", 1, ("Vis_H_M8x90",)),
+        ("<b>Tête hexagonale M8 × 80</b> (ISO 4014 ou 4017), clé 13 : boulon central", 1, ("Vis_H_M8x80",)),
         ("<b>Tête hexagonale M8 × 40</b> (ISO 4017) : axe d'élévation, côté du secteur denté", 1, ("Vis_H_M8x40",)),
         ("<b>Tête hexagonale M8 × 30</b> (ISO 4017) : axe d'élévation, l'autre côté", 1, ("Vis_H_M8x30",)),
         ("<b>Tête bombée M5 × 40</b> (ISO 7380), clé 3 : pieds des bras (4), serrage sur le trépied (2)", 6, ("Vis_M5x40",)),

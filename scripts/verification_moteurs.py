@@ -10,7 +10,8 @@ Cas terrestre : les deux 28BYJ-48 de 12 V peuvent-ils lever, faire tourner et te
   6. effort demandé à l'arbre du moteur, en part de son couple garanti ; comparaison avec la première tête (.modele_terrestre_v1/) ;
   7. engrènement vis / roue : jeu, défauts d'impression et de montage ;
   8. moteur bloqué, moteur coupé, et masses à accrocher pour l'essai réel ;
-  9. usure de la vis imprimée, en un an.
+  9. usure de la vis imprimée, en un an ;
+ 10. ce que prouve le banc d'essai : un moteur, sa vis et le secteur lèvent une bouteille d'eau avant qu'on imprime le reste.
 La tenue des pièces en PETG quand un moteur force est calculée par scripts/verification_casse.py.
 
 Tout est calculé : rien n'a été mesuré sur une vraie maquette. Le § 9 du README du cas terrestre dit ce qui vient de fiches
@@ -67,6 +68,7 @@ VENTS = (0, 5, 8, 10)
 
 # --- l'usure ---------------------------------------------------------------------------------------------------------
 USURE = {"graissée": 1e-4, "à sec": 5e-4}     # mm³ par N et par m : PETG imprimé, essai pion sur disque mouillé et à sec (Jagadeesha et Pradeep Kumar, Manipal)
+BANC, BRAS_BANC = (0.5, 0.75, 1.0), 0.056      # kg pendus au bout du secteur, et leur distance à l'axe (m) : generate_fourche.py, FICELLE
 COURSE_AN = {"azimut": 122000, "élévation": 108000}      # degrés par an, à La Réunion : suivi du soleil au-dessus de 5°, retour, et panneau à plat la nuit
 
 # --- la première tête, pour comparer : vis sans fin imprimées module 0,8, roues de 100 et 120 dents, centre de gravité à 9 mm de l'axe
@@ -153,26 +155,47 @@ def modeles(cao):
             "première": dict(ANCIENNE, rendement=rendement_ancien)}
 
 
-def tirer(m, axe, vent, frottement=FROTTEMENT, n=TIRAGES, graine=1):
-    """(disponible à la roue, nécessaire à la roue) en N·m, et effort demandé à l'arbre du moteur en mN·m, pour n cas tirés au hasard."""
-    h = np.random.default_rng(graine)
-    u, t = (lambda a, b: h.uniform(a, b, n)), (lambda a, b, c: h.triangular(a, b, c, n))
-    moteur = couple_moteur(u(11.5, 13.8), u(0.75, 1.1), u(-0.07, 0.07), u(5, 45), t(25, 33, 45), u(0.35, 0.60))
-    rend, perte = m["rendement"](t(*frottement)), u(*m["perte"])
-    z, c, souffle = m["dents"][axe], m["cao"], m["vent"][axe] * (vent / 10) ** 2
-    dispo = np.maximum(0.0, moteur - perte) / 1000 * z * rend
+def besoin_roue(m, axe, vent, h, n):
+    """Couple nécessaire à la roue (N·m), pour n têtes tirées au hasard."""
+    u, c, souffle = (lambda a, b: h.uniform(a, b, n)), m["cao"], m["vent"][axe] * (vent / 10) ** 2
     if axe == "élévation":
         ms = c["m_bascule"] * h.normal(1, 0.03, n)
         y, zz = c["y"] + h.normal(0, 1.5, n), c["z"] + h.normal(0, 2.0, n)
         el = np.linspace(5, 92, 24)
         poids = np.abs(couple_poids(ms[:, None], y[:, None], zz[:, None], el[None, :])).max(axis=1)     # pire élévation
-        besoin = poids + u(0, 0.05) + u(0.001, 0.004) + souffle * u(0.7, 1.3)          # + câbles, 608ZZ, vent
-    else:
-        pente = np.sin(np.radians(u(0, PENTE_MAX if "excentre" in c else 5)))          # trépied de travers
-        bras = c["excentre"] / 1000 * u(0.85, 1.15) if "excentre" in c else u(0.005, 0.025)
-        besoin = (u(0.01, 0.04) * max(1.0, c["m_tourne"] / 3.2) + c["m_tourne"] * PESANTEUR * pente * bras + u(0, 0.08)
-                  + souffle * u(0.5, 1.1))                                             # 6806ZZ, dévers, câbles, vent
-    return dispo, besoin, 1000 * besoin / (z * rend) + perte
+        return poids + u(0, 0.05) + u(0.001, 0.004) + souffle * u(0.7, 1.3)            # + câbles, 608ZZ, vent
+    pente = np.sin(np.radians(u(0, PENTE_MAX if "excentre" in c else 5)))              # trépied de travers
+    bras = c["excentre"] / 1000 * u(0.85, 1.15) if "excentre" in c else u(0.005, 0.025)
+    return (u(0.01, 0.04) * max(1.0, c["m_tourne"] / 3.2) + c["m_tourne"] * PESANTEUR * pente * bras + u(0, 0.08)
+            + souffle * u(0.5, 1.1))                                                   # 6806ZZ, dévers, câbles, vent
+
+
+def tirer(m, axe, vent, frottement=FROTTEMENT, n=TIRAGES, graine=1):
+    """(disponible à la roue, nécessaire à la roue) en N·m, et effort demandé à l'arbre du moteur en mN·m, pour n cas tirés au hasard."""
+    h = np.random.default_rng(graine)
+    u, t = (lambda a, b: h.uniform(a, b, n)), (lambda a, b, c: h.triangular(a, b, c, n))
+    moteur = couple_moteur(u(11.5, 13.8), u(0.75, 1.1), u(-0.07, 0.07), u(5, 45), t(25, 33, 45), u(0.35, 0.60))
+    rend, perte, z = m["rendement"](t(*frottement)), u(*m["perte"]), m["dents"][axe]
+    besoin = besoin_roue(m, axe, vent, h, n)
+    return np.maximum(0.0, moteur - perte) / 1000 * z * rend, besoin, 1000 * besoin / (z * rend) + perte
+
+
+def banc(m, axe, vent, mal_connu=False, n=1000000, graine=4):
+    """[(kg, part des moteurs qui les lèvent au banc, part de ceux-là qui font ensuite tourner la tête avec ce vent)] ; première ligne : sans essai.
+    mal_connu : couple du moteur et frottement presque inconnus, fourchettes deux fois plus larges."""
+    h = np.random.default_rng(graine)
+    u, t = (lambda a, b: h.uniform(a, b, n)), (lambda a, b, c: h.triangular(a, b, c, n))
+    fiche, interne = (t(16, 33, 57), u(0.25, 0.70)) if mal_connu else (t(25, 33, 45), u(0.35, 0.60))
+    mu, perte = (t(0.08, 0.25, 0.75), u(0.4, 8.0)) if mal_connu else (t(*FROTTEMENT), u(*PERTE_VIS))
+    bobine, chaud = u(-0.07, 0.07), u(5, 45)
+    couple = lambda batterie, chute, mu_, perte_: np.maximum(0.0, couple_moteur(batterie, chute, bobine, chaud, fiche, interne) - perte_) / 1000 * DENTS * rendement(mu_)
+    au_banc = couple(12.0, 0.9, mu, perte)                                             # puis, sur la tête : la batterie, et un graissage un peu différent
+    tete = couple(u(11.5, 13.8), u(0.75, 1.1), mu * h.normal(1, 0.10, n).clip(0.7, 1.4), np.maximum(0.2, perte + u(-0.5, 1.5)))
+    marche, r = tete > besoin_roue(m, axe, vent, h, n), []
+    for kg in (0.0, *BANC):
+        leve = au_banc > kg * PESANTEUR * BRAS_BANC + (0.02 if kg else -1.0)           # + le secteur, qui n'est pas équilibré
+        r.append((kg, float(leve.mean()), float(marche[leve].mean())))
+    return r
 
 
 # ---------------------------------------------------------------------------
@@ -379,6 +402,13 @@ def main():
     for axe in COURSE_AN:
         km, perdu = usure(mod["nouvelle"], axe)
         print(f"   {axe} : {km:.1f} km de glissement ; " + ", ".join(f"{k} {v:.3f} mm" for k, v in perdu.items()))
+    print("10. LE BANC D'ESSAI : part des têtes qui tournent, sans essai, puis quand le moteur a levé le poids au banc (entre parenthèses, ceux qui y arrivent)")
+    for flou in (False, True):
+        for axe in ("azimut", "élévation"):
+            for v in (5, 8):
+                l = banc(mod["nouvelle"], axe, v, flou)
+                print(f"   {'moteur et frottement presque inconnus' if flou else 'fourchettes ci-dessus'}, {axe}, {v} m/s : sans essai {100 * l[0][2]:.2f} %, " + ", ".join(
+                    f"{kg:g} kg {100 * p:.3f} % ({100 * a:.0f} %)" for kg, a, p in l[1:]))
     if "--rien-ecrire" not in sys.argv:
         graphiques(mod)
         with open(os.path.join(SORTIE, "marges.csv"), "w", newline="", encoding="utf-8") as f:

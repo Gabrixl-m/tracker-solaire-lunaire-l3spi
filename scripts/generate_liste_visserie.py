@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Liste-visserie.pdf : la feuille à cocher pour commander les roulements et la visserie du cas terrestre, avec la forme de la tête de chaque vis.
+Liste-visserie.pdf : la feuille à cocher pour commander les roulements et la visserie du cas terrestre, avec la forme de la tête de chaque vis
+et les références de Leroy Merlin.
 
 Les quantités sont comparées à celles de l'assemblage de generate_fourche.py, trépied compris : une différence arrête le script.
 Besoin en plus : pip install reportlab.      Utilisation : python scripts/generate_liste_visserie.py [--sans-controle]
@@ -8,6 +9,7 @@ Besoin en plus : pip install reportlab.      Utilisation : python scripts/genera
 import collections
 import math
 import os
+import re
 import sys
 
 from reportlab.lib import colors
@@ -51,10 +53,38 @@ LISTE = (
 )
 # forme de la tête d'après le nom de la vis dans la CAO : (début du nom, forme, ce qu'on écrit)
 TETES = (
-    ("Vis_H_M8", "hexagonale", "<b>HEXAGONALE</b><br/>se serre par l'extérieur, clé de 13"),
-    ("Vis_M5", "bombée", "<b>BOMBÉE</b> (arrondie)<br/>trou à six pans, clé Allen de 3"),
-    ("Vis_CHC_M3", "cylindrique", "<b>CYLINDRIQUE</b> (« CHC »)<br/>trou à six pans, clé Allen de 2,5"),
+    ("Vis_H_M8", "hexagonale", "<b>HEXAGONALE</b><br/>clé de 13"),
+    ("Vis_M5", "bombée", "<b>BOMBÉE</b> (arrondie)<br/>clé Allen de 3"),
+    ("Vis_CHC_M3", "cylindrique", "<b>CYLINDRIQUE</b> (CHC)<br/>clé Allen de 2,5"),
 )
+# chez Leroy Merlin : (référence, ou None ; page ; article, ou nom exact à taper entre « » ; pièces par lot, lots à prendre, prix ou remarque). Relevé par un moteur de
+# recherche en décembre 2026, sans accès au site. Marque Standers, celle des magasins, sauf EXTERNE : vendu par un autre vendeur, jamais en magasin.
+PAGE, VISSERIE = "https://www.leroymerlin.fr/produits/", "quincaillerie/cheville-vis-clou-et-boulon/"
+EXTERNE = "vendeur externe : livraison seulement"
+LEROY = {
+    "Roulement 6800ZZ": (None, None, "pas trouvé. Pas le « F6800ZZ » : il a une collerette", 0, 0, ""),
+    "Roulement 6806ZZ": (None, None, "pas trouvé", 0, 0, ""),
+    "Roulement 608ZZ": ("76841850", "20-pieces-608-zz-roulement-a-billes-608zz-metal-double-blindage-miniature-a-gorge-profonde-pour-skateboard-imprimante-3d-8-22-7-mm-76841850.html",
+                        "20 roulements", 20, 1, EXTERNE),
+    "Tige en métal de 4 mm": (None, "quincaillerie/quincaillerie-de-fenetre-et-du-volet/accessoires-de-volet-et-portail-battant/barre-acier-rond-p.html",
+                              "« Tube rond plein gris mat STANDERS, ⌀4 mm, L.1 m »", 2, 1, "2,99 € : un mètre suffit pour les deux"),
+    "Plat en aluminium 12 × 3 mm": (None, None, "pas trouvé en 12 × 3", 0, 0, ""),
+    "Vis M8 × 80": ("68537735", VISSERIE + "boulon/boulon-inox/lot-de-2-boulons-tete-6-pans-inox-l-80-0-x-diam-8-mm-standers-68537735.html", "2 boulons inox", 2, 1, "3,90 €"),
+    "Vis M8 × 40": ("68537700", "4-boulons-inox-tete-6-pans-hexagonal-standers-8-x-l-40-mm-68537700.html", "4 boulons inox", 4, 1, "4,90 €"),
+    "Vis M8 × 30": ("68537693", "4-boulons-inox-tete-6-pans-hexagonal-standers-8-x-l-30-mm-68537693.html", "4 boulons inox", 4, 1, "4,90 €"),
+    "Écrou frein M8": ("68534550", "8-ecrous-indesserrable-inox-8-mm-standers-68534550.html", "8 écrous inox", 8, 1, "4,99 €"),
+    "Rondelle large M8": ("68539331", VISSERIE + "rondelle/lot-de-10-rondelles-acier-zingue-diam-8-mm-standers-68539331.html", "10 rondelles zinguées", 10, 1, "pas vendu en ligne"),
+    "Vis M5 × 40": (None, VISSERIE + "vis/vis-metrique/boulon-vis-5mm-p.html", "« 8 vis tête ronde phillips STANDERS ø5 x L.40 mm »", 8, 1, "4,59 € (inox : 5,99 €)"),
+    "Vis M5 × 25": (None, VISSERIE + "vis/vis-metrique/boulon-vis-5mm-p.html", "« 12 vis tête ronde phillips STANDERS ø5 x L.25 mm »", 12, 2, "dont 1 de rechange, 4,59 € le lot"),
+    "Vis M5 × 12": (None, VISSERIE + "vis/vis-metrique/boulon-de-12-p.html", "« 20 vis tête demi-ronde phillips STANDERS ø5 x L.12 mm »", 20, 1, "4,59 €"),
+    "Écrou frein M5": (None, VISSERIE + "ecrou/ecrou-frein/ecrou-indesserrable-5-mm-p.html", "« 20 écrous indesserrables inox STANDERS ø5 mm »", 20, 2, "4,99 € le lot"),
+    "Rondelle large M5": ("68539303", VISSERIE + "rondelle/lot-de-35-rondelles-acier-zingue-diam-5-mm-standers-68539303.html", "35 rondelles zinguées", 35, 1, "4,00 €"),
+    "Rondelle ordinaire M5": ("68534592", "40-rondelles-acier-inoxydable-standers-5-mm-68534592.html", "40 rondelles inox", 40, 1, "4,99 €"),
+    "Rondelle d'étanchéité M5": (None, None, "pas trouvé à l'unité", 0, 0, ""),
+    "Vis M3 × 12": (None, VISSERIE + "vis/vis-metrique/boulon-tete-ronde-3-mm-p.html", "« 30 vis tête demi-ronde phillips STANDERS ø3 x L.12 mm »", 30, 1, "4,59 €"),
+    "Écrou hexagonal M3": ("68539856", VISSERIE + "ecrou/lot-de-150-ecrous-6-pans-acier-diam-3-mm-standers-68539856.html", "150 écrous zingués", 150, 1, "pas vendu en ligne"),
+    "Insert à chaud M3 × 5,7 mm": ("72172112", "insert-filete-m3-en-laiton-m3x5-7x4-6-mm-80-pieces-pour-impression-3d-et-pieces-en-plastique-72172112.html", "80 inserts", 80, 1, EXTERNE),
+}
 # pièces du commerce de la CAO qui ne sont pas de la visserie : listées dans Liste-composants.md
 AILLEURS = {"Arbre_28BYJ", "Cadre_Panneau", "Lamine_PV", "Cellules_PV", "Boite_Jonction", "Photodiode_BPW34", "Micro_Rupteur", "Moteur_Azimut_28BYJ", "Moteur_Elevation_28BYJ",
             "Boite_Corps", "Boite_Couvercle", "Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Wattmetres", "Presse_Etoupe_PG7", "Interrupteur_S1", "Aerateur_M12", "Antenne_LoRa"}
@@ -138,36 +168,56 @@ class Tete(Flowable):
             hexagone(x, y, 1.75 * mm, creux)
 
 
+def nom(designation):
+    return re.match(r"<b>(.*?)</b>", designation)[1]
+
+
+def leroy(designation, quantite):
+    """Texte de la colonne Leroy Merlin ; arrête le script si les lots à prendre ne suffisent pas."""
+    ref, page, article, par_lot, lots, note = LEROY[nom(designation)]
+    if not lots:
+        return f'<font color="#555555">{article}</font>'
+    assert par_lot * lots >= quantite, f"{nom(designation)} : {lots} lots de {par_lot} pour {quantite} pièces"
+    lien = lambda x: f'<link href="{PAGE}{page}" color="#1a4f9c">{x}</link>'
+    return (f"<b>{lien(ref)}</b> : {article}" if ref else lien(article)) + f'<br/><font size=6.4 color="#444444">{lots} lot{"s" if lots > 1 else ""}, {note}</font>'
+
+
 def ecrire():
+    assert set(LEROY) == {nom(d) for _t, l in LISTE for d, _q, _c in l}, "la colonne Leroy Merlin ne suit plus la liste"
     pdfmetrics.registerFont(TTFont("DV", POLICES + "DejaVuSans.ttf"))
     pdfmetrics.registerFont(TTFont("DVB", POLICES + "DejaVuSans-Bold.ttf"))
     pdfmetrics.registerFontFamily("DV", normal="DV", bold="DVB", italic="DV", boldItalic="DVB")
     st = lambda t, i, **k: ParagraphStyle("x", fontName="DV", fontSize=t, leading=i, **k)
     titre, petit, texte = ParagraphStyle("t", fontName="DVB", fontSize=15, leading=19), st(6.8, 8.6, textColor=colors.HexColor("#444444")), st(7.9, 9.6)
-    serre, section, colle = st(7.2, 9.0), st(11, 13), TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")] + [(f"{k}PADDING", (0, 0), (-1, -1), 0) for k in ("LEFT", "RIGHT", "TOP", "BOTTOM")])
-    tetes = lambda cles: next((Table([[Tete(f), Paragraph(e, serre)]], colWidths=[21 * mm, 44 * mm], style=colle) for d, f, e in TETES if cles[0].startswith(d)), "")
-    lignes, style = [["☐", Paragraph("<b>Désignation (norme)</b>", texte), "", Paragraph("<b>Qté</b>", texte)]], [
+    serre, section, colle = st(7.0, 8.8), st(11, 13), TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")] + [(f"{k}PADDING", (0, 0), (-1, -1), 0) for k in ("LEFT", "RIGHT", "TOP", "BOTTOM")])
+    tetes = lambda cles: next((Table([[Tete(f), Paragraph(e, serre)]], colWidths=[20 * mm, 29 * mm], style=colle) for d, f, e in TETES if cles[0].startswith(d)), "")
+    lignes, style = [["☐", Paragraph("<b>Désignation (norme)</b>", texte), "", Paragraph("<b>Qté</b>", texte), Paragraph("<b>Leroy Merlin</b> : référence, ou « nom à chercher »", serre)]], [
         ("SPAN", (1, 0), (2, 0)), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#c6d5e8")), ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#7f95b2")),
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("FONT", (0, 0), (0, -1), "DV", 8), ("TOPPADDING", (0, 0), (-1, -1), 1.9), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6)]
+        ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("FONT", (0, 0), (0, -1), "DV", 8), ("TOPPADDING", (0, 0), (-1, -1), 1.6), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.3)]
     for categorie, articles in LISTE:
         n, tailles = len(lignes), categorie.startswith("M")
-        style += [("BACKGROUND", (0, n), (-1, n), colors.HexColor("#dbe5f2")), ("SPAN", (0, n), (1 if tailles else -1, n)), ("BOTTOMPADDING", (0, n), (-1, n), 4.2)]
+        style += [("BACKGROUND", (0, n), (-1, n), colors.HexColor("#dbe5f2")), ("SPAN", (0, n), (1 if tailles else -1, n)), ("BOTTOMPADDING", (0, n), (-1, n), 4.0)]
         detail = ", ".join(f"{k} {mot}" for k, mot in zip(compte(articles), ("vis", "écrous", "rondelles", "inserts")) if k) if tailles else ""
-        lignes.append([Paragraph(f"<b>{categorie}</b>&nbsp;&nbsp;&nbsp;<font size=7.9>{detail}</font>", section), "", Paragraph("<b>Forme de la tête</b>", texte) if tailles else "", ""])
+        lignes.append([Paragraph(f"<b>{categorie}</b>&nbsp;&nbsp;&nbsp;<font size=7.9>{detail}</font>", section), "", Paragraph("<b>Forme de la tête</b>", texte) if tailles else "", "", ""])
         for d, q, cles in articles:
             vis = d.startswith("<b>Vis")
             if not vis:
                 style.append(("SPAN", (1, len(lignes)), (2, len(lignes))))
-            lignes.append(["☐", Paragraph(d, texte), tetes(cles) if vis else "", Paragraph(str(q), texte)])
-    doc = SimpleDocTemplate(SORTIE, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=11 * mm, bottomMargin=9 * mm,
+            lignes.append(["☐", Paragraph(d, texte), tetes(cles) if vis else "", Paragraph(str(q), texte), Paragraph(leroy(d, q), serre)])
+    doc = SimpleDocTemplate(SORTIE, pagesize=A4, leftMargin=11 * mm, rightMargin=11 * mm, topMargin=9 * mm, bottomMargin=8 * mm,
                             title="Mécanique et visserie à commander - tracker solaire, cas terrestre")
     doc.build([
-        Paragraph("Mécanique et visserie : références à commander", titre), Spacer(1, 2 * mm),
+        Paragraph("Mécanique et visserie : références à commander", titre), Spacer(1, 1.5 * mm),
         Paragraph("Tracker solaire, cas terrestre (tête à fourche imprimée en PETG, 2 × 28BYJ-48). Visserie de préférence en <b>inox A2</b> (A2-70). Les normes "
                   "(ISO / DIN) servent à comparer les références. Quantités : celles de la CAO, sans rechange (prendre quelques pièces de plus de chaque).", petit),
-        Spacer(1, 2 * mm), Table(lignes, colWidths=[9 * mm, 82 * mm, 69 * mm, 14 * mm], style=TableStyle(style), repeatRows=1), Spacer(1, 2 * mm),
-        Paragraph("<b>Vis : bien respecter la forme de la tête.</b> La longueur se mesure sous la tête. Filetage sur toute la longueur ou seulement au bout : les deux conviennent. Dessins sans échelle.", petit),
-        Paragraph("Inserts : vérifier que leur diamètre extérieur est ≈ 4,6 mm (trou imprimé Ø4,0). Les vis sans fin s'impriment. Emplacement de chaque pièce, noms à "
+        Spacer(1, 1.5 * mm), Table(lignes, colWidths=[7 * mm, 60 * mm, 52 * mm, 10 * mm, 59 * mm], style=TableStyle(style), repeatRows=1), Spacer(1, 1.5 * mm),
+        Paragraph("<b>Forme de la tête :</b> celle du dessin (sans échelle), ou la tête ronde cruciforme (« phillips ») des lots Leroy Merlin : contrôlée dans la CAO, elle convient partout ; "
+                  "décaler alors la batterie de 1 mm dans sa mousse. Filetage sur toute la longueur ou seulement au bout : les deux conviennent. La longueur se mesure sous la tête.", petit),
+        Paragraph("<b>M5 × 25 : jamais plus longues.</b> Avec 30 mm, le bout toucherait les roues dentées et bloquerait la tête.", petit),
+        Paragraph("<b>Leroy Merlin :</b> lots de sa marque Standers, sauf « vendeur externe » (jamais en magasin). Les boulons M8 ont un écrou ordinaire : prendre quand même les écrous frein. Références, noms et prix relevés par un moteur de recherche en décembre 2026, sans "
+                  "accès au site : vérifier la fiche, le prix et le stock du magasin. Les liens bleus sont cliquables.", petit),
+        Paragraph("<b>Inserts :</b> vérifier que leur diamètre extérieur est ≈ 4,6 mm (trou imprimé Ø4,0). Les vis sans fin s'impriment. Emplacement de chaque pièce, noms à "
                   "chercher et électronique : Liste-composants.md.", petit)])
     print("écrit :", SORTIE)
 

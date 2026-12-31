@@ -43,7 +43,7 @@ CADENCE = 2 / 0.012                          # demi-pas par seconde, en moyenne 
 
 # --- le moteur (fiche du 28BYJ-48 de 12 V) ------------------------------------------------------------------------
 COUPLE_FICHE = 34.3                          # mN·m, minimum garanti à 120 Hz sous 12 V : démarre et tourne sous cette charge
-MAINTIEN_COUPE = 450 * 0.0981                # mN·m, auto-maintien moteur coupé (≥ 450 gf·cm)
+MAINTIEN_COUPE = 34.3                        # mN·m, auto-maintien moteur coupé : le minimum des fiches (certaines donnent 450 gf·cm, soit 44 : on prend le plus petit)
 FROTTEMENT_INTERNE = 0.45                    # part du courant nominal perdue dans le réducteur (hypothèse, 0,35 à 0,60)
 CALE_COURANT, CALE_FORT = 58.7, 95.0         # mN·m, moteur bloqué : courant (598 gf·cm mesurés sur un 28BYJ-48) ; le plus fort imaginable
                                              # (45 mN·m à 12 V, batterie en charge à 14,4 V, deux bobines, froid : hypothèse)

@@ -41,13 +41,13 @@ LISTE = (
     ("M5", (
         ("<b>Vis M5 × 40</b> (ISO 7045 ou 7380) : pieds des bras (4), serrage sur le trépied (2)", 6, ("Vis_M5x40",)),
         ("<b>Vis M5 × 25</b> (ISO 7045 ou 7380) : berceaux (4), paliers (4), consoles (2), boîte (2)", 12, ("Vis_M5x25",)),
-        ("<b>Vis M5 × 12</b> (ISO 7045 ou 7380) : barres du trépied", 6, ("Vis_M5x12",)),
-        ("<b>Écrou M5</b> ordinaire (ISO 4032), 8 mm sur plats", 24, ("Ecrou_M5",)),
-        ("<b>Rondelle moyenne M5</b> (type M), 5,3 × 12 mm : une sous chaque tête de vis, et sous l'écrou pour les M5 × 12", 24, ("Vis_M5x25", "Rondelle_M5")),
+        ("<b>Vis M5 × 12</b> (ISO 7045 ou 7380) : barres du trépied, deux par bout", 12, ("Vis_M5x12",)),
+        ("<b>Écrou M5</b> ordinaire (ISO 4032), 8 mm sur plats", 30, ("Ecrou_M5",)),
+        ("<b>Rondelle moyenne M5</b> (type M), 5,3 × 12 mm : sous chaque tête de M5 × 40 et × 25 ; sous l'écrou des M5 × 12 et des 2 vis du trépied", 32, ("Vis_M5x25", "Rondelle_M5")),
         ("<b>Rondelle d'étanchéité M5</b> en caoutchouc (EPDM), 5,3 × 15 mm environ : fond de la boîte", 2, ("Joint_EPDM_M5",)))),
     ("M3", (
-        ("<b>Vis M3 × 12</b> (ISO 7045 ou 4762) : moteurs (4), ferrures (4), couronne (3), fond (3), capteur, fin de course", 16, ("Vis_CHC_M3x12",)),
-        ("<b>Écrou M3</b> ordinaire (ISO 4032), 5,5 mm sur plats", 10, ("Ecrou_M3",)),
+        ("<b>Vis M3 × 12</b> (ISO 7045 ou 4762) : moteurs (4), ferrures (5), couronne (3), fond (3), capteur, fin de course", 17, ("Vis_CHC_M3x12",)),
+        ("<b>Écrou M3</b> ordinaire (ISO 4032), 5,5 mm sur plats", 11, ("Ecrou_M3",)),
         ("<b>Insert à chaud M3 × 5,7 mm</b>, laiton moleté, Ø ext. ≈ 4,6 mm : couronne (3), fond (3)", 6, ("Insert_M3_L",)))),
 )
 # forme de la tête d'après le nom de la vis dans la CAO : (début du nom, forme, ce qu'on écrit)
@@ -70,7 +70,7 @@ LEROY = {
     "Plat en aluminium 12 × 3 mm": (None, None, "pas trouvé en 12 × 3", 0, 0, ""),
     "Vis M8 × 80": (None, METRIQUE, "« 6 vis à filetage métrique avec boulon acier tête 6 pans… ø8 x L.80 mm »", 6, 1, "4,70 € : le seul sachet de M8"),
     "Vis M5 × 40": (None, METRIQUE, "« 8 vis… acier tête ronde phillips STANDERS, ø5 x L.40 mm »", 8, 1, "5,45 €"),
-    "Vis M5 × 25": (None, METRIQUE, "« 12 vis… acier tête ronde phillips STANDERS, ø5 x L.25 mm »", 12, 1, "5,45 € : juste le compte"),
+    "Vis M5 × 25": (None, METRIQUE, "« 12 vis… acier tête ronde phillips STANDERS, ø5 x L.25 mm »", 12, 1, "5,45 € : juste le compte (une vis perdue : scier à 25 une M5 × 40 en trop)"),
     "Vis M5 × 12": (None, METRIQUE, "« 20 vis… acier tête demi-ronde phillips STANDERS, Ø5 x L.12 mm »", 20, 1, "5,45 €"),
     "Rondelle d'étanchéité M5": (None, None, "pas trouvé. À défaut : un peu de silicone sous la rondelle", 0, 0, ""),
     "Vis M3 × 12": (None, METRIQUE, "« 30 vis… acier tete demi-ronde phillips STANDERS, ø3 x L.12 mm »", 30, 1, "5,45 €"),
@@ -84,7 +84,7 @@ COMPRIS = {
     "Écrou M8": (SACHETS_M8, "ceux du sachet M8"),
     "Rondelle moyenne M8": (SACHETS_M8, "celles du sachet M8"),
     "Écrou M5": (SACHETS_M5, "ceux des sachets M5"),
-    "Rondelle moyenne M5": (SACHETS_M5, "celles des sachets M5. <b>Vis du trépied (M5 × 40) : rien côté écrou</b>, elles n'y entrent pas"),
+    "Rondelle moyenne M5": (SACHETS_M5, "celles des sachets M5"),
     "Écrou M3": (("Vis M3 × 12",), "ceux du sachet M3 × 12"),
 }
 # pièces du commerce de la CAO qui ne sont pas de la visserie : listées dans Liste-composants.md

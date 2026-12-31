@@ -29,7 +29,7 @@ import verification_casse as C
 import verification_moteurs as VM
 from generate_tracker import box_span
 
-SERRAGE, CENTRE = 500.0, 1250.0                 # N par boulon M5, et pour le M8 central : la moitié de ce que donnent 1 N·m et 4 N·m (verification_visserie.py)
+SERRAGE, CENTRE = 350.0, 1250.0                 # N par boulon M5, et pour le M8 central : la moitié de ce que donnent 0,7 N·m et 4 N·m (verification_visserie.py)
 MU, MU_CRETES = 0.2, 1.5                        # frottement entre deux faces ; entre deux faces à crêtes
 POUSSEE = 50.0                                  # N : 5 kg
 BOUT = 80.0                                     # mm : les pieds des bras sont coupés là, à 80 mm de l'axe
@@ -43,7 +43,7 @@ def pieces():
     """{nom : (forme, axe d'empilement des couches, ou None si elle est pleine)}, sans trous d'inserts, coupées à BOUT."""
     F.regler()
     coupe = lambda w, x0, x1, y0=-60, y1=60: w.intersect(box_span(x0, x1, y0, y1, 0, 130)).val()
-    return {"moyeu": (coupe(F.p_moyeu(), -60, 60, -60, 47.4), None), "potence": (coupe(F.p_potence(), -30, 30, -24, 30), 2), "droit": (coupe(F.p_bras(1), 0, BOUT), 1),
+    return {"moyeu": (coupe(F.p_moyeu(), -60, 60, -60, 47.4), None), "potence": (coupe(F.p_potence(), -30, 30, -24, 30), None), "droit": (coupe(F.p_bras(1), 0, BOUT), 1),
             "gauche": (coupe(F.p_bras(-1), -BOUT, 0), 1), "eclisse": (F.p_eclisse().val(), None)}
 
 

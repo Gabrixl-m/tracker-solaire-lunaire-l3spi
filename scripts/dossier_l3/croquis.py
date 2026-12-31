@@ -291,7 +291,7 @@ def trepied():
     v.v(z0, z1, 1, "gauche", libre=True, ua=-19.4, ub=-10)
     v.h(-M["collerette"] / 2, M["collerette"] / 2, 1, "bas", pre="Ø", libre=True, va=z0 - 1, vb=z0 - 1)
     f.etiquette(38, 79, "le manchon, relevé sur photos")
-    E = garder(ensemble(90.0, 0.0), "Socle", "Fond_Socle", "Mors_Trepied", "Vis_M5x40_serrage_0", "Rondelle_M5_serrage_0", "Ecrou_M5_serrage_0")
+    E = garder(ensemble(90.0, 0.0), "Socle", "Fond_Socle", "Mors_Trepied", "Vis_M5x40_serrage_0", "Rondelle_M5_serrage_0", "Rondelle_M5_serrage_ecrou_0", "Ecrou_M5_serrage_0")
     E = [(n, [x.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -F.A_BASE) for x in S]) for n, S in restreindre(E, z=(-30, 26))]
     a = [x for n, S in E if n in ("Socle", "Fond_Socle", "Mors_Trepied") for x in S]
     w = f.vue(Projection(a + man + corps, "droite", coupe=0), 95, 42, (0, -2), ech=0.72)

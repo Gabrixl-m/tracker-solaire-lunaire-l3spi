@@ -434,7 +434,7 @@ def boite_derivation():
     for y in (28.0, 39.0):
         d.append(pe(-2.5, y, -1, 0))
     d += [txt(-20.5, 33.5, "panneau, capteur solaire (2 × PG7)", 2.1, "#3c4043", "middle", rot=-90),
-          f'<circle cx="-5.5" cy="76.5" r="4" fill="{gris}" stroke="{noir}" stroke-width="0.5"/>', txt(-13, 76.5, "aérateur M12", 2.1, "#3c4043", "middle", rot=-90),
+          f'<circle cx="-5.5" cy="76.5" r="4" fill="{gris}" stroke="{noir}" stroke-width="0.5"/>', txt(-13, 76.5, "aérateur M12 (un second en face)", 2.1, "#3c4043", "middle", rot=-90),
           f'<rect x="{f(l + 2.5)}" y="42" width="8" height="9" rx="1.5" fill="{noir}"/>', f'<rect x="{f(l + 7)}" y="46" width="4.5" height="62" rx="2" fill="{noir}"/>',
           txt(l + 16.5, 74, "antenne LoRa (SMA), vers le bas", 2.1, "#3c4043", "middle", rot=-90)]
     d += [f'<circle cx="{f(x)}" cy="{f(y)}" r="3.4" fill="#ef6c00" stroke="#8d3f00" stroke-width="0.4"/><circle cx="{f(x)}" cy="{f(y)}" r="1.3" fill="#8d3f00"/>' for x, y in VIS]

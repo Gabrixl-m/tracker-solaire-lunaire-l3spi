@@ -6,7 +6,8 @@ Cas terrestre : la base serrée sur le manchon du trépied. Est-ce que ça casse
      rafale plus forte que celle qui renverse le trépied élargi, dans les deux sens, ajoutée au décentrage de la boîte, et un moteur d'azimut bloqué contre sa butée. La collerette, qui porte pourtant la
      tête, n'est pas comptée : c'est prudent ;
   2. glissement : chaque demi-mâchoire pousse le manchon avec la force des deux boulons ; le couple et l'effort qu'il faut pour faire glisser la
-     base valent au moins le frottement de ces deux appuis.
+     base valent au moins le frottement de ces deux appuis. Le PETG se tasse : on ne compte que la moitié du serrage, comme dans les autres calculs. Une bande de
+     papier de verre fin, collée dans le fond et dans le mors, double au moins le frottement.
 
 Matière et limites de verification_casse.py (PETG plein). Le plastique du manchon n'est pas connu : sa contrainte est donnée à titre indicatif.
 Tout est calculé, rien n'est mesuré : l'essai à faire est dans le README du cas terrestre, § 8.
@@ -26,10 +27,10 @@ import verification_casse as C
 import verification_moteurs as VM
 from generate_tracker import box_span, cyl_z
 
-SERRAGE = 500.0                                # N par boulon M5 : 0,5 N·m
-FROTTEMENT = (0.15, 0.20, 0.30)                # PETG sur plastique lisse : prudent, courant, favorable
+SERRAGE, TASSE = 500.0, 0.5                    # N par boulon M5 : 0,5 N·m ; part qui reste une fois le plastique tassé
+FROTTEMENT = {"papier de verre": 0.40, "plastique contre plastique": 0.20}          # prudents tous les deux
 RHO_AIR, CX, S_PANNEAU = 1.2, 1.2, 0.356 * 0.253
-POIDS, BALOURD = 5.84 * 9.81, 5.84 * 9.81 * 0.048         # tête, panneau et boîte de l'électronique (N) ; leur centre de gravité est à 48 mm de l'axe (N·m) : verification_positions.py
+POIDS, BALOURD = 5.88 * 9.81, 5.88 * 9.81 * 0.048         # tête, panneau et boîte de l'électronique (N) ; leur centre de gravité est à 48 mm de l'axe (N·m) : verification_positions.py
 VENTS = (5.0, 10.0, 13.5)                      # m/s : cahier des charges, vent fort, rafale (le trépied élargi bascule avant, à 13,0 : verification_positions.py)
 
 
@@ -60,7 +61,7 @@ def formes():
 def cas():
     """{nom : efforts}, pour verification_casse.calculer."""
     rho = lambda x, z, s: np.hypot(x - s * F.X_SERRE, z - F.ZM)
-    appui = lambda x, y, z, s, y0, r: (np.abs(y - y0) < 0.02) & (rho(x, z, s) < r) & (rho(x, z, s) > 2.7)          # r : rondelle de 12, ou cercle de même surface que l'écrou
+    appui = lambda x, y, z, s, y0, r: (np.abs(y - y0) < 0.02) & (rho(x, z, s) < r) & (rho(x, z, s) > 2.7)          # r : rondelle de 12 mm, des deux côtés
     dessus = lambda x, y, z: (np.abs(z - F.Z_FOND) < 0.02) & (np.hypot(x, y) > 27.5)                                # portée du socle
 
     def secteurs(x, y, z):
@@ -69,7 +70,7 @@ def cas():
         return [(m, x[m].mean(), y[m].mean()) for m in l if m.sum() > 3]
 
     def boulons(x, y, z):
-        return [(appui(x, y, z, s, F.Y_TETE, 6.05), (0, -SERRAGE, 0)) for s in (-1, 1)] + [(appui(x, y, z, s, F.Y_ECROU, 4.2), (0, SERRAGE, 0)) for s in (-1, 1)]
+        return [(appui(x, y, z, s, F.Y_TETE, 6.05), (0, -SERRAGE, 0)) for s in (-1, 1)] + [(appui(x, y, z, s, F.Y_ECROU, 6.05), (0, SERRAGE, 0)) for s in (-1, 1)]
 
     def renverse(dx, dy, force, moment):
         def e(x, y, z):
@@ -108,9 +109,9 @@ def casse(maille=2.6):
     return lignes
 
 
-def glissement(mu):
+def glissement(mu, serrage):
     """(couple qui fait tourner la base sur le manchon, moment qui la fait basculer sur la collerette, en N·m ; effort qui la soulève, en N)."""
-    m, normale = TR.MANCHON, 4 * SERRAGE        # deux demi-mâchoires, chacune tirée par deux boulons
+    m, normale = TR.MANCHON, 4 * serrage        # deux demi-mâchoires, chacune tirée par deux boulons
     r = (m["d_haut"] + m["d_bas"]) / 4000
     return mu * normale * r, (mu * normale + POIDS) * m["collerette"] / 2000, mu * normale + POIDS
 
@@ -122,14 +123,15 @@ def main():
     for nom, piece, vm, q, pente in lignes:
         suite = "" if piece.startswith("manchon") else f" (x{C.LIMITE / vm:.1f}) ; en travers {q:4.1f} MPa (x{C.LIMITE_COUCHES / max(q, 0.1):.1f})"
         print(f"  {nom:52s} {piece:20s} {vm:5.1f} MPa{suite} ; base inclinée de {pente:.2f}°")
-    table = []
-    for mu in FROTTEMENT:
-        c, b, e = glissement(mu)
-        table.append((mu, c, b, e))
-        print(f"  frottement {mu:.2f} : la base tourne à partir de {c:.1f} N·m, se décolle à partir de {b:.1f} N·m, se soulève à partir de {e:.0f} N")
+    table = {}
+    for quoi, mu in FROTTEMENT.items():
+        for etat, part in (("tassé de moitié", TASSE), ("neuf", 1.0)):
+            table[quoi, etat] = c, b, e = glissement(mu, SERRAGE * part)
+            print(f"  {quoi} (frottement {mu:.1f}), serrage {etat} : la base tourne à partir de {c:.1f} N·m, se décolle à partir de {b:.1f} N·m, se soulève à partir de {e:.0f} N")
+    print(f"  la boîte tire en permanence {BALOURD:.1f} N·m")
     for v in VENTS:
         f, m = vent(v)
-        print(f"  vent de {v:g} m/s : {f:.1f} N, {m:.1f} N·m au pied de la base, {m + BALOURD:.1f} avec le balourd ; tenu x{table[1][2] / (m + BALOURD):.1f}")
+        print(f"  vent de {v:g} m/s : {f:.1f} N, {m:.1f} N·m au pied de la base, {m + BALOURD:.1f} avec le balourd ; tenu " + ", ".join(f"x{table[k][1] / (m + BALOURD):.1f} ({k[0]}, {k[1]})" for k in table))
     print(f"  moteur d'azimut bloqué : {C.COUPLE['courant']:.2f} N·m (courant), {C.COUPLE['fort']:.2f} (le plus fort imaginable)")
     os.makedirs(VM.SORTIE, exist_ok=True)
     with open(os.path.join(VM.SORTIE, "base_trepied.csv"), "w", newline="", encoding="utf-8") as f:
@@ -138,8 +140,8 @@ def main():
         for nom, piece, vm, q, pente in lignes:
             manchon = piece.startswith("manchon")
             e.writerow([nom, piece, round(vm, 1), round(q, 1), round(pente, 2), "" if manchon else round(C.LIMITE / vm, 1), "" if manchon else round(C.LIMITE_COUCHES / max(q, 0.1), 1)])
-        for mu, c, b, s in table:
-            e.writerow([f"glissement, frottement {mu:g}".replace(".", ","), f"couple {c:.1f} N·m ; basculement {b:.1f} N·m ; soulèvement {s:.0f} N".replace(".", ","), "", "", "", "", ""])
+        for (quoi, etat), (c, b, s) in table.items():
+            e.writerow([f"glissement, {quoi}, serrage {etat}", f"couple {c:.1f} N·m ; basculement {b:.1f} N·m ; soulèvement {s:.0f} N".replace(".", ","), "", "", "", "", ""])
     print(f"écrit : {os.path.join(VM.SORTIE, 'base_trepied.csv')}")
 
 

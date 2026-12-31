@@ -280,7 +280,7 @@ LONG_B = ((0, 0, -1), (0, 1, 0))                       # la même, de dessous
 def potence(dos):
     p, yb, e, k = piece("Potence", dz=-F.ZP[0]), F.Y_POT, F.ZP[1] - F.ECLISSE["ep"] - F.ZP[0], F.CRETES["h"] - 0.3
     xk, fond = F.CRETES["potence"][0], F.Z_SERRE - F.ZP[0]
-    f = Feuille(dos, "TS-15", "Potence", "1:1", "PETG, 40 %", masse("Potence"), "1", modele="Potence",
+    f = Feuille(dos, "TS-15", "Potence", "1:1", "PETG, 100 %", masse("Potence"), "1", modele="Potence",
                 notes=["Le tenon 40 × 20 reçoit le berceau d'azimut, qui coulisse dessus pour régler le jeu de la denture.", "Imprimer sur le côté, sans support : les crêtes dessus et dessous restent dans le plan des couches.",
                        "Les crêtes entrent dans les rainures du moyeu (TS-12) et de l'éclisse (TS-16) : elles bloquent la potence."])
     a = f.vue(Projection(p, "droite", coupe=0), 118, 192, ((yb + 20) / 2, e / 2), nom=("A-A", 214))
@@ -431,10 +431,10 @@ def palier(dos):
 def berceau(dos):
     p = piece("Berceau")
     f = Feuille(dos, "TS-19", "Berceau du moteur", "1:1", "PETG, 40 %", masse("Berceau"), "2", modele="Berceau_x2",
-                notes=[LOGEMENT, "Le même berceau sert aux deux axes. Imprimer les deux creux vers le haut, sans support.", "La vis sans fin (TS-23) s'y pose avec ses deux 6800 : 0,2 mm de jeu en long, c'est voulu. La roue l'empêche d'en sortir."])
+                notes=[LOGEMENT, "Le même berceau sert aux deux axes. Imprimer les deux creux vers le haut, sans support.", "La vis sans fin (TS-23) s'y pose avec ses deux 6800 : 0,4 mm de jeu en long, c'est voulu. La roue l'empêche d'en sortir."])
     a = f.vue(Projection(p, "face", coupe=0), 118, 226, (0, 9), nom=("A-A", 268))
     a.axe(-F.U1, 0, F.U1, 0, 5)
-    lev = F.U1 - 2.4
+    lev = F.U0 + F.R6800["B"] + F.JEU_LONG
     for s in (-1, 1):
         a.v(-F.D6800 / 2, F.D6800 / 2, 1 if s > 0 else 2, "droite" if s > 0 else "gauche", ua=s * 32, ub=s * 32, pre="Ø", dec=2, libre=True,
             ctrl=("Logement du 6800 côté " + ("libre" if s > 0 else "moteur"), None, None, EPROUVETTE), geo=[("coaxialite", "Ø0,2", "A")] if s > 0 else None, ref="A" if s < 0 else None, dehors="g" if s > 0 else None)
@@ -476,7 +476,7 @@ def ferrure_secteur(dos):
     v = f.vue(Projection(p, "droite"), 128, 190, (0, 0))
     v.croix((0, 0), 40)
     v.arc_axe((0, 0), F.RP, F.PHI_DENTS[0] - 4, F.PHI_DENTS[1] + 4)
-    trous = [(y0 + y, z0 + z) for y in F.Y_FERR for z in F.Z_FERR]
+    trous = [(y0 + y, z0 + z) for y, z in F.VIS_FERR[1]]
     for q in trous:
         v.croix(q, 6.3, 1)
     v.trace_coupe("A", u=0, sens=-1, ext=(9, 29))
@@ -484,7 +484,8 @@ def ferrure_secteur(dos):
     v.h(trous[0][0], trous[1][0], 1, "haut", va=trous[0][1], vb=trous[1][1], ctrl=("Entraxe des vis du cadre",))
     v.h(0, trous[1][0], 2, "haut", va=0, vb=trous[1][1], dehors="d")
     v.v(0, trous[0][1], 2, "gauche", ua=0, ub=trous[0][0], ctrl=("De l'axe aux vis du cadre",))
-    v.dia(trous[0], 6.3, 218, 48, pre="2 × ", plus=["trous Ø3,5 pour vis M3"])
+    v.v(trous[0][1], trous[2][1], 2, "gauche", ua=trous[0][0], ub=trous[2][0], ctrl=("Troisième vis, sous les deux autres et au milieu",))
+    v.dia(trous[0], 6.3, 218, 48, pre="3 × ", plus=["trous Ø3,5 pour vis M3"])
     v.dia((F.FICELLE[0] * math.cos(math.radians(F.FICELLE[1])), F.FICELLE[0] * math.sin(math.radians(F.FICELLE[1]))), 3.2, 60, 20, plus=["ficelle du banc"], vers=1)
     v.note(-28, -8, ["ergots de butée", "à −4,5° et 94,5° d'élévation"], -14, 26, vers=-1)
     a = f.vue(Projection(p, "arriere", coupe=0), 238, 190, (-E / 2, 0), nom=("A-A", 236))
@@ -505,7 +506,7 @@ def ferrure_gauche(dos):
                 notes=["La ferrure est le gabarit de perçage du cadre. La tête de la vis M8 est prise entre la ferrure et le cadre."])
     v = f.vue(Projection(p, "gauche"), 115, 200, (0, 0))
     v.croix((0, 0), 34)
-    trous = [(-(y0 + y), z0 + z) for y in reversed(F.Y_FERR) for z in F.Z_FERR]
+    trous = [(-(y0 + y), z0 + z) for y, z in reversed(F.VIS_FERR[-1])]
     for q in trous:
         v.croix(q, 6.3, 1)
     v.trace_coupe("A", u=0, sens=1, ext=(20, 24))
@@ -593,12 +594,12 @@ def molette(dos):
 
 
 def bague_axe(dos):
-    p, L = piece("Bague_Axe"), F.LEVRE + 3.5
+    p, L = piece("Bague_Axe"), F.LEVRE + F.GARDE_LEVRE + 3.0
     f = Feuille(dos, "TS-32", "Bague de l'axe d'élévation", "2:1", "PETG, 100 %", masse("Bague_Axe"), "2", modele="Bague_Axe_x2",
                 notes=["Son fût traverse la lèvre du palier (TS-20) et touche la bague intérieure du 608 ; l'écrou M8 serre sa collerette.", "Seule la bague intérieure du 608 est serrée : le panneau tourne librement.", "Imprimer sur la collerette, 100 %."])
     a = f.vue(Projection(p, "face", coupe=0), 120, 205, (L / 2, 0), ech=2, nom=("A-A", 246))
     a.axe(0, 0, L, 0, 6)
-    a.h(0, F.LEVRE + 0.5, 1, "bas", ctrl=("Longueur du fût",))
+    a.h(0, F.LEVRE + F.GARDE_LEVRE, 1, "bas", ctrl=("Longueur du fût",))
     a.h(0, L, 2, "bas")
     a.v(-6, 6, 1, "gauche", ua=1, ub=1, libre=True, pre="Ø", ctrl=("Diamètre du fût",))
     a.v(-11.5, 11.5, 1, "droite", pre="Ø", libre=True)
@@ -619,16 +620,16 @@ def cadre(dos):
     f.tol_gen = "± 0,5"
     v = f.vue(Projection(p, "face"), 134, 236, (0, 15), ech=0.5)
     zc = T / 2
-    for x in F.Y_FERR:
-        for z in F.Z_FERR:
-            v.croix((x, zc + z), 3.4, 1.5)
+    for x, z in F.VIS_FERR[1]:
+        v.croix((x, zc + z), 3.4, 1.5)
     v.axe(0, 0, 0, T, 5)
-    zt = zc + F.Z_FERR[0]
+    zt, zu = zc + F.VIS_FERR[1][0][1], zc + F.VIS_FERR[1][2][1]
     v.h(-15, 15, 1, "haut", va=zt, vb=zt, ctrl=("Entraxe des trous de ferrure",))
     v.h(-L / 2, L / 2, 2, "haut")
     v.v(0, zt, 1, "droite", ub=15, ctrl=("Trous de ferrure, depuis le dos du cadre",), dehors="g")
     v.v(0, T, 2, "droite")
-    v.dia((15, zt), 3.4, 30, 26, pre="2 × ", plus=["sur chaque grand côté (4 en tout)"])
+    v.v(0, zu, 1, "gauche", ub=0, ctrl=("Troisième trou, au milieu, depuis le dos du cadre",), dehors="g")
+    v.dia((15, zt), 3.4, 30, 26, pre="3 × ", plus=["du côté du secteur ; en face, 2 (sans celui du milieu)"])
     b = f.vue(Projection(p, "dessous"), 134, 130, (0, 0), ech=0.5, nom=None)
     b.croix((0, 0), 1, 3)
     b.axe(-L / 2, 0, L / 2, 0, 5)
@@ -1007,7 +1008,7 @@ def base_trepied(dos):
 def barre_trepied(dos):
     """Une barre du trépied, sciée au milieu et rallongée : l'ensemble, la rallonge seule, la section, et le trépied vu de dessus."""
     noms = TR.enregistrer()
-    l, (b,), U, P = TR.entraxe(), TR.VIS_PLAT, TR.BARRE, TR.PLAT
+    l, (b, b2), U, P = TR.entraxe(), TR.VIS_PLAT, TR.BARRE, TR.PLAT
     solides = lambda w: [s for x in w.vals() for s in x.Solids()]
     demi = solides(TR.p_demi_barre())
     barre = demi + [s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180).translate(cq.Vector(l, 0, 0)) for s in demi]
@@ -1016,18 +1017,20 @@ def barre_trepied(dos):
     f = Feuille(dos, "TS-09", "Barre du trépied, rallongée", "1:1", "aluminium", "", "3", type_doc="Plan de sous-ensemble", modele="Demo_Trepied", tolerances=False,
                 notes=["Cotes en mm. Sans indication : ± 1 mm. Les rivets d'origine restent en place. Repères : nomenclature TS-06.", "Mesurer d'abord l'intérieur du U (14 mm d'après les photos) : la largeur du plat s'y ajuste.",
                        "Scier UNE barre, au milieu, et vérifier que la jambe s'ouvre jusqu'à 44° : pied à 500 de l'axe, tube du bas sorti de 150. Ensuite seulement, scier les deux autres.",
-                       "Percer la barre et le plat ensemble, en place : barres à plat, bague orange serrée, 866 entre les pieds, trois fois.", "Une vis M5 par joint, tête dessus, rondelle et écrou dans le creux du U : 1 N·m, par l'écrou, douille de 8. Le plat, calé dans le U, ne pivote pas."])
+                       "Percer la barre et le plat ensemble, en place : barres à plat, bague orange serrée, 866 entre les pieds, trois fois.", "Deux vis M5 par joint, tête dessus, rondelle et écrou dans le creux du U : 0,7 N·m, par l'écrou, douille de 8. Le plat, calé dans le U, ne pivote pas."])
     f.tol_gen = "± 1"
     v = f.vue(Projection(barre + plat, "face", coupe=0, entieres=visserie + rivets), 205, 243, (l / 2, 0), nom=("A-A", 278))
     for x in (0, l):
         v.croix((x, 0), 7.5, 3)
-    for x in (b, l - b):
+    for x in (b, b2, l - b2, l - b):
         v.axe(x, -9, x, 7, 3)
     v.h(0, l, 2, "haut", libre=True, va=0, vb=0, dec=0, ctrl=("Barre rallongée, d'un rivet à l'autre", "réglet", None, "± 3"))
     v.h(U["long"] / 2 - 0.5, l - U["long"] / 2 + 0.5, 1, "haut", libre=True, va=4, vb=4, dec=0)
     for s in (0, l):
         u = b if s == 0 else l - b
-        v.h(min(s, u), max(s, u), 1, "bas", libre=True, va=-9 if s else 0, vb=0 if s else -9, ctrl=("Du rivet à la vis", "réglet", None, "± 1") if s == 0 else None)
+        v.h(min(s, u), max(s, u), 1, "bas", libre=True, va=-9 if s else 0, vb=0 if s else -9, ctrl=("Du rivet à la première vis", "réglet", None, "± 1") if s == 0 else None)
+    v.h(b, b2, 1, "bas", libre=True, va=-9, vb=-9, ctrl=("D'une vis à l'autre", "réglet", None, "± 1"))
+    v.h(l - b2, l - b, 1, "bas", libre=True, va=-9, vb=-9)
     w = f.vue(Projection(barre + plat + visserie + rivets, "dessus"), 205, 192, (l / 2, 0), nom=None)
     w.axe(-8, 0, l + 8, 0, 4)
     w.trace_coupe("A", v=0, sens=1, ext=(9, 9))
@@ -1039,13 +1042,14 @@ def barre_trepied(dos):
     seul = [s.translate(cq.Vector(-(l - P["long"]) / 2, 0, 0)) for s in plat]
     d0 = (l - P["long"]) / 2
     p = f.vue(Projection(seul, "dessus"), 205, 150, (P["long"] / 2, 0), nom=("Rallonge seule", 163))
-    for x in (b, l - b):
+    for x in (b, b2, l - b2, l - b):
         p.croix((x - d0, 0), TR.D_VIS, 2.5)
     p.h(0, b - d0, 1, "bas", vb=0, dec=0)
+    p.h(b - d0, b2 - d0, 1, "bas", va=0, vb=0, dec=0)
     p.h(0, P["long"], 2, "bas", ctrl=("Longueur du plat", "réglet"))
     p.h(P["long"] - (b - d0), P["long"], 1, "bas", va=0, dec=0)
     p.v(-P["large"] / 2, P["large"] / 2, 1, "droite", texte="12 × 3")
-    p.dia((l - b - d0, 0), TR.D_VIS, 60, 8, pre="2 × ")
+    p.dia((l - b - d0, 0), TR.D_VIS, 60, 8, pre="4 × ")
     # la section, par une vis
     loin = G.box_span(b - 7, b + 9, -20, 20, -20, 20).val()
     k = f.vue(Projection([s.intersect(loin) for s in demi + plat], "droite", coupe=b, entieres=[s for s in visserie if abs(s.Center().x - b) < 1]), 66, 78, (0, -1), ech=3.0, nom=("B-B (3:1)", 112))
@@ -1157,13 +1161,14 @@ def boite_percee(dos):
     g.note(ou["PV"][1] - 4.5, ou["PV"][0] + 4.5, ["PV"], -28, 26)
     g.h(0, ou["X6"][1], 1, "haut", libre=True, va=H, vb=ou["X6"][0])
     s = f.vue(Projection(c + k, "droite"), 312, 150, (-45, 0), ech=0.5, nom=("Côté droit", 90))
-    for r, dd in (("S1", 12.0), ("LoRa", 6.5)):
+    for r, dd in (("S1", 12.0), ("LoRa", 6.5), ("Air2", 12.0)):
         s.croix((-ou[r][1], ou[r][0]), dd, 2)
     s.v(ou["S1"][0], H, 1, "droite", ua=-ou["S1"][1], ub=0, libre=True, pre="S1 : ", dehors="d")
     s.v(ou["LoRa"][0], H, 2, "droite", ua=-ou["LoRa"][1], ub=0, libre=True, pre="LoRa : ")
+    s.v(ou["Air2"][0], H, 3, "droite", ua=-ou["Air2"][1], ub=0, libre=True, pre="Air2 : ")
     s.h(-ou["S1"][1], 0, 1, "haut", libre=True, va=ou["S1"][0], vb=H)
     f.tableau(27, 80, [["Rep.", "Ø", "Ce qui passe"], ["M1", "12,5", "moteur d'élévation, presse-étoupe PG7 dans l'entrée prédécoupée"], ["M2", "12,5", "moteur d'azimut, presse-étoupe PG7"], ["B1", "12,5", "capteur Hall, presse-étoupe PG7"],
-                       ["S2", "12,5", "fin de course, presse-étoupe PG7"], ["PV", "12,5", "panneau, presse-étoupe PG7 dans l'entrée prédécoupée du haut"], ["X6", "12,5", "capteur solaire, presse-étoupe PG7"], ["Air", "12", "aérateur à membrane M12"],
+                       ["S2", "12,5", "fin de course, presse-étoupe PG7"], ["PV", "12,5", "panneau, presse-étoupe PG7 dans l'entrée prédécoupée du haut"], ["X6", "12,5", "capteur solaire, presse-étoupe PG7"], ["Air, Air2", "12", "deux aérateurs à membrane M12, face à face"],
                        ["S1", "12", "interrupteur étanche"], ["LoRa", "6,5", "traversée SMA de l'antenne, rabattue vers le bas"]], (12, 12, 110), 5.2)
     f.fermer()
 
@@ -1172,7 +1177,7 @@ def boite_percee(dos):
 NOMENCLATURE = (
     ("Pièces imprimées", (
         (1, "Fond du socle", "PETG 100 %", "TS-11", 1, "Fond_Socle"), (2, "Socle", "PETG 40 %", "TS-10", 1, "Socle"), (3, "Couronne d'azimut", "PETG 100 %", "TS-14", 1, "Couronne_Azimut"),
-        (4, "Moyeu tournant", "PETG 100 %", "TS-12", 1, "Moyeu"), (5, "Bague du moyeu", "PETG 100 %", "TS-13", 1, "Bague_Moyeu"), (6, "Potence", "PETG 40 %", "TS-15", 1, "Potence"),
+        (4, "Moyeu tournant", "PETG 100 %", "TS-12", 1, "Moyeu"), (5, "Bague du moyeu", "PETG 100 %", "TS-13", 1, "Bague_Moyeu"), (6, "Potence", "PETG 100 %", "TS-15", 1, "Potence"),
         (7, "Éclisse", "PETG 100 %", "TS-16", 1, "Eclisse"), (8, "Bras droit", "PETG 40 %", "TS-17", 1, "Bras_Droit"), (9, "Bras gauche", "PETG 40 %", "TS-18", 1, "Bras_Gauche"),
         (10, "Berceau du moteur", "PETG 40 %", "TS-19", 2, "Berceau_"), (22, "Vis sans fin", "PETG 100 %", "TS-23", 2, "Vis_Sans_Fin_"), (23, "Molette de la vis sans fin", "PETG 100 %", "TS-31", 2, "Molette_Vis_"),
         (11, "Palier de l'axe d'élévation", "PETG 100 %", "TS-20", 2, "Palier_Axe"), (29, "Bague de l'axe d'élévation", "PETG 100 %", "TS-32", 2, "Bague_Axe"),
@@ -1201,7 +1206,7 @@ NOMENCLATURE = (
         (55, "Boîte de dérivation 220 × 170 × 90, percée", "IP55", "TS-30", 1, "Boite_Corps"), (56, "Batterie au plomb étanche 12 V, 5 Ah", "100 × 88 × 70, 1,9 kg", "", 1, "Batterie_12V"),
         (57, "Régulateur de charge SOL10UC3", "Velleman", "", 1, "Regulateur_Charge"), (58, "Plaque électronique, avec ses cartes", "schéma électrique", "", 1, "Plaque_Electronique"),
         (59, "Wattmètre INA219", "schéma électrique", "", 2, None), (60, "Presse-étoupe PG7 et son écrou", "étanche", "", 6, "Presse_Etoupe_PG7"),
-        (61, "Interrupteur étanche S1, sous capuchon", "12 V, 3 A au moins", "", 1, "Interrupteur_S1"), (62, "Aérateur à membrane M12", "IP67", "", 1, "Aerateur_M12"),
+        (61, "Interrupteur étanche S1, sous capuchon", "12 V, 3 A au moins", "", 1, "Interrupteur_S1"), (62, "Aérateur à membrane M12", "IP67", "", 2, "Aerateur_M12"),
         (63, "Antenne 868 MHz sur traversée SMA", "étanche", "", 1, "Antenne_LoRa"))))
 
 

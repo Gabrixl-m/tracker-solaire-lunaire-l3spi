@@ -8,7 +8,7 @@ Calcul par éléments finis (maillage gmsh, solveur CalculiX) sur la CAO de gene
   - structure : bras, éclisse, potence, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg ;
   - boite     : la boîte de l'électronique et ses deux consoles, tenues par leurs crochets et leurs boulons : son poids, puis 5 kg poussés en haut, 10 kg posés dessus.
 Efforts : un moteur courant bloqué (2,4 N·m à la roue), et le plus fort imaginable (5,7 N·m : voir verification_moteurs.py).
-Matière : PETG imprimé, 1900 MPa. Les vis sans fin, les roues, les ferrures, les paliers, le moyeu et l'éclisse sont pleins (README, § 2). Les autres pièces, berceaux compris,
+Matière : PETG imprimé, 1900 MPa. Les vis sans fin, les roues, les ferrures, les paliers, le moyeu, la potence et l'éclisse sont pleins (README, § 2). Les autres pièces, berceaux compris,
 remplies à 40 %, ont une paroi pleine (4 périmètres, 5 et 4 couches) et un cœur cinq fois plus souple ; la contrainte donnée est celle du plastique
 lui-même. Limites : 45 MPa en traction, 16 en travers des couches.
 
@@ -308,7 +308,7 @@ def piece(cas):
         contre = cas != "secteur"
         el, couches = F.EL_BUTEES[1] if contre else 45.0, 0
         forme, a = secteur(el).moved(rot((1, 0, 0), el - 90.0)), math.radians(90.0 - el)
-        vis = [(-F.AX[0] + y, -F.AX[1] + z) for y in F.Y_FERR for z in F.Z_FERR]
+        vis = [(-F.AX[0] + y, -F.AX[1] + z) for y, z in F.VIS_FERR[1]]
         vis = [(y * math.cos(a) + z * math.sin(a), z * math.cos(a) - y * math.sin(a)) for y, z in vis]
 
         def appuis(x, y, z):
@@ -340,7 +340,7 @@ def piece(cas):
 
         def efforts(x, y, z):                                         # poussée sur une lèvre, roulements au fond des deux selles
             fond = lambda s: (np.abs(h(y, z) - F.D6800 / 2) < 0.06) & (y < -4) & (s * x > F.U0 - 0.2) & (s * x < F.U0 + 5.2)
-            levre = (np.abs(x - F.U1 + 2.4) < 0.02) & (h(np.minimum(y, 0), z) < F.D6800 / 2 + 0.02) & (y < 9.5)
+            levre = (np.abs(x - F.U0 - F.R6800["B"] - F.JEU_LONG) < 0.02) & (h(np.minimum(y, 0), z) < F.D6800 / 2 + 0.02) & (y < 9.5)
             return [(levre, (FT, 0, 0)), (fond(1), (0, -FR / 2, 0)), (fond(-1), (0, -FR / 2, 0))]
     else:
         f, couches = T * 1000 / 50.7, 2
@@ -374,7 +374,7 @@ def corps_structure():
     F.TROUS_PIED, F.V_M5, F.VIS_PALIER, F.CRETES = [], (), (), dict(haut=(), bas=(), potence=(), h=2.0)
     try:
         palier = F.p_palier_axe().val()
-        l = [("bras droit", F.p_bras(1).val(), 1, True), ("bras gauche", F.p_bras(-1).val(), 1, True), ("potence", F.p_potence().val(), 2, True),
+        l = [("bras droit", F.p_bras(1).val(), 1, True), ("bras gauche", F.p_bras(-1).val(), 1, True), ("potence", F.p_potence().val(), 2, False),
              ("éclisse", F.p_eclisse().val(), 2, False), ("moyeu", F.p_moyeu().val(), 2, False), ("palier droit", palier, 0, False),
              ("palier gauche", palier.moved(trans(F.XG + F.XD, 0, 0) * rot((0, 0, 1), 180)), 0, False),
              ("berceau d'élévation", F.p_berceau().val().moved(cq.Location(F.PLAN_EL)), 2, True)]

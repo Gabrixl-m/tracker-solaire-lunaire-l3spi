@@ -5,10 +5,11 @@ Cas terrestre : le tracker tient-il debout dans toutes les positions de la tête
 Toutes les positions que permettent les butées (azimut ±170,6°, élévation de -4,5 à 94,5°), avec un vent venant de tous les côtés. Masses, centres de
 gravité et surfaces au vent viennent de la CAO (generate_fourche.py, generate_trepied.py). Dans chaque position, et pour chacune des trois arêtes
 entre les pieds, on compare le moment qui renverse et celui qui retient. Deux calculs du vent :
-  - courant : coefficient de force de 1,2 sur le panneau, au centre ;
-  - sévère  : 1,8, avec la force décalée d'un quart du panneau (NF EN 1991-1-4, § 7.4.3, panneaux de signalisation), un vent incliné de ±10°, et 30 %
-              de traînée en plus sur la tête et les jambes.
-Sous 35° d'incidence, la force sur le panneau baisse comme le sinus de l'angle. La boîte de l'électronique est derrière le panneau, sur la tête : elle
+  - courant : la force mesurée en soufflerie sur une plaque presque carrée (Hoerner) : coefficient de 1,2 face au vent, mais 1,7 quand il la prend à 40°, et
+              une force décalée vers le bord d'attaque ;
+  - sévère  : 1,8, avec la force décalée d'un quart du panneau (NF EN 1991-1-4, § 7.4.3, panneaux de signalisation) en largeur, en hauteur ou dans un coin,
+              un vent incliné de ±10°, et 30 % de traînée en plus sur la tête et les jambes. Sous 25° d'incidence, la force baisse comme l'angle.
+La boîte de l'électronique est derrière le panneau, sur la tête : elle
 prend le vent quand il ne l'abrite pas. De la tête et de la boîte, on compte donc ce que le vent voit dépasser du panneau, dans chaque position.
 Deux trépieds, sans lest : élargi (pieds à 50 cm de l'axe, barres rallongées) et tel que vendu (pieds à 23 cm). La solidité du trépied élargi est dans
 verification_trepied.py.
@@ -36,7 +37,7 @@ G0, RHO_AIR = 9.81, 1.2
 AZ = np.unique(np.r_[np.arange(-170.0, 170.1, 2.0), -170.6, 170.6])
 EL = np.unique(np.r_[np.arange(-4.5, 94.6, 1.5), 0.0, 90.0])
 VENTS = np.radians(np.arange(0.0, 360.0, 5.0))                       # direction vers laquelle souffle le vent
-COURANT, SEVERE = dict(cf=1.2, ecart=0.0, pentes=(0.0,), autres=1.0), dict(cf=1.8, ecart=0.25, pentes=(-10.0, 0.0, 10.0), autres=1.3)
+COURANT, SEVERE = dict(norme=False, pentes=(0.0,), autres=1.0), dict(norme=True, pentes=(-10.0, 0.0, 10.0), autres=1.3)
 BASES = ((TR.R_PIEDS / 1000, "trépied élargi"), (TR.R_ORIGINE / 1000, "trépied d'origine"))         # distance de l'axe au bout d'un pied (m)
 PAS_VENT, EL_VUES = 15.0, (-4.5, 0.0, 15.0, 30.0, 45.0, 60.0, 75.0, 90.0, 94.5)          # vues de la tête : directions du vent et élévations calculées
 CX_TETE, CX_JAMBES = 1.2, 1.1
@@ -150,20 +151,30 @@ class Positions:
         n = self.c.s_tete.shape[0]
         return [(1 - w) * v[i % n] + w * v[(i + 1) % n] for v in (self.c.s_tete, self.c.z_tete, self.c.u_tete)]
 
-    def efforts(self, cf, ecart, pentes, autres):
+    def efforts(self, norme, pentes, autres):
         """Pour chaque vent : (direction, force sur le panneau, son point d'application, traînées [(m², hauteur, écart à l'axe d'azimut)]), par unité de pression."""
-        c, aire = self.c, self.c.panneau[0] * self.c.panneau[1]
-        pts = [(0.0, 0.0)] + ([(ecart, 0), (-ecart, 0), (0, ecart), (0, -ecart)] if ecart else [])
+        c, (b, l, e) = self.c, self.c.panneau
+        coins = [(du, dv) for du in (-0.25, 0.0, 0.25) for dv in (-0.25, 0.0, 0.25)]
         for pente in np.radians(pentes):
             for psi in VENTS:
                 s_tete, z_tete, u_tete = self.prise(psi)
                 w = np.array([math.cos(psi) * math.cos(pente), math.sin(psi) * math.cos(pente), math.sin(pente)])
                 s = np.tensordot(w, self.normale, 1)
-                force = cf * aire * np.sign(s) * np.minimum(1.0, np.abs(s) / math.sin(math.radians(35))) * self.normale
-                tranche = CX_TETE * c.panneau[1] * c.panneau[2] * np.sqrt(np.maximum(0.0, 1 - s * s))
+                incidence = np.degrees(np.arcsin(np.minimum(1.0, np.abs(s))))
+                cf = 1.8 * np.minimum(1.0, incidence / 25) if norme else np.where(incidence < 40, 1.7 * incidence / 40, 1.2)
+                force = cf * b * l * np.sign(s) * self.normale
+                tranche = CX_TETE * l * e * np.sqrt(np.maximum(0.0, 1 - s * s))
                 freine = [(autres * s_tete, z_tete, u_tete), (autres * c.s_trep, c.z_trep, 0.0), (autres * tranche, c.axe, 0.0)]
-                for du, dv in pts:
-                    yield psi, w, force, self.centre + du * c.panneau[0] * self.large + dv * c.panneau[1] * self.long, freine
+                if norme:
+                    points = [self.centre + du * b * self.large + dv * l * self.long for du, dv in coins]
+                else:                                                               # vers le bord d'attaque, le long du vent dans le plan du panneau
+                    long_ = w[:, None, None] - s * self.normale
+                    long_ = long_ / np.maximum(np.sqrt((long_ ** 2).sum(0)), 1e-9)
+                    corde = np.minimum(b / np.maximum(np.abs((long_ * self.large).sum(0)), 1e-6), l / np.maximum(np.abs((long_ * self.long).sum(0)), 1e-6))
+                    decale = np.where(incidence < 38, 0.30 - 0.22 * incidence / 38, 0.08 * np.maximum(0.0, np.cos(np.radians(2 * (incidence - 38)))))
+                    points = [self.centre - decale * np.minimum(corde, math.hypot(b, l)) * long_]
+                for q in points:
+                    yield psi, w, force, q, freine
 
     def renverse(self, **vent):
         """(plus grand moment qui renverse, par unité de pression, en m³ ; direction de ce vent), pour chaque arête et chaque position."""
@@ -259,13 +270,13 @@ def calculer(c):
         q = Positions(c.variante(**base))
         k = 1 / np.maximum(r[n][0], 1e-9)
         print(f"\n{texte.format(base['pieds'] * 100)}, vent sévère : bascule à {km_h(le_pire(q.retient() * k)[0]):.0f} km/h ; à 5 m/s sur une pente de 3°, x{le_pire(q.retient(3.0) * k)[0] / pression(5):.1f}")
-    print("\nbase serrée sur le manchon (à comparer à verification_base.py : 9,0 N·m pour la décoller, 4,2 pour la faire tourner) :")
+    print("\nbase serrée sur le manchon (à comparer à verification_base.py, papier de verre et serrage tassé de moitié : 8,9 N·m pour la décoller, 4,2 pour la faire tourner) :")
     for v in (5.0, 8.0):
         for nom, h in hyp.items():
             m, t = p.base(v, **h)
             print(f"  {v:g} m/s, {nom} : {m:.1f} N·m pour la décoller, {t:.2f} pour la tourner")
     for nom, h in hyp.items():
-        print(f"  décollée de la collerette (9,0 N·m) à partir de {3.6 * next(x for x in np.arange(8.0, 30.0, 0.25) if p.base(x, **h)[0] > 9.0):.0f} km/h ({nom}), panneau dans la pire position")
+        print(f"  décollée de la collerette (8,9 N·m) à partir de {3.6 * next(x for x in np.arange(8.0, 30.0, 0.25) if p.base(x, **h)[0] > 8.9):.0f} km/h ({nom}), panneau dans la pire position")
     return lignes, cartes
 
 
@@ -313,7 +324,7 @@ def dessiner(cartes):
     d.set_xlim(-4.5, 110)
     d.set_xticks((0, 30, 60, 90))
     d.set_ylim(0, 1.12 * km_h(cartes[BASES[0][1], "sévère"].min(0).max()))
-    fig.text(0.995, 0.012, "vent sévère (coefficient de 1,8, force décalée), de tous les côtés", ha="right", color=VM.ENCRE2, fontsize=8.5)
+    fig.text(0.995, 0.012, "vent sévère (coefficient de 1,8, force décalée jusque dans les coins), de tous les côtés", ha="right", color=VM.ENCRE2, fontsize=8.5)
     fig.tight_layout(rect=(0, 0.04, 1, 1))
     fig.savefig(os.path.join(VM.SORTIE, "stabilite_positions.png"), dpi=150)
     plt.close(fig)

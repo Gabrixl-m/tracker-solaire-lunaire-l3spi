@@ -57,7 +57,8 @@ MASSES = {"Boite_Corps": 0.27, "Boite_Couvercle": 0.15, "Batterie_12V": 1.90, "R
 P_ENTREE, P_BANDE = ENTREES["prof"], 62.0                      # au milieu d'une entrée de la boîte ; dans la bande lisse entre les entrées et le couvercle
 TRAVERSEES = (("M2", "Presse_Etoupe_PG7", "dessous", 8.0, P_BANDE), ("B1", "Presse_Etoupe_PG7", "dessous", 30.0, P_BANDE), ("S2", "Presse_Etoupe_PG7", "dessous", 52.0, P_BANDE),
               ("M1", "Presse_Etoupe_PG7", "dessous", 59.0, P_ENTREE), ("PV", "Presse_Etoupe_PG7", "gauche", 43.5, P_ENTREE), ("X6", "Presse_Etoupe_PG7", "gauche", 41.0, P_BANDE),
-              ("Air", "Aerateur_M12", "gauche", 0.0, P_BANDE), ("S1", "Interrupteur_S1", "droite", 52.0, P_BANDE), ("LoRa", "Antenne_LoRa", "droite", 30.0, P_BANDE))
+              ("Air", "Aerateur_M12", "gauche", 0.0, P_BANDE), ("S1", "Interrupteur_S1", "droite", 52.0, P_BANDE), ("LoRa", "Antenne_LoRa", "droite", 30.0, P_BANDE),
+              ("Air2", "Aerateur_M12", "droite", 0.0, P_BANDE))        # deux aérateurs face à face : l'hydrogène d'une batterie en fin de charge doit pouvoir sortir
 PERCAGES = {"Presse_Etoupe_PG7": 12.5, "Interrupteur_S1": 12.0, "Aerateur_M12": 12.0, "Antenne_LoRa": 6.5}                 # diamètres à percer ; l'interrupteur : selon le modèle
 MASSES_TRAVERSEES = {"Presse_Etoupe_PG7": 0.006, "Interrupteur_S1": 0.012, "Aerateur_M12": 0.004, "Antenne_LoRa": 0.016}
 MASSE = sum(MASSES.values()) + sum(MASSES_TRAVERSEES[t[1]] for t in TRAVERSEES)                 # 2,8 kg
@@ -236,7 +237,7 @@ def controler():
 
 
 # --- le plan de perçage --------------------------------------------------------------------------------------------------------------
-QUOI = {"M1": "moteur d'élévation", "M2": "moteur d'azimut", "S2": "fin de course", "B1": "capteur Hall", "PV": "panneau", "X6": "capteur solaire", "Air": "aérateur", "S1": "interrupteur S1",
+QUOI = {"M1": "moteur d'élévation", "M2": "moteur d'azimut", "S2": "fin de course", "B1": "capteur Hall", "PV": "panneau", "X6": "capteur solaire", "Air": "aérateur", "Air2": "aérateur", "S1": "interrupteur S1",
         "LoRa": "antenne LoRa"}
 
 
@@ -311,7 +312,7 @@ def plan(chemin):
             t, dx, dy = {"droite": ("CÔTÉ DROIT", l / 2, 8), "gauche": ("CÔTÉ GAUCHE", l / 2, 8), "dessous": ("DESSOUS", 26, 12)}[nom]
             ax.text(x + dx, y0 + dy, t, ha="center", va="center", fontsize=15, weight="bold", color=encre)
     noir = [("Boîte vue de derrière, couvercle", encre, "normal"), ("enlevé, côtés rabattus. Cotes en mm.", encre, "normal"), ("", encre, "normal"), (f"Rouge : {len(TROUS_FOND)} trous de {D_FOND:g}".replace(".", ","), rouge, "bold"), ("Bleu : 6 presse-étoupes, trous de 12,5 ;", bleu, "bold"),
-            ("aérateur 12 ; antenne 6,5 ; interrupteur", bleu, "bold"), ("selon son modèle", bleu, "bold"), ("Sans cote : au centre du rond en relief", bleu, "normal")] + [(f"{k} : {QUOI[k]}", bleu, "normal") for k in ("M1", "M2", "S2", "B1")]
+            ("2 aérateurs, trous de 12 ; antenne 6,5 ;", bleu, "bold"), ("interrupteur selon son modèle", bleu, "bold"), ("Sans cote : au centre du rond en relief", bleu, "normal")] + [(f"{k} : {QUOI[k]}", bleu, "normal") for k in ("M1", "M2", "S2", "B1")]
     for i, (t, c, w) in enumerate(noir):
         ax.text(-218, -97 - 7.6 * i, t, ha="left", va="center", fontsize=13.5, color=c, weight=w)
     fig.savefig(chemin, dpi=110, facecolor="white")

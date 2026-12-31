@@ -59,7 +59,7 @@ R_EMBOUT = 10.0
 PLAT = dict(long=255.0, large=12.0, e=3.0)    # rallonge : plat en aluminium, calé sous le dessus du U (large : à ajuster à l'intérieur du U)
 # visserie M5 des sachets de magasin : rondelle moyenne (type M : diamètre, épaisseur) et écrou ordinaire (ISO 4032 : hauteur)
 RONDELLE_5, H_ECROU_5 = (12.0, 1.0), 4.7
-VIS_PLAT, D_VIS = (43.0,), 5.5                # une vis M5 par moitié de barre, au milieu du recouvrement : distance au rivet, trou
+VIS_PLAT, D_VIS = (43.0, 63.0), 5.5           # deux vis M5 par moitié de barre : distances au rivet, trou. Une seule suffirait, mais si elle lâchait, la jambe s'ouvrirait
 
 A0 = 108.0                                    # met la jambe de face des photos (78°) à 30°, sous la sortie des câbles de la tête
 JAMBES = tuple((A0 - a) % 360 for a in A_JAMBES)                     # 30°, 270° (sud) et 150°, dans le repère de la tête

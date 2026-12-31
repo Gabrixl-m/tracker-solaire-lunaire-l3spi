@@ -2,7 +2,7 @@
 """
 Cas terrestre : chaque vis de la tête fait-elle un travail utile, et sa dimension suffit-elle ?
 
-Pour chaque groupe de vis, l'effort le plus dur qu'il puisse recevoir est comparé à ce que tiennent la vis, le plastique sous sa tête et son écrou, l'insert, ou le
+Pour chaque groupe de vis, l'effort le plus dur qu'il puisse recevoir est comparé à ce que tiennent la vis, le plastique sous sa tête et son écrou, ou le
 frottement des pièces serrées. Le plus petit des rapports est donné : au-dessus de 1, ça tient.
 Cas les plus durs : le moteur le plus fort imaginable, bloqué ; 10 kg posés sur la boîte de l'électronique ; 5 kg poussés sur le haut d'un bras ou de la boîte ; le
 tracker entier, trépied compris, soulevé par son panneau ; quelqu'un de 20 kg appuyé sur la tête (trépied).
@@ -34,7 +34,7 @@ anneau = lambda dehors, dedans: math.pi / 4 * (dehors ** 2 - dedans ** 2)
 RONDELLE_5, RONDELLE_8 = anneau(F.RONDELLE_5[0], 5.6), anneau(F.RONDELLE_8[0], 8.4)             # mm² de plastique sous une rondelle
 ecrou = lambda plats, trou: math.sqrt(3) / 2 * plats ** 2 - math.pi / 4 * trou ** 2            # mm² de plastique sous un écrou
 ECROU_CHANFREINE, TETE_3 = anneau(7.6, 5.6), anneau(5.6, 3.5)   # mm² : écrou M5 dont les coins sont arrondis ; tête ronde M3
-INSERT = math.pi * 4.6 * 5.7 * 0.6 * PETG_COUCHES               # N : le plastique qui entoure un insert, cisaillé entre ses couches
+ECROU_3 = 19.05 * 3.2 * PETG_COUCHES                             # N : un écrou M3 du socle, qui traverserait les 3,2 mm de plastique devant lui (tour de l'écrou x épaisseur, entre les couches)
 
 FORT = VM.CALE_FORT / 1000 * F.ZR * float(VM.rendement(VM.FROTTEMENT[0]))                       # N·m à la roue : moteur le plus fort, très bien graissé
 POUSSE, ECARTE = FORT / F.RP * 1000, FORT / F.RP * 1000 * math.tan(F.ALPHA)                    # N : le long de la vis sans fin ; en travers
@@ -103,7 +103,7 @@ def vis():
         ("Couronne", "M3 × 12", 3, "empêchent la grande roue d'azimut de tourner", "moteur le plus fort, bloqué", couronne,
          {"vis": cisaillement(3, couronne), "plastique": PETG * 3 * (F.Z_VOILE - F.TETE_M3 - F.Z_SOCLE) / couronne}),
         ("Fond du socle", "M3 × 12", 3, "tiennent toute la tête sur le fond serré au trépied", "10 kg posés derrière la boîte", fond,
-         {"vis": tirage(3, fond), "insert": INSERT / fond}),
+         {"vis": tirage(3, fond), "plastique devant l'écrou": ECROU_3 / fond}),
         ("Capteur solaire", "M3 × 12", 1, "tient l'équerre sur le cadre ; un rebord l'empêche de tourner", "rafale de 20 m/s", 2.0, {"vis": tirage(3, 2.0)}),
         ("Fin de course", "M3 × 12", 1, "tient son support sur le palier", "le secteur pousse le levier", 2.0, {"vis": tirage(3, 2.0)}),
     ]
@@ -136,7 +136,7 @@ RETIREES = (
 )
 
 # toutes les petites pièces (vis, écrous, rondelles, inserts, entretoises), endroit par endroit : avant, maintenant
-ENDROITS = (("Bras, potence, moyeu", 32, 16), ("Berceaux, moteurs, vis sans fin", 36, 20), ("Paliers et axe d'élévation", 38, 16), ("Boîte de l'électronique et consoles", 28, 14),
+ENDROITS = (("Bras, potence, moyeu", 32, 16), ("Berceaux, moteurs, vis sans fin", 36, 20), ("Paliers et axe d'élévation", 38, 16), ("Boîte de l'électronique et consoles", 28, 12),
             ("Ferrures du panneau", 16, 10), ("Socle, couronne, serrage du trépied", 26, 20), ("Barres du trépied", 36, 36), ("Capteur solaire, fin de course", 16, 4),
             ("Dans la boîte : plaque, wattmètres", 20, 0))
 
@@ -152,7 +152,7 @@ def graphique():
         for dy, v, couleur in ((0.2, a, "#b9b9b9"), (-0.2, b, VM.BLEU)):
             ax.barh(i + dy, v, height=0.36, color=couleur, label=("avant" if v is a else "maintenant") if i == 0 else None)
             ax.annotate(str(v), (v, i + dy), xytext=(4, 0), textcoords="offset points", va="center", color=VM.ENCRE, fontsize=9)
-    VM.axe_propre(ax, f"Vis, écrous, rondelles et inserts : {avant} petites pièces avant, {apres} maintenant", "nombre de pièces", "")
+    VM.axe_propre(ax, f"Vis, écrous et rondelles : {avant} petites pièces avant, {apres} maintenant", "nombre de pièces", "")
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", color=VM.GRILLE, lw=0.8)
     ax.set_yticks(range(len(ENDROITS)), [e[0] for e in reversed(ENDROITS)])
@@ -181,9 +181,9 @@ def main():
     assert all(l[-1] >= 2 for l in lignes), "une vis tient moins de deux fois l'effort le plus dur"
     n5, n3, axe = serre(5, COUPLE[5]), serre(3, COUPLE[3]), serre(8, AXE)
     print(f"serrages : M5 {COUPLE[5]:g} N·m = {n5:.0f} N, {n5 / ecrou(8, 5.6):.0f} MPa sous l'écrou ({n5 / ECROU_CHANFREINE:.0f} si ses coins sont arrondis) ; M3 {COUPLE[3]:g} N·m = {n3:.0f} N, "
-          f"{n3 / TETE_3:.0f} MPa sous une tête ronde, et un insert s'arracherait vers {INSERT:.0f} N ; M8 du centre {serre(8, COUPLE[8]):.0f} N, {serre(8, COUPLE[8]) / RONDELLE_8:.0f} MPa ; M8 de l'axe {axe:.0f} N, "
+          f"{n3 / TETE_3:.0f} MPa sous une tête ronde, et l'écrou du socle traverserait le plastique vers {ECROU_3:.0f} N ; M8 du centre {serre(8, COUPLE[8]):.0f} N, {serre(8, COUPLE[8]) / RONDELLE_8:.0f} MPa ; M8 de l'axe {axe:.0f} N, "
           f"{axe / anneau(12.0, 8.3):.0f} MPa sur la bague ; pour {PETG:.0f} MPa admis")
-    assert max(n5 / ECROU_CHANFREINE, n3 / TETE_3, axe / anneau(12.0, 8.3)) < PETG and INSERT / n3 > 1.5, "un serrage écrase le plastique ou arrache un insert"
+    assert max(n5 / ECROU_CHANFREINE, n3 / TETE_3, axe / anneau(12.0, 8.3)) < PETG and ECROU_3 / n3 > 1.5, "un serrage écrase le plastique ou le fait traverser par un écrou"
     force, couches, devisse = molette()
     print(f"molette vissée au bout de la vis sans fin, serrée à fond à la main (1 N·m) : {force:.0f} N, {couches:.0f} MPa entre les couches du bout, pour {PETG_COUCHES:.0f} admis ; "
           f"serrée normalement et tassée, il faut encore {devisse:.0f} N·mm pour la dévisser, et l'essai à la ficelle n'en met que 25")

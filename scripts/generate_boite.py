@@ -37,7 +37,7 @@ P_CORPS = PROFONDEUR - COUVERCLE[2]
 ENTREES = dict(prof=33.0, d=32.0, long=(-59.0, 0.0, 59.0), court=(-43.5, 0.0, 43.5))     # trois par côté, à découper de 10 à 32 mm ; prof : depuis le fond
 VIS_COUVERCLE = (99.0, 74.0)                  # une dans chaque coin
 VIS_FOND, D_FOND = (88.0, 0.0), 5.5           # deux trous à percer dans le fond, à mi-hauteur, au niveau du centre de gravité : à 88 mm du milieu (à 15 mm des bords)
-JOINT = 1.5                                   # rondelle d'étanchéité (EPDM) sous la tête de chaque vis, dans la boîte
+JOINT = 0.0                                   # un cordon de silicone sous la rondelle de chaque vis, dans la boîte : sans épaisseur une fois serré
 
 TROUS_FOND = [(sx * VIS_FOND[0], VIS_FOND[1]) for sx in (1, -1)]
 

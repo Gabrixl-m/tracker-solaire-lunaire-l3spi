@@ -56,7 +56,7 @@ H_COLLERETTE = 540.0                          # sol -> dessus de la collerette :
 R_ORIGINE = 230.0                             # mesuré : axe -> bout des pieds, barres d'origine et tubes rentrés
 R_PIEDS = 500.0                               # choisi : barres rallongées, tubes du bas sortis de 15 cm, collerette à la même hauteur
 R_EMBOUT = 10.0
-PLAT = dict(long=255.0, large=12.0, e=3.0)    # rallonge : plat en aluminium, calé sous le dessus du U (large : à ajuster à l'intérieur du U)
+PLAT = dict(long=255.0, large=13.8, e=2.0)    # rallonge : plat en aluminium, calé sous le dessus du U (plat de 15 x 2 du commerce, limé à la largeur du U)
 # visserie M5 des sachets de magasin : rondelle moyenne (type M : diamètre, épaisseur) et écrou ordinaire (ISO 4032 : hauteur)
 RONDELLE_5, H_ECROU_5 = (12.0, 1.0), 4.7
 VIS_PLAT, D_VIS = (43.0, 63.0), 5.5           # deux vis M5 par moitié de barre : distances au rivet, trou. Une seule suffirait, mais si elle lâchait, la jambe s'ouvrirait

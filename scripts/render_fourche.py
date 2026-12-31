@@ -464,7 +464,7 @@ def boite():
     garder = ("Bras_", "Potence", "SA_Boite", "Couronne", "Socle", "Moyeu", "SA_Bloc_Azimut", "Vis_M5x40_pied", "Rondelle_M5_pied", "Ecrou_M8_moyeu")
     a = cq.Assembly(name="boite")
     for i, (n, s) in enumerate(G.flatten(F.assembler(90.0, 0.0))):
-        if any(k in n for k in garder) and not any(k in n for k in ("Bague_Moyeu", "Insert")):
+        if any(k in n for k in garder) and not any(k in n for k in ("Bague_Moyeu", "Ecrou_M3_")):
             a.add(cq.Workplane().add(s.moved(G.trans(0, recul(n), 0))), name=f"p{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
     xv, zv, z0, zp = *F.BO.VIS_FOND, F.Z_BOITE, F.Z_VIS_BRAS
     rendu(a, "fourche_boite_eclatee.png", (-560, 400, 660), (10, 172, 118), 33, [

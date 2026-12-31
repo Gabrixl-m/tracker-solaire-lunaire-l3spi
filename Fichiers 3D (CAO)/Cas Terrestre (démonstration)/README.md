@@ -43,7 +43,7 @@ l'électronique. Le panneau, le capteur solaire et le principe de la commande, c
 1. [Pourquoi une fourche, et ce qui change](#1-pourquoi-une-fourche-et-ce-qui-change)
 2. [Pièces à imprimer (`a_imprimer/`, déjà orientées sur le plateau)](#2-pièces-à-imprimer-a_imprimer-déjà-orientées-sur-le-plateau)
 3. [Pièces à acheter](#3-pièces-à-acheter)
-4. [Jeux d'ajustement, éprouvette, inserts et parois](#4-jeux-dajustement-éprouvette-inserts-et-parois)
+4. [Jeux d'ajustement, éprouvette, écrous et parois](#4-jeux-dajustement-éprouvette-écrous-et-parois)
    * [4 bis. Le banc d'essai, avant d'imprimer le reste](#4-bis-le-banc-dessai-avant-dimprimer-le-reste)
 5. [Ordre de montage](#5-ordre-de-montage)
 6. [Commande : Heltec WiFi LoRa 32 V4 et 28BYJ-48](#6-commande--heltec-wifi-lora-32-v4-et-28byj-48)
@@ -113,7 +113,7 @@ mise en position (0,11°/s), sans importance pour le suivi, qui ne fait que des 
 | Course d'azimut | ±180° | ±168° (butées à ±170,6°) |
 | Électronique | boîtier au pied du trépied, câbles qui se tordent | **derrière le panneau, aucun câble ne traverse l'axe** |
 | Pièces hors imprimante | plateau d'aluminium découpé, 4 tiges à limer | **rien à fabriquer : une boîte et un cadre à percer** |
-| Inserts à chaud | 32 | **6** |
+| Inserts à chaud | 32 | **aucun** : que des écrous ordinaires |
 | Impression | 18 pièces, 41 h, 560 g | 28 pièces, 102 h, 1430 g |
 
 En contrepartie, elle est plus longue à imprimer, plus lourde (3,1 kg contre 2,5 avec le panneau, et 5,9 kg avec la boîte de
@@ -233,16 +233,15 @@ La liste complète, avec les noms à chercher, les quantités, les prix indicati
 | **Tige en métal de 4 mm** : rond lisse de préférence (acier, inox, aluminium ou laiton), ou tige filetée M4 ordinaire, 1 m à scier en 2 × 62 mm (cœur des deux vis sans fin, azimut et élévation) | 1 |
 | **Moteur 28BYJ-48, 12 V** : en prendre trois, monter les deux plus forts (§ 9) | 3 |
 | Vis M8 à tête hexagonale : × 80, × 40 et × 30 (les deux dernières sciées dans des × 80) ; 3 écrous ; 2 rondelles moyennes de 18 mm | 3 |
-| Vis M5 à tête ronde : 6 × M5×40, 12 × M5×25, 12 × M5×12 ; 30 écrous ; 32 rondelles moyennes de 12 mm, 2 d'étanchéité (EPDM) | 30 |
-| Vis M3 × 12 à tête ronde (ou CHC) ; 11 écrous | 17 |
-| **Inserts à chaud** M3, longs (5,7 mm) | 6 |
-| **Plat en aluminium 12 × 3 mm**, 1 m (les trois rallonges du trépied, § 8) | 1 |
+| Vis M5 à tête ronde : 6 × M5×40, 12 × M5×25, 12 × M5×12 ; 30 écrous ; 32 rondelles moyennes de 12 mm | 30 |
+| Vis M3 × 12 à tête ronde (ou CHC) ; 17 écrous | 17 |
+| **Plat en aluminium 15 × 2 mm**, 1 m (les trois rallonges du trépied, § 8) | 1 |
 | **Boîte de dérivation étanche** IP55, 220 × 170 × 90 mm, à percer (§ 6 bis) | 1 |
 | **Graisse PTFE** : obligatoire (§ 9) | 1 |
 | **Silicone** (joint de salle de bains, neutre de préférence) : bloque les vis (§ 5) | 1 |
 | **Papier de verre fin** (grain 120) : une bande dans le serrage du trépied (§ 8) ; **cordelette**, 3 m : relie les trois pieds (§ 8) | 1 + 1 |
 
-**50 vis, de 7 sortes, et 136 petites pièces en tout** (écrous, rondelles et inserts compris) ; la version précédente en demandait 95 et 248. **Des sachets de vis de magasin suffisent** : les écrous et les rondelles
+**50 vis, de 7 sortes, et 134 petites pièces en tout** (écrous et rondelles compris) ; la version précédente en demandait 95 et 248. **Des sachets de vis de magasin suffisent** : les écrous et les rondelles
 sont dedans. Pas de frein-filet : ce produit peut fendre le PETG. Une goutte de silicone le remplace (§ 5).
 
 **Le cadre du panneau est à percer** (Velleman SOL10P, cadre en aluminium) :
@@ -286,7 +285,7 @@ Sources : [fiche technique 28BYJ-48](https://cdn.shopify.com/s/files/1/0015/7571
 viennent de fiches techniques courantes : **à vérifier au pied à coulisse sur les moteurs
 reçus** (§ 9).
 
-## 4. Jeux d'ajustement, éprouvette, inserts et parois
+## 4. Jeux d'ajustement, éprouvette, écrous et parois
 
 | Ajustement | Cote imprimée | Pourquoi |
 |---|---|---|
@@ -302,7 +301,7 @@ reçus** (§ 9).
 | Logements des écrous M5 | 8,25 mm sur plats | L'écrou entre à la main et ne tourne pas |
 | Trous de passage | M5 : 5,6 ; M3 : 3,5 ; M8 : 8,3 (axe) et 8,4 (centre) | |
 | Fond et mors sur le manchon du trépied | **+0,3 mm** sur le diamètre (Ø21,3 en bas, Ø20,95 en haut) | Le manchon est un peu conique et relevé sur photos : à mesurer. Le serrage rattrape 1 mm |
-| Trous des inserts M3 longs | Ø4,0 × 6,5 mm | Le plastique fond autour du moletage |
+| Fentes des écrous M3, sur le côté du socle | 5,7 mm de large, 2,6 de haut | L'écrou (5,5 × 2,4) y glisse à la main et ne peut pas tourner |
 | Grands trous couchés à l'impression (écrou M8 de la potence, boulons des consoles) | **en goutte** | Le haut d'un trou horizontal s'affaisse : la goutte ajoute deux pans à 45° |
 
 **Imprimer d'abord l'éprouvette** `Eprouvette_Ajustements.stl` (2 h 10, 26 g), **les vis sans fin** (trois à la fois, 3 h 30) **et une molette** (20 min), avec les réglages du § 2. L'éprouvette contient :
@@ -324,13 +323,10 @@ Les roulements doivent entrer **en forçant légèrement**, et ne pas ressortir 
    `scripts/generate_fourche.py` ;
 2. relancer `python scripts/generate_fourche.py pieces`.
 
-### Inserts à chaud et épaisseurs de paroi
+### Écrous du socle et épaisseurs de paroi
 
-**Il n'y a que 6 inserts**, tous dans le **socle** : 3 dessous, pour le fond, et 3 dessus, pour la couronne. Ce sont des **M3 × 5,7 mm** (longs). Les gros efforts, eux, passent par des
-boulons qui traversent les pièces.
-
-**Pose** : fer à souder à **220-250 °C** avec une pointe d'insert M3. Poser l'insert sur la pointe, l'engager droit dans le trou, laisser le
-fer descendre sous son poids jusqu'à ce que l'insert affleure, retirer le fer, puis dresser avec une surface plane avant refroidissement.
+**Aucun insert à chaud** : toutes les vis se serrent dans des écrous ordinaires. Les six vis M3 du **socle** (3 dessous pour le fond, 3 dessus pour la couronne) ont chacune une **fente sur le côté** : on y glisse un écrou M3, qui ne peut plus
+tourner. C'est plus solide qu'un insert (il faudrait 970 N pour qu'il traverse le plastique, contre 790 pour arracher un insert), les écrous sont déjà dans le sachet de vis M3, et il n'y a rien à poser au fer à souder.
 
 **Épaisseurs de paroi** : `scripts/verifier_parois.py` a mesuré les pièces sans denture (`FOURCHE=1 python scripts/verifier_parois.py 0.3 1.6 Berceau Potence`,
 par exemple) : les parois font **1,6 mm au moins**, soit 4 périmètres, sauf à deux endroits qui ne portent aucun effort : le boîtier du capteur solaire (1,0 mm au
@@ -384,7 +380,7 @@ ferrures. On les réunit ensuite, on règle le jeu des dents, on monte **les mot
 se tasser une nuit avant de resserrer.
 
 **0. Avant de commencer**
-* Poser les 6 inserts à chaud dans le socle (§ 4).
+* Glisser 6 écrous M3 dans les fentes du socle, par le côté : 3 en bas, 3 en haut. Une pointe de colle les retient.
 * Presser un 608 dans chaque palier, du côté du panneau, jusqu'à la lèvre : il dépasse de 1 mm, c'est voulu.
 * **Mettre les écrous dans leurs logements**, avec une pointe de colle pour qu'ils ne tombent pas : 4 M5 sous la bride du moyeu, 2 sous la potence, 4 en haut du bras droit, 2 en haut du bras gauche, 1 dans chaque
   console, et **1 écrou M3 dans le flanc d'un palier**, côté bras : ce palier ira à droite.
@@ -530,21 +526,21 @@ Dans la CAO, l'arbre du moteur et la vis ont exactement le même axe, parce qu'i
 * **50 vis, et chacune fait un travail utile.** La dernière colonne dit combien de fois le groupe tient l'effort le plus dur qu'il puisse recevoir (moteur le plus fort bloqué, 5 kg poussés sur un bras, 10 kg posés sur la
   boîte, tracker soulevé par son panneau…), en ne comptant que la moitié du serrage : le PETG se tasse.
 
-| Vis | Qté | Où | Écrou ou insert | Serrage | Tient |
+| Vis | Qté | Où | Écrou | Serrage | Tient |
 |---|---|---|---|---|---|
 | **M8 × 80** hexagonale, 2 rondelles | 1 | Au centre : bague, moyeu, potence | Écrou dans la potence | **4 N·m** | ×3,6 |
 | **M5 × 40**, rondelle | 4 | Éclisse, pieds des bras, moyeu | Écrou sous le moyeu | **0,7 N·m** | ×3,2 |
 | **M5 × 40**, rondelle des deux côtés | 2 | Mors, sur le manchon du trépied, avec sa bande de papier de verre | Écrou dans le mors | **0,5 N·m**, pas plus | ×2,3 au vent de 5 m/s (§ 8) |
-| **M5 × 25**, rondelle | 12 | Berceaux (2 + 2), paliers (2 + 2), consoles (1 + 1), fond de la boîte (2, avec une rondelle d'étanchéité) | Écrou noyé dans la pièce d'en face | **0,7 N·m** ; boîte : doucement | ×3,3 au moins |
+| **M5 × 25**, rondelle | 12 | Berceaux (2 + 2), paliers (2 + 2), consoles (1 + 1), fond de la boîte (2, avec un cordon de silicone) | Écrou noyé dans la pièce d'en face | **0,7 N·m** ; boîte : doucement | ×3,3 au moins |
 | **M5 × 12** | 12 | Rallonges des barres du trépied, **deux par bout** (§ 8) | Écrou et rondelle, dans le creux du U | 0,7 N·m | ×6,9 ; ×3,4 si une des deux lâche |
 | **M8 × 40, M8 × 30** hexagonales | 1 + 1 | Axe d'élévation | Écrou M8 | 1 N·m, pas plus | plus de ×100 |
-| **M3 × 12** | 17 | Moteurs (4), ferrures (3 du côté du secteur, 2 de l'autre), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | 11 écrous, 6 inserts | **0,3 N·m** | ×2,8 au moins |
+| **M3 × 12** | 17 | Moteurs (4), ferrures (3 du côté du secteur, 2 de l'autre), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | 17 écrous | **0,3 N·m** | ×2,8 au moins |
 
 **Tout vient de sachets de magasin** : vis en acier zingué à tête ronde cruciforme, avec leurs écrous ordinaires et leurs rondelles moyennes (12 mm pour M5, 18 mm pour M8). Ce qu'il faut prendre est dans
 [`Liste-visserie.pdf`](../../Liste-visserie.pdf). L'acier zingué suffit largement, mais dehors il rouille plus vite que l'inox.
 
 **Serrer sans clé dynamométrique** : visser jusqu'à ce que la rondelle ne bouge plus, puis encore **un huitième de tour** pour une M5 (un douzième pour les deux du trépied) et **un huitième** pour la M8 du centre. C'est ce que donne
-le calcul de l'écrasement des pièces. **Les M3 se serrent du bout des doigts**, sans prendre le manche à pleine main : plus fort, la tête s'enfonce dans le plastique, ou l'insert s'arrache. **Les molettes se vissent à la main**, sans outil.
+le calcul de l'écrasement des pièces. **Les M3 se serrent du bout des doigts**, sans prendre le manche à pleine main : plus fort, la tête s'enfonce dans le plastique. **Les molettes se vissent à la main**, sans outil.
 
 **Bloquer les vis.** Un écrou ordinaire peut se desserrer quand le PETG se tasse. Dans l'ordre :
 
@@ -561,7 +557,7 @@ ajouter alors 0,3 N·m en M5 et 1 N·m en M8.
 **Longueurs** : jamais plus longues que prévu pour les M8 × 80, M5 × 40, M5 × 25 et M3 × 12, leur bout toucherait une autre pièce. Les M5 × 12 peuvent aller jusqu'à 20 mm. Avec une M8 de 40 mm à gauche, la tête ferait 351 mm de
 large, pour 350 permis. Les têtes rondes sont un peu plus hautes que les bombées de la CAO : décaler la batterie de 1 mm dans sa mousse, et garder des têtes M5 de 3,6 mm de haut au plus, pour les mêmes 350 mm.
 
-![De 248 petites pièces à 136](../../docs%20%28extra%29/verification_moteurs/visserie.png)
+![De 248 petites pièces à 134](../../docs%20%28extra%29/verification_moteurs/visserie.png)
 
 **Pourquoi moins de vis, sans rien perdre ?** Avant, les boulons empêchaient les pièces de glisser en les pinçant. Maintenant, c'est leur forme qui les bloque (crêtes en V, crochets, rails, tenons), et chaque vis ne fait plus que les garder
 emboîtées. Le détail de chaque groupe est dans `scripts/verification_visserie.py`, et la comparaison de rigidité avec l'ancienne version au § 9.
@@ -1133,8 +1129,8 @@ mousse de 10 mm et de l'adhésif double face d'extérieur (type VHB).
 1. **Consoles** accrochées aux pieds des bras (§ 5) : la droite avant de poser le panneau, la gauche après le moteur d'azimut. **Mettre d'abord l'écrou M5 dans son logement**, côté panneau, avec une goutte de colle.
 2. Poser la boîte **vide** sur les consoles, au milieu, et **marquer les deux trous rouges à travers les consoles**, depuis le côté du panneau : c'est plus juste que de les tracer. Percer à 5,5 mm (avant-trou
    de 3), puis les trous des côtés.
-3. Coller la mousse de 1 mm, puis visser la boîte **par l'intérieur** : vis M5 × 25, rondelle, rondelle en caoutchouc (ou un cordon de silicone), fond de la boîte. **Le faire avant de poser la batterie**, qui cache la vis de gauche.
-   Serrer jusqu'à ce que le caoutchouc s'écrase un peu, pas plus : c'est du plastique.
+3. Coller la mousse de 1 mm, puis visser la boîte **par l'intérieur** : vis M5 × 25, rondelle, cordon de silicone, fond de la boîte. **Le faire avant de poser la batterie**, qui cache la vis de gauche.
+   Serrer jusqu'à ce que le silicone déborde un peu, pas plus : c'est du plastique.
 4. **Mesurer d'abord le régulateur**, avant d'imprimer `Support_Plaque` : la CAO prend 110 × 80 × 25 mm (cotes du revendeur), son fabricant annonce 120,3 × 67 × 21,8. Les deux tiennent dans la boîte, le second 3 mm plus bas.
    Le coller au fond, coller dessus le **support de la plaque**, brancher les six fils du régulateur, puis glisser la plaque dans le support, par le haut.
 5. Poser la batterie, bornes en haut, la caler avec de la mousse **et la retenir par une sangle ou un ruban adhésif large** : elle fait 1,9 kg, et la boîte tourne et se transporte. **Brancher la batterie en premier**, puis le panneau, puis la sortie LOAD.
@@ -1312,9 +1308,9 @@ démonter ni ajouter autour** :
 | Une jambe, par rapport à la verticale | 22° | **44°** |
 | Hauteur de la collerette, de l'axe d'élévation | 540 mm ; 846 mm | inchangées |
 
-**Il faut** : 1 m de plat en aluminium de 12 × 3 mm (trois morceaux de 255 mm), 12 vis M5 × 12 avec leurs rondelles et leurs écrous, 3 m de cordelette, une scie à métaux, une lime, un foret de
-5,5 mm (le même que pour la boîte), un embout cruciforme PH2 et une douille de 8 mm. **Mesurer d'abord l'intérieur du U** au pied à coulisse : 14 mm d'après les photos. Le plat doit y entrer juste, il peut donc être plus
-large que 12 mm. Toutes les cotes sont sur la feuille **TS-09** des [plans](../../Dossier%20L3/Plans_et_nomenclature.pdf).
+**Il faut** : 1 m de plat en aluminium de 15 × 2 mm (trois morceaux de 255 mm ; un 12 × 3 va aussi), 12 vis M5 × 12 avec leurs rondelles et leurs écrous, 3 m de cordelette, une scie à métaux, une lime, un foret de
+5,5 mm (le même que pour la boîte), un embout cruciforme PH2 et une douille de 8 mm. **Mesurer d'abord l'intérieur du U** au pied à coulisse : 14 mm d'après les photos. Le plat doit y entrer juste :
+s'il est trop large, limer ses deux bords sur les 62 mm qui entrent dans chaque barre. Toutes les cotes sont sur la feuille **TS-09** des [plans](../../Dossier%20L3/Plans_et_nomenclature.pdf).
 
 1. **Desserrer la bague orange** du moyeu : il doit coulisser le long de la colonne. Sortir de 15 cm le dernier tube de chaque jambe et refermer les verrous.
 2. **Scier une seule barre**, au milieu. Coucher le trépied et ouvrir cette jambe à la main, jusqu'à ce que son pied soit à 50 cm de l'axe de la colonne. **L'articulation du haut doit s'ouvrir deux fois plus
@@ -1893,7 +1889,7 @@ Les causes d'échec les plus probables, dans l'ordre : dents trop serrées à un
 | Arbre du moteur : 0,3 mm de marge dans son trou | En butée, il pousse sur la vis sans arrêt | 1 mm, et un contrôle à la main (§ 5) |
 | Gorge de 0,6 mm devant chaque 608 | Affaissée à l'impression, elle freinait l'axe d'élévation | 1,4 mm |
 | Crochet des consoles, qui porte la boîte | S'imprimait dans le vide | Descend jusqu'au plateau |
-| Vis M3 à 0,5 N·m, M5 à 1 N·m | Inserts arrachés, plastique écrasé sous les écrous | 0,3 et 0,7 N·m |
+| Vis M3 à 0,5 N·m, M5 à 1 N·m | Têtes enfoncées, plastique écrasé sous les écrous | 0,3 et 0,7 N·m |
 | Deux vis à la ferrure du secteur, une par bout de barre | Une seule vis perdue, et le panneau ne tient plus que par frottement, ou une jambe s'ouvre | Une vis de plus par joint ; une cordelette entre les pieds |
 | Serrage sur le trépied, calculé neuf | Plastique tassé : la base tournait sous un moteur bloqué | Papier de verre et rondelles (§ 8) |
 | Programme : fausse alarme « moteur débranché » quand le WiFi s'éteint | Tracker arrêté jusqu'au lendemain | Seuil baissé de 40 à 15 mA, réessayé |
@@ -2042,7 +2038,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Peu importe le sens d'impression d'un bras ? » | **Non.** Une pièce résiste trois fois moins quand on écarte ses couches. Les bras, les paliers et les ferrures s'impriment couchés : les efforts restent dans le plan des couches (§ 2). |
 | « Vous imprimez tout à 100 % de remplissage pour que ce soit solide ? » | **Seulement les pièces qui portent l'effort des moteurs ou toute la tête** : vis sans fin, roues, ferrures, paliers, éclisse, potence, moyeu, fond et mors. Pour les bras, les berceaux et le reste, 4 périmètres et 40 % suffisent : la résistance vient surtout des parois. Le berceau, le plus chargé de ceux-là, travaille à 11 MPa dans le pire cas, pour 45 admis (§ 2 et § 9). |
 | « Des écrous ordinaires, ça ne se desserre pas ? » | **On les bloque.** Dans les pièces imprimées, ils sont pris dans leur logement : il suffit que la vis ne tourne pas. On resserre le lendemain, puis une goutte de silicone tient chaque tête, et un trait de feutre montre si elle a bougé (§ 5). |
-| « Vous vissez directement dans le plastique ? » | **Aucune vis.** Les gros efforts passent par des boulons qui traversent, et les petites vis M3 se vissent dans des écrous, ou dans 6 **inserts en laiton posés à chaud** (§ 4). Seule la molette se visse sur un filet imprimé, gros et à la main, et elle ne porte presque rien. On démonte autant qu'on veut. |
+| « Vous vissez directement dans le plastique ? » | **Aucune vis.** Les gros efforts passent par des boulons qui traversent, et les petites vis M3 se vissent dans des écrous ordinaires, glissés par le côté (§ 4). Seule la molette se visse sur un filet imprimé, gros et à la main, et elle ne porte presque rien. On démonte autant qu'on veut. |
 | « Le plastique garde sa forme sous charge ? » | **Non, il flue** : sous une charge permanente, il se déforme lentement. Le panneau est équilibré, donc les dents ne portent presque rien au repos ; on resserre les boulons après une journée, et les calculs ne comptent que la moitié du serrage (§ 5 et § 9). |
 
 ### Lubrification

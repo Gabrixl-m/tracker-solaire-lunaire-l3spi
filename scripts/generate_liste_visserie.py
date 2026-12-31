@@ -31,7 +31,7 @@ LISTE = (
         ("<b>Roulement 6806ZZ</b> (61806-2Z), 30 × 42 × 7 mm : azimut", 2, ("Roulement_6806",)),
         ("<b>Roulement 608ZZ</b>, 8 × 22 × 7 mm : axe d'élévation", 2, ("Roulement_608",)),
         ("<b>Tige en métal de 4 mm</b>, sciée à 62 mm (de 55 à 64), diamètre réel de 3,8 à 4,1 mm : rond lisse de préférence (acier, inox, aluminium ou laiton), ou tige filetée M4. Au cœur des deux vis sans fin", 2, ("Tige_Coeur",)),
-        ("<b>Plat en aluminium 12 × 3 mm</b>, 1 m (à couper en 3 × 255 mm) : barres du trépied. <b>Mesurer d'abord l'intérieur du U</b>", 1, ()))),
+        ("<b>Plat en aluminium 15 × 2 mm</b>, 1 m (à couper en 3 × 255 mm) : barres du trépied. <b>Mesurer d'abord l'intérieur du U</b> : s'il fait moins de 15 mm, limer les bords du plat", 1, ()))),
     ("M8", (
         ("<b>Vis M8 × 80</b> (ISO 4014 ou 4017) : boulon central", 1, ("Vis_H_M8x80",)),
         ("<b>Vis M8 × 40</b> (ISO 4017) : axe d'élévation, côté du secteur denté", 1, ("Vis_H_M8x40",)),
@@ -43,12 +43,10 @@ LISTE = (
         ("<b>Vis M5 × 25</b> (ISO 7045 ou 7380) : berceaux (4), paliers (4), consoles (2), boîte (2)", 12, ("Vis_M5x25",)),
         ("<b>Vis M5 × 12</b> (ISO 7045 ou 7380) : barres du trépied, deux par bout", 12, ("Vis_M5x12",)),
         ("<b>Écrou M5</b> ordinaire (ISO 4032), 8 mm sur plats", 30, ("Ecrou_M5",)),
-        ("<b>Rondelle moyenne M5</b> (type M), 5,3 × 12 mm : sous chaque tête de M5 × 40 et × 25 ; sous l'écrou des M5 × 12 et des 2 vis du trépied", 32, ("Vis_M5x25", "Rondelle_M5")),
-        ("<b>Rondelle d'étanchéité M5</b> en caoutchouc (EPDM), 5,3 × 15 mm environ : fond de la boîte", 2, ("Joint_EPDM_M5",)))),
+        ("<b>Rondelle moyenne M5</b> (type M), 5,3 × 12 mm : sous chaque tête de M5 × 40 et × 25 ; sous l'écrou des M5 × 12 et des 2 vis du trépied", 32, ("Vis_M5x25", "Rondelle_M5")))),
     ("M3", (
         ("<b>Vis M3 × 12</b> (ISO 7045 ou 4762) : moteurs (4), ferrures (5), couronne (3), fond (3), capteur, fin de course", 17, ("Vis_CHC_M3x12",)),
-        ("<b>Écrou M3</b> ordinaire (ISO 4032), 5,5 mm sur plats", 11, ("Ecrou_M3",)),
-        ("<b>Insert à chaud M3 × 5,7 mm</b>, laiton moleté, Ø ext. ≈ 4,6 mm : couronne (3), fond (3)", 6, ("Insert_M3_L",)))),
+        ("<b>Écrou M3</b> ordinaire (ISO 4032), 5,5 mm sur plats", 17, ("Ecrou_M3",)))),
 )
 # forme de la tête d'après le nom de la vis dans la CAO : (début du nom, forme, ce qu'on écrit)
 TETES = (
@@ -62,19 +60,17 @@ TETES = (
 PAGE, VISSERIE = "https://www.leroymerlin.fr/produits/", "quincaillerie/cheville-vis-clou-et-boulon/"
 METRIQUE = VISSERIE + "vis/vis-metrique/"
 LEROY = {
-    "Roulement 6800ZZ": (None, None, "pas chez Leroy Merlin : magasin de roulements, ou en ligne. Pas le « F6800ZZ » : il a une collerette", 0, 0, ""),
-    "Roulement 6806ZZ": (None, None, "pas chez Leroy Merlin : magasin de roulements, ou en ligne", 0, 0, ""),
-    "Roulement 608ZZ": ("65355836", "roulement-a-billes-608-cime-diam-22-mm-65355836.html", "« Roulement à billes 608 CIME, Diam.22 mm »", 1, 2, "6,95 € pièce"),
+    "Roulement 6800ZZ": (None, None, "pas trouvé (ne pas prendre le « F6800ZZ » : il a une collerette)", 0, 0, ""),
+    "Roulement 6806ZZ": (None, None, "pas trouvé", 0, 0, ""),
+    "Roulement 608ZZ": (None, None, "pas trouvé", 0, 0, ""),
     "Tige en métal de 4 mm": ("87477633", "quincaillerie/corniere-tube-tole-et-profile/corniere-et-profile/profile-fer-brut/fer-a-beton-4-mm-p.html",
                               "« Fer à béton acier laminé à chaud verni STANDERS, ⌀4 mm, L.1 m »", 2, 1, "3,50 € : un mètre suffit pour les deux"),
-    "Plat en aluminium 12 × 3 mm": (None, None, "pas trouvé en 12 × 3", 0, 0, ""),
+    "Plat en aluminium 15 × 2 mm": ("87825687", None, "« Profilé plat aluminium anodisé mat STANDERS, l.15 x Ep.2 mm, L.1 m »", 1, 1, "5,95 €"),
     "Vis M8 × 80": (None, METRIQUE, "« 6 vis à filetage métrique avec boulon acier tête 6 pans… ø8 x L.80 mm »", 6, 1, "4,70 € : le seul sachet de M8"),
     "Vis M5 × 40": (None, METRIQUE, "« 8 vis… acier tête ronde phillips STANDERS, ø5 x L.40 mm »", 8, 1, "5,45 €"),
     "Vis M5 × 25": (None, METRIQUE, "« 12 vis… acier tête ronde phillips STANDERS, ø5 x L.25 mm »", 12, 1, "5,45 € : juste le compte (une vis perdue : scier à 25 une M5 × 40 en trop)"),
     "Vis M5 × 12": (None, METRIQUE, "« 20 vis… acier tête demi-ronde phillips STANDERS, Ø5 x L.12 mm »", 20, 1, "5,45 €"),
-    "Rondelle d'étanchéité M5": (None, None, "pas trouvé. À défaut : un peu de silicone sous la rondelle", 0, 0, ""),
     "Vis M3 × 12": (None, METRIQUE, "« 30 vis… acier tete demi-ronde phillips STANDERS, ø3 x L.12 mm »", 30, 1, "5,45 €"),
-    "Insert à chaud M3 × 5,7 mm": (None, None, "pas trouvé en magasin : en ligne, avec les roulements", 0, 0, ""),
 }
 # rien à acheter : (sachets de vis qui l'apportent, ce qu'on écrit)
 SACHETS_M8, SACHETS_M5 = ("Vis M8 × 80",), ("Vis M5 × 40", "Vis M5 × 25", "Vis M5 × 12")
@@ -243,7 +239,7 @@ def ecrire():
         Paragraph("<b>Outils :</b> tournevis cruciformes PH2 (M5) et PH1 (M3), clé plate de 13, douilles de 8 et de 13, scie à métaux.", petit),
         Paragraph("<b>Sachets :</b> acier zingué, assez solide (calculé), mais il rouille plus vite dehors que l'inox. Prix du 31 décembre 2026, contenu vu sur les photos : compter les écrous et les "
                   "rondelles, et vérifier le stock avant de payer. Décaler la batterie de 1 mm dans sa mousse, pour la tête d'une vis. Les liens bleus sont cliquables.", petit),
-        Paragraph("<b>Inserts :</b> vérifier que leur diamètre extérieur est ≈ 4,6 mm (trou imprimé Ø4,0). Les vis sans fin s'impriment. Emplacement de chaque pièce, noms à "
+        Paragraph("<b>Fond de la boîte :</b> un cordon de silicone sous la rondelle des 2 vis. Les vis sans fin s'impriment. Emplacement de chaque pièce, noms à "
                   "chercher et électronique : Liste-composants.md.", petit)])
     print("écrit :", SORTIE)
 

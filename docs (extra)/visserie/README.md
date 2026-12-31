@@ -29,21 +29,20 @@ sortie de son trou le long de son axe (trait gris) ; chaque rondelle et chaque �
 | Vis CHC M3×6 | Arrêt en rotation de la tête, à travers la colonne du trépied | 1 | 0 |
 | Vis CHC M3×8 | NEMA 17 (4) et bague d'arrêt (2) | 6 | 0 |
 | Vis CHC M3×10 | Capteur solaire (4) | 4 | 0 |
-| Vis CHC M3×12 | Cas lunaire : paliers et supports sur la chape. Cas terrestre : moteurs (4), ferrures sur le cadre du panneau (4), couronne (3), fond sous le socle (3), capteur solaire (1), fin de course (1) | 8 | 16 |
+| Vis CHC M3×12 | Cas lunaire : paliers et supports sur la chape. Cas terrestre : moteurs (4), ferrures sur le cadre du panneau (4), couronne (3), fond sous le socle (3), capteur solaire (1), fin de course (1) | 8 | 17 |
 | Vis CHC M3×14 | Rails sur le chapeau (4) ; cadre du panneau sur les rails (4) | 8 | 0 |
 | Vis CHC M3×25 | Fond sous le socle, têtes dans la colonne | 3 | 0 |
 | Vis fraisée M3×8 | Roue d'azimut sur le socle, têtes affleurantes | 3 | 0 |
 | Vis sans tête M3×4 | Blocage de chaque vis sans fin sur son arbre | 2 | 0 |
 | Vis à tête ronde M5×40, avec rondelle | Éclisse, pieds des bras et moyeu (4) ; mors qui serre le manchon du trépied (2) | 0 | 6 |
 | Vis à tête ronde M5×25, avec rondelle | Berceaux (4) et paliers (4) sur les bras et la potence, consoles de la boîte (2), boîte sur ses consoles (2, avec une rondelle d'étanchéité) | 0 | 12 |
-| Vis à tête ronde M5×12, avec rondelle | Rallonge de chaque barre du trépied (§ 8 du README terrestre) | 0 | 6 |
+| Vis à tête ronde M5×12, avec rondelle | Rallonge de chaque barre du trépied (§ 8 du README terrestre) | 0 | 12 |
 | Vis à tête hexagonale M8×80, avec 2 rondelles | Au centre de la tête : bague, moyeu et potence | 0 | 1 |
 | Vis à tête hexagonale M8×40 et M8×30 | Axe d'élévation | 0 | 1 et 1 |
 | Rondelle M3 (3,2 × 7 × 0,5) | Sous les 4 vis posées sur les lumières de la chaîne d'azimut | 4 | 0 |
-| Rondelle moyenne M8 (18 mm) ; moyenne M5 (12 mm) ; d'étanchéité M5 | Sous les têtes, et sous l'écrou du boulon central et des barres du trépied | 0 | 2 ; 24 ; 2 |
-| Écrou M3 | Cas lunaire : rails (4) et capteur (2). Cas terrestre : ferrures (4), moteurs (4), capteur (1), fin de course (1) | 6 | 10 |
-| Écrou M5 ; écrou M8 (ordinaires, ceux des sachets de vis) | Un par vis | 0 | 24 ; 3 |
-| Insert à chaud M3 × 5,7 | Cas terrestre seulement : dans le socle | 0 | 6 |
+| Rondelle moyenne M8 (18 mm) ; moyenne M5 (12 mm) | Sous les têtes, et sous l'écrou du boulon central, du mors et des barres du trépied | 0 | 2 ; 32 |
+| Écrou M3 | Cas lunaire : rails (4) et capteur (2). Cas terrestre : socle (6), ferrures (5), moteurs (4), capteur (1), fin de course (1) | 6 | 17 |
+| Écrou M5 ; écrou M8 (ordinaires, ceux des sachets de vis) | Un par vis | 0 | 30 ; 3 |
 
 Les chiffres du cas terrestre sont comptés dans la CAO par `scripts/generate_liste_visserie.py`.
 

@@ -267,7 +267,7 @@ def plan(chemin):
         ax.text((a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy, texte, ha="center", va="center", rotation=rot, color=couleur, fontsize=13, bbox=dict(fc="white", ec="none", pad=1.2))
     for (x0, x1, _y0, _y1, z0, z1), nom in ((BATTERIE, "batterie,\ndebout"), (REGULATEUR, "régulateur,\nplaque devant"), (WATTMETRES[0], ""), (WATTMETRES[1], "")):
         ax.add_patch(Rectangle((x0, z0), x1 - x0, z1 - z0, fc="#dfe5ea", ec="#9aa7b3", lw=1, ls="--"))
-        ax.text((x0 + x1) / 2, (z0 + z1) / 2 - 4, nom, ha="center", va="center", color="#6b7885", fontsize=13)
+        ax.text((x0 + x1) / 2, (z0 + z1) / 2 - (22 if x0 == REGULATEUR[0] else 4), nom, ha="center", va="center", color="#6b7885", fontsize=13)
     ax.text((WATTMETRES[0][0] + WATTMETRES[1][1]) / 2, WATTMETRES[1][5] + 5, "wattmètres", ha="center", va="center", color="#6b7885", fontsize=13)
     for paroi, us in (("dessous", ENTREES["long"]), ("droite", ENTREES["court"]), ("gauche", ENTREES["court"])):
         for u in us:
@@ -288,9 +288,8 @@ def plan(chemin):
     # cotes du fond
     (xv, zv), g, b = VIS_FOND, -L / 2, -H / 2
     cote((-xv, zv + 10), (xv, zv + 10), f"{2 * xv:.0f}", couleur=rouge, dx=62)
-    cote((xv + 7, -zv), (xv + 7, zv), f"{2 * zv:.0f}", rot=90, couleur=rouge, dy=-14)
-    cote((g, -zv), (-xv, -zv), f"{L / 2 - xv:.0f}", couleur=rouge, dy=6)
-    cote((-xv, b), (-xv, -zv), f"{H / 2 - zv:.0f}", rot=90, couleur=rouge, dx=6)
+    cote((g, zv), (-xv, zv), f"{L / 2 - xv:.0f}", couleur=rouge, dy=6)
+    cote((-xv, b), (-xv, zv), f"{H / 2 + zv:.0f}", rot=90, couleur=rouge, dx=6)
     # cotes des côtés
     for paroi, sg in (("droite", 1), ("gauche", -1)):
         x = sg * (L / 2 + ecart)

@@ -5,7 +5,7 @@ Essai sur PC des deux programmes ensemble, sans carte : celui du Heltec (Electro
 
 Les deux programmes sont compilés tels quels avec g++, en 32 bits comme sur l'ESP32, et reliés par une liaison série simulée. Autour,
 un monde simulé (scripts/essai_heltec/monde.cpp) : le Soleil de La Réunion (formules plus précises que celles du programme), les
-nuages, deux rotors, leurs tiges filetées, le jeu des dents, les butées, le fin de course S2, l'aimant, les quatre photodiodes, les
+nuages, deux rotors, leurs vis sans fin, le jeu des dents, les butées, le fin de course S2, l'aimant, les quatre photodiodes, les
 wattmètres, la batterie, la radio, le GNSS. La base est posée un peu tournée et un peu penchée, le capteur est monté un peu de
 travers, et des parasites arrivent sur les fils. Puis le temps passe, des heures ou des jours, et on regarde où vise le panneau.
 
@@ -52,7 +52,7 @@ ESSAIS = [
     ("Pannes et coupures", [
         ("moteur_debranche", "moteur d'élévation débranché"), ("azimut_debranche", "moteur d'azimut débranché, réparé dans la nuit"),
         ("court_circuit", "deux fils d'un moteur se touchent"), ("bobine_coupee", "un fil de moteur coupé"),
-        ("panneau_bloque", "panneau bloqué par une branche"), ("reprise", "panneau débloqué, puis reprise par le bouton"), ("accouplement", "accouplement desserré"), ("pas_perdus", "des pas perdus, deux jours de suite"),
+        ("panneau_bloque", "panneau bloqué par une branche"), ("reprise", "panneau débloqué, puis reprise par le bouton"), ("vis_lachee", "moteur qui n'entraîne plus sa vis"), ("pas_perdus", "des pas perdus, deux jours de suite"),
         ("s2_coupe", "fil du fin de course coupé"), ("s2_mort", "fin de course qui ne bascule plus"), ("aimant_absent", "aimant décollé"),
         ("capteur_envers", "capteur solaire monté à l'envers"), ("sans_capteur", "capteur solaire absent"), ("sans_wattmetres", "wattmètres absents"),
         ("liaison_coupee", "liaison coupée entre les deux cartes"), ("c3_redemarre", "l'ESP32-C3 redémarre"),

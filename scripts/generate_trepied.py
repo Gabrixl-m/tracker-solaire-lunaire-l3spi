@@ -57,7 +57,7 @@ R_ORIGINE = 230.0                             # mesuré : axe -> bout des pieds,
 R_PIEDS = 500.0                               # choisi : barres rallongées, tubes du bas sortis de 15 cm, collerette à la même hauteur
 R_EMBOUT = 10.0
 PLAT = dict(long=255.0, large=12.0, e=3.0)    # rallonge : plat en aluminium, calé sous le dessus du U (large : à ajuster à l'intérieur du U)
-VIS_PLAT, D_VIS = (43.0,), 5.3                # une vis M5 par moitié de barre, au milieu du recouvrement : distance au rivet, trou
+VIS_PLAT, D_VIS = (43.0,), 5.5                # une vis M5 par moitié de barre, au milieu du recouvrement : distance au rivet, trou
 
 A0 = 108.0                                    # met la jambe de face des photos (78°) à 30°, sous la sortie des câbles de la tête
 JAMBES = tuple((A0 - a) % 360 for a in A_JAMBES)                     # 30°, 270° (sud) et 150°, dans le repère de la tête

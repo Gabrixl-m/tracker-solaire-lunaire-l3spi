@@ -116,7 +116,7 @@ def fast():
               ("Savoir où est le panneau", "Une origine par axe (micro-rupteur, capteur Hall),\npuis comptage des demi-pas"),
               ("Commander les moteurs", "ESP32-C3 et 2 ULN2003A, un moteur à la fois"),
               ("Créer le mouvement", "2 moteurs 28BYJ-48 de 12 V (34,3 mN·m)"),
-              ("Réduire la vitesse,\nmultiplier le couple", "Tige acier Tr10 × 3 et roue imprimée de 132 dents,\nla même sur les deux axes (132 : 1)"),
+              ("Réduire la vitesse,\nmultiplier le couple", "Vis sans fin et roue de 132 dents, imprimées,\nles mêmes sur les deux axes (132 : 1)"),
               ("Guider l'azimut", "2 roulements 6806 écartés de 32 mm"),
               ("Guider l'élévation", "2 roulements 608, un par bras, sur vis M8"),
               ("Tenir le panneau", "Fourche boulonnée, 2 ferrures vissées au cadre,\naxe au centre de gravité"),
@@ -212,8 +212,9 @@ def cinematique():
     d.ligne([(124, y), (162, y)], GRIS, 0.6, (0, (9, 2, 1.5, 2)), 1)
     d.boite(128, y, 8, 11, "M", "white", "black", ep=1.6, r=0.6, gras=True)
     d.ligne([(132, y), (160.5, y)], "black", 2.0, z=3)
-    for x in (134.6, 136):
-        d.ligne([(x, y - 2.8), (x, y + 2.8)], "black", 2.0, z=4)
+    d.ax.add_patch(Rectangle((134.0, y - 2.0), 4.2, 4.0, fc="white", ec="black", lw=1.6, zorder=4))          # bout creux de la vis : l'arbre du moteur y entre
+    d.ligne([(132, y), (136.6, y)], "black", 2.0, z=5)
+    d.ligne([(161.6, y - 3.4), (161.6, y + 3.4)], "black", 2.6, z=4)
     for x in (141, 158):
         d.ax.add_patch(Rectangle((x - 2, y - 2.6), 4, 5.2, fc="white", ec=B1, lw=1.8, zorder=4))
         d.ligne([(x, y - 2.6), (x, y - 9)], B1, 1.8)
@@ -221,9 +222,10 @@ def cinematique():
     d.ax.add_patch(Rectangle((145, y - 3), 9, 6, fc="white", ec="black", lw=1.6, zorder=4))
     for x in (146.2, 148.4, 150.6):
         d.ligne([(x, y - 2.8), (x + 2, y + 2.8)], "black", 1.0, z=5)
-    d.texte(135.3, y + 8.6, "accouplement", 7.2)
-    d.ligne([(135.3, y + 7), (135.3, y + 3.4)], GRIS, 0.6)
-    d.texte(152, y + 12.2, "tige Tr10 × 3", 7.2)
+    d.texte(135.6, y + 8.6, "arbre emboîté", 7.2)
+    d.texte(159.4, y + 6.0, "molette", 7.2)
+    d.ligne([(136, y + 7), (136, y + 2.6)], GRIS, 0.6)
+    d.texte(149, y + 12.2, "vis sans fin imprimée", 7.2)
     d.ligne([(150, y + 10.6), (150, y + 3.4)], GRIS, 0.6)
     d.texte(147, y - 12.5, "2 × 6800 dans le berceau", 7.2)
     d.texte(124, 24, "Mobilités : 2", 9, MARINE, True, "left")
@@ -305,7 +307,7 @@ def position():
     d.texte(120, 54.5, "Fixé au bout de l'axe, il tourne\navec lui.", 7.4, ha="left")
     d.texte(120, 45.5, "La puce AS5600", 8, MARINE, True, "left")
     d.texte(120, 35, "Fixe, en face, elle lit l'angle vrai\nà tout moment, même après une\ncoupure ou des pas perdus.\n4096 positions par tour : 0,09°.", 7.4, ha="left")
-    d.texte(124, 8.5, "Il faut une puce et ses fils en face de chaque axe, à 0,5 mm près.\nEn azimut, le centre est libre, mais il n'y a que 14,6 mm.", 7.6, GRIS)
+    d.texte(124, 8.5, "Il faut une puce et ses fils en face de chaque axe, à 0,5 mm près.\nEn azimut, un boulon passe au centre : il faudrait plus de hauteur.", 7.6, GRIS)
     return d.fermer()
 
 
@@ -402,11 +404,11 @@ def basculement():
     d.ligne([P(xp, 260), P(xp, -30)], GRIS, 0.5, "--")
     cote(P(-250, 105), P(xp, 105), "b", (0, 2.6))
     d.texte(107, 80, "Ce qui renverse", 9, ORANGE, True, "left")
-    d.texte(107, 72, "le vent sur le panneau, à 846 mm du sol,\net un peu sur la boîte et les jambes :\n0,083 × v²  (N·m, v en m/s)", 8, ha="left")
+    d.texte(107, 72, "le vent sur le panneau, à 846 mm du sol,\net un peu sur la boîte et les jambes :\n0,082 × v²  (N·m, v en m/s)", 8, ha="left")
     d.texte(107, 57, "Ce qui retient", 9, MARINE, True, "left")
-    d.texte(107, 49, "le poids de l'ensemble, 70 N, que la boîte\ntire en arrière. Au pire, il passe à\nb = 210 mm de l'arête : 14,7 N·m", 8, ha="left")
+    d.texte(107, 49, "le poids de l'ensemble, 67 N, que la boîte\ntire en arrière. Au pire, il passe à\nb = 209 mm de l'arête : 14,0 N·m", 8, ha="left")
     d.texte(107, 34, "À la limite, les deux sont égaux", 9, MARINE, True, "left")
-    d.texte(107, 26, "0,083 × v² = 14,7   d'où   v = 13,3 m/s\nÀ 5 m/s : 2,1 N·m contre 14,7,\nun coefficient de 7 sans aucun lest.", 8, ha="left")
+    d.texte(107, 26, "0,082 × v² = 14,0   d'où   v = 13,1 m/s\nÀ 5 m/s : 2,1 N·m contre 14,0,\nun coefficient de 6,8 sans aucun lest.", 8, ha="left")
     d.texte(107, 11, "Dimensions en mm. Triangle des pieds :\n500 du centre aux pointes, donc 250 aux côtés.", 7.2, GRIS, ha="left")
     return d.fermer()
 

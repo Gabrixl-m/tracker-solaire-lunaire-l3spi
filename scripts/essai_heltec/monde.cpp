@@ -65,7 +65,7 @@ void vraiSoleil(double t, double &az, double &el) {
   if (el > -1) el += 1.02 / 60 / tan((el + 10.3 / (el + 5.11)) * DEG);
 }
 
-// ---------------------------------------------------------------- la tête : deux moteurs, deux tiges filetées, deux roues, des butées
+// ---------------------------------------------------------------- la tête : deux moteurs, deux vis sans fin, deux roues, des butées
 uint8_t niveau[2][64] = {};                                              // broches de sortie des deux cartes
 uint8_t mode[2][64] = {};
 const uint8_t PH[8] = {1, 3, 2, 6, 4, 12, 8, 9};
@@ -75,9 +75,9 @@ struct Axe {
   std::array<uint8_t, 4> broches;
   double mini, maxi;                                                     // butées mécaniques, °
   double angle = 0;                                                      // le vrai angle de la tête
-  double vis = 0;                                                        // l'angle que donnerait la tige sans jeu
+  double vis = 0;                                                        // l'angle que donnerait la vis sans fin, sans jeu
   long rotor = 0;                                                        // demi-pas
-  double jeu = 0.27;                                                     // °, entre la tige et la roue
+  double jeu = 0.27;                                                     // °, entre la vis sans fin et la roue
   bool branche = true, accouple = true, bloque = false;
   double sensMoteur = 1;                                                 // -1 : fils à l'envers
   int bobineCoupee = -1;

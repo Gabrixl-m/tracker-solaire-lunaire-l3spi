@@ -78,7 +78,7 @@ H_PROF = ZT - 18.7                            # haut des bras : 200 mm au-dessus
 R_BRIDE = 47.5                                # bride du moyeu
 TROUS_PIED = [(sx * 33.0, sy * 11.0) for sx in (-1, 1) for sy in (-1, 1)]      # deux boulons M5 x 40 par pied de bras, jusque dans la bride du moyeu
 Z_SERRE = 88.0                                # boulon central M8 x 80 : appui de sa rondelle, dans la potence ; il serre potence, moyeu et bague
-ECLISSE = dict(ep=9.0, demi=48.0)             # plaque noyée dans le dessus des deux pieds et posée sur la potence, serrée par les boulons des pieds : une seule poutre
+ECLISSE = dict(ep=9.0, demi=48.0, lamage=2.7)  # plaque noyée dans le dessus des deux pieds et posée sur la potence, serrée par les boulons des pieds : une seule poutre
 CRETES = dict(haut=(24.5, 42.5), bas=(24.5, 41.0), potence=(16.0,), h=2.0)      # crêtes en V des pieds et de la potence, dans des rainures de l'éclisse et du moyeu : rien
                                               # ne glisse, même si le plastique se tasse et que les boulons se détendent
 Y_POT = -(C + 24.0)                           # bout de la potence
@@ -180,17 +180,17 @@ def tailler(roue, k0, k1, z=0.0):
 # ---------------------------------------------------------------------------
 # VIS SANS FIN, ET PIÈCES DU COMMERCE
 
-def p_vis_sans_fin():
+def p_vis_sans_fin(lisse=False):
     """Vis sans fin imprimée, axe X, centrée sur la roue : filet hélicoïdal, deux épaulements qui poussent directement sur les bagues intérieures des
     6800, deux portées Ø10 dans ces bagues. Côté moteur (-x), une douille à deux méplats reçoit l'arbre. De l'autre côté entre la vis M4 x 60 qui la
-    raidit d'un bout à l'autre. S'imprime debout, côté moteur en bas, sans support."""
+    raidit d'un bout à l'autre. S'imprime debout, côté moteur en bas, sans support. lisse : le filet remplacé par son cylindre de tête, pour les plans."""
     ta, larg = math.tan(ALPHA), PAS / 2                  # larg : épaisseur du filet au primitif
     z0 = -FILET - 2 * PAS
     helice = cq.Wire.makeHelix(pitch=PAS, height=2 * FILET + 4 * PAS, radius=RF_V, center=Vector(0, 0, z0))
     w0, w1 = larg / 2 + ta * (RP_V - RF_V + 0.3), larg / 2 - ta * (RC_V - RP_V)
     prof = cq.Workplane("XZ").polyline([(RF_V - 0.3, z0 - w0), (RC_V, z0 - w1), (RC_V, z0 + w1), (RF_V - 0.3, z0 + w0)]).close()
     f = prof.sweep(cq.Workplane().add(helice), isFrenet=True)
-    v = cyl_z(2 * RF_V, 2 * FILET + 4 * PAS + 4, z=z0 - 2).union(f).intersect(cyl_z(3 * RC_V, 2 * FILET, z=-FILET))
+    v = cyl_z(2 * RC_V, 2 * FILET, z=-FILET) if lisse else cyl_z(2 * RF_V, 2 * FILET + 4 * PAS + 4, z=z0 - 2).union(f).intersect(cyl_z(3 * RC_V, 2 * FILET, z=-FILET))
     re, rp, xa, xb, m = D_EPAUL / 2, D_PORTEE / 2, U1 - G.MOT_28["boss_h"] - 0.5, U0 + R6800["B"] - 0.3, G.MOT_28
     for sg, bout in ((-1, xa), (1, xb)):
         pts = [(0, sg * FILET), (RF_V, sg * FILET), (re, sg * (FILET + 3.5)), (re, sg * U0), (rp, sg * U0), (rp, sg * (bout - 0.5)), (rp - 0.5, sg * bout), (0, sg * bout)]
@@ -295,7 +295,7 @@ def p_berceau():
     b = b.cut(fente(D_EPAUL + 3.2, -U0, U0))                                           # épaulements de la vis
     for s in (-1, 1):
         b = b.cut(fente(D6800, *sorted((s * (U0 - 0.1), s * (U1 - 2.4))))).cut(fente(16.0, *sorted((s * U0, s * (U1 + 1)))))     # roulement, puis lèvre
-    b = b.cut(cyl_z(2 * (RT + 0.8), 30, 0, C, 6.5 - 30))                               # passage de la roue
+    b = b.cut(cyl_z(2 * (RT + 1.3), 30, 0, C, 6.5 - 30))                               # passage de la roue
     for (y, z), vers in zip(oreilles(), (V1 + 1, V0 - 1)):                             # moteur : deux vis M3 x 12, écrous glissés par le dessus et par le dessous
         b = b.cut(cyl_x(3.5, 12.5, -U1 - 0.5, y, z))
         b = b.cut(box_span(U_MOT + 6.4, U_MOT + 9.0, *sorted((y - math.copysign(3.25, vers), vers)), z - 2.9, z + 2.9))
@@ -551,6 +551,7 @@ def p_socle():
 TROUS_COURONNE = [(27.0 * math.cos(math.radians(120 * k)), 27.0 * math.sin(math.radians(120 * k))) for k in range(3)]
 Z_VOILE = 69.5                                # dessus du voile de la couronne
 TETE_M3 = 3.3                                 # profondeur des lamages de ses vis
+GORGE = (31.4, 38.2, 2.0)                     # gorge de la couronne, sous les vis M5 des pieds : rayons, profondeur
 
 
 R_AIMANT, R_HALL = 57.7, 58.4                 # origine d'azimut : aimant sur le dessus de la couronne (1,6 mm de matière de chaque côté), capteur au-dessus
@@ -562,8 +563,7 @@ def p_couronne():
     r = tailler(ring_z(2 * RT, 108, ZA + E_SECT / 2 - Z_SOCLE, Z_SOCLE), 0, ZR, ZA)
     r = r.union(ring_z(109, G.ROULEMENTS["6806"]["be"], Z_VOILE - Z_SOCLE, Z_SOCLE))
     r = r.cut(cyl_z(42 + G.AJ["roulement"], 65.1 - Z_SOCLE, z=Z_SOCLE))                 # logement de centrage
-    for k in range(12):                                                                 # nervures sous la denture
-        r = r.union(box_span(37, 54.5, -1.2, 1.2, Z_VOILE - 0.5, Z_VOILE + 1.2).rotate((0, 0, 0), (0, 0, 1), 30 * k + 15))
+    r = r.cut(ring_z(2 * GORGE[1], 2 * GORGE[0], 5, Z_VOILE - GORGE[2]))                 # le bout des vis des pieds tourne au-dessus sans rien toucher
     for x, y in TROUS_COURONNE:
         r = r.cut(cyl_z(3.5, 8, x, y, 63)).cut(cyl_z(6.4, 5, x, y, Z_VOILE - TETE_M3))
     r = r.union(box_span(R_BRIDE + 1.2, 54.5, -4, 4, Z_VOILE - 1, ZA + 2.5).rotate((0, 0, 0), (0, 0, 1), -90))
@@ -574,6 +574,7 @@ def p_couronne():
 
 EP_BAGUE, JEU_6806 = 4.5, 0.1                 # bague du moyeu ; le tube dépasse de 0,1 mm du 6806 bas : serré, il se tasse d'autant, et les roulements ne sont pas pincés
 D_M8 = 8.4                                    # passage du boulon central
+R_ERGOT = 52.6                                # bout de l'ergot de butée : 1,2 mm avant la paroi de la couronne
 
 
 def crete(x, z0, sens):
@@ -596,7 +597,7 @@ def p_moyeu():
     """Moyeu tournant : tube Ø30 dans les deux 6806 et bride Ø95 qui porte les bras, la potence et l'ergot de butée. Le boulon central M8 le traverse."""
     m = cyl_z(30 + G.AJ["moyeu"], ZP[0] - Z_BAS + JEU_6806, z=Z_BAS - JEU_6806).union(cyl_z(G.ROULEMENTS["6806"]["bi"], 2, z=65))
     m = m.union(cyl_z(2 * R_BRIDE, 11, z=ZP[0] - 11))
-    m = m.union(box_span(R_BRIDE - 2, 53.2, -4, 4, ZP[0] - 11, ZP[0]).rotate((0, 0, 0), (0, 0, 1), 90))
+    m = m.union(box_span(R_BRIDE - 2, R_ERGOT, -4, 4, ZP[0] - 11, ZP[0]).rotate((0, 0, 0), (0, 0, 1), 90))
     m = m.cut(cyl_z(D_M8, 80, z=20))
     for x, y in TROUS_PIED:
         m = m.cut(cyl_z(5.6, 14, x, y, ZP[0] - 12))
@@ -633,8 +634,8 @@ def p_eclisse():
     pts = [(-d, z1), (d, z1), (d, z0 + 3), (d - 3, z0), (-d + 3, z0), (-d, z0 + 3)]                # chanfrein : congé au fond de l'entaille du pied
     e = cq.Workplane("XZ").polyline(pts).close().extrude(40).translate((0, 20, 0)).edges("|Z").fillet(3)
     e = rainurer(e, CRETES["haut"] + CRETES["potence"], z0, 1)
-    for x, y in TROUS_PIED:                                           # rondelle large, affleurante
-        e = e.cut(cyl_z(5.6, 20, x, y, z0 - 5)).cut(cyl_z(15.6, 5, x, y, z1 - 1.2))
+    for x, y in TROUS_PIED:                                           # rondelle large, et la tête de vis à moitié noyée : le cadre du panneau passe au-dessus
+        e = e.cut(cyl_z(5.6, 20, x, y, z0 - 5)).cut(cyl_z(15.6, 5, x, y, z1 - ECLISSE["lamage"]))
     return e
 
 
@@ -740,8 +741,8 @@ IMPRIMEES = {"Fond_Socle": 1, "Mors_Trepied": 1, "Socle": 1, "Couronne_Azimut": 
              "Ferrure_Secteur": 1, "Ferrure_Gauche": 1, "Support_Fin_Course": 1, "Capteur_Solaire_Boitier": 1, "Capteur_Solaire_Support": 1, "Support_Plaque": 1}
 # Masse réelle d'une pièce imprimée (g), d'après PrusaSlicer avec les réglages du README § 2 (4 périmètres, 40 % ou 100 %). Les contrôles
 # prennent les pièces pleines, plus lourdes (prudent pour les moteurs) ; le basculement prend celles-ci (plus légère, la tête bascule plus tôt).
-MASSE_IMPRIMEE = {"Fond_Socle": 35.7, "Mors_Trepied": 13.8, "Socle": 73.6, "Couronne_Azimut": 125.8, "Moyeu": 133, "Bague_Moyeu": 4.5, "Berceau": 46.5,
-                  "Vis_Sans_Fin": 5.5, "Molette_Vis": 3.6, "Palier_Axe": 51.5, "Bague_Axe": 1.7, "Bras_Droit": 209, "Bras_Gauche": 192, "Potence": 59, "Eclisse": 38,
+MASSE_IMPRIMEE = {"Fond_Socle": 35.7, "Mors_Trepied": 13.8, "Socle": 73.6, "Couronne_Azimut": 121.4, "Moyeu": 133, "Bague_Moyeu": 4.5, "Berceau": 46.5,
+                  "Vis_Sans_Fin": 5.5, "Molette_Vis": 3.6, "Palier_Axe": 51.5, "Bague_Axe": 1.7, "Bras_Droit": 209, "Bras_Gauche": 192, "Potence": 59, "Eclisse": 39.3,
                   "Console_Boite_Droite": 65.5, "Console_Boite_Gauche": 65.5, "Ferrure_Secteur": 81.3, "Ferrure_Gauche": 20.8, "Support_Fin_Course": 9.5,
                   "Capteur_Solaire_Boitier": 18.1, "Capteur_Solaire_Support": 11.7, "Support_Plaque": 20.8}
 PLAN_EL = cq.Plane(origin=(XS, 0, ZT - C), xDir=(0, 1, 0), normal=(1, 0, 0))
@@ -914,8 +915,8 @@ def assembler(el=40.0, az=0.0, visserie=True, panneau=True, electronique=True):
                               ("Ecrou_Frein_M8_moyeu", "Ecrou_Frein_M8", Z_SERRE + 2.0)):
             G.add(h, piece, trans(0, 0, z) * debout, nom)
         for i, (x, y) in enumerate(TROUS_PIED):                                         # éclisse et pieds des bras sur la bride du moyeu
-            G.add(h, "Rondelle_Large_M5", trans(x, y, ZP[1] - 1.2), f"Rondelle_Large_M5_{i}")
-            G.add(h, "Vis_M5x40", trans(x, y, ZP[1]), f"Vis_M5x40_pied_{i}")
+            G.add(h, "Rondelle_Large_M5", trans(x, y, ZP[1] - ECLISSE["lamage"]), f"Rondelle_Large_M5_{i}")
+            G.add(h, "Vis_M5x40", trans(x, y, ZP[1] - ECLISSE["lamage"] + 1.2), f"Vis_M5x40_pied_{i}")
             G.add(h, "Ecrou_M5", trans(x, y, ZP[0] - 11 + 0.5), f"Ecrou_M5_base_{i}")
         for sg, x, sx in (("D", XD, 1), ("G", XG, -1)):                                 # paliers de l'axe sur les bras
             for i, (y, z) in enumerate(VIS_PALIER):
@@ -1101,6 +1102,16 @@ def garde(el):
     return d[0], court(d[1]), court(d[2])
 
 
+def garde_azimut(az=0.0):
+    """Plus petite distance entre ce qui tourne en azimut et ce qui reste fixe, hors roulements, engrènement et butée."""
+    fl = G.flatten(assembler(60.0, az))
+    ergot = box_span(-6, 6, -54.4, -48, Z_VOILE - 2, ZA + 6).val()
+    fixe = [(n, s.cut(ergot) if "Couronne" in n else s) for n, s in fl if groupe(n) == "fixe" and "Roulement" not in n]
+    tourne = [(n, s) for n, s in fl if groupe(n) != "fixe" and not any(k in n for k in ("Roulement", "Vis_Sans_Fin"))]
+    d = G.min_clearance(tourne, fixe, 20.0)
+    return d[0], court(d[1]), court(d[2])
+
+
 def engrenement(axe, angle):
     """(recouvrement en mm³, plus petit écart en mm) entre la vis et la denture, à trois moments du passage d'une dent."""
     vis = G.PARTS["Vis_Sans_Fin"][0].val()
@@ -1218,7 +1229,8 @@ def controler():
     for el, az in POSITIONS:
         n, h = interferences(el, az, mobiles=True)
         print(f"  interférences, élévation {el:g}°, azimut {az:g}° : {n} paires mobiles, {h or 'aucune'}", flush=True)
-    print("  garde du panneau : " + ", ".join(f"{e:g}° : {garde(e)[0]:.1f} mm" for e in (-4.0, 5.0, 15.0, 30.0, 45.0, 60.0, 90.0, 94.0)), flush=True)
+    print("  garde du panneau : " + ", ".join(f"{e:g}° : {garde(e)[0]:.1f} mm" for e in (-4.0, 0.0, 2.0, 3.0, 4.0, 6.0, 8.0, 15.0, 30.0, 45.0, 60.0, 90.0, 94.0)), flush=True)
+    print("  passage au-dessus de la couronne : {:.1f} mm ({} / {})".format(*garde_azimut()), flush=True)
     for axe, angles in (("azimut", (0.0, -100.0)), ("élévation", (5.0, 41.0, 88.0))):
         r = [engrenement(axe, a) for a in angles]
         print(f"  engrènement, {axe} : recouvrement {max(x[0] for x in r):.2f} mm³, plus petit écart vis / dents {min(x[1] for x in r):.2f} mm", flush=True)

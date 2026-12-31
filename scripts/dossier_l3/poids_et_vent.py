@@ -3,8 +3,8 @@
 
   1. toute la structure, collée là où elle est boulonnée : poids de tout ce qui tourne, boîte de l'électronique comprise, et vent de face sur le
      panneau vertical : sans vent, à 5 m/s (cahier des charges) et à 20 m/s ; la boîte est derrière le panneau, elle ne prend pas ce vent-là ;
-  2. le moyeu seul, la pièce la plus chargée : plein et d'une seule matière, c'est l'étude à refaire dans SolidWorks pour comparer les
-     deux logiciels ; puis comme il est imprimé (paroi pleine, cœur à 40 %).
+  2. le moyeu seul, la pièce la plus chargée : imprimé plein, d'une seule matière, c'est l'étude à refaire dans SolidWorks pour comparer les
+     deux logiciels.
 
 Matière et limites de scripts/verification_casse.py. Tout est calculé, rien n'est mesuré.
 Écrit « docs (extra)/verification_moteurs/ » : poids_et_vent.csv et poids_et_vent.png.
@@ -29,7 +29,7 @@ S_TETE = 0.012 * 1.1                            # m² x Cx : prise au vent des b
 VENTS = (5, 20)
 MAILLE_MOYEU = 3.0                              # mm ; avec 2 mm, les contraintes maximales baissent de 2 à 14 % et le calcul dure cinq fois plus longtemps
 g = VM.PESANTEUR
-VISSERIE = 1.29                                 # vis, écrous et roulements de la structure, comptés en alourdissant ses pièces (881 g pour 683 g de plastique)
+PLASTIQUE = {"Bras_Droit": 1, "Bras_Gauche": 1, "Potence": 1, "Eclisse": 1, "Moyeu": 1, "Palier_Axe": 2}      # les pièces de la structure ; ses vis, écrous et roulements sont comptés en les alourdissant
 
 
 def vent(v):
@@ -73,7 +73,7 @@ def structure(masses):
     (corps, cales), h = C.corps_structure(), np.hypot
     zt, ze, r608 = F.ZT, F.ZT - F.C, F.D608 / 2
     tube = lambda x, y, z: [((np.abs(h(x, y) - (30 + G.AJ["moyeu"]) / 2) < 0.05) & (((z > F.Z_BAS - 0.01) & (z < F.Z_BAS + 7.01)) | ((z > 57.99) & (z < 65.01))), (1, 1, 1))]
-    axe = lambda sg, x, y, z: (np.abs(h(y, z - zt) - r608) < 0.06) & ((x > F.XD - 10.51) & (x < F.XD - 3.49) if sg > 0 else (x > F.XG + 3.49) & (x < F.XG + 10.51))
+    axe = lambda sg, x, y, z: (np.abs(h(y, z - zt) - r608) < 0.06) & ((x > F.XD - 10.51) & (x < F.XD - 4.3) if sg > 0 else (x > F.XG + 4.3) & (x < F.XG + 10.51))
     joue = lambda s, x, y, z: (np.abs(h(x - F.XS, z - ze) - F.D6800 / 2) < 0.06) & (s * y > F.U0 - 0.01) & (s * y < F.U0 + 5.11)
     p_bascule, p_az = masses["bascule"][0] * g, masses["bloc azimut"][0] * g
     boite = C.coffret(masses["boîte"][0] * g, -20 - masses["boîte"][2])                          # la boîte, son contenu et ses consoles, sur les pieds des bras
@@ -87,7 +87,8 @@ def structure(masses):
                                 (joue(1, x, y, z), (0, ft, (-fr - p_el) / 2)), (joue(-1, x, y, z), (0, 0, (-fr - p_el) / 2)),
                                 ((np.abs(z - F.ZP[0]) < 0.02) & (y < -50) & (y > -88) & (np.abs(x) < 20), (0, 0, -p_az))] + boite(x, y, z)
     cas = {f"structure, {v} m/s": charge(v) for v in (0, *VENTS)}
-    X, noeuds, touches, r = C.calculer("poids_et_vent", [(f, c if creuse else None) for _n, f, c, creuse in corps], 5.0, tube, cas, pesanteur={k: g * 1000 * VISSERIE for k in cas})
+    visserie = masses["structure"][0] / sum(F.MASSE_IMPRIMEE[n] * q for n, q in PLASTIQUE.items()) * 1000
+    X, noeuds, touches, r = C.calculer("poids_et_vent", [(f, c if creuse else None) for _n, f, c, creuse in corps], 5.0, tube, cas, pesanteur={k: g * 1000 * visserie for k in cas})
     ecartes = touches | set(map(int, np.nonzero(np.any([C.bord_colle(X, c) for c in cales], axis=0))[0]))
     m_axe, lignes = axe(1, *X.T), []
     for nom, (U, S) in r.items():
@@ -121,15 +122,13 @@ def moyeu(masses):
             return [(q, (0, -f * q.sum() / n, fi)) for q, fi in zip(quarts, fz)]
         return efforts
     cas, lignes = {f"{v} m/s": charge(v) for v in VENTS}, []
-    for nom, couches in (("moyeu seul, plein", None), ("moyeu seul, comme imprimé", 2)):
-        X, _n, touches, r = C.calculer("moyeu_" + ("plein" if couches is None else "imprime"), [(forme, couches)], MAILLE_MOYEU, appui, cas)
-        haut = np.abs(X[:, 2] - F.ZP[0]) < 0.02
-        for k, (U, S) in r.items():
-            libres = [n for n in S if n not in touches]
-            u = float(np.linalg.norm(np.mean([U[n][:3] for n in map(int, np.nonzero(haut)[0]) if n in U], axis=0)))
-            lignes.append((f"{nom}, {k}", "moyeu", C.maximum(C.von_mises(S[n]) for n in libres), C.maximum(float(S[n][2]) for n in libres), u))
-        if couches is None:
-            champ = (X, peau("moyeu_plein"), {n: C.von_mises(s) for n, s in r["5 m/s"][1].items()})
+    X, _n, touches, r = C.calculer("moyeu_plein", [(forme, None)], MAILLE_MOYEU, appui, cas)
+    haut = np.abs(X[:, 2] - F.ZP[0]) < 0.02
+    for k, (U, S) in r.items():
+        libres = [n for n in S if n not in touches]
+        u = float(np.linalg.norm(np.mean([U[n][:3] for n in map(int, np.nonzero(haut)[0]) if n in U], axis=0)))
+        lignes.append((f"moyeu seul, {k}", "moyeu", C.maximum(C.von_mises(S[n]) for n in libres), C.maximum(float(S[n][2]) for n in libres), u))
+    champ = (X, peau("moyeu_plein"), {n: C.von_mises(s) for n, s in r["5 m/s"][1].items()})
     return lignes, champ, dict(masse=m, x=cx, y=cy, poids=m * g, bras=F.ZT - F.ZP[0], vents={v: sum(vent(v)) for v in VENTS})
 
 
@@ -220,7 +219,7 @@ def main():
         e.writerow(["calcul", "piece", "von_mises_MPa", "en_travers_des_couches_MPa", "deplacement_mm", "securite", "securite_en_travers"])
         for l in l1 + l2:
             e.writerow([l[0], l[1], round(l[2], 2), round(l[3], 2), round(l[4], 3), round(C.LIMITE / l[2], 1), round(C.LIMITE_COUCHES / max(l[3], 0.01), 1)])
-    champs = [("La structure : poids et vent de 5 m/s", c1, (0.62, -0.70, 0.34)), ("Le moyeu seul, plein (vu de dessous)", c2, (0.55, -0.70, -0.42))]
+    champs = [("La structure : poids et vent de 5 m/s", c1, (0.62, -0.70, 0.34)), ("Le moyeu seul (vu de dessous)", c2, (0.55, -0.70, -0.42))]
     np.save(os.path.join(C.TMP, "champs.npy"), np.array(champs, dtype=object), allow_pickle=True)
     figure(champs)
     print(f"écrit : {VM.SORTIE}")

@@ -194,7 +194,7 @@ int main(int argc, char **argv) {
     AZ.bloque = true;
     constat("moteur d'azimut : le panneau ne suit pas", 2, 0.7);
     deuxiemeEssai("ALARME");
-  } else if (essai == "accouplement") {
+  } else if (essai == "vis_lachee") {
     beauJour();
     EL.accouple = false;
     constat("moteur d'élévation : le panneau ne suit pas", 2, 0.7);

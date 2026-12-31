@@ -120,10 +120,10 @@ def panneau():
     f.etiquette(*v.S(8, 60), "axe d'élévation", 2.5, "g")
     f.etiquette(*v.S(38, -62), "boîte de jonction\net sortie du câble", 2.5, "g")
     f.vue(Projection(cadre_, "face"), 139, 60, (0, 15), ech=0.12)
-    f.etiquette(139, 66, "grand côté : 4 trous Ø3,4", 2.5)
+    f.etiquette(139, 66, "grand côté : 2 trous Ø3,4", 2.5)
     d = f.vue(Projection(cadre_, "gauche"), 134, 38, (0, 15), ech=0.12)
     d.v(0, T, 1, "droite", dehors="d")
-    f.etiquette(134, 44, "petit côté : 2 trous Ø3,4", 2.5)
+    f.etiquette(134, 44, "petit côté : 1 trou Ø3,4", 2.5)
     f.etiquette(139, 22, "positions des trous : plan TS-24", 2.5)
     return f.enregistrer()
 
@@ -179,7 +179,7 @@ def fusibles():
 # ---------------------------------------------------------------------------- Information et motorisation
 def moteur():
     f = Croquis("moteur", 165, 66)
-    m = piece("Moteur_Azimut_28BYJ")
+    m = piece("Moteur_Azimut_28BYJ") + piece("Arbre_28BYJ")
     v = f.vue(Projection(m, "dessus"), 40, 32, (0, -8), ech=1.0)
     v.croix((0, 0), 9)
     v.croix((0, -8), 28)
@@ -205,10 +205,10 @@ def solaire():
     haut.note(4.7, 3.6, ["4 fenêtres", "2,2 × 2,2"], 21, 20)
     f.etiquette(36, 80, "de dessus")
     diodes = [G.PARTS["Photodiode_BPW34"][0].val().translate(cq.Vector(x, -3.55, 0)) for x in (-3.6, 3.6)]
-    c = f.vue(Projection(a + b, "face", coupe=3.55, entieres=diodes), 128, 42, (-2, -3), ech=1.3)
+    c = f.vue(Projection(a + b, "face", coupe=3.55, entieres=diodes), 122, 44, (-3.75, -6.3), ech=1.05)
     c.v(1, 21, 1, "gauche", libre=True)
-    c.v(-27, 21, 1, "droite")
-    c.h(-20, 16, 1, "bas")
+    c.v(-33.55, 21, 1, "droite", dec=0)
+    c.h(-27, 19.5, 1, "bas", dec=0)
     f.etiquette(128, 80, "coupe par deux photodiodes, sur l'équerre")
     return f.enregistrer()
 
@@ -218,7 +218,7 @@ def positions():
     e = [x for _n, q in garder(ensemble(-2.0, 0.0), "Support_Fin_Course", "Micro_Rupteur", "Ferrure_Secteur", "Palier_Axe_D") for x in q]
     f.vue(Projection(e, "gauche"), 33, 42, ech=0.5)
     f.etiquette(33, 84, "élévation : micro-rupteur S2")
-    f.etiquette(33, 6, "il bascule à –2° ; deux trous à 9,5 mm", 2.5)
+    f.etiquette(33, 6, "il bascule à –2° ; enfilé sur deux pions", 2.5)
     A = restreindre(garder(ensemble(90.0, 0.0), "Couronne_Azimut", "Potence", "Moyeu"), y=(-97, 6))
     w = f.vue(Projection([x for _n, q in A for x in q], "droite", coupe=0), 124, 46, (-45, 84), ech=0.72)
     w.axe(0, 70, 0, 108, 4)
@@ -265,8 +265,8 @@ def cables():
     v = f.vue(Projection([x for _n, q in E for x in q], "face"), 62, 50, (0, 172), ech=0.25)
     f.c.setLineCap(1)
     for nom, pts, (x, y), a in (("M1", [(59, 78), (59, 56), (92, 52), (128, 84), (150, 130), (154, 208)], (150, 150), "g"), ("S2", [(52, 78), (52, 44), (110, 36), (186, 70), (196, 180), (190, 300), (152, 330)], (201, 180), "g"),
-                                ("B1", [(30, 78), (30, 58), (16, 50), (2, 58), (0, 80)], (11, 34), "c"), ("M2", [(8, 78), (8, 40), (-50, 34), (-80, 48), (-80, 72)], (-60, 18), "c"),
-                                ("PV", [(-142, 240), (-168, 236), (-178, 206), (-196, 230), (-186, 280), (-120, 284), (-72, 296)], (-177, 187), "c"),
+                                ("B1", [(30, 78), (30, 58), (16, 50), (2, 58), (0, 80)], (11, 34), "c"), ("M2", [(8, 78), (8, 40), (-28, 34), (-60, 44), (-52, 64)], (-60, 22), "c"),
+                                ("PV", [(-142, 240), (-168, 236), (-178, 206), (-196, 230), (-186, 280), (-120, 284), (-72, 296)], (-75, 322), "c"),
                                 ("X6", [(-142, 236), (-160, 226), (-172, 180), (-214, 196), (-208, 290), (-150, 344), (-60, 352), (-14, 334)], (-218, 262), "d")):
         f.trait([v.S(*p) for p in lisser(pts)], 0.8, couleur=0.4)
         f.etiquette(*v.S(x, y), nom, 2.8, a)
@@ -291,7 +291,7 @@ def trepied():
     v.v(z0, z1, 1, "gauche", libre=True, ua=-19.4, ub=-10)
     v.h(-M["collerette"] / 2, M["collerette"] / 2, 1, "bas", pre="Ø", libre=True, va=z0 - 1, vb=z0 - 1)
     f.etiquette(38, 79, "le manchon, relevé sur photos")
-    E = garder(ensemble(90.0, 0.0), "Socle", "Fond_Socle", "Mors_Trepied", "Vis_CHC_M5x40_serrage_0", "Rondelle_M5_serrage_0", "Ecrou_M5_serrage_0")
+    E = garder(ensemble(90.0, 0.0), "Socle", "Fond_Socle", "Mors_Trepied", "Vis_M5x40_serrage_0", "Rondelle_M5_serrage_0", "Ecrou_M5_serrage_0")
     E = [(n, [x.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -F.A_BASE) for x in S]) for n, S in restreindre(E, z=(-30, 26))]
     a = [x for n, S in E if n in ("Socle", "Fond_Socle", "Mors_Trepied") for x in S]
     w = f.vue(Projection(a + man + corps, "droite", coupe=0), 95, 42, (0, -2), ech=0.72)
@@ -311,14 +311,14 @@ def trepied():
 def eprouvette():
     """L'éprouvette d'ajustements, vue de dessus, avec ce que chaque empreinte permet d'essayer."""
     f = Croquis("eprouvette", 165, 86)
-    v = f.vue(Projection(F.eprouvette().vals(), "dessus"), 88, 48, ech=1.0)
+    v = f.vue(Projection(F.eprouvette().vals(), "dessus"), 80, 48, ech=1.0)
     b = v.p.boite
     v.h(b[0], b[2], 1, "bas")
     for i, t in enumerate(("6800\n– 0,1", "6800\nprévu", "6800\n+ 0,1")):
         f.etiquette(*v.S(-23 + 23 * i, -11), t, 2.0)
-    v.note(-15, 9.3, ["15 dents : la tige"], -24, -4)
+    v.note(-15, 9.3, ["15 dents", "la vis sans fin y roule"], -24, -4)
     v.note(-20 - 10.5, -38, ["608"], -14, -3)
-    v.note(3 + 3, -36 + 3.5, ["Ø10,2 : la tige"], 38, 5)
+    v.note(3 + 4.4, -36 + 2.2, ["bout de vis", "6800 dessus, arbre dedans"], 36, 8)
     v.note(22 + 3.6, -36 - 1, ["écrou M5"], 18, -4)
     return f.enregistrer()
 

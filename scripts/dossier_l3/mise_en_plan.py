@@ -92,13 +92,13 @@ def _repere(sens):
 class Projection:
     """Une vue d'une ou plusieurs pièces. coupe : cote du plan de coupe le long du regard (tout ce qui est devant est enlevé)."""
 
-    def __init__(self, formes, sens="face", coupe=None, cachees=False, pas=0.02, entieres=(), section=False):
+    def __init__(self, formes, sens="face", coupe=None, cachees=False, pas=0.02, entieres=(), section=False, gardees=()):
         """entieres : pièces d'un ensemble qu'on ne coupe pas (vis, écrous, arbres dans leur longueur) ; celles qui sont devant le plan
-        de coupe sont enlevées. Dans un ensemble, chaque pièce a ses hachures."""
+        de coupe sont enlevées, sauf les gardees (un moteur décentré, que le plan traverse). Dans un ensemble, chaque pièce a ses hachures."""
         self.d, self.x, self.y = _repere(sens)
         sol, pleins = _solides(formes), _solides(list(entieres)) if entieres else []
         if coupe is not None:
-            pleins = [q for q in pleins if np.dot(self.d, q.Center().toTuple()) < coupe + 0.05]
+            pleins = [q for q in pleins if np.dot(self.d, q.Center().toTuple()) < coupe + 0.05] + (_solides(list(gardees)) if gardees else [])
         self.faces, self.styles = [], []                                            # faces coupées : [contours], et leurs hachures
         if coupe is not None:
             pl = cq.Plane(origin=tuple(self.d * coupe), xDir=tuple(self.x), normal=tuple(self.d))

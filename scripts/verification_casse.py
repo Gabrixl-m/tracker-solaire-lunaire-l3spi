@@ -8,8 +8,8 @@ Calcul par éléments finis (maillage gmsh, solveur CalculiX) sur la CAO de gene
   - structure : bras, éclisse, potence, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg ;
   - boite     : la boîte de l'électronique et ses deux consoles, tenues par leurs crochets et leurs boulons : son poids, puis 5 kg poussés en haut, 10 kg posés dessus.
 Efforts : un moteur courant bloqué (2,4 N·m à la roue), et le plus fort imaginable (5,7 N·m : voir verification_moteurs.py).
-Matière : PETG imprimé, 1900 MPa. Les vis sans fin, les roues, les ferrures, les paliers, les berceaux, le moyeu et l'éclisse sont pleins (README, § 2). Les autres pièces, remplies
-à 40 %, ont une paroi pleine (4 périmètres, 5 et 4 couches) et un cœur cinq fois plus souple ; la contrainte donnée est celle du plastique
+Matière : PETG imprimé, 1900 MPa. Les vis sans fin, les roues, les ferrures, les paliers, le moyeu et l'éclisse sont pleins (README, § 2). Les autres pièces, berceaux compris,
+remplies à 40 %, ont une paroi pleine (4 périmètres, 5 et 4 couches) et un cœur cinq fois plus souple ; la contrainte donnée est celle du plastique
 lui-même. Limites : 45 MPa en traction, 16 en travers des couches.
 
 Tout est calculé, rien n'a été mesuré sur une pièce imprimée.
@@ -324,7 +324,7 @@ def piece(cas):
         _X, noeuds, touches, r = calculer(cas.replace(" ", "_"), [(f, None) for f in forme] + ([(acier, "acier")] if coeur else []), 0.9, appuis, {"bloqué": efforts})
         S = {n: v for n, v in r["bloqué"][1].items() if any(n in noeuds[i] for i in range(3))}
     else:
-        _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, None)], MAILLE, appuis, {"bloqué": efforts})
+        _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, couches if cas == "berceau" else None)], MAILLE, appuis, {"bloqué": efforts})        # seul le berceau est à 40 %
         S = r["bloqué"][1]
     libres = [n for n in S if n not in touches]
     return maximum(traction(S[n]) for n in libres), maximum(float(S[n][couches]) for n in libres)
@@ -349,7 +349,7 @@ def corps_structure():
         l = [("bras droit", F.p_bras(1).val(), 1, True), ("bras gauche", F.p_bras(-1).val(), 1, True), ("potence", F.p_potence().val(), 2, True),
              ("éclisse", F.p_eclisse().val(), 2, False), ("moyeu", F.p_moyeu().val(), 2, False), ("palier droit", palier, 0, False),
              ("palier gauche", palier.moved(trans(F.XG + F.XD, 0, 0) * rot((0, 0, 1), 180)), 0, False),
-             ("berceau d'élévation", F.p_berceau().val().moved(cq.Location(F.PLAN_EL)), 2, False)]
+             ("berceau d'élévation", F.p_berceau().val().moved(cq.Location(F.PLAN_EL)), 2, True)]
     finally:
         for k, v in garde.items():
             setattr(F, k, v)

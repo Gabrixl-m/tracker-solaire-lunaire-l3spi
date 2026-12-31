@@ -111,6 +111,16 @@ def molette():
     return force, tire / 2 + math.hypot(tire / 2, tord), 0.4 * TASSE * force * (filet + face - pas)          # 0,4 : une main normale serre à 0,4 N·m
 
 
+def sachets():
+    """Avec les vis vendues en sachet dans les magasins de bricolage : acier zingué courant (4.8, le plus faible), et rondelles moyennes (12 mm pour M5, 18 mm pour M8) au lieu des
+    larges. Le boulon central se serre alors à 5 N·m (4 utiles), pas à 7. {ce qui pourrait céder : rapport}"""
+    f5, f8 = serre(5, COUPLE[5]), serre(8, 4.0)
+    potence = next(v[5] for v in vis() if v[0] == "Boulon central")
+    return {"plastique sous une rondelle M5 de 12 mm": PETG * anneau(12, 5.6) / f5, "plastique sous une rondelle M8 de 18 mm, à 5 N·m": PETG * anneau(18, 8.4) / f8,
+            "la potence tourne, à 5 N·m": f8 * TASSE / potence, "plastique sous l'écrou du mors, posé sans rondelle (elle n'entre pas)": PETG * ecrou(8, 5.6) / 500.0,
+            "vis en acier 4.8": min(v[6][k] for v in vis() for k in v[6] if k == "vis") * 420.0 / RM}
+
+
 # ce que la tête précédente avait, et pourquoi il n'y en a plus autant : (groupe, vis avant, vis maintenant, raison)
 RETIREES = (
     ("Éclisse et cœur de la potence", 8, 1, "un boulon central M8 tient la potence ; l'éclisse reste, prise sous les 4 boulons des pieds et calée par des crêtes"),
@@ -173,6 +183,8 @@ def main():
     print(f"molette vissée au bout de la vis sans fin, serrée à fond à la main (1 N·m) : {force:.0f} N, {couches:.0f} MPa entre les couches du bout, pour {PETG_COUCHES:.0f} admis ; "
           f"serrée normalement et tassée, il faut encore {devisse:.0f} N·mm pour la dévisser, et l'essai à la ficelle n'en met que 25")
     assert couches < PETG_COUCHES and devisse > 50, "molette : filet imprimé à revoir"
+    print("avec les vis et les rondelles des sachets de magasin : " + " ; ".join(f"{quoi} ×{k:.1f}" for quoi, k in sachets().items()))
+    assert min(sachets().values()) >= 2, "les sachets de magasin ne conviennent pas"
     from generate_liste_visserie import LISTE
     assert sum(e[2] for e in ENDROITS) == sum(q for _t, l in LISTE[1:] for _d, q, _c in l), "compte différent de Liste-visserie.pdf"
     print("petites pièces, avant et maintenant : " + " et ".join(str(sum(e[i] for e in ENDROITS)) for i in (1, 2)))

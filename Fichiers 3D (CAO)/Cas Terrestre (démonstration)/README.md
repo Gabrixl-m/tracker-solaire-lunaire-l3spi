@@ -229,7 +229,7 @@ La liste complète, avec les noms à chercher, les quantités, les prix indicati
 | Roulement **6800ZZ**, 10 × 19 × 5 mm (vis sans fin) | 4 |
 | Roulement **6806ZZ**, 30 × 42 × 7 mm (azimut) | 2 |
 | Roulement **608ZZ**, 8 × 22 × 7 mm (élévation) | 2 |
-| **Tige en métal de 4 mm** : rond en acier lisse de préférence, ou tige filetée M4 ordinaire, 1 m à scier en 2 × 62 mm (cœur des deux vis sans fin, azimut et élévation) | 1 |
+| **Tige en métal de 4 mm** : rond lisse de préférence (acier, inox, aluminium ou laiton), ou tige filetée M4 ordinaire, 1 m à scier en 2 × 62 mm (cœur des deux vis sans fin, azimut et élévation) | 1 |
 | **Moteur 28BYJ-48, 12 V** : en prendre trois, monter les deux plus forts (§ 9) | 3 |
 | Vis M8 à tête hexagonale : × 80, × 40 et × 30 ; 3 écrous frein ; 2 rondelles larges | 3 |
 | Vis M5 à tête bombée : 6 × M5×40, 12 × M5×25, 6 × M5×12 ; 24 écrous frein ; 16 rondelles larges, 10 ordinaires, 2 d'étanchéité (EPDM) | 24 |
@@ -517,6 +517,17 @@ Dans la CAO, l'arbre du moteur et la vis ont exactement le même axe, parce qu'i
 le plastique s'écrasait sous les têtes.
 
 ![De 248 petites pièces à 116](../../docs%20%28extra%29/verification_moteurs/visserie.png)
+
+**Avec des sachets de magasin** (vis en acier zingué à tête ronde cruciforme, écrous ordinaires et rondelles moyennes compris), tout se monte pareil, à quatre détails près. Ils sont contrôlés dans la CAO,
+dans toute la course de la tête, et par `scripts/verification_visserie.py` :
+
+* **Rondelles M5 de 12 mm** : elles vont partout, à la place des larges et des ordinaires, sauf **côté écrou du mors du trépied : ne rien y mettre**. Son logement ne fait que 10,5 mm ; le plastique y tient encore ×2,8.
+* **Rondelles M8 de 18 mm** au lieu de 24 : serrer alors le boulon central à **5 N·m** (3,5 kg à 14 cm), pas à 7. Le plastique tient ×3,6, et la potence ×4.
+* **Écrous frein : les acheter quand même.** Un écrou ordinaire peut se desserrer quand le PETG se tasse. Il ne convient qu'aux 6 vis M5 × 12 des barres : métal contre métal, tête dessus.
+* **Longueurs** : une deuxième M8 × 40 remplace la M8 × 30 (elles peuvent aller jusqu'à 60 mm), et les M5 × 12 peuvent aller jusqu'à 20 mm. **Jamais plus longues : M8 × 80, M5 × 40, M5 × 25 et M3 × 12**, leur bout toucherait une
+  autre pièce. Les têtes rondes sont un peu plus hautes : décaler la batterie de 1 mm dans sa mousse.
+
+L'acier zingué courant suffit (les vis tiennent encore ×6,7), mais dehors il rouille plus vite que l'inox. Ce qu'il faut prendre est dans [`Liste-visserie.pdf`](../../Liste-visserie.pdf).
 
 **Pourquoi moins de vis, sans rien perdre ?** Avant, les boulons empêchaient les pièces de glisser en les pinçant. Maintenant, c'est leur forme qui les bloque (crêtes en V, crochets, rails, tenons), et chaque vis ne fait plus que les garder
 emboîtées. Le détail de chaque groupe est dans `scripts/verification_visserie.py`, et la comparaison de rigidité avec l'ancienne version au § 9.
@@ -1696,7 +1707,7 @@ Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est ce
 
 * En travers des couches, le point faible du PETG imprimé, le maximum est de 11 MPa, dans la vis sans fin, pour 16 admis ; partout ailleurs, de 7.
 * **La vis sans fin imprimée** travaille à 10 MPa, et à 11 dans le cas extrême, pour 16 admis en travers des couches ; elle plie de 0,5 mm, pour des dents en prise sur 1,6. Calculé prudemment : ses deux bouts pivotent librement dans leurs
-  roulements, et la tige, une tige filetée M4 (la plus fine et la moins raide), ne la soutient qu'une fois son jeu rattrapé. Avec un rond lisse de 4 mm, c'est encore mieux : 9 MPa et 0,36 mm. **Sans la tige, elle monterait à 29 MPa et casserait.** Un premier calcul, trop optimiste, disait le contraire : il
+  roulements, et la tige, une tige filetée M4 (la plus fine et la moins raide), ne la soutient qu'une fois son jeu rattrapé. Avec un rond lisse de 4 mm, c'est encore mieux : 9 MPa et 0,36 mm en acier, 10 MPa et 0,47 mm en aluminium. **Sans la tige, elle monterait à 29 MPa et casserait.** Un premier calcul, trop optimiste, disait le contraire : il
   empêchait un des bouts de pivoter.
 * **Le filet de la molette** tient même serré par une main très forte (1 N·m) : 13 MPa entre les couches, pour 16. Serré normalement, il travaille à 5 MPa, et il faut encore six fois l'effort de l'essai à la ficelle pour le dévisser.
 * **Le berceau, rempli à 40 %, suffit** : 5 MPa, et 11 dans le cas extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.

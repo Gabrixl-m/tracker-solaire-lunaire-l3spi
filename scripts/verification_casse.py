@@ -256,7 +256,8 @@ def vis_sans_fin(avec_tige):
     """La vis sans fin, moteur le plus fort bloqué : (traction maximale, traction en travers des couches, en MPa ; de combien elle plie, en mm), puis la traction maximale avec un
     moteur courant. Couches empilées selon x. Ses deux bouts pivotent librement dans leurs roulements (prudent : un roulement la guide un peu), et sa poussée s'étale sur son
     épaulement. La tige est libre dans son trou : elle ne porte qu'une fois le jeu rattrapé, en touchant le trou au milieu et à ses deux bouts. Calcul fait avec la moins bonne des
-    tiges, une M4 filetée ; une barre lisse en aluminium, moins raide mais mieux ajustée, donne 10,2 MPa dans la vis et 86 MPa dans la tige, une en acier 9,6 et 98."""
+    tiges, une M4 filetée ; une barre lisse en aluminium, moins raide mais mieux ajustée, donne 10,2 MPa dans la vis et 86 MPa dans la tige, une en acier 9,6 et 98.
+    Le jeu compte plus que la matière : une barre en acier de 3,8 mm donne 12,9 MPa, une de 3,7 16 ; et avec un trou de 4,4 au lieu de 4,2, une de 4 mm monte à 12,7."""
     h, c, jeu, utile = np.hypot, F.COEUR, F.COEUR["trou"] - 3.9, 3.35          # la moins raide des tiges de 4 mm, et la plus fine : une tige filetée M4 (Ø3,9, 3,35 mm de métal utile)
     bout, milieu = F.U0 + F.R6800["B"], F.U0 + F.R6800["B"] / 2                # sans le filet du bout, qui ne porte que la molette ; les appuis sont au milieu des deux portées
     a, b, tour = c["fond"] + 2.0, bout - 2.0, FT * F.PAS / (2 * math.pi * F.RP_V) * 2.2          # bouts de la tige ; effort qui fait tourner la vis, frottement compris

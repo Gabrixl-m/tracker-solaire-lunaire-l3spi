@@ -231,7 +231,7 @@ La liste complète, avec les noms à chercher, les quantités, les prix indicati
 | Roulement **608ZZ**, 8 × 22 × 7 mm (élévation) | 2 |
 | **Tige en métal de 4 mm** : rond lisse de préférence (acier, inox, aluminium ou laiton), ou tige filetée M4 ordinaire, 1 m à scier en 2 × 62 mm (cœur des deux vis sans fin, azimut et élévation) | 1 |
 | **Moteur 28BYJ-48, 12 V** : en prendre trois, monter les deux plus forts (§ 9) | 3 |
-| Vis M8 à tête hexagonale : × 80, × 40 et × 30 (ou × 40 sciée) ; 3 écrous ; 2 rondelles moyennes de 18 mm | 3 |
+| Vis M8 à tête hexagonale : × 80, × 40 et × 30 (les deux dernières sciées dans des × 80) ; 3 écrous ; 2 rondelles moyennes de 18 mm | 3 |
 | Vis M5 à tête ronde : 6 × M5×40, 12 × M5×25, 6 × M5×12 ; 24 écrous ; 24 rondelles moyennes de 12 mm, 2 d'étanchéité (EPDM) | 24 |
 | Vis M3 × 12 à tête ronde (ou CHC) ; 10 écrous | 16 |
 | **Inserts à chaud** M3, longs (5,7 mm) | 6 |
@@ -383,14 +383,14 @@ ferrures. On les réunit ensuite, on règle le jeu des dents, on monte **les mot
 ![Un berceau, éclaté](../../docs%20%28extra%29/explications/fourche_berceau_eclate.png)
 
 1. Enfiler un **6800 à chaque bout de la vis sans fin**, jusqu'à l'épaulement, en poussant sur la bague intérieure. D'un côté, il passe par-dessus le filet du bout. Ce sont ces deux roulements qui retiennent toute la poussée du panneau.
-2. Scier la **tige en métal de 4 mm** à **62 mm** environ (de 55 à 64, ça va), arrondir ses bouts à la lime, et la glisser dans la vis sans fin, jusqu'au fond. Elle entre à la main ; sinon, repasser le trou avec un foret
-   de 4 mm, tourné entre les doigts. Puis visser la **molette** au bout, **à la main, sans pince**, jusqu'à ce qu'elle bloque le roulement : elle enferme la tige.
+2. Scier la **tige en métal de 4 mm** à **62 mm** environ (de 55 à 64, ça va), arrondir ses bouts à la lime, et la glisser dans la vis sans fin, jusqu'au fond. Elle entre à la main, sans forcer ; sinon, repasser le trou avec
+   un foret de 4 à 4,2 mm, tourné entre les doigts, ou poncer la tige. **Ne pas agrandir le trou davantage** : plus la tige a de jeu, moins elle aide la vis. Puis visser la **molette** au bout, **à la main, sans pince**, jusqu'à ce qu'elle bloque le roulement : elle enferme la tige.
 3. Graisser le filet et **poser la vis dans les deux creux du berceau**, le trou du moteur du côté des deux petits trous d'oreilles. Elle doit **tourner d'une pichenette**. Elle garde 0,2 mm de jeu en
    long : c'est voulu. La roue, une fois en face, l'empêchera d'en sortir.
 
 ![La vis sans fin, d'un seul morceau, dessinée ouverte pour montrer sa tige et sa molette](../../docs%20%28extra%29/explications/fourche_vis_coupe.png)
 
-*La vis sans fin est **d'un seul morceau** : elle n'est dessinée ouverte que pour montrer l'intérieur. La tige : un rond en acier lisse de 4 mm, de préférence, ou une tige filetée M4 ordinaire, vendus en 1 m dans les magasins de bricolage (1 à 6 €). À défaut, un clou de 4 × 90 mm, tête et pointe coupées ;
+*La vis sans fin est **d'un seul morceau** : elle n'est dessinée ouverte que pour montrer l'intérieur. La tige : un rond lisse de 4 mm, de préférence, ou une tige filetée M4 ordinaire, vendus en 1 m dans les magasins de bricolage (1 à 6 €). **La mesurer : de 3,8 à 4,1 mm.** Un fer laminé à chaud et verni convient, mais il est moins précis : trop gros, on le ponce. À défaut, un clou de 4 × 90 mm, tête et pointe coupées ;
 pas un clou de 100 mm, qui fait souvent 4,2 mm : il n'entrerait pas. Elle n'est ni collée, ni vissée.*
 
 Le moteur se monte plus tard, une fois le jeu des dents réglé.
@@ -427,8 +427,8 @@ Le moteur se monte plus tard, une fois le jeu des dents réglé.
 
 ![Coupe par l'axe d'élévation](../../docs%20%28extra%29/explications/fourche_axe_coupe.png)
 
-13. Mettre la **vis M8 × 40 dans la ferrure du secteur** et la **M8 × 30 dans l'autre**, têtes noyées côté cadre. Pas de M8 × 30 ? Scier une M8 × 40 à 30 mm, un écrou vissé dessus avant de scier : en
-    le dévissant, il répare le filet. Visser chaque ferrure sur un grand
+13. Mettre la **vis M8 × 40 dans la ferrure du secteur** et la **M8 × 30 dans l'autre**, têtes noyées côté cadre. **Un seul sachet de M8 × 80 suffit** (filetées jusqu'à
+    la tête) : en scier une à 40 mm et une à 30, à 2 mm près. Visser un écrou dessus avant de scier : en le dévissant, il répare le filet. Limer le bout en biseau. Visser chaque ferrure sur un grand
     côté du cadre (2 × M3 × 12, écrous dans le cadre) : la tête de la vis M8 est alors prisonnière.
 14. Glisser le **berceau d'élévation** par le haut du bras droit et le laisser descendre jusqu'au renfort du bras.
 15. À deux : descendre le panneau entre les bras, le secteur à droite.
@@ -1719,7 +1719,7 @@ Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est ce
 
 * En travers des couches, le point faible du PETG imprimé, le maximum est de 11 MPa, dans la vis sans fin, pour 16 admis ; partout ailleurs, de 7.
 * **La vis sans fin imprimée** travaille à 10 MPa, et à 11 dans le cas extrême, pour 16 admis en travers des couches ; elle plie de 0,5 mm, pour des dents en prise sur 1,6. Calculé prudemment : ses deux bouts pivotent librement dans leurs
-  roulements, et la tige, une tige filetée M4 (la plus fine et la moins raide), ne la soutient qu'une fois son jeu rattrapé. Avec un rond lisse de 4 mm, c'est encore mieux : 9 MPa et 0,36 mm en acier, 10 MPa et 0,47 mm en aluminium. **Sans la tige, elle monterait à 29 MPa et casserait.** Un premier calcul, trop optimiste, disait le contraire : il
+  roulements, et la tige, une tige filetée M4 (la plus fine et la moins raide), ne la soutient qu'une fois son jeu rattrapé. Avec un rond lisse de 4 mm, c'est encore mieux : 9 MPa et 0,36 mm en acier, 10 MPa et 0,47 mm en aluminium. Une barre de 3,8 mm seulement passe encore (12 MPa), une de 3,7 est à la limite. **Sans la tige, elle monterait à 29 MPa et casserait.** Un premier calcul, trop optimiste, disait le contraire : il
   empêchait un des bouts de pivoter.
 * **Le filet de la molette** tient même serré par une main très forte (1 N·m) : 13 MPa entre les couches, pour 16. Serré normalement, il travaille à 5 MPa, et il faut encore six fois l'effort de l'essai à la ficelle pour le dévisser.
 * **Le berceau, rempli à 40 %, suffit** : 5 MPa, et 11 dans le cas extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.

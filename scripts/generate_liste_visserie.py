@@ -30,7 +30,7 @@ LISTE = (
         ("<b>Roulement 6800ZZ</b> (61800-2Z), 10 × 19 × 5 mm : vis sans fin", 4, ("Roulement_6800",)),
         ("<b>Roulement 6806ZZ</b> (61806-2Z), 30 × 42 × 7 mm : azimut", 2, ("Roulement_6806",)),
         ("<b>Roulement 608ZZ</b>, 8 × 22 × 7 mm : axe d'élévation", 2, ("Roulement_608",)),
-        ("<b>Tige en métal de 4 mm</b>, sciée à 62 mm (de 55 à 64) : rond lisse de préférence (acier, inox, aluminium ou laiton), ou tige filetée M4 ordinaire. Au cœur des deux vis sans fin", 2, ("Tige_Coeur",)),
+        ("<b>Tige en métal de 4 mm</b>, sciée à 62 mm (de 55 à 64), diamètre réel de 3,8 à 4,1 mm : rond lisse de préférence (acier, inox, aluminium ou laiton), ou tige filetée M4. Au cœur des deux vis sans fin", 2, ("Tige_Coeur",)),
         ("<b>Plat en aluminium 12 × 3 mm</b>, 1 m (à couper en 3 × 255 mm) : barres du trépied. <b>Mesurer d'abord l'intérieur du U</b>", 1, ()))),
     ("M8", (
         ("<b>Vis M8 × 80</b> (ISO 4014 ou 4017) : boulon central", 1, ("Vis_H_M8x80",)),
@@ -57,32 +57,32 @@ TETES = (
     ("Vis_CHC_M3", "petite", "<b>RONDE</b> cruciforme<br/>(ou CHC, Allen 2,5)"),
 )
 # chez Leroy Merlin : (référence, ou None ; page ; article, ou nom exact à chercher entre « » ; pièces par lot, lots à prendre, prix ou remarque). Les sachets et leurs prix ont été
-# relevés sur les fiches du magasin le 31 décembre 2026 ; ce qui est « en ligne », par un moteur de recherche. Marque Standers, sauf le 608 et EXTERNE (un autre vendeur).
+# relevés sur les fiches du magasin le 31 décembre 2026. Marque Standers, sauf le 608.
 # Chaque sachet de vis contient aussi des écrous ordinaires et des rondelles moyennes (8 mm pour M3, 12 pour M5, 18 pour M8, mesurées sur les photos), comptés un par vis.
 PAGE, VISSERIE = "https://www.leroymerlin.fr/produits/", "quincaillerie/cheville-vis-clou-et-boulon/"
-METRIQUE, EXTERNE = VISSERIE + "vis/vis-metrique/", "vendeur externe : livraison seulement"
+METRIQUE = VISSERIE + "vis/vis-metrique/"
 LEROY = {
     "Roulement 6800ZZ": (None, None, "pas chez Leroy Merlin : magasin de roulements, ou en ligne. Pas le « F6800ZZ » : il a une collerette", 0, 0, ""),
     "Roulement 6806ZZ": (None, None, "pas chez Leroy Merlin : magasin de roulements, ou en ligne", 0, 0, ""),
     "Roulement 608ZZ": ("65355836", "roulement-a-billes-608-cime-diam-22-mm-65355836.html", "« Roulement à billes 608 CIME, Diam.22 mm »", 1, 2, "6,95 € pièce"),
-    "Tige en métal de 4 mm": ("87825796", "quincaillerie/corniere-tube-tole-et-profile/profile/profile-aluminium/tube-aluminium/",
-                              "« Tube rond plein aluminium brut STANDERS, ⌀4 mm, L.1 m »", 2, 1, "3,99 € en ligne"),
+    "Tige en métal de 4 mm": ("87477633", "quincaillerie/corniere-tube-tole-et-profile/corniere-et-profile/profile-fer-brut/fer-a-beton-4-mm-p.html",
+                              "« Fer à béton acier laminé à chaud verni STANDERS, ⌀4 mm, L.1 m »", 2, 1, "3,50 € : un mètre suffit pour les deux"),
     "Plat en aluminium 12 × 3 mm": (None, None, "pas trouvé en 12 × 3", 0, 0, ""),
-    "Vis M8 × 80": (None, METRIQUE, "« 6 vis à filetage métrique avec boulon acier tête 6 pans… ø8 x L.80 mm »", 6, 1, "4,70 €"),
-    "Vis M8 × 40": (None, METRIQUE, "« 4 vis à filetage métrique acier tête 6 pans… ø8 x L.40 mm »", 4, 1, "4,70 €"),
+    "Vis M8 × 80": (None, METRIQUE, "« 6 vis à filetage métrique avec boulon acier tête 6 pans… ø8 x L.80 mm »", 6, 1, "4,70 € : le seul sachet de M8"),
     "Vis M5 × 40": (None, METRIQUE, "« 8 vis… acier tête ronde phillips STANDERS, ø5 x L.40 mm »", 8, 1, "5,45 €"),
     "Vis M5 × 25": (None, METRIQUE, "« 12 vis… acier tête ronde phillips STANDERS, ø5 x L.25 mm »", 12, 1, "5,45 € : juste le compte"),
     "Vis M5 × 12": (None, METRIQUE, "« 20 vis… acier tête demi-ronde phillips STANDERS, Ø5 x L.12 mm »", 20, 1, "5,45 €"),
     "Rondelle d'étanchéité M5": (None, None, "pas trouvé. À défaut : un peu de silicone sous la rondelle", 0, 0, ""),
     "Vis M3 × 12": (None, METRIQUE, "« 30 vis… acier tete demi-ronde phillips STANDERS, ø3 x L.12 mm »", 30, 1, "5,45 €"),
-    "Insert à chaud M3 × 5,7 mm": ("72172112", "insert-filete-m3-en-laiton-m3x5-7x4-6-mm-80-pieces-pour-impression-3d-et-pieces-en-plastique-72172112.html", "80 inserts", 80, 1, EXTERNE),
+    "Insert à chaud M3 × 5,7 mm": (None, None, "pas trouvé en magasin : en ligne, avec les roulements", 0, 0, ""),
 }
 # rien à acheter : (sachets de vis qui l'apportent, ce qu'on écrit)
-SACHETS_M8, SACHETS_M5 = ("Vis M8 × 80", "Vis M8 × 40"), ("Vis M5 × 40", "Vis M5 × 25", "Vis M5 × 12")
+SACHETS_M8, SACHETS_M5 = ("Vis M8 × 80",), ("Vis M5 × 40", "Vis M5 × 25", "Vis M5 × 12")
 COMPRIS = {
-    "Vis M8 × 30": (("Vis M8 × 40",), "une deuxième M8 × 40 du sachet, <b>sciée à 30 mm</b> (ou un sachet de 4 vis de 30 mm, 4,70 €)"),
-    "Écrou M8": (SACHETS_M8, "ceux des sachets M8"),
-    "Rondelle moyenne M8": (SACHETS_M8, "celles des sachets M8"),
+    "Vis M8 × 40": (SACHETS_M8, "une vis du sachet M8 × 80, <b>sciée à 40 mm</b>"),
+    "Vis M8 × 30": (SACHETS_M8, "une autre, <b>sciée à 30 mm</b>"),
+    "Écrou M8": (SACHETS_M8, "ceux du sachet M8"),
+    "Rondelle moyenne M8": (SACHETS_M8, "celles du sachet M8"),
     "Écrou M5": (SACHETS_M5, "ceux des sachets M5"),
     "Rondelle moyenne M5": (SACHETS_M5, "celles des sachets M5. <b>Vis du trépied (M5 × 40) : rien côté écrou</b>, elles n'y entrent pas"),
     "Écrou M3": (("Vis M3 × 12",), "ceux du sachet M3 × 12"),
@@ -196,9 +196,10 @@ def controler_sachets():
     besoin = {nom(d): q for _t, l in LISTE for d, q, _c in l}
     assert set(LEROY) | set(COMPRIS) == set(besoin) and not set(LEROY) & set(COMPRIS), "la colonne Leroy Merlin ne suit plus la liste"
     for n, (sachets, _x) in COMPRIS.items():
-        dedans = sum(LEROY[s][3] * LEROY[s][4] for s in sachets) - (sum(besoin[s] for s in sachets) if n.startswith("Vis") else 0)
-        assert dedans >= besoin[n], f"{n} : {besoin[n]} pièces, {dedans} dans les sachets"
-        print(f"{n} : {besoin[n]} pièces, {dedans} dans les sachets")
+        dedans = sum(LEROY[s][3] * LEROY[s][4] for s in sachets)
+        faut = sum(besoin[s] for s in sachets) + sum(besoin[m] for m, (s, _y) in COMPRIS.items() if s == sachets and m.startswith("Vis")) if n.startswith("Vis") else besoin[n]
+        assert dedans >= faut, f"{n} : il en faut {faut}, {dedans} dans les sachets"
+        print(f"{n} : il en faut {faut}, {dedans} dans les sachets")
 
 
 def ecrire():
@@ -234,7 +235,9 @@ def ecrire():
                   "sans rechange. <b>✓ sur fond vert : déjà dans un sachet de vis, rien à acheter. Fond jaune : à trouver ailleurs.</b>", petit),
         Spacer(1, 1.5 * mm), Table(lignes, colWidths=[7 * mm, 60 * mm, 52 * mm, 10 * mm, 59 * mm], style=TableStyle(style), repeatRows=1), Spacer(1, 1.5 * mm),
         Paragraph("<b>Longueurs : M8 × 80, M5 × 40, M5 × 25 et M3 × 12, jamais plus longues.</b> Le bout toucherait une autre pièce ; une M5 × 30 bloquerait la tête. Une M5 × 12 peut "
-                  "aller jusqu'à 20 mm. Avec une M8 de 40 mm à gauche, la tête dépasserait les 350 mm du cahier des charges. La longueur se mesure sous la tête ; filet sur toute la longueur ou seulement au bout, les deux conviennent.", petit),
+                  "aller jusqu'à 20 mm. La longueur se mesure sous la tête.", petit),
+        Paragraph("<b>Scier les M8 :</b> 40 mm côté secteur denté, 30 mm de l'autre, à 2 mm près (40 à gauche, et la tête dépasserait les 350 mm du cahier des charges). Visser un écrou avant de scier : en le "
+                  "dévissant, il répare le filet. Il faut des vis filetées jusqu'à la tête.", petit),
         Paragraph("<b>Écrous ordinaires : à bloquer.</b> Serrer, resserrer le lendemain (le PETG se tasse), puis mettre une goutte de silicone contre chaque tête de vis, et sur les écrous qui ne sont pas pris dans le plastique. "
                   "<b>Serrage :</b> M5, 1 N·m ; les deux M5 du trépied, 0,5 ; M8 du centre, 4 ; M8 de l'axe, 2 ; M3, 0,5. Pas de frein-filet : il peut fendre le PETG.", petit),
         Paragraph("<b>Outils :</b> tournevis cruciformes PH2 (M5) et PH1 (M3), clé plate de 13, douilles de 8 et de 13, scie à métaux.", petit),

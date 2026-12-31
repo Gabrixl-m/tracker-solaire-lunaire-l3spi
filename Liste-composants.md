@@ -38,7 +38,7 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 | **Roulement 6800ZZ** (61800-2Z) | 10 × 19 × 5 mm | 4 | `6800ZZ bearing 10x19x5` | Deux par vis sans fin, un de chaque côté du filet, dans les creux du berceau | 1–3 € pièce |
 | **Roulement 6806ZZ** (61806-2Z) | 30 × 42 × 7 mm | 2 | `6806ZZ bearing 30x42x7` | Azimut : dans le socle, autour du moyeu | 3 € pièce |
 | **Roulement 608ZZ** | 8 × 22 × 7 mm | 2 | `608ZZ bearing 8x22x7` | Élévation : un dans chaque palier, en haut des bras | 1 € pièce |
-| **Tige en métal de 4 mm** | Rond lisse de préférence (acier, inox, aluminium ou laiton), ou tige filetée M4 ordinaire, en 1 m. Rien de précis : la scier en **2 × 62 mm** (de 55 à 64, ça va) | 1 | `rond acier étiré 4 mm 1 m`, `tige filetée M4 1 m` | Glissée au cœur des deux vis sans fin, enfermée par la molette : elle les empêche de plier | 1–6 € |
+| **Tige en métal de 4 mm** | Rond lisse de préférence (acier, inox, aluminium ou laiton), ou tige filetée M4 ordinaire, en 1 m. Diamètre réel de 3,8 à 4,1 mm ; la scier en **2 × 62 mm** (de 55 à 64, ça va) | 1 | `rond acier étiré 4 mm 1 m`, `tige filetée M4 1 m` | Glissée au cœur des deux vis sans fin, enfermée par la molette : elle les empêche de plier | 1–6 € |
 
 **Pièges à éviter** :
 * **ZZ plutôt que 2RS.** Mêmes cotes, mais les joints en caoutchouc des 2RS freinent : pour de si petits moteurs, c'est du couple perdu.
@@ -121,7 +121,7 @@ formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails)
 |---|---|---|---|---|
 | **M8 × 80 à tête hexagonale** (ISO 4014 ou 4017), **pas plus longue** | 1 | Au centre de la tête : bague, moyeu et potence, une rondelle à chaque bout | Écrou M8, dans la potence | 13 mm, et une douille de 13 |
 | **M8 × 40 à tête hexagonale** (ISO 4017) | 1 | Axe d'élévation, côté du secteur denté | Écrou M8 | 13 mm |
-| **M8 × 30 à tête hexagonale** (ISO 4017), ou une M8 × 40 sciée | 1 | Axe d'élévation, l'autre côté | Écrou M8 | 13 mm |
+| **M8 × 30 à tête hexagonale** (ISO 4017) ; comme la × 40, on peut la scier dans une M8 × 80 | 1 | Axe d'élévation, l'autre côté | Écrou M8 | 13 mm |
 | **M5 × 40 à tête ronde** (ISO 7045 ou 7380), **pas plus longues** | 6 | 4 traversent l'éclisse, les pieds des bras et le moyeu ; 2 serrent la base sur le manchon du trépied | Écrou M5 pris dans le moyeu, ou dans le mors | Tournevis PH2 |
 | **M5 × 25 à tête ronde** (ISO 7045 ou 7380), **pas plus longues** | 12 | 2 par berceau, 2 par palier d'élévation, 1 par console de la boîte, 2 au fond de la boîte | Écrou M5 pris dans la pièce d'en face | Tournevis PH2 |
 | **M5 × 12 à tête ronde** (ISO 7045 ou 7380) | 6 | Rallonges des barres du trépied, 2 par barre, tête dessus (§ 6) | Écrou M5, dans le creux du U | Douille de 8 |
@@ -151,7 +151,7 @@ formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails)
 
 **Outils** : tournevis cruciformes PH2 et PH1 ; clé plate de 13 mm, douilles de 8 et 13 mm, et 5,5 mm pour les écrous M3. Avec des vis bombées ou CHC : clés Allen de 3 et 2,5 mm.
 
-**En magasin de bricolage** : six sachets de vis (M8 × 80, M8 × 40, M5 × 40, M5 × 25, M5 × 12, M3 × 12), environ 31 €, plus un joint de silicone.
+**En magasin de bricolage** : cinq sachets de vis (M8 × 80, M5 × 40, M5 × 25, M5 × 12, M3 × 12), environ 27 €, plus un joint de silicone. Les M8 × 40 et × 30 se scient dans le sachet de M8 × 80.
 
 ## 3 bis. Inserts filetés à chaud (laiton)
 

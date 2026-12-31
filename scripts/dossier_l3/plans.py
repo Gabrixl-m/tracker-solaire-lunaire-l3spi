@@ -1188,7 +1188,7 @@ NOMENCLATURE = (
     ("Trépied élargi", (
         (64, "Rallonge de barre, plat 12 × 3 × 255", "aluminium", "TS-09", 3, "Trepied_Rallonge"),)),
     ("Vis, écrous, rondelles, inserts", (
-        (34, "Vis H M8 × 80, boulon central", "ISO 4014", "", 1, "Vis_H_M8x80"), (30, "Vis H M8 × 40", "ISO 4017", "", 1, "Vis_H_M8x40"), (31, "Vis H M8 × 30 (ou × 40 sciée)", "ISO 4017", "", 1, "Vis_H_M8x30"),
+        (34, "Vis H M8 × 80, boulon central", "ISO 4014", "", 1, "Vis_H_M8x80"), (30, "Vis H M8 × 40 (ou × 80 sciée)", "ISO 4017", "", 1, "Vis_H_M8x40"), (31, "Vis H M8 × 30 (ou × 80 sciée)", "ISO 4017", "", 1, "Vis_H_M8x30"),
         (35, "Vis à tête ronde M5 × 40", "ISO 7045 ou 7380", "", 6, "Vis_M5x40"), (36, "Vis à tête ronde M5 × 25", "ISO 7045 ou 7380", "", 12, "Vis_M5x25"), (65, "Vis à tête ronde M5 × 12", "ISO 7045 ou 7380", "", 6, "Vis_M5x12"),
         (43, "Vis à tête ronde M3 × 12", "ISO 7045 ou 4762", "", 16, "Vis_CHC_M3x12"),
         (32, "Écrou M8", "ISO 4032", "", 3, "Ecrou_M8"), (38, "Écrou M5", "ISO 4032", "", 24, "Ecrou_M5"), (45, "Écrou M3", "ISO 4032", "", 10, "Ecrou_M3"),

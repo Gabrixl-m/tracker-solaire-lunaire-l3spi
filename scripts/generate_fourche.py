@@ -833,7 +833,7 @@ def construire():
     reg("Ecrou_M5", p_ecrou_m5(), acier, G.COL["rondelle"], "Écrou M5 (ISO 4032)")
     reg("Vis_H_M8x80", p_vis_h_m8(80), acier, G.COL["vis"], "Vis H M8 x 80, boulon central de la tête")
     reg("Vis_H_M8x40", p_vis_h_m8(40), acier, G.COL["vis"], "Vis H M8 x 40, axe d'élévation")
-    reg("Vis_H_M8x30", p_vis_h_m8(30), acier, G.COL["vis"], "Vis H M8 x 30, ou M8 x 40 sciée, axe d'élévation")
+    reg("Vis_H_M8x30", p_vis_h_m8(30), acier, G.COL["vis"], "Vis H M8 x 30, ou M8 x 80 sciée, axe d'élévation")
     reg("Ecrou_M8", p_ecrou_m8(), acier, G.COL["rondelle"], "Écrou M8 (ISO 4032)")
     reg("Rondelle_M8", cyl_x(*RONDELLE_8, 0).cut(cyl_x(8.4, 4, -1)), acier, G.COL["rondelle"], "Rondelle moyenne M8, 18 x 1,5")
     reg("Tige_Coeur", cyl_x(COEUR["d"], COEUR["L"], COEUR["fond"]), acier, G.COL["vis"], "Tige en métal de 4 mm, longue de 62, au cœur de la vis sans fin")

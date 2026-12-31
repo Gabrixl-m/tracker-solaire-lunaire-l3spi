@@ -105,6 +105,7 @@ X_VIS_BRAS, Z_VIS_BRAS = 92.0, 93.0           # son boulon M5 dans le pied du br
 
 # --- bloc d'entraînement (repère local : x le long de la vis, moteur du côté -x ; y vers la roue ; z vers le tenon) ----
 U0, U1 = 29.5, 37.0                           # selles : le 6800 (5 mm) puis une lèvre de 2,3 mm. La roue passe à 1,3 mm des roulements
+CONE = 0.3                                    # petit cône au pied des épaulements de la vis sans fin : le chanfrein du 6800 le recouvre
 JEU_LONG = 0.2                                # jeu en long de la vis sans fin, de chaque côté : le berceau peut rétrécir de 0,3 % en refroidissant sans pincer les roulements
 D_EPAUL, D_PORTEE = 11.8, 9.95                # vis : épaulement contre la bague intérieure du 6800 ; portée dans cette bague
 FILET = 5.5 * PAS                             # demi-longueur filetée (la roue ne touche la vis que sur 14 mm de chaque côté)
@@ -210,7 +211,7 @@ def p_vis_sans_fin(lisse=False):
     v = cyl_z(2 * RC_V, 2 * FILET, z=-FILET) if lisse else cyl_z(2 * RF_V, 2 * FILET + 4 * PAS + 4, z=z0 - 2).union(f).intersect(cyl_z(3 * RC_V, 2 * FILET, z=-FILET))
     re, rp, xa, xb, m = D_EPAUL / 2, D_PORTEE / 2, U1 - G.MOT_28["boss_h"] - 0.5, U0 + R6800["B"] - 0.3, G.MOT_28
     for sg, bout in ((-1, xa), (1, xb)):
-        pts = [(0, sg * FILET), (RF_V, sg * FILET), (re, sg * (FILET + 3.5)), (re, sg * U0), (rp + 0.3, sg * U0), (rp, sg * (U0 + 0.3)), (rp, sg * (bout - 0.5)), (rp - 0.5, sg * bout), (0, sg * bout)]
+        pts = [(0, sg * FILET), (RF_V, sg * FILET), (re, sg * (FILET + 3.5)), (re, sg * U0), *([(rp + CONE, sg * U0), (rp, sg * (U0 + CONE))] if CONE else [(rp, sg * U0)]), (rp, sg * (bout - 0.5)), (rp - 0.5, sg * bout), (0, sg * bout)]
         v = v.union(cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0)))
     r, plat, fin = 2.5 + JEU_ARBRE / 2, (m["meplat"] + JEU_ARBRE) / 2, U1 - m["arbre"] - 0.7            # douille : ronde, puis à deux méplats, 0,7 mm plus profonde que l'arbre
     v = v.cut(cyl_z(2 * r, xa - U1 + m["arbre"] - m["l_meplat"] + 1.0, z=-xa))                # 1 mm de plus que la partie ronde de l'arbre : le moteur ne pousse jamais la vis

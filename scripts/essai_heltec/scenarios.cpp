@@ -392,7 +392,7 @@ int main(int argc, char **argv) {
     taper("M");
     vivre(0.5);
     verifier(antenne == 0, "avant O, la radio n'émet pas : l'antenne n'est peut-être pas vissée");
-    verifier(dit("ohms par bobine") && fabs(EL.angle - 45) < EL.jeu + 0.13 && fabs(AZ.angle - 30) < AZ.jeu + 0.13 && EL.chemin > 5 && AZ.chemin > 5, "M : chaque axe a fait 3° puis est revenu");
+    verifier(dit("ohms par bobine") && fabs(EL.angle - 45) < EL.jeu + 0.13 && fabs(AZ.angle - 30) < AZ.jeu + 0.13 && EL.chemin > 5.5 - 2 * EL.jeu && AZ.chemin > 5.5 - 2 * AZ.jeu, "M : chaque axe a fait 3° puis est revenu");
     taper("T 2026-09-10 9:30:00");
     taper("O");
     double quand;

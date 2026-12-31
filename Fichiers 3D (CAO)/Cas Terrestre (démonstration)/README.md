@@ -536,7 +536,7 @@ Dans la CAO, l'arbre du moteur et la vis ont exactement le même axe, parce qu'i
 | **M5 × 40**, rondelle | 4 | Éclisse, pieds des bras, moyeu | Écrou sous le moyeu | **0,7 N·m** | ×3,2 |
 | **M5 × 40**, rondelle des deux côtés | 2 | Mors, sur le manchon du trépied, avec sa bande de papier de verre | Écrou dans le mors | **0,5 N·m**, pas plus | ×2,3 au vent de 5 m/s (§ 8) |
 | **M5 × 25**, rondelle | 12 | Berceaux (2 + 2), paliers (2 + 2), consoles (1 + 1), fond de la boîte (2, avec une rondelle d'étanchéité) | Écrou noyé dans la pièce d'en face | **0,7 N·m** ; boîte : doucement | ×3,3 au moins |
-| **M5 × 12** | 12 | Rallonges des barres du trépied, **deux par bout** (§ 8) | Écrou et rondelle, dans le creux du U | 1 N·m (métal sur métal) | ×6,9 ; ×3,4 si une des deux lâche |
+| **M5 × 12** | 12 | Rallonges des barres du trépied, **deux par bout** (§ 8) | Écrou et rondelle, dans le creux du U | 0,7 N·m | ×6,9 ; ×3,4 si une des deux lâche |
 | **M8 × 40, M8 × 30** hexagonales | 1 + 1 | Axe d'élévation | Écrou M8 | 1 N·m, pas plus | plus de ×100 |
 | **M3 × 12** | 17 | Moteurs (4), ferrures (3 du côté du secteur, 2 de l'autre), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | 11 écrous, 6 inserts | **0,3 N·m** | ×2,8 au moins |
 
@@ -1324,7 +1324,7 @@ large que 12 mm. Toutes les cotes sont sur la feuille **TS-09** des [plans](../.
 4. Poser le trépied sur un sol plat. Écarter les jambes jusqu'à **87 cm entre les pieds, les trois fois**. Monter le moyeu jusqu'à ce que les barres soient **à plat** (environ 9 cm plus haut
    qu'avant), et serrer la bague orange. Barres à plat, les jambes ne peuvent plus s'ouvrir.
 5. Pointer, puis **percer** à 5,5 mm à travers la barre et le plat, à **43 et 63 mm de chaque rivet** (une cale de bois dessous). Percer le premier trou, le visser, puis percer le second. Près de la jambe, il n'y a que 45 mm
-   au-dessus de la barre : ces trous-là se percent par-dessous, trépied couché. Visser : tête dessus, rondelle et écrou dans le creux du U, à 1 N·m, **en tournant l'écrou** (douille de 8) ; retenir la tête avec un embout cruciforme tenu à la main. Le plat, calé dans le U, ne
+   au-dessus de la barre : ces trous-là se percent par-dessous, trépied couché. Visser : tête dessus, rondelle et écrou dans le creux du U, à 0,7 N·m, **en tournant l'écrou** (douille de 8) ; retenir la tête avec un embout cruciforme tenu à la main. Le plat, calé dans le U, ne
    peut pas pivoter autour de sa vis.
 6. Mesurer encore les trois écarts de 87 cm, regarder la bulle, et vérifier que c'est bien le caoutchouc des pieds qui touche le sol.
 7. **Relier les trois pieds par une cordelette**, tendue près du sol. Si une barre lâchait, les jambes ne pourraient pas s'ouvrir et la tête ne tomberait pas.

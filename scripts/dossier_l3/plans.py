@@ -62,7 +62,7 @@ def socle(dos):
     p, zb, d = piece("Socle", dz=-zf, tour=-sortie), F.Z_BAS - zf, 42 + G.AJ["roulement"]         # la sortie des câbles à droite
     H, haut, enc = F.Z_SOCLE - zf, 58 - zf, F.Z_BAS - 7 - zf - 0.6
     f = Feuille(dos, "TS-10", "Socle", "1:1", "PETG, 40 %", masse("Socle"), "1", modele="Socle",
-                notes=[LOGEMENT, "6 inserts M3 longs posés à chaud (220 à 250 °C), à fleur : 3 dessus, 3 dessous. Imprimer debout, ouverture en bas."])
+                notes=[LOGEMENT, "6 fentes sur le côté, 5,7 × 2,6 : un écrou M3 ordinaire dans chacune, 3 en haut, 3 en bas. Imprimer debout, ouverture en bas."])
     a = f.vue(Projection(p, "face", coupe=0), 112, 218, (0, H / 2), nom=("A-A", 274))
     a.axe(0, 0, 0, H, 6)
     a.axe(-F.R_VIS_FOND, 0, -F.R_VIS_FOND, 7, 3)
@@ -82,7 +82,7 @@ def socle(dos):
     for q in couronne_:
         h.croix(q, 4, 1)
     h.trace_coupe("A", v=0, sens=1)
-    h.dia(couronne_[1], 4.0, 60, 30, pre="3 × ", plus=["profondeur 6,5, insert M3 long,", "puis Ø3,4 jusqu'à 10 ; également", "répartis sur Ø54"])
+    h.dia(couronne_[1], 3.5, 60, 30, pre="3 × ", plus=["écrou M3 glissé par le côté ;", "également répartis sur Ø54"])
     h.dia((0, 0), 62, 215, 9)
     c = f.vue(Projection(p, "dessous"), 235, 214, (0, 0), nom=("C", 258))
     a.fleche_vue("C", -26, 0, 0, -1, 24)
@@ -92,7 +92,7 @@ def socle(dos):
     for q in trous:
         c.croix(q, 4, 1)
     bas = min(trous, key=lambda q: q[1])
-    c.dia(bas, 4.0, 300, 16, pre="3 × ", plus=["profondeur 6,5, insert M3 long", f"sur Ø{nombre(2 * F.R_VIS_FOND)}, à 94°, 94° et 172°"])
+    c.dia(bas, 3.5, 300, 16, pre="3 × ", plus=["écrou M3 glissé par le côté", f"sur Ø{nombre(2 * F.R_VIS_FOND)}, à 94°, 94° et 172°"])
     c.dia((0, 0), 56, 145, 14)
     c.v(-F.L_ENCOCHE / 2, F.L_ENCOCHE / 2, 1, "droite", ctrl=("Largeur de la sortie des câbles",))
     c.note(*polaire(30.8, 42), ["2 fentes 3,2 × 5,5", "pour attacher les câbles"], 12, 13)
@@ -970,7 +970,7 @@ def base_trepied(dos):
     """La base serrée sur le manchon du trépied : coupe par l'axe du serrage, coupe par les boulons, et le manchon seul avec ses cotes à mesurer."""
     def local(formes):
         return [s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -F.A_BASE) for s in formes]
-    bas = garder(ensemble(90.0), "Fond_Socle", "Mors_Trepied", "Socle", "Moyeu", "Bague_Moyeu", "Roulement_6806_2", "Vis_H_M8x80", "Rondelle_M8_1", "Vis_CHC_M3x12_fond", "Insert_M3_L_fond", "Vis_M5x40_serrage", "Rondelle_M5_serrage", "Ecrou_M5_serrage")
+    bas = garder(ensemble(90.0), "Fond_Socle", "Mors_Trepied", "Socle", "Moyeu", "Bague_Moyeu", "Roulement_6806_2", "Vis_H_M8x80", "Rondelle_M8_1", "Vis_CHC_M3x12_fond", "Ecrou_M3_fond", "Vis_M5x40_serrage", "Rondelle_M5_serrage", "Ecrou_M5_serrage")
     bas = [(n, local(S)) for n, S in restreindre(bas, z=(-30, 44))]
     pose = cq.Vector(0, 0, F.Z_COLL - TR.H_COLLERETTE)
     manchon = [s.translate(pose) for s in TR.p_manchon().vals()]
@@ -1048,7 +1048,7 @@ def barre_trepied(dos):
     p.h(b - d0, b2 - d0, 1, "bas", va=0, vb=0, dec=0)
     p.h(0, P["long"], 2, "bas", ctrl=("Longueur du plat", "réglet"))
     p.h(P["long"] - (b - d0), P["long"], 1, "bas", va=0, dec=0)
-    p.v(-P["large"] / 2, P["large"] / 2, 1, "droite", texte="12 × 3")
+    p.v(-P["large"] / 2, P["large"] / 2, 1, "droite", texte="14 × 2")
     p.dia((l - b - d0, 0), TR.D_VIS, 60, 8, pre="4 × ")
     # la section, par une vis
     loin = G.box_span(b - 7, b + 9, -20, 20, -20, 20).val()
@@ -1191,14 +1191,13 @@ NOMENCLATURE = (
         (24, "Roulement 6806ZZ, 30 × 42 × 7", "ISO 15", "", 2, "Roulement_6806"), (25, "Roulement 608ZZ, 8 × 22 × 7", "ISO 15", "", 2, "Roulement_608"),
         (26, "Roulement 6800ZZ, 10 × 19 × 5", "ISO 15", "", 4, "Roulement_6800"), (39, "Tige Ø4 × 62, cœur des vis sans fin", "acier ou aluminium", "", 2, "Tige_Coeur"))),
     ("Trépied élargi", (
-        (64, "Rallonge de barre, plat 12 × 3 × 255", "aluminium", "TS-09", 3, "Trepied_Rallonge"),)),
-    ("Vis, écrous, rondelles, inserts", (
+        (64, "Rallonge de barre, plat 15 × 2 × 255 limé", "aluminium", "TS-09", 3, "Trepied_Rallonge"),)),
+    ("Vis, écrous, rondelles", (
         (34, "Vis H M8 × 80, boulon central", "ISO 4014", "", 1, "Vis_H_M8x80"), (30, "Vis H M8 × 40 (ou × 80 sciée)", "ISO 4017", "", 1, "Vis_H_M8x40"), (31, "Vis H M8 × 30 (ou × 80 sciée)", "ISO 4017", "", 1, "Vis_H_M8x30"),
         (35, "Vis à tête ronde M5 × 40", "ISO 7045 ou 7380", "", 6, "Vis_M5x40"), (36, "Vis à tête ronde M5 × 25", "ISO 7045 ou 7380", "", 12, "Vis_M5x25"), (65, "Vis à tête ronde M5 × 12", "ISO 7045 ou 7380", "", 12, "Vis_M5x12"),
         (43, "Vis à tête ronde M3 × 12", "ISO 7045 ou 4762", "", 17, "Vis_CHC_M3x12"),
-        (32, "Écrou M8", "ISO 4032", "", 3, "Ecrou_M8"), (38, "Écrou M5", "ISO 4032", "", 30, "Ecrou_M5"), (45, "Écrou M3", "ISO 4032", "", 11, "Ecrou_M3"),
-        (33, "Rondelle moyenne M8, 18 mm", "NF E 25-513", "", 2, "Rondelle_M8"), (37, "Rondelle moyenne M5, 12 mm", "NF E 25-513", "", 32, ("Rondelle_M5", "Vis_M5x25")),
-        (54, "Rondelle d'étanchéité M5", "caoutchouc EPDM", "", 2, "Joint_EPDM_M5"), (46, "Insert M3 long (5,7 mm)", "laiton, à chaud", "", 6, "Insert_M3_L"))),
+        (32, "Écrou M8", "ISO 4032", "", 3, "Ecrou_M8"), (38, "Écrou M5", "ISO 4032", "", 30, "Ecrou_M5"), (45, "Écrou M3", "ISO 4032", "", 17, "Ecrou_M3"),
+        (33, "Rondelle moyenne M8, 18 mm", "NF E 25-513", "", 2, "Rondelle_M8"), (37, "Rondelle moyenne M5, 12 mm", "NF E 25-513", "", 32, ("Rondelle_M5", "Vis_M5x25")))),
     ("Capteurs", (
         (48, "Micro-rupteur à levier", "SPS75GCC ou KW12-3", "", 1, "Micro_Rupteur"), (49, "Aimant Ø5 × 2 et capteur Hall A3144", "origine d'azimut", "", 1, None),
         (50, "Photodiode BPW34", "capteur solaire", "", 4, "Photodiode"))),

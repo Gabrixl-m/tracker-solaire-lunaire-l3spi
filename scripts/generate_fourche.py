@@ -559,6 +559,15 @@ def p_mors():
     return en_base(m)
 
 
+TOUR_ECROU_M3 = 0                             # pointes de l'écrou dans l'axe de la fente
+PEAU_M3, H_FENTE_M3 = (3.2, 3.4), 2.6         # socle : plastique entre chaque écrou M3 et la face du fond, puis celle de la couronne ; hauteur des fentes
+
+
+def fente_ecrou_m3(x, y, z):
+    """Fente radiale, ouverte vers l'extérieur : un écrou M3 ordinaire y glisse par le côté et ne peut pas tourner (5,5 mm sur plats, 5,7 de large)."""
+    return box_span(math.hypot(x, y) - 3.3, 40, -2.85, 2.85, z, z + H_FENTE_M3).rotate((0, 0, 0), (0, 0, 1), math.degrees(math.atan2(y, x)))
+
+
 def p_socle():
     """Socle Ø62 : les deux 6806 écartés de 32 mm, trois piliers pour les vis du fond, et la sortie des câbles, ouverte par-dessous (les câbles se
     posent dedans avant de fermer le fond)."""
@@ -580,9 +589,11 @@ def p_socle():
         n = n.union(box_span(idia / 2 - 3, od, -1.6, 1.6, zb + 2.5, zb + 8).rotate((0, 0, 0), (0, 0, 1), da))
     s = s.cut(n.rotate((0, 0, 0), (0, 0, 1), sortie))
     for x, y in vis_fond(A_BASE):
-        s = trou_insert(s, (x, y, zb), (0, 0, 1), "L").cut(cyl_z(3.4, 3.0, x, y, zb + 5.2))         # 1,5 mm libres au bout de la vis, malgré le plastique refoulé par l'insert
+        s = s.cut(cyl_z(3.5, 8.2, x, y, zb)).cut(fente_ecrou_m3(x, y, zb + PEAU_M3[0]))                    # 1,5 mm libres au bout de la vis
     for x, y in TROUS_COURONNE:
-        s = trou_insert(s, (x, y, Z_SOCLE), (0, 0, -1), "L").cut(cyl_z(3.4, 6, x, y, 54.0))
+        a = math.degrees(math.atan2(y, x))                                              # une petite table sous l'écrou, entre le fourreau et la paroi
+        s = s.union(box_span(24.5, idia / 2 + 0.5, -4.5, 4.5, 55.0, 59.5).rotate((0, 0, 0), (0, 0, 1), a))
+        s = s.cut(cyl_z(3.5, Z_SOCLE - 53.0, x, y, 54.0)).cut(fente_ecrou_m3(x, y, Z_SOCLE - PEAU_M3[1] - H_FENTE_M3))
     return s
 
 
@@ -801,7 +812,6 @@ def pieces_communes():
         reg(f"Moteur_{axe}_28BYJ", p_moteur(False), "moteur", cq.Color(0.74, 0.75, 0.78), f"Moteur pas à pas {nom} : {G.MOT_28['nom']}")
     reg("Arbre_28BYJ", p_moteur(True), "Laiton", col["brass"], "Arbre du 28BYJ-48, Ø5 à deux méplats")
     reg("Ecrou_M3", G.p_ecrou_m3(), acier, col["rondelle"], "Écrou M3 (ISO 4032)")
-    reg("Insert_M3_L", G.p_insert("L"), "Laiton", col["brass"], "Insert fileté à chaud M3 x 5,7 (laiton)")
     reg("Vis_CHC_M3x12", G.p_vis_chc(3.0, 12.0), acier, col["vis"], "Vis CHC M3x12 (ISO 4762)")
     reg("Cadre_Panneau", p_cadre(), "Al 6063-T5", col["alu"], "Cadre du panneau 356 x 253 x 30, percé pour les ferrures")
     reg("Lamine_PV", G.p_lamine(), "Verre 3,2 mm + EVA + backsheet (eq)", col["pv_bg"], "Verre + EVA + face arrière")
@@ -846,7 +856,6 @@ def construire():
     reg("Bague_Axe", p_bague_axe(), petg, G.COL["chape"], "Bague de l'axe d'élévation")
     reg("Vis_M5x25", p_vis_m5(25), acier, G.COL["vis"], "Vis M5 x 25 à tête bombée (ISO 7380) et rondelle de 12")
     reg("Vis_M5x40", p_vis_m5(40, False), acier, G.COL["vis"], "Vis M5 x 40 à tête bombée (ISO 7380)")
-    reg("Joint_EPDM_M5", cyl_z(15, BO.JOINT).cut(cyl_z(5.3, 4, z=-1)), BO.CAOUTCHOUC, G.COL["black"], "Rondelle d'étanchéité M5 (EPDM), 15 x 1,5")
     reg("Rondelle_M5", cyl_z(*RONDELLE_5).cut(cyl_z(5.3, 3, z=-1)), acier, G.COL["rondelle"], "Rondelle moyenne M5, 12 x 1")
     reg("Ecrou_M5", p_ecrou_m5(), acier, G.COL["rondelle"], "Écrou M5 (ISO 4032)")
     reg("Vis_H_M8x80", p_vis_h_m8(80), acier, G.COL["vis"], "Vis H M8 x 80, boulon central de la tête")
@@ -909,7 +918,6 @@ def boite(visserie=True):
             G.add(a, "Ecrou_M5", vers(sg * X_VIS_BRAS, -15.0, Z_VIS_BRAS, 1) * rot((0, 0, 1), 30), f"Ecrou_M5_console_{i}")
         for i, (x, dz) in enumerate(BO.TROUS_FOND):                                       # têtes dans la boîte, écrous côté panneau
             y, z = Y_BOITE - BO.PAROI, Z_BOITE + dz
-            G.add(a, "Joint_EPDM_M5", vers(x, y, z, -1), f"Joint_EPDM_M5_{i}")
             G.add(a, "Vis_M5x25", vers(x, y - BO.JOINT, z, -1), f"Vis_M5x25_boite_{i}")
             G.add(a, "Ecrou_M5", vers(x, Y_BOITE + 6.0, z, 1), f"Ecrou_M5_boite_{i}")
     return a
@@ -927,12 +935,12 @@ def assembler(el=40.0, az=0.0, visserie=True, panneau=True, electronique=True):
     if visserie:
         for k, p in enumerate(vis_fond(A_BASE)):
             G.add(f, "Vis_CHC_M3x12", G.loc_vis((*p, Z_FOND - 5.8), (0, 0, 1)), f"Vis_CHC_M3x12_fond_{k}")
-            G.add(f, "Insert_M3_L", G.loc_insert((*p, Z_FOND), (0, 0, 1)), f"Insert_M3_L_fond_{k}")
+            G.add(f, "Ecrou_M3", trans(*p, Z_FOND + PEAU_M3[0]) * rot((0, 0, 1), math.degrees(math.atan2(p[1], p[0])) + TOUR_ECROU_M3), f"Ecrou_M3_fond_{k}")
         for nom, piece, loc in serrage():
             G.add(f, piece, loc, nom)
         for k, (x, y) in enumerate(TROUS_COURONNE):
             G.add(f, "Vis_CHC_M3x12", G.loc_vis((x, y, Z_VOILE - TETE_M3), (0, 0, -1)), f"Vis_CHC_M3x12_couronne_{k}")
-            G.add(f, "Insert_M3_L", G.loc_insert((x, y, Z_SOCLE), (0, 0, -1)), f"Insert_M3_L_couronne_{k}")
+            G.add(f, "Ecrou_M3", trans(x, y, Z_SOCLE - PEAU_M3[1] - 2.4) * rot((0, 0, 1), math.degrees(math.atan2(y, x)) + TOUR_ECROU_M3), f"Ecrou_M3_couronne_{k}")
     A.add(f, name="SA_Tete_Fixe")
 
     h = cq.Assembly(name="SA_Tete_Orientable")
@@ -1198,7 +1206,7 @@ def montage():
         return {n: s for n, s in fl.items() if any(c in n for c in cles) and not any(c in n for c in sauf)}
     socle, moyeu = pris("/SA_Tete_Fixe/"), pris("/Moyeu", "Ecrou_M5_base")
     bague, potence = pris("Bague_Moyeu", "Vis_H_M8x80", "Rondelle_M8_1"), pris("Potence", "Ecrou_M5_Azimut")
-    fond = {n: s for n, s in socle.items() if any(k in n for k in ("Fond_Socle", "Mors_", "_serrage_")) or ("fond" in n and "Insert" not in n)}
+    fond = {n: s for n, s in socle.items() if any(k in n for k in ("Fond_Socle", "Mors_", "_serrage_")) or ("fond" in n and "Ecrou_M3" not in n)}
     ouvert = {n: s for n, s in socle.items() if n not in fond}
     bras = pris("Bras_", "Ecrou_M5_palier", "Ecrou_M5_Elevation", "Ecrou_M5_console")
     coeur = {**moyeu, **bague, **potence, **pris("Rondelle_M8_2", "Ecrou_M8_moyeu")}

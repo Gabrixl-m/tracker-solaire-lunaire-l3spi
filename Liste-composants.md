@@ -25,8 +25,8 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 
 | | Articles |
 |---|---|
-| **Sert encore** | Les moteurs 28BYJ-48 et toute l'électronique ; les roulements 6800ZZ, 6806ZZ et 608ZZ ; les vis M5 × 25 bombées, M8 × 40 et M8 × 30, CHC M3 × 12 ; les écrous freins M5 et M8, les écrous M3, les rondelles larges M5 et M8 ; les inserts M3 longs (5,7 mm) ; la graisse PTFE ; le panneau (s'il était déjà percé : 5 nouveaux trous à faire, § 4) |
-| **Ne sert plus** | Tige trapézoïdale Tr10 × 3, accouplements 5 × 10 mm, bagues d'arrêt et cales ; vis fraisées, vis M5 × 60, M4 × 60, M4 × 12, M3 × 8, M3 × 10 et M2, écrous et rondelles M4, inserts courts ; entretoises ; Loctite 243. Et, de la toute première tête : plateau d'aluminium, tiges Ø8 et Ø5, roulements 685 |
+| **Sert encore** | Les moteurs 28BYJ-48 et toute l'électronique ; les roulements 6800ZZ, 6806ZZ et 608ZZ ; les vis M5 × 25 bombées, M8 × 40 et M8 × 30, CHC M3 × 12 ; les écrous freins M5 et M8, les écrous M3, les rondelles larges M5 et M8 ; la graisse PTFE ; le panneau (s'il était déjà percé : 5 nouveaux trous à faire, § 4) |
+| **Ne sert plus** | Tige trapézoïdale Tr10 × 3, accouplements 5 × 10 mm, bagues d'arrêt et cales ; vis fraisées, vis M5 × 60, M4 × 60, M4 × 12, M3 × 8, M3 × 10 et M2, écrous et rondelles M4, inserts ; entretoises ; Loctite 243. Et, de la toute première tête : plateau d'aluminium, tiges Ø8 et Ø5, roulements 685 |
 | **À acheter en plus** | 1 vis M8 × 80 avec son écrou, 6 vis M5 × 40 et 12 vis M5 × 12 (§ 3) ; 1 m de rond lisse de 4 mm (§ 1) |
 
 ## 1. Mécanique : roulements et tige de 4 mm
@@ -125,24 +125,23 @@ formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails)
 | **M5 × 40 à tête ronde** (ISO 7045 ou 7380), **pas plus longues** | 6 | 4 traversent l'éclisse, les pieds des bras et le moyeu ; 2 serrent la base sur le manchon du trépied | Écrou M5 pris dans le moyeu, ou dans le mors | Tournevis PH2 |
 | **M5 × 25 à tête ronde** (ISO 7045 ou 7380), **pas plus longues** | 12 | 2 par berceau, 2 par palier d'élévation, 1 par console de la boîte, 2 au fond de la boîte | Écrou M5 pris dans la pièce d'en face | Tournevis PH2 |
 | **M5 × 12 à tête ronde** (ISO 7045 ou 7380) | 12 | Rallonges des barres du trépied, 4 par barre (deux par bout), tête dessus (§ 6) | Écrou M5, dans le creux du U | Douille de 8 |
-| **M3 × 12 à tête ronde** (ISO 7045 ou 4762), **pas plus longues** | 17 | Moteurs (4), ferrures du panneau (5), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | Écrous M3 (10), inserts (6) | Tournevis PH1 |
+| **M3 × 12 à tête ronde** (ISO 7045 ou 4762), **pas plus longues** | 17 | Moteurs (4), ferrures du panneau (5), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | Écrous M3 (17) | Tournevis PH1 |
 
 | Écrous et rondelles | Dimensions | Qté | Où |
 |---|---|---|---|
 | **Écrou M8** ordinaire (ISO 4032) | 13 mm sur plats | 3 | Potence (1), axe d'élévation (2) |
 | **Écrou M5** ordinaire (ISO 4032) | 8 mm sur plats | 30 | Un par vis M5, noyé dans le plastique ; 12 dans le creux des barres du trépied |
-| **Écrou M3** ordinaire (ISO 4032) | 5,5 mm sur plats | 11 | Cadre du panneau (6 : ferrures et capteur), moteurs (4), palier droit (1 : fin de course) |
+| **Écrou M3** ordinaire (ISO 4032) | 5,5 mm sur plats | 17 | Cadre du panneau (6 : ferrures et capteur), socle (6, glissés par le côté), moteurs (4), palier droit (1 : fin de course) |
 | **Rondelle moyenne M8** (type M) | 8,4 × 18 mm | 2 | Boulon central |
 | **Rondelle moyenne M5** (type M) | 5,3 × 12 mm | 32 | Sous chaque tête de vis M5 × 25 (12) et M5 × 40 (6) ; sous les 2 écrous du mors ; barres du trépied, sous les écrous (12) |
-| **Rondelle d'étanchéité M5** en caoutchouc (EPDM), ou un cordon de silicone | 5,3 × 15 × 1,5 mm environ | 2 | Dans la boîte de l'électronique, sous la rondelle des 2 vis du fond |
 
-![De 248 petites pièces à 136](docs%20%28extra%29/verification_moteurs/visserie.png)
+![De 248 petites pièces à 134](docs%20%28extra%29/verification_moteurs/visserie.png)
 
 **Serrage** (écrous ordinaires)
 * **M5 : 0,7 N·m**, en deux fois, en croix pour l'éclisse : la rondelle ne bouge plus, puis encore un huitième de tour. L'écrou est pris dans son logement : il ne tourne pas. Plus fort, le plastique s'écraserait.
 * **M8 du centre : 4 N·m** (3 kg au bout d'une clé de 14 cm) : la rondelle ne bouge plus, puis un huitième de tour.
 * **Les deux M5 du trépied : 0,5 N·m seulement**, en alternance, du bout des doigts. Plus fort, on risque de fendre le manchon du trépied.
-* **Les deux M5 du fond de la boîte : doucement**, jusqu'à ce que la rondelle en caoutchouc s'écrase un peu. C'est du plastique mince.
+* **Les deux M5 du fond de la boîte : doucement**, jusqu'à ce que le cordon de silicone s'écrase un peu. C'est du plastique mince.
 * **Les deux molettes, au bout des vis sans fin : à la main**, sans pince. Elles se vissent sur un filet imprimé.
 * **M8 de l'axe : 1 N·m, pas plus**, jusqu'à ce que tout l'empilage soit serré. On serre la bague intérieure du 608, pas le plastique : le
   panneau doit rester libre.
@@ -153,17 +152,6 @@ formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails)
 
 **En magasin de bricolage** : cinq sachets de vis (M8 × 80, M5 × 40, M5 × 25, M5 × 12, M3 × 12), environ 27 €, plus un joint de silicone, une feuille de papier de verre fin (grain 120) et 3 m de cordelette pour le trépied. Les M8 × 40 et × 30 se scient dans le sachet de M8 × 80.
 
-## 3 bis. Inserts filetés à chaud (laiton)
-
-**6 seulement, tous pareils et tous dans le socle** :
-
-| Insert | Qté | À chercher | Trou imprimé | Où |
-|---|---|---|---|---|
-| **M3 × 5,7 mm** (long, Ø extérieur ≈ 4,6 mm) | 6 | `M3 heat set insert 5.7mm` | Ø4,0 × 6,5 mm | Dans le socle : 3 dessous (fond), 3 dessus (couronne) |
-
-**Pose** : fer à souder à **220-250 °C** avec une pointe d'insert M3 (température à valider sur une chute). Poser l'insert sur la pointe,
-l'engager droit, laisser le fer descendre sous son poids jusqu'à ce que l'insert affleure, retirer le fer, dresser avec une surface plane,
-laisser refroidir une minute.
 
 ## 4. Le cadre du panneau, à percer
 
@@ -179,7 +167,6 @@ Les parois ne font que 1,5 mm : les écrous se posent **dans** le cadre, par le 
 | **Filament PETG 1,75 mm**, teinte claire | **2 bobines de 1 kg** : 1,4 kg utilisé, le reste pour l'éprouvette, le banc d'essai et les ratés | `PETG filament 1.75mm 1kg` | 20 € le kilo |
 | **PETG noir** pour le boîtier du capteur solaire, qui doit être opaque | Environ 20 g | `black PETG filament` | — |
 | **Graisse PTFE** (vis sans fin et roues : **obligatoire** ; pas les roulements, graissés d'origine) | 1 tube | `PTFE grease` | 8 € |
-| **Pointe d'insert M3** pour fer à souder | 1 | `heat set insert tip M3` | 5–8 € |
 | Colle époxy ou colle chaude (photodiodes, capteur Hall, aimant) | 1 | `epoxy glue` | 3 € |
 
 ## 6. Élargir le trépied
@@ -189,7 +176,7 @@ alors **sans aucun lest** : plus de sacs de sable à acheter (README du cas terr
 
 | Article | Qté | Pour quoi | ≈ Prix |
 |---|---|---|---|
-| **Plat en aluminium**, 12 mm de large, 3 mm d'épaisseur au moins, 1 m | 1 | Trois morceaux de 25,5 cm, calés dans le U des barres. **Mesurer d'abord l'intérieur du U** au pied à coulisse (environ 14 mm d'après les photos) et prendre la largeur juste en dessous | 5 € |
+| **Plat en aluminium de 15 × 2 mm**, 1 m (un 12 × 3 va aussi) | 1 | Trois morceaux de 25,5 cm, calés dans le U des barres. **Mesurer d'abord l'intérieur du U** au pied à coulisse (environ 14 mm d'après les photos) ; si le plat est trop large, limer ses deux bords | 5 € |
 | Vis M5 × 12, écrous et rondelles M5 | 12 de chaque | Quatre par barre, deux dans chaque moitié (§ 3) | compris au § 3 |
 | Scie à métaux, foret de 5,5 mm, lime | — | Couper les barres et les plats, percer, casser les angles | — |
 

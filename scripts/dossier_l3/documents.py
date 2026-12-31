@@ -130,7 +130,7 @@ def conception(c):
         ("FC4", "S'interfacer avec Énergie et Information", "Logements, LDR, AS5600, fins de course, câbles", "Une boîte étanche sur la tête pour toute l'électronique, 4 photodiodes, une origine par axe ; aucun câble ne traverse l'axe d'azimut", "Écarts 1, 3, 4, 5, 6 et 16"),
         ("FC5", "Être fabricable en FDM", "200 mm au plus ; parois ; jeux par coupons", "200 mm au plus, sans support ; jeux à valider sur l'éprouvette", "Tenu, sauf quelques zones minces (écart 10)"),
         ("FC6", "Rester stable", "Pas de basculement ; lest justifié", "Aucun lest : les pieds du trépied sont écartés à 50 cm de l'axe. À 5 m/s, dans toutes les positions et avec un vent de tous les côtés : coefficient de 4,5 au moins (1,6 avec les pieds d'origine, à 23 cm)", "Tenu ; à confirmer par les essais 8 et 10"),
-        ("FC7", "Être démontable et transportable", "Vis, inserts ; pas de collage irréversible", "50 vis de 7 sortes et 6 inserts ; la tête se retire du trépied en desserrant deux vis ; la boîte part avec ses consoles, par deux vis", "Tenu, sauf les collages (écart 11)"),
+        ("FC7", "Être démontable et transportable", "Vis, inserts ; pas de collage irréversible", "50 vis de 7 sortes, toutes dans des écrous ordinaires ; la tête se retire du trépied en desserrant deux vis ; la boîte part avec ses consoles, par deux vis", "Tenu, sauf les collages (écart 11)"),
         ("FC8", "Respecter les normes de dessin", "ISO 128 et ISO 1101", "34 feuilles, nomenclature comprise", "Tenu"),
     ], [11, 33, 37, 56, 33], centre=(0,))
     d.image(S.fast(), 146, "Diagramme FAST de la fonction principale : de la fonction à la solution.")
@@ -168,7 +168,7 @@ def conception(c):
         ("L'électronique", "Boîte au pied du trépied ; boîte derrière le panneau", "Derrière le panneau", "Aucun câble ne traverse l'axe d'azimut, l'électronique est à l'ombre, tout se transporte d'un bloc. En échange, 2,8 kg de plus en hauteur : un trépied plus large, et un tracker à rentrer au-dessus de 40 km/h de vent"),
         ("Tenir debout", "8 kg de sable sous la colonne ; planche sous les pieds ; barres rallongées", "Barres rallongées, sans lest", "Le trépied tient le même vent qu'avec 8 kg de sable, et rien n'est à porter en plus. Il faut un mètre de plat en aluminium et douze vis M5 ; les rivets restent en place, et il se replie toujours"),
         ("Pivot d'élévation", "Un ou deux 608", "Deux 608, symétriques", "Recommandé par le cahier des charges ; le même palier des deux côtés"),
-        ("Assemblage", "Beaucoup de boulons qui pincent ; des formes qui s'emboîtent", "Crêtes en V, crochets et rails, tenus par peu de boulons", "La forme bloque, les boulons gardent emboîté : 50 vis au lieu de 95, sans perdre en rigidité (note de calcul, § 6.7). Les 6 inserts M3 ne tiennent que le fond et la couronne"),
+        ("Assemblage", "Beaucoup de boulons qui pincent ; des formes qui s'emboîtent", "Crêtes en V, crochets et rails, tenus par peu de boulons", "La forme bloque, les boulons gardent emboîté : 50 vis au lieu de 95, sans perdre en rigidité (note de calcul, § 6.7). Aucun insert : que des écrous ordinaires"),
         ("Tenir sur le trépied", "Vis dans le trou central ; serrage autour du manchon", "Serrage, deux vis M5", "Le manchon du trépied est relevé sur photos : ce serrage accepte quelques dixièmes d'écart et ne dépend d'aucun filetage. La tête est posée sur la collerette, sans rotule entre les deux"),
         ("Matière", "PLA ; PETG ; ASA", "PETG clair", "Autorisé dehors, et s'imprime sans caisson chauffé, même pour des pièces de 200 mm (justification DFAM, § 1)"),
         ("Moteurs", "5 V ; 12 V", "12 V", "Même couple, moins de courant, branchés directement sur la batterie"),
@@ -509,7 +509,7 @@ def dfam(c):
         ("Boîte sur ses consoles", "1 mm sous la boîte, 2 mm au moins de chaque côté", "mousse de 1 mm", "La boîte n'est connue qu'à 2 mm près ; la mousse de 1 mm la cale et l'empêche de vibrer"),
         ("Trous de passage", "M3 : 3,5 ; M5 : 5,6 ; M8 : 8,3 et 8,4", "0,3 à 0,6 mm", "Pas de perçage après impression"),
         ("Fond et mors sur le manchon du trépied", "diamètre du manchon + 0,3 mm (Ø21,3 en bas, Ø20,95 en haut)", "0,3 mm, puis serré", "Le manchon est relevé sur photos : le mesurer avant d'imprimer. Le serrage rattrape 1 mm"),
-        ("Trous d'insert M3", "Ø4,0 × 6,5 mm", "0,6 mm de serrage", "Le plastique fond autour du laiton"),
+        ("Fentes des écrous M3 du socle", "5,7 mm de large, 2,6 de haut", "0,2 mm", "L'écrou y glisse par le côté et ne peut pas tourner"),
     ], [44, 56, 26, 44])
     d.h1("6. Coupons d'essai, à remplir", page=True)
     d.p("L'éprouvette (« Eprouvette_Ajustements.stl », 2 h 10, 26 g), les vis sans fin (trois à la fois, 3 h 30) et une molette (20 min) s'impriment **avant toute autre pièce**, sur la même machine, avec le même filament et les mêmes réglages.")
@@ -590,7 +590,7 @@ def fiches():
         ("Boîte de l'électronique", "I fournit les cartes · E l'énergie · M la fixe et la perce", K.boitier, [
             ("Encombrement", "220 × 170 × 90 mm, étanche (IP55), couvercle à quatre vis. 200 × 150 × 85 mm au moins à l'intérieur ; 2,8 kg garnie, batterie comprise"),
             ("Contenu", "Batterie ; régulateur ; plaque de 97 × 71 mm (Heltec V4, ESP32-C3, ADS1115, 2 ULN2003A) ; deux wattmètres A4 et A5 ; fusibles"),
-            ("Fixation", "2 vis M5 × 25 par l'intérieur, rondelle de 12 mm et rondelle en caoutchouc, sur deux consoles imprimées (plans TS-08 et TS-29). Mousse de 1 mm entre les deux"),
+            ("Fixation", "2 vis M5 × 25 par l'intérieur, rondelle de 12 mm et cordon de silicone, sur deux consoles imprimées (plans TS-08 et TS-29). Mousse de 1 mm entre les deux"),
             ("Perçages", "Fond : 2 trous Ø5,5, à 176 mm l'un de l'autre. Dessous : 4 presse-étoupes PG7. À gauche : 2 presse-étoupes et un aérateur M12. À droite : S1, l'antenne et le second aérateur. Rien sur le dessus (plan TS-30)"),
             ("Accès", "Couvercle enlevé : USB-C du Heltec par un câble coudé (14 mm libres). Sinon, mise à jour par le WiFi"),
         ], ["Dimensions intérieures, couvercle fermé", "Place prise par les vis du couvercle et les nervures", "Masse de la boîte garnie", "Diamètre des perçages (PG7, S1, SMA, aérateur)"],

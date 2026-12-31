@@ -141,7 +141,7 @@ const DATA = [
    ["Combien de temps ?", "Combien de temps pour tout imprimer ?",
     "Environ 101 heures et 1,4 kg de PETG pour les 28 pièces, d'après le trancheur, sans aucun support. Une imprimante rapide divise ce temps par deux ou trois.\nLes pièces qui portent l'effort des moteurs ou toute la tête (vis sans fin, roues, ferrures, paliers, moyeu, éclisse) sont pleines, comme celles qui serrent le trépied ; les autres sont remplies à 40 %.", "README terrestre § 2"],
    ["Vis dans le plastique ?", "Vous vissez directement dans le plastique ?",
-    "Aucune vis. Les gros efforts passent par des boulons traversants, avec un écrou noyé. Seule la molette se visse, à la main, sur un gros filet imprimé. Les petites vis M3 se vissent dans des écrous ou dans 6 inserts en laiton posés à chaud.", "README terrestre § 4 et § 5"],
+    "Aucune vis. Les gros efforts passent par des boulons traversants, avec un écrou noyé. Seule la molette se visse, à la main, sur un gros filet imprimé. Les petites vis M3 se vissent dans des écrous ordinaires, glissés par le côté.", "README terrestre § 4 et § 5"],
    ["Sens d'impression", "Le sens d'impression d'un bras a-t-il de l'importance ?",
     "Oui : une pièce imprimée résiste trois fois moins quand on écarte ses couches. Les bras, les consoles de la boîte, les paliers et les ferrures s'impriment couchés, pour que les efforts restent dans le plan des couches.", "README terrestre § 2"],
    ["Pièces de 200 mm", "Toutes les pièces tiennent-elles dans 200 mm ?",

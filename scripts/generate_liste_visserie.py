@@ -22,7 +22,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SORTIE = os.path.join(RACINE, "Liste-visserie.pdf")
 POLICES = "/usr/share/fonts/truetype/dejavu/"
 
-# (désignation, quantité, pièces de la CAO à compter ; () : dans la boîte de l'électronique, ou absent de la CAO)
+# rangé par taille ; (désignation, quantité, pièces de la CAO à compter ; () : dans la boîte de l'électronique, ou absent de la CAO)
 LISTE = (
     ("Roulements, tiges et barres", (
         ("<b>Roulement 6800ZZ</b> (61800-2Z), 10 × 19 × 5 mm : vis sans fin", 4, ("Roulement_6800",)),
@@ -30,25 +30,24 @@ LISTE = (
         ("<b>Roulement 608ZZ</b>, 8 × 22 × 7 mm : axe d'élévation", 2, ("Roulement_608",)),
         ("<b>Tige en métal de 4 mm</b>, sciée à 62 mm (de 55 à 64) : rond lisse de préférence, ou tige filetée M4 ordinaire (en 1 m). Au cœur des deux vis sans fin", 2, ("Tige_Coeur",)),
         ("<b>Plat en aluminium 12 × 3 mm</b>, 1 m (à couper en 3 × 255 mm) : barres du trépied. <b>Mesurer d'abord l'intérieur du U</b>", 1, ()))),
-    ("Vis", (
-        ("<b>M8 × 80</b> (ISO 4014 ou 4017) : boulon central", 1, ("Vis_H_M8x80",)),
-        ("<b>M8 × 40</b> (ISO 4017) : axe d'élévation, côté du secteur denté", 1, ("Vis_H_M8x40",)),
-        ("<b>M8 × 30</b> (ISO 4017) : axe d'élévation, l'autre côté", 1, ("Vis_H_M8x30",)),
-        ("<b>M5 × 40</b> (ISO 7380) : pieds des bras (4), serrage sur le trépied (2)", 6, ("Vis_M5x40",)),
-        ("<b>M5 × 25</b> (ISO 7380) : berceaux (4), paliers (4), consoles (2), boîte (2)", 12, ("Vis_M5x25",)),
-        ("<b>M5 × 12</b> (ISO 7380) : barres du trépied", 6, ("Vis_M5x12",)),
-        ("<b>M3 × 12</b> (ISO 4762 / DIN 912) : moteurs (4), ferrures (4), couronne (3), fond (3), capteur, fin de course", 16, ("Vis_CHC_M3x12",)))),
-    ("Écrous", (
-        ("<b>Écrou frein M8</b> (DIN 985, Nylstop)", 3, ("Ecrou_Frein_M8",)),
+    ("M8", (
+        ("<b>Vis M8 × 80</b> (ISO 4014 ou 4017) : boulon central", 1, ("Vis_H_M8x80",)),
+        ("<b>Vis M8 × 40</b> (ISO 4017) : axe d'élévation, côté du secteur denté", 1, ("Vis_H_M8x40",)),
+        ("<b>Vis M8 × 30</b> (ISO 4017) : axe d'élévation, l'autre côté", 1, ("Vis_H_M8x30",)),
+        ("<b>Écrou frein M8</b> (DIN 985, Nylstop), 13 mm sur plats", 3, ("Ecrou_Frein_M8",)),
+        ("<b>Rondelle large M8</b> (DIN 9021), 8,4 × 24 × 2 mm : boulon central", 2, ("Rondelle_Large_M8",)))),
+    ("M5", (
+        ("<b>Vis M5 × 40</b> (ISO 7380) : pieds des bras (4), serrage sur le trépied (2)", 6, ("Vis_M5x40",)),
+        ("<b>Vis M5 × 25</b> (ISO 7380) : berceaux (4), paliers (4), consoles (2), boîte (2)", 12, ("Vis_M5x25",)),
+        ("<b>Vis M5 × 12</b> (ISO 7380) : barres du trépied", 6, ("Vis_M5x12",)),
         ("<b>Écrou frein M5</b> (DIN 985, Nylstop), 8 mm sur plats", 24, ("Ecrou_M5",)),
-        ("<b>Écrou hexagonal M3</b> (ISO 4032 / DIN 934), 5,5 mm sur plats", 10, ("Ecrou_M3",)))),
-    ("Rondelles", (
-        ("<b>Rondelle large M8</b> (DIN 9021), 8,4 × 24 × 2 mm : boulon central", 2, ("Rondelle_Large_M8",)),
         ("<b>Rondelle large M5</b> (DIN 9021), 5,3 × 15 × 1,2 mm : sous les M5 × 25 et sous les M5 × 40 des bras", 16, ("Vis_M5x25", "Rondelle_Large_M5")),
-        ("<b>Rondelle M5</b> (ISO 7089 / DIN 125), 5,3 × 10 × 1 mm : serrage sur le trépied (4), barres (6)", 10, ("Rondelle_M5",)),
+        ("<b>Rondelle ordinaire M5</b> (ISO 7089 / DIN 125), 5,3 × 10 × 1 mm : serrage sur le trépied (4), barres (6)", 10, ("Rondelle_M5",)),
         ("<b>Rondelle d'étanchéité M5</b> en caoutchouc (EPDM), 5,3 × 15 mm environ : fond de la boîte", 2, ("Joint_EPDM_M5",)))),
-    ("Inserts à chaud", (
-        ("<b>Insert M3 × 5,7 mm</b>, laiton moleté, Ø ext. ≈ 4,6 mm : couronne (3), fond (3)", 6, ("Insert_M3_L",)),)),
+    ("M3", (
+        ("<b>Vis M3 × 12</b> (ISO 4762 / DIN 912) : moteurs (4), ferrures (4), couronne (3), fond (3), capteur, fin de course", 16, ("Vis_CHC_M3x12",)),
+        ("<b>Écrou hexagonal M3</b> (ISO 4032 / DIN 934), 5,5 mm sur plats", 10, ("Ecrou_M3",)),
+        ("<b>Insert à chaud M3 × 5,7 mm</b>, laiton moleté, Ø ext. ≈ 4,6 mm : couronne (3), fond (3)", 6, ("Insert_M3_L",)))),
 )
 # forme de la tête d'après le nom de la vis dans la CAO : (début du nom, forme, ce qu'on écrit)
 TETES = (
@@ -59,6 +58,11 @@ TETES = (
 # pièces du commerce de la CAO qui ne sont pas de la visserie : listées dans Liste-composants.md
 AILLEURS = {"Arbre_28BYJ", "Cadre_Panneau", "Lamine_PV", "Cellules_PV", "Boite_Jonction", "Photodiode_BPW34", "Micro_Rupteur", "Moteur_Azimut_28BYJ", "Moteur_Elevation_28BYJ",
             "Boite_Corps", "Boite_Couvercle", "Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Wattmetres", "Presse_Etoupe_PG7", "Interrupteur_S1", "Aerateur_M12", "Antenne_LoRa"}
+
+
+def compte(articles):
+    """Nombre de vis, d'écrous, de rondelles et d'inserts, d'après le premier mot de chaque désignation."""
+    return [sum(q for d, q, _c in articles if d.startswith("<b>" + mot)) for mot in ("Vis", "Écrou", "Rondelle", "Insert")]
 
 
 def controler():
@@ -75,7 +79,7 @@ def controler():
     ecarts += [f"{k} : absent de la liste ({q} dans la CAO)" for k, q in cao.items() if k not in liste and k not in F.IMPRIMEES and k not in AILLEURS]
     if ecarts:
         sys.exit("liste différente de la CAO :\n  " + "\n  ".join(ecarts))
-    vis, ecrous, rondelles, inserts = (sum(q for _d, q, _c in l) for t, l in LISTE[1:])
+    vis, ecrous, rondelles, inserts = compte([a for _t, l in LISTE[1:] for a in l])
     print(f"{len(articles)} articles comptés dans la CAO : la liste est exacte ; {vis} vis, {ecrous} écrous, {rondelles} rondelles, {inserts} inserts, soit {vis + ecrous + rondelles + inserts} petites pièces")
 
 
@@ -140,22 +144,21 @@ def ecrire():
     pdfmetrics.registerFontFamily("DV", normal="DV", bold="DVB", italic="DV", boldItalic="DVB")
     st = lambda t, i, **k: ParagraphStyle("x", fontName="DV", fontSize=t, leading=i, **k)
     titre, petit, texte = ParagraphStyle("t", fontName="DVB", fontSize=15, leading=19), st(6.8, 8.6, textColor=colors.HexColor("#444444")), st(7.9, 9.6)
-    serre, colle = st(7.2, 9.0), TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")] + [(f"{k}PADDING", (0, 0), (-1, -1), 0) for k in ("LEFT", "RIGHT", "TOP", "BOTTOM")])
+    serre, section, colle = st(7.2, 9.0), st(11, 13), TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE")] + [(f"{k}PADDING", (0, 0), (-1, -1), 0) for k in ("LEFT", "RIGHT", "TOP", "BOTTOM")])
     tetes = lambda cles: next((Table([[Tete(f), Paragraph(e, serre)]], colWidths=[21 * mm, 44 * mm], style=colle) for d, f, e in TETES if cles[0].startswith(d)), "")
     lignes, style = [["☐", Paragraph("<b>Désignation (norme)</b>", texte), "", Paragraph("<b>Qté</b>", texte)]], [
         ("SPAN", (1, 0), (2, 0)), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#c6d5e8")), ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#7f95b2")),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("FONT", (0, 0), (0, -1), "DV", 8), ("TOPPADDING", (0, 0), (-1, -1), 1.9), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.6)]
     for categorie, articles in LISTE:
-        n = len(lignes)
-        style.append(("BACKGROUND", (0, n), (-1, n), colors.HexColor("#e8eef7")))
-        if categorie == "Vis":
-            style.append(("SPAN", (0, n), (1, n)))
-            lignes.append([Paragraph(f"<b>{categorie}</b>", texte), "", Paragraph("<b>Forme de la tête</b>", texte), ""])
-            lignes += [["☐", Paragraph(d, texte), tetes(cles), Paragraph(str(q), texte)] for d, q, cles in articles]
-        else:
-            style += [("SPAN", (0, n), (-1, n))] + [("SPAN", (1, n + 1 + i), (2, n + 1 + i)) for i in range(len(articles))]
-            lignes.append([Paragraph(f"<b>{categorie}</b>", texte), "", "", ""])
-            lignes += [["☐", Paragraph(d, texte), "", Paragraph(str(q), texte)] for d, q, _c in articles]
+        n, tailles = len(lignes), categorie.startswith("M")
+        style += [("BACKGROUND", (0, n), (-1, n), colors.HexColor("#dbe5f2")), ("SPAN", (0, n), (1 if tailles else -1, n)), ("BOTTOMPADDING", (0, n), (-1, n), 4.2)]
+        detail = ", ".join(f"{k} {mot}" for k, mot in zip(compte(articles), ("vis", "écrous", "rondelles", "inserts")) if k) if tailles else ""
+        lignes.append([Paragraph(f"<b>{categorie}</b>&nbsp;&nbsp;&nbsp;<font size=7.9>{detail}</font>", section), "", Paragraph("<b>Forme de la tête</b>", texte) if tailles else "", ""])
+        for d, q, cles in articles:
+            vis = d.startswith("<b>Vis")
+            if not vis:
+                style.append(("SPAN", (1, len(lignes)), (2, len(lignes))))
+            lignes.append(["☐", Paragraph(d, texte), tetes(cles) if vis else "", Paragraph(str(q), texte)])
     doc = SimpleDocTemplate(SORTIE, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=11 * mm, bottomMargin=9 * mm,
                             title="Mécanique et visserie à commander - tracker solaire, cas terrestre")
     doc.build([

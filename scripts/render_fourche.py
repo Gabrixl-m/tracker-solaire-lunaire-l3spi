@@ -230,7 +230,7 @@ def montage():
         ("Berceau imprimé : la vis se pose\ndans ses deux selles", (33, -14, -13), (60, 900)),
     ])
 
-    # la vis sans fin coupée en deux : la tige de métal à l'intérieur, et la molette vissée au bout
+    # la vis sans fin, dessinée ouverte (elle est d'un seul morceau) : la tige de métal à l'intérieur, et la molette vissée au bout
     a = cq.Assembly(name="coeur")
     moitie = lambda n, loc=G.Location(): G.PARTS[n][0].val().located(loc).intersect(G.box_span(-90, 90, -40, 40, 0, 40).val())
     clair, gris = cq.Color(0.55, 0.76, 1.0), cq.Color(0.84, 0.86, 0.90)       # la face coupée tourne le dos au soleil : teintes claires
@@ -241,7 +241,7 @@ def montage():
     for n, y in (("Moteur_Azimut_28BYJ", -1), ("Arbre_28BYJ", 0)):
         ajouter(a, n, (rot((1, 0, 0), F.A_MOT) if y else G.Location()) * G.Location(cq.Plane(origin=(F.U_MOT, 0, 0), xDir=(0, y, 0) if y else (0, 0, -1), normal=(1, 0, 0))))
     rendu(a, "fourche_vis_coupe.png", (12, 70, -345), (-4, 0, 0), 15.5, [
-        ("Vis sans fin imprimée,\ncoupée en deux", (6, 4.0, 0), (560, 190)),
+        ("Vis sans fin imprimée, d'un seul morceau\n(dessinée ouverte, pour voir l'intérieur)", (6, 4.0, 0), (640, 40)),
         ("Molette imprimée : elle se visse\nau bout, comme un bouchon", (F.MOLETTE["bout"] - 2.5, 8.5, 0), (30, 90)),
         ("Filet imprimé", ((F.BOUT["x0"] + F.BOUT["x1"]) / 2, -4.3, 0), (60, 850)),
         ("Tige en métal de 4 mm,\nlongue de 62 mm", (0, -1.2, -1.6), (560, 900)),

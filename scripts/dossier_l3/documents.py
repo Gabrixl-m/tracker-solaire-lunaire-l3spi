@@ -324,12 +324,16 @@ def calcul(c):
     d.p("Le maximum est dans un angle vif : il monte un peu quand on affine le maillage. Un écart de 15 % entre les deux logiciels est normal ; au-delà, revoir les fixations.")
     d.h2("6.3. Moteur bloqué, et arrivée sur une butée")
     d.p("Un moteur qui cale pousse bien plus que le vent. Chaque pièce a donc aussi été calculée avec un moteur bloqué à fond : un moteur courant (2,4 N·m à la roue), puis le plus fort imaginable (5,7 N·m : 45 mN·m, batterie à 14,4 V, deux bobines alimentées, graisse parfaite).")
-    d.tableau(["Pièce", "Moteur courant", "Coefficient", "Le plus fort imaginable", "Coefficient"],
-              [(l["piece"], f"{fr(float(l['moteur_courant_bloque_MPa']), 1)} MPa", fr(45 / float(l["moteur_courant_bloque_MPa"]), 1), f"{fr(float(l['moteur_le_plus_fort_bloque_MPa']), 1)} MPa", fr(45 / float(l["moteur_le_plus_fort_bloque_MPa"]), 1)) for l in c.casse],
-              [66, 27, 22, 33, 22], centre=(1, 2, 3, 4))
+    def bloque(l):
+        """Contraintes et coefficients d'une pièce, moteur bloqué : le plus petit des deux, 45 MPa dans les couches et 16 en travers."""
+        n, f, q = (float(l[k] or 0) for k in ("moteur_courant_bloque_MPa", "moteur_le_plus_fort_bloque_MPa", "en_travers_des_couches_MPa"))
+        k = 1 / max(f / 45, q / 16)
+        return l["piece"], f"{fr(n, 1)} MPa", fr(k * f / n, 1), f"{fr(f, 1)} MPa", f"{fr(q, 1)} MPa" if q else "—", fr(k, 1)
+    d.tableau(["Pièce", "Moteur courant", "Coefficient", "Le plus fort imaginable", "en travers des couches", "Coefficient"], [bloque(l) for l in c.casse], [54, 25, 21, 27, 23, 20], centre=(1, 2, 3, 4, 5))
+    d.p("Le coefficient est le plus petit des deux : 45 MPa dans les couches, 16 en travers.")
     d.p("**Un seul capteur d'origine par axe suffit-il ?** Oui. Le vrai programme a été essayé dans un simulateur avec une position volontairement fausse : 8° vers le haut en élévation, 10° de chaque côté en azimut. Chaque fois, la tête arrive sur la butée imprimée "
-        "(94,5° et ± 170,6°), le moteur cale 15 à 33 secondes puis se coupe, et l'erreur est vue le soir même au passage sur l'origine. Contre la butée, le coefficient reste d'au moins 3 avec un moteur courant, et de 1,7 (sur une dent) avec le plus fort imaginable. Même en travers des couches, rien ne dépasse 7,4 MPa pour 16 admis.",
-        "**La vis sans fin imprimée** est le maillon qu'on aurait pu craindre. La tige en métal de 4 mm glissée en son cœur porte une bonne part de l'effort : 3 MPa moteur bloqué, 6 dans le cas extrême, et 4 en travers des couches pour 16 admis. Sans la tige, elle monterait à 9, et plierait de 0,29 mm au lieu de 0,08.")
+        "(94,5° et ± 170,6°), le moteur cale 15 à 33 secondes puis se coupe, et l'erreur est vue le soir même au passage sur l'origine. Le coefficient le plus faible est alors celui de la vis sans fin : 1,7 avec un moteur courant, 1,5 avec le plus fort imaginable.",
+        "**La vis sans fin imprimée** est le maillon qu'on aurait pu craindre. Le calcul est prudent : ses deux bouts pivotent librement dans leurs roulements, et la tige en métal de 4 mm glissée en son cœur ne la soutient qu'une fois son jeu rattrapé. Moteur bloqué, elle travaille à 10 MPa, 11 dans le cas extrême, pour 16 admis en travers des couches, et plie de 0,5 mm. Sans la tige, elle monterait à 29 MPa et casserait : la tige est indispensable.")
     d.h2("6.4. La base serrée sur le trépied")
     d.p("Le fond est posé sur la collerette du trépied. Deux vis M5 tirent le mors et serrent le manchon entre les deux pièces, avec 500 N chacune (0,8 N·m à la clé, dont environ 0,3 pour l'écrou frein). "
         "Les deux pièces sont imprimées pleines. Le calcul ne compte pas l'aide de la collerette : c'est prudent.")
@@ -481,7 +485,7 @@ def dfam(c):
     d.p("Règle : 1,6 mm sur les pièces structurelles, 1,2 mm ailleurs. Elle est tenue partout, sauf dans ces zones, mesurées sur les fichiers :")
     d.tableau(["Où", "Épaisseur", "Règle", "Pourquoi c'est suffisant"], [
         ("Sommet des dents, couronne et secteur", "0,8 mm", "1,6 mm", f"Forme imposée par le filet de la vis. Le trancheur le remplit de deux cordons côte à côte. Il force, donc il est calculé : {fr(float(c.casse[0]['moteur_courant_bloque_MPa']), 0)} MPa moteur bloqué, coefficient de {fr(45 / float(c.casse[0]['moteur_courant_bloque_MPa']), 0)}"),
-        ("Vis sans fin : sommet du filet ; matière entre le filet et la tige", "0,6 mm ; 1,1 mm", "1,6 mm", "La tige en acier porte l'effort avec le plastique, qui travaille à 3 MPa moteur bloqué, 6 au pire"),
+        ("Vis sans fin : sommet du filet ; matière entre le filet et la tige", "0,6 mm ; 1,1 mm", "1,6 mm", "La tige en acier soutient la vis : le plastique travaille à 10 MPa moteur bloqué, 11 au pire, pour 16 admis entre les couches"),
         ("Plancher du capteur solaire ; cloisons entre les photodiodes", "1,0 mm ; 1,2 mm", "1,2 mm", "Ne portent rien. Plus épais, le plancher ferait de l'ombre aux photodiodes. Le trancheur y pose 5 couches pleines"),
         ("Toit du fond, au-dessus du manchon du trépied", "1,2 mm", "1,6 mm", "Ne porte rien : la tête s'appuie sur la collerette"),
     ], [52, 24, 18, 76], centre=(1, 2))

@@ -71,7 +71,7 @@ en frottement. La tête fait les trois :
    par le **centre de gravité** de tout ce qui bascule (panneau, ferrures, secteur, capteur) : à 0,2 mm près sur la CAO. Le moteur ne
    porte donc presque pas de poids.
 2. **La vis sans fin s'imprime, et une tige en métal de 4 mm glisse en son cœur.** N'importe laquelle : rond lisse ou tige filetée ordinaire. La molette, vissée au bout comme un bouchon, l'enferme. Ni
-   bague d'arrêt, ni cale, ni accouplement : l'arbre du moteur entre directement dans l'autre bout. Seule, la vis plierait de 0,29 mm quand le moteur force à fond ; avec la tige, de 0,08 mm.
+   bague d'arrêt, ni cale, ni accouplement : l'arbre du moteur entre directement dans l'autre bout. **La tige est indispensable** : seule, la vis plierait de 1,3 mm et casserait si le moteur le plus fort se bloquait ; avec la tige, elle plie de 0,5 mm au plus.
    Le plastique frotte un peu plus que l'acier (rendement de 0,31, contre 0,37 avec une tige du commerce), mais elle ne coûte que quelques centimes.
 3. **Une grande roue de 132 dents hélicoïdales sur chaque axe.** Les dents sont inclinées de 6,4°, comme le filet de la vis, et ouvertes
    aux deux bouts : au moins trois portent ensemble, et la roue peut être **décalée de 2 mm** par rapport à la vis sans rien changer. En
@@ -346,7 +346,7 @@ Ce sont les **vraies pièces** de l'axe d'élévation : elles se remontent ensui
 | `Support_Essai` (3 périmètres, 15 %) | 1 bout de tige en métal de 4 mm (62 mm), 1 vis M8 × 40 et son écrou, 4 vis M5 × 25 avec écrous et rondelles larges, 2 vis M3 × 12 et écrous |
 | | Un serre-joint, de la ficelle, une bouteille d'eau de 1 litre, un feutre |
 
-1. Assembler la vis sans fin et la poser dans le berceau (§ 5, étapes 1 à 3). Pas encore de tige ? L'essai marche aussi sans elle : la glisser plus tard. Presser le 608 dans le palier.
+1. Assembler la vis sans fin et la poser dans le berceau (§ 5, étapes 1 à 3). Ne pas oublier la tige : sans elle, la vis pourrait casser si le moteur se bloque. Presser le 608 dans le palier.
 2. Mettre 4 écrous M5 dans le support et enfiler le berceau par le haut, sans serrer.
 3. Mettre la vis M8 dans la ferrure du secteur, coiffer le support avec le palier, enfiler la bague d'axe et serrer l'écrou M8 (§ 5, étapes 16 à 18). Le secteur doit tourner librement.
 4. Graisser, régler le jeu des dents et faire le test à la ficelle (§ 5, « Réglage du jeu »). Monter le moteur en dernier.
@@ -387,9 +387,9 @@ ferrures. On les réunit ensuite, on règle le jeu des dents, on monte **les mot
 3. Graisser le filet et **poser la vis dans les deux creux du berceau**, le trou du moteur du côté des deux petits trous d'oreilles. Elle doit **tourner d'une pichenette**. Elle garde 0,2 mm de jeu en
    long : c'est voulu. La roue, une fois en face, l'empêchera d'en sortir.
 
-![La vis sans fin coupée en deux, avec sa tige et sa molette](../../docs%20%28extra%29/explications/fourche_vis_coupe.png)
+![La vis sans fin, d'un seul morceau, dessinée ouverte pour montrer sa tige et sa molette](../../docs%20%28extra%29/explications/fourche_vis_coupe.png)
 
-*La tige : une tige filetée M4 ordinaire, ou un rond en acier lisse de 4 mm, vendus en 1 m dans les magasins de bricolage (1 à 6 €). À défaut, un clou de 4 × 90 mm, tête et pointe coupées ;
+*La vis sans fin est **d'un seul morceau** : elle n'est dessinée ouverte que pour montrer l'intérieur. La tige : une tige filetée M4 ordinaire, ou un rond en acier lisse de 4 mm, vendus en 1 m dans les magasins de bricolage (1 à 6 €). À défaut, un clou de 4 × 90 mm, tête et pointe coupées ;
 pas un clou de 100 mm, qui fait souvent 4,2 mm : il n'entrerait pas. Elle n'est ni collée, ni vissée.*
 
 Le moteur se monte plus tard, une fois le jeu des dents réglé.
@@ -1687,14 +1687,17 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 
 ![Contrainte dans chaque pièce, moteur bloqué](../../docs%20%28extra%29/verification_moteurs/casse.png)
 
-| Moteur bloqué | Couple à la roue | Dent la plus chargée | Pièce la plus chargée | Limite du PETG |
+| Moteur bloqué | Couple à la roue | Dent la plus chargée | Vis sans fin, avec sa tige | Autre pièce la plus chargée |
 |---|---|---|---|---|
-| Courant | 2,4 N·m | 15 MPa (**×3**) | 6 MPa, palier (×7) | 45 MPa |
-| Le plus fort | 5,7 N·m | 26 MPa (**×1,7**) | 14 MPa, palier (×3) | 45 MPa |
+| Courant | 2,4 N·m | 15 MPa (**×3**) | 10 MPa (**×1,7**) | 6 MPa, palier (×7) |
+| Le plus fort | 5,7 N·m | 26 MPa (**×1,7**) | 11 MPa (**×1,5**) | 14 MPa, palier (×3) |
 
-* En travers des couches, le point faible du PETG imprimé, le maximum est de 7 MPa pour 16 admis.
-* **La vis sans fin imprimée** travaille à 3 MPa, et à 6 dans le cas extrême. Sans la tige de 4 mm qui passe en son cœur, elle monterait à 9, et à 8,5 en travers des couches (limite 16) : la tige divise cet effort par deux et empêche
-  la vis de plier. Calculé avec la moins raide, une tige filetée M4 : 0,08 mm, ou 0,15 si elle a 0,1 mm de jeu dans son trou, pour des dents en prise sur 1,6 mm.
+Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est celle-là qui compte pour la vis sans fin, imprimée debout.
+
+* En travers des couches, le point faible du PETG imprimé, le maximum est de 11 MPa, dans la vis sans fin, pour 16 admis ; partout ailleurs, de 7.
+* **La vis sans fin imprimée** travaille à 10 MPa, et à 11 dans le cas extrême, pour 16 admis en travers des couches ; elle plie de 0,5 mm, pour des dents en prise sur 1,6. Calculé prudemment : ses deux bouts pivotent librement dans leurs
+  roulements, et la tige, une tige filetée M4 (la plus fine et la moins raide), ne la soutient qu'une fois son jeu rattrapé. **Sans la tige, elle monterait à 29 MPa et casserait.** Un premier calcul, trop optimiste, disait le contraire : il
+  empêchait un des bouts de pivoter.
 * **Le filet de la molette** tient même serré par une main très forte (1 N·m) : 13 MPa entre les couches, pour 16. Serré normalement, il travaille à 5 MPa, et il faut encore six fois l'effort de l'essai à la ficelle pour le dévisser.
 * **Le berceau, rempli à 40 %, suffit** : 5 MPa, et 11 dans le cas extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.
 * **Même le pire cas tient** : le moteur le plus fort, contre des dents si mal imprimées qu'une seule porte presque tout l'effort, une combinaison sur cent, donne 37 MPa.
@@ -1861,8 +1864,8 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Et si le programme se trompe ? » | **Trois barrières** : l'ESP32-C3 refuse un ordre hors course, il s'arrête si le Heltec se tait, et des butées dans les pièces arrêtent la tête (§ 6). |
 | « Et si un moteur tombe en panne quand personne ne regarde ? » | **Le programme le voit et s'arrête** : il mesure le courant pendant chaque mouvement, et vérifie avec les photodiodes que le panneau a vraiment tourné. Il prévient par LoRa et ne réessaie qu'une fois, le lendemain (§ 6). |
 | « Pourquoi une fourche et pas un contrepoids ? » | **Un contrepoids ajoute 0,9 kg** pour équilibrer un panneau décentré. La fourche fait passer l'axe par le centre de gravité : rien à ajouter (§ 1). |
-| « Une vis sans fin en plastique, ça tient ? » | **Oui, avec une tige en métal en son cœur** : elle plie presque quatre fois moins (0,08 mm au lieu de 0,29). Moteur bloqué, le plastique travaille à 3 MPa pour 45 admis. Une vis tout en acier frotterait un peu moins (rendement de 0,37 au lieu de 0,31), mais elle coûte bien plus cher que ces 15 % de marge (§ 1 et § 9). |
-| « Et si vous ne trouvez pas la bonne tige ? » | **N'importe quelle tige de 4 mm convient** : rond lisse ou tige filetée ordinaire, de 55 à 64 mm. Elle n'est ni collée ni vissée, la molette l'enferme. Et sans elle, la vis tient encore : 9 MPa dans le pire cas, pour 45 (§ 9). |
+| « Une vis sans fin en plastique, ça tient ? » | **Oui, avec une tige en métal en son cœur** : moteur le plus fort bloqué, elle plie de 0,5 mm au lieu de 1,3, et le plastique travaille à 11 MPa, pour 16 admis entre les couches. Une vis tout en acier frotterait un peu moins (rendement de 0,37 au lieu de 0,31), mais elle coûte bien plus cher que ces 15 % de marge (§ 1 et § 9). |
+| « Et si vous ne trouvez pas la bonne tige ? » | **N'importe quelle tige de 4 mm convient** : rond lisse ou tige filetée ordinaire, de 55 à 64 mm. Elle n'est ni collée ni vissée, la molette l'enferme. Mais il en faut une : sans elle, la vis pourrait casser si le moteur se bloque (§ 9). |
 | « Plastique contre plastique : ça va s'user ! » | **Oui, mais lentement si c'est graissé** : environ 0,01 mm par an, pour 0,3 mm de jeu, d'après des essais publiés sur d'autres pièces. On regarde le filet tous les mois, et une vis usée se réimprime en une heure (§ 9). |
 | « Une vis et une roue imprimées, elles engrènent vraiment ? » | **Oui, sur la CAO** : la forme des dents est calculée pour ce filet-là, et elles sont inclinées comme lui. Écart mini 0,13 mm, au moins trois dents en prise. L'éprouvette le vérifie en vrai, avant d'imprimer la couronne (§ 4 et § 9). |
 | « Vos dents sont droites ou hélicoïdales ? » | **Hélicoïdales** : inclinées de 6,4° à droite, comme le filet de la vis. Des dents droites marcheraient avec un peu plus de jeu, mais la vis les toucherait deux fois moins. Des dents creusées, qui entourent la vis, toucheraient plus, mais il faudrait que la roue soit en face de la vis à 0,2 mm près : trop demander à des pièces imprimées (§ 1). |

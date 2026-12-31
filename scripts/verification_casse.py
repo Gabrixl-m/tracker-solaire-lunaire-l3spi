@@ -4,7 +4,7 @@ Cas terrestre : qu'est-ce qui casse si un moteur force, si le panneau est bloqu�
 
 Calcul par éléments finis (maillage gmsh, solveur CalculiX) sur la CAO de generate_fourche.py :
   - dents     : une dent de la couronne ou du secteur, et le partage de l'effort entre les dents en prise, avec les défauts d'impression ;
-  - pieces    : vis sans fin (avec et sans la tige de métal qui lui sert de cœur), berceau, palier, secteur, moyeu et couronne quand un moteur force à fond ;
+  - pieces    : vis sans fin (avec sa tige de métal, libre dans son trou, et sans elle), berceau, palier, secteur, moyeu et couronne quand un moteur force à fond ;
   - structure : bras, éclisse, potence, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg ;
   - boite     : la boîte de l'électronique et ses deux consoles, tenues par leurs crochets et leurs boulons : son poids, puis 5 kg poussés en haut, 10 kg posés dessus.
 Efforts : un moteur courant bloqué (2,4 N·m à la roue), et le plus fort imaginable (5,7 N·m : voir verification_moteurs.py).
@@ -131,7 +131,7 @@ def calculer(nom, corps, maille, appuis, cas, zone=None, pesanteur=None):
             k += len(q)
         h.write("*BOUNDARY\n")
         for masque, bloque in appuis(x, y, z):
-            assert masque.sum() > 5, f"{nom} : appui introuvable"
+            assert masque.any(), f"{nom} : appui introuvable"
             touches |= set(map(int, util[masque]))
             for i in range(3):
                 if bloque[i]:
@@ -252,8 +252,54 @@ def secteur(el):
         F.tailler = vrai
 
 
+def vis_sans_fin(avec_tige):
+    """La vis sans fin, moteur le plus fort bloqué : (traction maximale, traction en travers des couches, en MPa ; de combien elle plie, en mm), puis la traction maximale avec un
+    moteur courant. Couches empilées selon x. Ses deux bouts pivotent librement dans leurs roulements (prudent : un roulement la guide un peu), et sa poussée s'étale sur son
+    épaulement. La tige est libre dans son trou : elle ne porte qu'une fois le jeu rattrapé, en touchant le trou au milieu et à ses deux bouts."""
+    h, c, jeu, utile = np.hypot, F.COEUR, F.COEUR["trou"] - 3.9, 3.35          # la moins raide des tiges de 4 mm, et la plus fine : une tige filetée M4 (Ø3,9, 3,35 mm de métal utile)
+    bout, milieu = F.U0 + F.R6800["B"], F.U0 + F.R6800["B"] / 2                # sans le filet du bout, qui ne porte que la molette ; les appuis sont au milieu des deux portées
+    a, b, tour = c["fond"] + 2.0, bout - 2.0, FT * F.PAS / (2 * math.pi * F.RP_V) * 2.2          # bouts de la tige ; effort qui fait tourner la vis, frottement compris
+    ecart = np.array([0, -FR, tour]) / h(FR, tour)                             # direction dans laquelle la vis plie
+    entiere = cq.Shape.importBrep(os.path.join(TMP, "Vis_Sans_Fin.brep")).intersect(box_span(-60, bout, -20, 20, -20, 20).val())
+    forme = [entiere.intersect(box_span(u, v, -20, 20, -20, 20).val()) for u, v in ((-60, -milieu), (-milieu, milieu), (milieu, 60))]
+
+    def appuis(x, y, z):
+        rond = lambda x0: (np.abs(h(y, z) - F.D_PORTEE / 2) < 0.03) & (np.abs(x - x0) < 0.01)
+        un, k = np.zeros(len(x), bool), np.nonzero(rond(milieu))[0]
+        un[k[np.argmin(np.abs(y[k]))]] = True                                  # un seul noeud tenu selon x : la poussée est déjà équilibrée
+        return [(rond(milieu), (0, 1, 1)), (rond(-milieu), (0, 1, 1)), (un, (1, 0, 0))]
+
+    def libre(x, y, z):                                                        # le flanc du filet tourné vers -x, en face de la roue : trois dents en prise
+        r, t = h(y, z), np.arctan2(z, y)
+        bord = F.PAS * (t / (2 * math.pi) - 0.25) - (F.PAS / 4 - math.tan(F.ALPHA) * (r - F.RP_V))          # le filet passe en x = -PAS / 4, en face de la roue
+        flanc = lambda n: (r > 3.7) & (r < 5.0) & (np.abs(t) < 0.35) & (np.abs(x - n * F.PAS - bord) < 0.05)
+        return [(flanc(n), (FT / 3, -FR / 3, tour / 3)) for n in (-1, 0, 1)] + [((np.abs(x - F.U0) < 0.02) & (r > F.D_PORTEE / 2 + 0.02), (-FT, 0, 0))]
+
+    def tige(x, y, z):                                                         # la tige repousse la vis avec 100 N
+        trou, u = np.abs(h(y, z) - c["trou"] / 2) < 0.03, -(y * ecart[1] + z * ecart[2])
+        return [(trou & (np.abs(x) < 4) & (u > 1.2), -100 * ecart), (trou & (np.abs(x - a) < 3) & (u < -1.2), 100 * b / (b - a) * ecart), (trou & (np.abs(x - b) < 3) & (u < -1.2), -100 * a / (b - a) * ecart)]
+
+    X, noeuds, touches, r = calculer("vis_" + ("avec" if avec_tige else "sans"), [(f, None) for f in forme], 0.9, appuis, {"libre": libre, "tige": tige})
+    libres = [n for n in r["libre"][1] if any(n in noeuds[i] for i in range(3)) and n not in touches]
+    S = {k: np.array([r[k][1][n] for n in libres]) for k in r}
+
+    def axe(k, x0):                                                            # déplacement moyen de l'axe de la vis en x0
+        U = r[k][0]
+        return np.mean([np.asarray(U[n])[:3] for n in (U if isinstance(U, dict) else range(len(U))) if abs(X[n][0] - x0) < 1.0 and h(X[n][1], X[n][2]) < F.RF_V], axis=0)
+    fleche = lambda k: (axe(k, 0) - axe(k, a) * b / (b - a) + axe(k, b) * a / (b - a)) @ ecart          # entre le milieu et les bouts de la tige
+    plie_tige = 100 * (a * b) ** 2 / (3 * E_ACIER * math.pi / 64 * utile ** 4 * (b - a))
+
+    def cas(k):                                                                # k : part de l'effort du moteur le plus fort
+        p = max(0.0, (k * fleche("libre") - jeu) / (plie_tige - fleche("tige"))) if avec_tige else 0.0
+        s, u = k * S["libre"] + p * S["tige"], k * axe("libre", 0) + p * axe("tige", 0)
+        return maximum(traction(q) for q in s), maximum(s[:, 0].tolist()), float(h(*u[1:]))
+    return *cas(1.0), cas(COUPLE["courant"] / T)[0]
+
+
 def piece(cas):
-    """(traction maximale, traction en travers des couches) en MPa ; et, pour une vis sans fin, de combien elle plie (mm)."""
+    """(traction maximale, traction en travers des couches) en MPa ; pour une vis sans fin, voir vis_sans_fin()."""
+    if cas.startswith("vis sans fin"):
+        return vis_sans_fin("sans sa" not in cas)
     h = np.hypot
     P = lambda n: cq.Shape.importBrep(os.path.join(TMP, n + ".brep"))
     if cas in ("secteur", "secteur contre la butée"):
@@ -294,25 +340,6 @@ def piece(cas):
             fond = lambda s: (np.abs(h(y, z) - F.D6800 / 2) < 0.06) & (y < -4) & (s * x > F.U0 - 0.2) & (s * x < F.U0 + 5.2)
             levre = (np.abs(x - F.U1 + 2.4) < 0.02) & (h(np.minimum(y, 0), z) < F.D6800 / 2 + 0.02) & (y < 9.5)
             return [(levre, (FT, 0, 0)), (fond(1), (0, -FR / 2, 0)), (fond(-1), (0, -FR / 2, 0))]
-    elif cas.startswith("vis sans fin"):                              # repère de la vis, couches empilées selon x : appuyée sur ses deux roulements, poussée par trois dents
-        coeur, couches, bout = "sans sa" not in cas, 0, F.U0 + F.R6800["B"]          # sans le filet du bout, qui ne porte que la molette
-        entiere, milieu = P("Vis_Sans_Fin").intersect(box_span(-60, bout, -20, 20, -20, 20).val()), F.U0 + F.R6800["B"] / 2    # coupée au milieu de ses deux portées : elle y pivote librement (prudent, un roulement la guide un peu)
-        c = F.COEUR
-        acier = G.cyl_x(3.35, bout - c["fond"], c["fond"]).val()          # tige filetée M4, la moins raide des tiges de 4 mm : 3,35 mm de métal utile
-        if coeur:
-            entiere = entiere.fuse(G.cyl_x(c["trou"], bout - c["fond"], c["fond"]).val()).cut(acier)          # le jeu de son trou est rempli : les deux plient ensemble
-        forme = [entiere.intersect(box_span(a, b, -20, 20, -20, 20).val()) for a, b in ((-60, -milieu), (-milieu, milieu), (milieu, 60))]
-
-        def appuis(x, y, z):
-            r = h(y, z)
-            rond = lambda x0: (np.abs(r - F.D_PORTEE / 2) < 0.03) & (np.abs(x - x0) < 0.01)
-            return [(rond(milieu), (0, 1, 1)), (rond(-milieu), (0, 1, 1)), ((np.abs(x - F.U0) < 0.02) & (r > F.D_PORTEE / 2 - 0.01), (1, 0, 0))]
-
-        def efforts(x, y, z):                                         # le flanc du filet tourné vers -x, en face de la roue
-            r, a = h(y, z), np.arctan2(z, y)
-            bord = F.PAS * (a / (2 * math.pi) - 0.25) - (F.PAS / 4 - math.tan(F.ALPHA) * (r - F.RP_V))          # le filet passe en x = -PAS / 4, en face de la roue
-            flanc = lambda n: (r > 3.7) & (r < 5.0) & (np.abs(a) < 0.35) & (np.abs(x - n * F.PAS - bord) < 0.05)
-            return [(flanc(n), (FT / 3, -FR / 3, FT / 3 * F.PAS / (2 * math.pi * F.RP_V) * 2.2)) for n in (-1, 0, 1)]
     else:
         f, couches = T * 1000 / 50.7, 2
         if cas == "moyeu contre la butée":
@@ -323,17 +350,10 @@ def piece(cas):
             forme = P("Couronne_Azimut").intersect(box_span(-20, 20, -62, -30, F.Z_SOCLE - 1, F.ZA + 6).val())
             appuis = lambda x, y, z: [((y > -30.02) | (np.abs(np.abs(x) - 20) < 0.02), (1, 1, 1))]
             efforts = lambda x, y, z: [((np.abs(x - 4.0) < 0.02) & (y > -54.2) & (z > F.Z_VOILE + 1.6), (-f, 0, 0))]
-    plie = ()
-    if cas.startswith("vis"):
-        _X, noeuds, touches, r = calculer(cas.replace(" ", "_"), [(f, None) for f in forme] + ([(acier, "acier")] if coeur else []), 0.9, appuis, {"bloqué": efforts})
-        S = {n: v for n, v in r["bloqué"][1].items() if any(n in noeuds[i] for i in range(3))}
-        U = r["bloqué"][0]
-        plie = (max(float(np.hypot(*np.asarray(U[n])[1:])) for n in (U if isinstance(U, dict) else range(len(U)))),)          # de combien elle s'écarte de son axe (mm)
-    else:
-        _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, couches if cas == "berceau" else None)], MAILLE, appuis, {"bloqué": efforts})        # seul le berceau est à 40 %
-        S = r["bloqué"][1]
+    _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, couches if cas == "berceau" else None)], MAILLE, appuis, {"bloqué": efforts})        # seul le berceau est à 40 %
+    S = r["bloqué"][1]
     libres = [n for n in S if n not in touches]
-    return maximum(traction(S[n]) for n in libres), maximum(float(S[n][couches]) for n in libres), *plie
+    return maximum(traction(S[n]) for n in libres), maximum(float(S[n][couches]) for n in libres)
 
 
 PIECES = ("secteur", "secteur contre la butée", "palier et son doigt de butée", "berceau", "vis sans fin", "vis sans fin sans sa tige", "moyeu contre la butée",
@@ -517,10 +537,11 @@ def main():
     print("2. PIÈCES, moteur bloqué (MPa) : moteur courant ; le plus fort ; en travers des couches, le plus fort")
     lignes = [("Dent la plus chargée", dents["moteur courant bloqué"][0], dents["moteur le plus fort bloqué"][0], None)]
     for c in PIECES:
-        t, q, *plie = r["piece", c]
+        t, q, *vis = r["piece", c]
+        courant = vis[1] if vis else t * part                       # la tige de la vis sans fin ne porte qu'une fois son jeu rattrapé : ce n'est pas proportionnel
         if "sans sa" not in c:
-            lignes.append(("Secteur denté, panneau bloqué" if c == "secteur" else c[0].upper() + c[1:], t * part, t, q))
-        print(f"   {c:30s} {t * part:5.1f} ; {t:5.1f} ; {q:5.1f}" + "".join(f" ; elle plie de {d:.2f} mm" for d in plie))
+            lignes.append(("Secteur denté, panneau bloqué" if c == "secteur" else c[0].upper() + c[1:], courant, t, q))
+        print(f"   {c:30s} {courant:5.1f} ; {t:5.1f} ; {q:5.1f}" + (f" ; elle plie de {vis[0]:.2f} mm" if vis else ""))
     print(f"   limites : {LIMITE:.0f} MPa, et {LIMITE_COUCHES:.0f} en travers des couches")
     print("3. STRUCTURE")
     prise = F.RT - (F.C - F.RC_V)

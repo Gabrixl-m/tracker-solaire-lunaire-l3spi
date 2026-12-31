@@ -32,7 +32,7 @@ l'électronique. Le panneau, le capteur solaire et le principe de la commande, c
 > Les modèles plus anciens sont dans le [modèle idéal personnel](../../.modele_ideal_personnel/README.md) (NEMA) et la
 > [variante à contrepoids](../../.variante_28BYJ-48/README.md).
 >
-> **Dernière version : tout s'imprime, même les vis sans fin, et il ne reste que 45 vis** (95 avant), aussi solides et aussi rigides (§ 5 et § 9). Elle demande
+> **Dernière version : tout s'imprime, même les vis sans fin, et il ne reste que 43 vis** (95 avant), aussi solides et aussi rigides (§ 5 et § 9). Elle demande
 > 101 heures d'impression : un petit **banc d'essai** (16 h) montre d'abord, avec un vrai moteur et une bouteille d'eau, que la transmission marche (§ 4 bis).
 >
 > **Tout est calculé et contrôlé sur la CAO ; rien n'est encore mesuré sur une vraie maquette.** Le § 9 dit ce qui vient de fiches
@@ -70,8 +70,8 @@ en frottement. La tête fait les trois :
 1. **Le panneau est équilibré.** Il pivote entre les deux bras d'une fourche, sur deux vis M8 et deux roulements 608, et l'axe passe
    par le **centre de gravité** de tout ce qui bascule (panneau, ferrures, secteur, capteur) : à 0,2 mm près sur la CAO. Le moteur ne
    porte donc presque pas de poids.
-2. **La vis sans fin s'imprime, et une vis M4 × 60 passe en son cœur.** Elle est d'une seule pièce avec ses deux épaulements : ni bague d'arrêt, ni cale, ni
-   accouplement, l'arbre du moteur entre directement dans son bout. Seule, elle plierait de 0,29 mm quand le moteur force à fond ; avec la M4, de 0,07 mm.
+2. **La vis sans fin s'imprime, et une tige en métal de 4 mm glisse en son cœur.** N'importe laquelle : rond lisse ou tige filetée ordinaire. La molette, vissée au bout comme un bouchon, l'enferme. Ni
+   bague d'arrêt, ni cale, ni accouplement : l'arbre du moteur entre directement dans l'autre bout. Seule, la vis plierait de 0,29 mm quand le moteur force à fond ; avec la tige, de 0,08 mm.
    Le plastique frotte un peu plus que l'acier (rendement de 0,31, contre 0,37 avec une tige du commerce), mais elle ne coûte que quelques centimes.
 3. **Une grande roue de 132 dents hélicoïdales sur chaque axe.** Les dents sont inclinées de 6,4°, comme le filet de la vis, et ouvertes
    aux deux bouts : au moins trois portent ensemble, et la roue peut être **décalée de 2 mm** par rapport à la vis sans rien changer. En
@@ -105,7 +105,7 @@ mise en position (0,11°/s), sans importance pour le suivi, qui ne fait que des 
 | Effort demandé au moteur d'azimut | 13 % / 25 % / 60 % | **17 % / 27 % / 57 %**, avec la boîte de l'électronique en plus (2,8 kg) |
 | Marge à 5 m/s de l'axe le plus faible : cas courant (1 cas sur 100) | ×2,4 (×1,1) | **×3,3 (×1,4)** |
 | Centre de gravité de ce qui bascule | à 9,3 mm de l'axe | **à 0,2 mm** |
-| Vis sans fin | imprimée, seule, dents de 2,5 mm | **imprimée, dents de 3 mm, raidie par une vis M4 × 60** |
+| Vis sans fin | imprimée, seule, dents de 2,5 mm | **imprimée, dents de 3 mm, raidie par une tige en métal de 4 mm** |
 | Couple transmis au panneau par | une vis de pression sur un méplat limé | **la matière : secteur et ferrure en une pièce** |
 | Haut d'un bras poussé de côté avec 5 kg | plie de 35 mm (23 MPa) | **7 mm (9 MPa)** |
 | Butées mécaniques | aucune | **sur les deux axes** |
@@ -138,7 +138,7 @@ Le panneau, long de 356 mm, pend de 178 mm sous l'axe quand il est vertical : l'
 |---|---|---|
 | Support du panneau | Chape et chapeau en U, panneau sur deux rails, Al 6061-T6 | **Fourche** : deux bras-caissons, une potence, une éclisse et un moyeu en **PETG imprimé**, serrés par quatre boulons M5 et un M8 |
 | Pivots d'élévation | Inox 17-4PH Ø8 (dont un en D), sur 608 | **Deux vis M8**, sur un 608 de chaque côté |
-| Vis sans fin | Inox 17-4PH, Ø12 et Ø16 | **PETG imprimé**, Ø10,4, un filet au pas de 3 mm, une vis M4 × 60 au cœur |
+| Vis sans fin | Inox 17-4PH, Ø12 et Ø16 | **PETG imprimé**, Ø10,4, un filet au pas de 3 mm, une tige en métal de 4 mm au cœur |
 | Roues | Bronze CuSn12, 60 et 50 dents | **PETG imprimé, 132 dents hélicoïdales** au pas de 3 mm : une couronne et un secteur |
 | Moteurs | NEMA 17 et NEMA 11 (version vide) | **2 × 28BYJ-48 12 V** |
 | Accouplements | Al 7075-T73, Ø19 × 25 | **Aucun** : l'arbre du moteur entre dans le bout de la vis |
@@ -186,8 +186,8 @@ plateau (z = 0). **Aucun support n'est nécessaire** : le trancheur n'a que de p
 | `Couronne_Azimut` | 1 | 7 h 15, 121 g | **100 %.** 132 dents hélicoïdales, Ø128 ; trou de l'aimant et ergot de butée dessus |
 | `Ferrure_Secteur` | 1 | 4 h 50, 81 g | **100 %.** Ferrure droite du panneau et secteur denté, d'une seule pièce ; ergots de butée d'élévation ; un petit trou au bout, pour la ficelle du banc d'essai |
 | `Ferrure_Gauche` | 1 | 1 h 15, 21 g | **100 %.** Ferrure gauche du panneau |
-| `Vis_Sans_Fin_x2` | 2 | 2 × 1 h 05, 2 × 6 g | **100 %, couches de 0,12 mm, sans support.** Debout, côté moteur en bas, avec une bordure (brim) de 5 mm. En imprimer une ou deux de rechange |
-| `Molette_Vis_x2` | 2 | 2 × 20 min, 2 × 4 g | **100 %.** Au bout de la vis : tient le roulement, et sert à la tourner à la main |
+| `Vis_Sans_Fin_x2` | 2 | 2 × 1 h 10, 2 × 6 g | **100 %, couches de 0,12 mm, sans support.** Debout, côté moteur en bas, avec une bordure (brim) de 5 mm. En imprimer une ou deux de rechange |
+| `Molette_Vis_x2` | 2 | 2 × 20 min, 2 × 4 g | **100 %, sans support**, la face au trou à méplats sur le plateau. Se visse au bout de la vis sans fin : tient le roulement, enferme la tige, et sert à tourner la vis à la main |
 | `Berceau_x2` | 2 | 2 × 3 h 50, 2 × 47 g | Porte le moteur, la vis sans fin et ses deux 6800. Le même pour l'azimut et l'élévation. Ses deux creux vers le haut |
 | `Palier_Axe_x2` | 2 | 2 × 3 h 20, 2 × 52 g | **100 %.** Coiffe le haut d'un bras : logement du 608, doigt de butée. Le même des deux côtés |
 | `Bague_Axe_x2` | 2 | 2 × 10 min, 2 × 2 g | **100 %.** Entre le 608 et l'écrou M8, de chaque côté |
@@ -211,11 +211,11 @@ divise ce temps par deux ou trois). La plus grande pièce fait 200 mm : elle tie
 
 **Pourquoi ces orientations.** Une pièce imprimée résiste trois fois moins quand on écarte ses couches que quand on tire dedans
 (16 MPa contre 45). Les bras, les consoles, les paliers et les ferrures sont donc couchés : les efforts du vent, du poids et des moteurs restent
-**dans le plan des couches**. Le tube du moyeu et les vis sans fin, eux, sont debout, mais une vis en acier les traverse et garde leurs couches comprimées : le boulon central
-M8 × 80 pour le moyeu, une M4 × 60 pour chaque vis sans fin. Les dents sont dans le plan des couches, dans la couronne comme dans le secteur. Les flancs du filet sont inclinés de
+**dans le plan des couches**. Le tube du moyeu et les vis sans fin, eux, sont debout, mais du métal les renforce : le boulon central
+M8 × 80 garde comprimées les couches du moyeu, et une tige de 4 mm plie à la place des couches de chaque vis sans fin. Les dents sont dans le plan des couches, dans la couronne comme dans le secteur. Les flancs du filet sont inclinés de
 25° : imprimés debout, ils ne laissent aucun cordon dans le vide.
 
-**Par quoi commencer** : l'éprouvette et une vis sans fin (§ 4, 2 h 40), puis les autres pièces du **banc d'essai** (§ 4 bis). Le fond et le mors (3 h 25) s'essaient aussi tout seuls, sur
+**Par quoi commencer** : l'éprouvette, une vis sans fin et une molette (§ 4, 3 h), puis les autres pièces du **banc d'essai** (§ 4 bis). Le fond et le mors (3 h 25) s'essaient aussi tout seuls, sur
 le trépied (§ 8).
 
 ## 3. Pièces à acheter
@@ -229,17 +229,17 @@ La liste complète, avec les noms à chercher, les quantités, les prix indicati
 | Roulement **6800ZZ**, 10 × 19 × 5 mm (vis sans fin) | 4 |
 | Roulement **6806ZZ**, 30 × 42 × 7 mm (azimut) | 2 |
 | Roulement **608ZZ**, 8 × 22 × 7 mm (élévation) | 2 |
+| **Tige en métal de 4 mm** : rond en acier lisse, ou tige filetée M4 ordinaire, 1 m à scier en 2 × 62 mm (cœur des vis sans fin) | 1 |
 | **Moteur 28BYJ-48, 12 V** : en prendre trois, monter les deux plus forts (§ 9) | 3 |
 | Vis M8 à tête hexagonale : × 80, × 40 et × 30 ; 3 écrous frein ; 2 rondelles larges | 3 |
 | Vis M5 à tête bombée : 6 × M5×40, 12 × M5×25, 6 × M5×12 ; 24 écrous frein ; 16 rondelles larges, 10 ordinaires, 2 d'étanchéité (EPDM) | 24 |
-| Vis CHC M4 × 60, au cœur des vis sans fin | 2 |
 | Vis CHC M3 × 12 ; 10 écrous | 16 |
 | **Inserts à chaud** M3, longs (5,7 mm) | 6 |
 | **Plat en aluminium 12 × 3 mm**, 1 m (les trois rallonges du trépied, § 8) | 1 |
 | **Boîte de dérivation étanche** IP55, 220 × 170 × 90 mm, à percer (§ 6 bis) | 1 |
 | **Graisse PTFE** : obligatoire (§ 9) | 1 |
 
-**45 vis, de 8 sortes, et 118 petites pièces en tout** (écrous, rondelles et inserts compris) ; la version précédente en demandait 95 et 248. Pas de frein-filet : il n'y a plus de vis de
+**43 vis, de 7 sortes, et 116 petites pièces en tout** (écrous, rondelles et inserts compris) ; la version précédente en demandait 95 et 248. Pas de frein-filet : il n'y a plus de vis de
 pression, et ce produit peut fendre le PETG.
 
 **Le cadre du panneau est à percer** (Velleman SOL10P, cadre en aluminium) :
@@ -290,8 +290,9 @@ reçus** (§ 9).
 | Logements des roulements (608, 6800, 6806) | **+0,15 mm** sur le diamètre | Les trous imprimés sortent plus petits ; on obtient un serrage léger |
 | Moyeu dans les 6806 ; vis sans fin dans les 6800 | **Ø29,95** ; **Ø9,95** | Serrage léger de la bague intérieure |
 | Denture | 0,15 mm de matière en moins sur chaque flanc, et 0,1 mm de plus à l'entraxe | Il reste 0,30 mm de jeu : les défauts d'impression ne font pas coincer |
-| **Arbre du moteur dans le bout de la vis** | **+0,4 mm** | Large exprès : un moteur fixé un peu de travers ne force pas. Dans la molette, qui sert à l'essayer seul : +0,2 |
-| Vis M4 au cœur de la vis sans fin | Ø4,1, puis **Ø3,5** sur les 9 derniers millimètres | Elle y fait elle-même son filet : pas d'écrou |
+| **Arbre du moteur dans le bout de la vis** | **+0,4 mm** | Large exprès : un moteur fixé un peu de travers ne force pas. Dans la face extérieure de la molette, qui sert à l'essayer seul : +0,2 |
+| Tige de 4 mm au cœur de la vis sans fin | **Ø4,2** | Elle glisse à la main ; rien à coller, la molette l'enferme |
+| Molette sur le filet du bout de la vis sans fin | **0,4 mm** sur le diamètre | Pas de 2 mm, flancs à 45° : elle se visse à la main, comme un bouchon de bouteille |
 | Glissières des berceaux et des paliers sur les bras | **+0,15 mm** de chaque côté | Ils coulissent à la main, puis les boulons M5 les serrent |
 | **Crêtes en V** (bras, potence) dans leurs rainures (moyeu, éclisse) | **aucun jeu** sur les flancs, 0,3 mm au sommet | En serrant, elles se placent toutes seules, et rien ne glisse ensuite |
 | Logements des écrous M5 | 8,25 mm sur plats | L'écrou entre à la main et ne tourne pas |
@@ -300,12 +301,15 @@ reçus** (§ 9).
 | Trous des inserts M3 longs | Ø4,0 × 6,5 mm | Le plastique fond autour du moletage |
 | Grands trous couchés à l'impression (écrou M8 de la potence, boulons des consoles) | **en goutte** | Le haut d'un trou horizontal s'affaisse : la goutte ajoute deux pans à 45° |
 
-**Imprimer d'abord l'éprouvette** `Eprouvette_Ajustements.stl` (1 h 35, 19 g) **et une vis sans fin** (1 h 05), avec les réglages du § 2. L'éprouvette contient :
+**Imprimer d'abord l'éprouvette** `Eprouvette_Ajustements.stl` (1 h 35, 19 g), **une vis sans fin** (1 h 10) **et une molette** (20 min), avec les réglages du § 2. L'éprouvette contient :
 * **un morceau de couronne de 15 dents** : poser la vis sans fin dessus et la faire rouler. Elle doit s'engager à fond, sans forcer,
   avec un tout petit jeu. **Si elle coince, ne pas imprimer la couronne** : baisser le débit de 2 à 3 % ou régler la compensation
   horizontale (XY), et recommencer ;
 * **un bout de vis sans fin**, debout : un 6800 doit s'y enfiler en forçant légèrement, et l'arbre du moteur y entrer librement ;
 * trois logements de **6800** (−0,1 mm, la cote prévue, +0,1 mm), un logement de **608** et un logement d'écrou M5.
+
+**La molette**, elle, s'essaie sur la vis sans fin : elle doit se visser à la main **jusqu'au bout**, et la tige de 4 mm glisser dedans. Un peu dure au début ?
+La visser et la dévisser quelques fois : le filet se rode. Toujours trop dure : augmenter `jeu` de 0,1 mm dans `BOUT` (`scripts/generate_fourche.py`).
 
 Les roulements doivent entrer **en forçant légèrement**, et ne pas ressortir tout seuls. Si une autre cote convient mieux :
 1. changer la valeur `roulement` dans `AJUSTEMENTS["petg"]` (`scripts/generate_tracker.py`), et `D608`, `D6800`, `D_PORTEE` ou `JEU_ARBRE` dans
@@ -323,7 +327,7 @@ fer descendre sous son poids jusqu'à ce que l'insert affleure, retirer le fer, 
 **Épaisseurs de paroi** : `scripts/verifier_parois.py` a mesuré les pièces sans denture (`FOURCHE=1 python scripts/verifier_parois.py 0.3 1.6 Berceau Potence`,
 par exemple) : les parois font **1,6 mm au moins**, soit 4 périmètres, sauf à deux endroits qui ne portent aucun effort : le boîtier du capteur solaire (1,0 mm au
 plancher, 1,2 mm entre les photodiodes) et le toit du fond, au-dessus du manchon (1,2 mm). La couronne, le secteur et la vis sans fin ne sont pas contrôlés ainsi : le sommet des dents
-fait 0,8 mm, celui du filet 0,6 mm, et il reste 1,2 mm de plastique entre le fond du filet et la vis M4. Leur tenue est calculée au § 9. **On les garde telles quelles** : le trancheur les
+fait 0,8 mm, celui du filet 0,6 mm, et il reste 1,1 mm de plastique entre le fond du filet et la tige. Leur tenue est calculée au § 9. **On les garde telles quelles** : le trancheur les
 remplit, avec deux cordons côte à côte au sommet des dents, et 5 couches pleines ou plus ailleurs (détail dans la [justification DFAM](../../Dossier%20L3/Justification_DFAM.pdf), § 4).
 
 ## 4 bis. Le banc d'essai, avant d'imprimer le reste
@@ -339,10 +343,10 @@ Ce sont les **vraies pièces** de l'axe d'élévation : elles se remontent ensui
 |---|---|
 | `Berceau_x2`, `Vis_Sans_Fin_x2`, `Molette_Vis_x2`, `Palier_Axe_x2`, `Bague_Axe_x2` : **un seul** de chaque | Un moteur 28BYJ-48 de 12 V et sa petite carte ULN2003, un ESP32-C3, un bloc 12 V (1 A suffit) |
 | `Ferrure_Secteur` | 2 roulements 6800ZZ, 1 roulement 608ZZ, graisse PTFE |
-| `Support_Essai` (3 périmètres, 15 %) | 1 vis M4 × 60, 1 vis M8 × 40 et son écrou, 4 vis M5 × 25 avec écrous et rondelles larges, 2 vis M3 × 12 et écrous |
+| `Support_Essai` (3 périmètres, 15 %) | 1 bout de tige en métal de 4 mm (62 mm), 1 vis M8 × 40 et son écrou, 4 vis M5 × 25 avec écrous et rondelles larges, 2 vis M3 × 12 et écrous |
 | | Un serre-joint, de la ficelle, une bouteille d'eau de 1 litre, un feutre |
 
-1. Assembler la vis sans fin et la poser dans le berceau (§ 5, étapes 1 à 3). Presser le 608 dans le palier.
+1. Assembler la vis sans fin et la poser dans le berceau (§ 5, étapes 1 à 3). Pas encore de tige ? L'essai marche aussi sans elle : la glisser plus tard. Presser le 608 dans le palier.
 2. Mettre 4 écrous M5 dans le support et enfiler le berceau par le haut, sans serrer.
 3. Mettre la vis M8 dans la ferrure du secteur, coiffer le support avec le palier, enfiler la bague d'axe et serrer l'écrou M8 (§ 5, étapes 16 à 18). Le secteur doit tourner librement.
 4. Graisser, régler le jeu des dents et faire le test à la ficelle (§ 5, « Réglage du jeu »). Monter le moteur en dernier.
@@ -377,15 +381,16 @@ ferrures. On les réunit ensuite, on règle le jeu des dents, on monte **les mot
 
 ![Un berceau, éclaté](../../docs%20%28extra%29/explications/fourche_berceau_eclate.png)
 
-1. Enfiler un **6800 à chaque bout de la vis sans fin**, jusqu'à l'épaulement, en poussant sur la bague intérieure. Ce sont ces deux roulements qui retiennent toute la poussée du panneau.
-2. Du côté opposé au trou à deux méplats (celui du moteur), mettre la **molette** contre le roulement et visser la **M4 × 60** au travers. Elle fait son filet dans les 9 derniers millimètres : visser droit,
-   sans s'arrêter, puis serrer **très doucement (0,3 N·m)**, deux doigts sur la clé.
+1. Enfiler un **6800 à chaque bout de la vis sans fin**, jusqu'à l'épaulement, en poussant sur la bague intérieure. D'un côté, il passe par-dessus le filet du bout. Ce sont ces deux roulements qui retiennent toute la poussée du panneau.
+2. Scier la **tige en métal de 4 mm** à **62 mm** environ (de 55 à 64, ça va), arrondir ses bouts à la lime, et la glisser dans la vis sans fin, jusqu'au fond. Elle entre à la main ; sinon, repasser le trou avec un foret
+   de 4 mm, tourné entre les doigts. Puis visser la **molette** au bout, **à la main, sans pince**, jusqu'à ce qu'elle bloque le roulement : elle enferme la tige.
 3. Graisser le filet et **poser la vis dans les deux creux du berceau**, le trou du moteur du côté des deux petits trous d'oreilles. Elle doit **tourner d'une pichenette**. Elle garde 0,2 mm de jeu en
    long : c'est voulu. La roue, une fois en face, l'empêchera d'en sortir.
 
-![La vis sans fin coupée en deux, avec la M4 en son cœur](../../docs%20%28extra%29/explications/fourche_vis_coupe.png)
+![La vis sans fin coupée en deux, avec sa tige et sa molette](../../docs%20%28extra%29/explications/fourche_vis_coupe.png)
 
-*La M4 est une vis CHC ordinaire : 4 mm de diamètre partout, filetée seulement au bout, comme presque toutes les vis longues. Une M4 filetée d'un bout à l'autre convient aussi.*
+*La tige : une tige filetée M4 ordinaire, ou un rond en acier lisse de 4 mm, vendus en 1 m dans les magasins de bricolage (1 à 5 €). À défaut, un clou de 4 × 90 mm, tête et pointe coupées ;
+pas un clou de 100 mm, qui fait souvent 4,2 mm : il n'entrerait pas. Elle n'est ni collée, ni vissée.*
 
 Le moteur se monte plus tard, une fois le jeu des dents réglé.
 
@@ -495,7 +500,7 @@ Dans la CAO, l'arbre du moteur et la vis ont exactement le même axe, parce qu'i
 ### Visserie en bref
 
 * Dans les fichiers 3D et les images, les **vis sont en orange**, les **rondelles et les écrous en vert clair**.
-* **45 vis, et chacune fait un travail utile.** La dernière colonne dit combien de fois le groupe tient l'effort le plus dur qu'il puisse recevoir (moteur le plus fort bloqué, 5 kg poussés sur un bras, 10 kg posés sur la
+* **43 vis, et chacune fait un travail utile.** La dernière colonne dit combien de fois le groupe tient l'effort le plus dur qu'il puisse recevoir (moteur le plus fort bloqué, 5 kg poussés sur un bras, 10 kg posés sur la
   boîte, tracker soulevé par son panneau…), en ne comptant que la moitié du serrage : le PETG se tasse.
 
 | Vis | Qté | Où | Écrou ou insert | Serrage | Tient |
@@ -506,18 +511,17 @@ Dans la CAO, l'arbre du moteur et la vis ont exactement le même axe, parce qu'i
 | **M5 × 25** bombée, rondelle large | 12 | Berceaux (2 + 2), paliers (2 + 2), consoles (1 + 1), fond de la boîte (2, avec une rondelle d'étanchéité) | Écrou frein noyé dans la pièce d'en face | **1,3 N·m** ; boîte : doucement | ×4,8 au moins |
 | **M5 × 12** bombée | 6 | Rallonges des barres du trépied (§ 8) | Écrou frein et rondelle, dans le creux du U | 1,3 N·m | ×3,4 |
 | **M8 × 40, M8 × 30** hexagonales | 1 + 1 | Axe d'élévation | Écrou frein M8 | 3 N·m environ | plus de ×100 |
-| **M4 × 60** CHC | 2 | Au cœur des vis sans fin | Le plastique de la vis | **0,3 N·m** | ×3,2 |
 | **M3 × 12** CHC | 16 | Moteurs (4), ferrures (4), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | 10 écrous, 6 inserts | 0,5 N·m | ×2,6 au moins |
 
-**Sans clé dynamométrique** : 1,3 N·m, c'est une force de 2 kg au bout d'une clé de 6,5 cm ; 7 N·m, 5 kg à 14 cm ; 0,3 N·m, 500 g à 6 cm. Avec les 2 N·m que demandait la version précédente,
+**Sans clé dynamométrique** : 1,3 N·m, c'est une force de 2 kg au bout d'une clé de 6,5 cm ; 7 N·m, 5 kg à 14 cm. **Les molettes se vissent à la main**, sans outil. Avec les 2 N·m que demandait la version précédente,
 le plastique s'écrasait sous les têtes.
 
-![De 248 petites pièces à 118](../../docs%20%28extra%29/verification_moteurs/visserie.png)
+![De 248 petites pièces à 116](../../docs%20%28extra%29/verification_moteurs/visserie.png)
 
 **Pourquoi moins de vis, sans rien perdre ?** Avant, les boulons empêchaient les pièces de glisser en les pinçant. Maintenant, c'est leur forme qui les bloque (crêtes en V, crochets, rails, tenons), et chaque vis ne fait plus que les garder
 emboîtées. Le détail de chaque groupe est dans `scripts/verification_visserie.py`, et la comparaison de rigidité avec l'ancienne version au § 9.
 
-**Resserrer le boulon central et les M5 après une journée** (le PETG se tasse un peu), puis de temps en temps. Clés : six pans de 2,5 mm (M3) et de 3 mm (M4 et M5), plate de 13 mm, douilles de 8 et de 13 mm, et 5,5 mm pour les écrous M3.
+**Resserrer le boulon central et les M5 après une journée** (le PETG se tasse un peu), puis de temps en temps. Clés : six pans de 2,5 mm (M3) et de 3 mm (M5), plate de 13 mm, douilles de 8 et de 13 mm, et 5,5 mm pour les écrous M3.
 
 ## 6. Commande : Heltec WiFi LoRa 32 V4 et 28BYJ-48
 
@@ -1689,8 +1693,9 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 | Le plus fort | 5,7 N·m | 26 MPa (**×1,7**) | 14 MPa, palier (×3) | 45 MPa |
 
 * En travers des couches, le point faible du PETG imprimé, le maximum est de 7 MPa pour 16 admis.
-* **La vis sans fin imprimée** travaille à 3 MPa, et à 6 dans le cas extrême. Sans la M4 qui passe en son cœur, elle monterait à 9, et à 8 en travers des couches : la vis d'acier divise cet effort par deux et empêche
-  la vis imprimée de plier.
+* **La vis sans fin imprimée** travaille à 3 MPa, et à 6 dans le cas extrême. Sans la tige de 4 mm qui passe en son cœur, elle monterait à 9, et à 8,5 en travers des couches (limite 16) : la tige divise cet effort par deux et empêche
+  la vis de plier. Calculé avec la moins raide, une tige filetée M4 : 0,08 mm, ou 0,15 si elle a 0,1 mm de jeu dans son trou, pour des dents en prise sur 1,6 mm.
+* **Le filet de la molette** tient même serré par une main très forte (1 N·m) : 13 MPa entre les couches, pour 16. Serré normalement, il travaille à 5 MPa, et il faut encore six fois l'effort de l'essai à la ficelle pour le dévisser.
 * **Le berceau, rempli à 40 %, suffit** : 5 MPa, et 11 dans le cas extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.
 * **Même le pire cas tient** : le moteur le plus fort, contre des dents si mal imprimées qu'une seule porte presque tout l'effort, une combinaison sur cent, donne 37 MPa.
 * **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 10 fois en dessous de sa limite, et l'axe bouge de 0,9 mm (`scripts/dossier_l3/poids_et_vent.py`).
@@ -1702,7 +1707,7 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 
 **Oui, par le calcul.** La version précédente de cette tête avait 95 vis et des vis sans fin en acier. Même modèle, mêmes efforts, pour les deux :
 
-| | 95 vis | **45 vis** |
+| | 95 vis | **43 vis** |
 |---|---|---|
 | 5 kg poussés sur le haut d'un bras : il plie de | 7,0 mm | **7,2 mm** |
 | Le centre de la tête seul, en laissant les pièces glisser et s'écarter, serrage à moitié perdu | 5,3 mm | **3,9 mm** |
@@ -1711,14 +1716,14 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 | La pièce la plus chargée entre ses couches (limite 16 MPa) | 11,7 MPa | **7,4 MPa** |
 | Moteur courant bloqué, la dent la plus chargée (limite 45 MPa) | 19 MPa | **15 MPa** |
 
-* **Ce n'est pas le nombre de vis qui fait la rigidité, c'est ce qu'elles serrent.** Une première version à 45 vis pliait presque deux fois plus : elle a été rejetée. Celle-ci a une éclisse plus épaisse, un moyeu plein, et des
+* **Ce n'est pas le nombre de vis qui fait la rigidité, c'est ce qu'elles serrent.** Une première version allégée pliait presque deux fois plus : elle a été rejetée. Celle-ci a une éclisse plus épaisse, un moyeu plein, et des
   **crêtes en V** qui empêchent les pièces de glisser même si le plastique se tasse.
 * **Chaque groupe de vis** tient au moins 2,6 fois l'effort le plus dur qu'il puisse recevoir (§ 5, « Visserie en bref »).
 * Scripts : `verification_casse.py` (pièces collées), `verification_joint.py` (pièces qui glissent) et `verification_visserie.py` (vis par vis).
 
 ### À valider avant de laisser la tête seule dehors
 
-1. **Chaque moteur, avant tout montage.** Le tenir au bord d'une table, arbre horizontal, la **molette** (gorge Ø20) enfilée sur l'arbre. Enrouler une ficelle dans la gorge et
+1. **Chaque moteur, avant tout montage.** Le tenir au bord d'une table, arbre horizontal, la **molette** (gorge Ø20) enfilée sur l'arbre par sa face extérieure, où est le trou à deux méplats. Enrouler une ficelle dans la gorge et
    y pendre **250 g, une plaquette de beurre** : sous 12 V, la commande `M`, ou le programme du banc d'essai, doit la monter sans à-coup ; 350 g pour un bon exemplaire.
    Mesurer **200 Ω** entre le fil rouge et chaque autre fil, et compter les demi-pas d'un tour : **environ 4076**. Un moteur qui n'y arrive pas : le changer.
 2. **La vis sans fin sur l'éprouvette** (§ 4), avant d'imprimer la couronne et le secteur. Puis **le banc d'essai** (§ 4 bis) : le moteur, la vis et le secteur lèvent une bouteille d'eau, avant d'imprimer le reste.
@@ -1782,7 +1787,7 @@ l'enseignant avant de commander et d'imprimer.
 | Fichier | Contenu |
 |---|---|
 | `a_imprimer/*.stl` (et `.step`) | Les 23 fichiers des 28 pièces à imprimer, déjà orientées ; `_x2` : à imprimer deux fois |
-| `Eprouvette_Ajustements.stl` | L'éprouvette à imprimer en premier, avec une vis sans fin (§ 4) |
+| `Eprouvette_Ajustements.stl` | L'éprouvette à imprimer en premier, avec une vis sans fin et une molette (§ 4) |
 | `Support_Essai.stl` | Le support du **banc d'essai** (§ 4 bis) |
 | `Tete_Rotative_Fourche.step` | L'assemblage de la tête, avec les roulements, les moteurs, la boîte de l'électronique et toute la visserie |
 | `Demo_Trepied.step` | La tête sur le trépied du groupe élargi, avec le panneau et le capteur solaire (§ 8) |
@@ -1856,8 +1861,8 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Et si le programme se trompe ? » | **Trois barrières** : l'ESP32-C3 refuse un ordre hors course, il s'arrête si le Heltec se tait, et des butées dans les pièces arrêtent la tête (§ 6). |
 | « Et si un moteur tombe en panne quand personne ne regarde ? » | **Le programme le voit et s'arrête** : il mesure le courant pendant chaque mouvement, et vérifie avec les photodiodes que le panneau a vraiment tourné. Il prévient par LoRa et ne réessaie qu'une fois, le lendemain (§ 6). |
 | « Pourquoi une fourche et pas un contrepoids ? » | **Un contrepoids ajoute 0,9 kg** pour équilibrer un panneau décentré. La fourche fait passer l'axe par le centre de gravité : rien à ajouter (§ 1). |
-| « Une vis sans fin en plastique, ça tient ? » | **Oui, avec une vis d'acier en son cœur.** Une M4 × 60 la traverse : elle plie quatre fois moins (0,07 mm au lieu de 0,29) et ses couches restent comprimées. Moteur bloqué, elle travaille à 3 MPa pour 45 admis. Une vis tout en acier frotterait un peu moins (rendement de 0,37 au lieu de 0,31), mais elle coûte bien plus cher que ces 15 % de marge (§ 1 et § 9). |
-| « Pourquoi une vis M4 en son cœur, et pas une tige ronde ? » | **Elles raidissent autant l'une que l'autre** (0,07 et 0,06 mm de flèche, moteur bloqué), mais la vis fait deux travaux de plus : elle tient toute seule en place, et sa tête serre la molette et les couches du plastique. Une tige ronde demanderait de la colle ou une bague d'arrêt. Et une tige de 5 mm, comme sur la première tête, ne laisserait que 0,7 mm de plastique au fond du filet (§ 5). |
+| « Une vis sans fin en plastique, ça tient ? » | **Oui, avec une tige en métal en son cœur** : elle plie presque quatre fois moins (0,08 mm au lieu de 0,29). Moteur bloqué, le plastique travaille à 3 MPa pour 45 admis. Une vis tout en acier frotterait un peu moins (rendement de 0,37 au lieu de 0,31), mais elle coûte bien plus cher que ces 15 % de marge (§ 1 et § 9). |
+| « Et si vous ne trouvez pas la bonne tige ? » | **N'importe quelle tige de 4 mm convient** : rond lisse ou tige filetée ordinaire, de 55 à 64 mm. Elle n'est ni collée ni vissée, la molette l'enferme. Et sans elle, la vis tient encore : 9 MPa dans le pire cas, pour 45 (§ 9). |
 | « Plastique contre plastique : ça va s'user ! » | **Oui, mais lentement si c'est graissé** : environ 0,01 mm par an, pour 0,3 mm de jeu, d'après des essais publiés sur d'autres pièces. On regarde le filet tous les mois, et une vis usée se réimprime en une heure (§ 9). |
 | « Une vis et une roue imprimées, elles engrènent vraiment ? » | **Oui, sur la CAO** : la forme des dents est calculée pour ce filet-là, et elles sont inclinées comme lui. Écart mini 0,13 mm, au moins trois dents en prise. L'éprouvette le vérifie en vrai, avant d'imprimer la couronne (§ 4 et § 9). |
 | « Vos dents sont droites ou hélicoïdales ? » | **Hélicoïdales** : inclinées de 6,4° à droite, comme le filet de la vis. Des dents droites marcheraient avec un peu plus de jeu, mais la vis les toucherait deux fois moins. Des dents creusées, qui entourent la vis, toucheraient plus, mais il faudrait que la roue soit en face de la vis à 0,2 mm près : trop demander à des pièces imprimées (§ 1). |
@@ -1876,7 +1881,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Une pièce imprimée sort aux cotes du dessin ? » | **Non.** Les trous sortent trop petits et le haut d'un trou horizontal s'affaisse. D'où les jeux d'ajustement (+0,15 mm sur les logements de roulements, 0,3 mm dans les dentures), les trous en goutte, et l'éprouvette à imprimer en premier (§ 4). |
 | « Peu importe le sens d'impression d'un bras ? » | **Non.** Une pièce résiste trois fois moins quand on écarte ses couches. Les bras, les paliers et les ferrures s'impriment couchés : les efforts restent dans le plan des couches (§ 2). |
 | « Vous imprimez tout à 100 % de remplissage pour que ce soit solide ? » | **Seulement les pièces qui portent l'effort des moteurs ou toute la tête** : vis sans fin, roues, ferrures, paliers, éclisse, moyeu, fond et mors. Pour les bras, les berceaux et le reste, 4 périmètres et 40 % suffisent : la résistance vient surtout des parois. Le berceau, le plus chargé de ceux-là, travaille à 11 MPa dans le pire cas, pour 45 admis (§ 2 et § 9). |
-| « Vous vissez directement dans le plastique ? » | **À un seul endroit : la M4 au cœur de chaque vis sans fin**, qu'on ne démonte presque jamais. Partout ailleurs, les gros efforts passent par des boulons qui traversent, et les petites vis M3 se vissent dans des écrous, ou dans 6 **inserts en laiton posés à chaud** (§ 4). On démonte autant qu'on veut. |
+| « Vous vissez directement dans le plastique ? » | **Aucune vis.** Les gros efforts passent par des boulons qui traversent, et les petites vis M3 se vissent dans des écrous, ou dans 6 **inserts en laiton posés à chaud** (§ 4). Seule la molette se visse sur un filet imprimé, gros et à la main, et elle ne porte presque rien. On démonte autant qu'on veut. |
 | « Le plastique garde sa forme sous charge ? » | **Non, il flue** : sous une charge permanente, il se déforme lentement. Le panneau est équilibré, donc les dents ne portent presque rien au repos ; on resserre les boulons après une journée, et les calculs ne comptent que la moitié du serrage (§ 5 et § 9). |
 
 ### Lubrification

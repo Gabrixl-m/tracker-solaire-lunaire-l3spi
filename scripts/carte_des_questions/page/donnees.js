@@ -90,8 +90,8 @@ const DATA = [
     "Toute la structure est en PETG imprimé, vis sans fin comprises : 28 pièces. Seuls la boîte de l'électronique, les roulements, la visserie et les moteurs sont achetés. La première version avait un plateau d'aluminium à faire découper : il a disparu.", "README terrestre § 1 et § 2"],
    ["Des boulons M5", "Pourquoi de si grosses vis ?",
     "Parce qu'elles traversent les pièces et serrent le plastique entre une tête et un écrou, au lieu de tirer sur un petit insert. Les vis M3 ne tiennent que de petites pièces.", "README terrestre § 5"],
-   ["45 vis seulement ?", "Moitié moins de vis qu'avant : est-ce moins solide ?",
-    "Non, d'après le calcul. Des crêtes en V et des crochets empêchent les pièces de glisser ; les vis les gardent emboîtées. Avec 45 vis au lieu de 95, le centre de la tête plie même un peu moins : 3,9 mm au lieu de 5,3 sous la même poussée.\nChaque groupe de vis tient au moins 2,6 fois l'effort le plus dur qu'il puisse recevoir.", "README terrestre § 5 et § 9"],
+   ["43 vis seulement ?", "Moitié moins de vis qu'avant : est-ce moins solide ?",
+    "Non, d'après le calcul. Des crêtes en V et des crochets empêchent les pièces de glisser ; les vis les gardent emboîtées. Avec 43 vis au lieu de 95, le centre de la tête plie même un peu moins : 3,9 mm au lieu de 5,3 sous la même poussée.\nChaque groupe de vis tient au moins 2,6 fois l'effort le plus dur qu'il puisse recevoir.", "README terrestre § 5 et § 9"],
    ["C'est rigide, du plastique ?", "Des bras en plastique ne vont-ils pas plier ?",
     "Les bras sont des caissons de 40 mm d'épaisseur, imprimés couchés. Avec 5 kg poussés sur le haut d'un bras, il plie de 7 mm (35 mm dans la première version). Avec un vent de 20 m/s, l'axe bouge de 4 mm.", "README terrestre § 9"]
   ]],
@@ -117,7 +117,7 @@ const DATA = [
   ]],
   ["Transmission", [
    ["Une vis imprimée ?", "Une vis sans fin en plastique, est-ce sérieux ?",
-    "Oui, parce qu'une vis M4 en acier la traverse de bout en bout : elle l'empêche de plier et garde ses couches serrées. Une tige ronde raidirait autant, mais il faudrait la coller ; la vis tient seule et serre la molette. Moteur bloqué, le plastique travaille à 3 MPa, pour 45 admis.\nElle frotte un peu plus qu'une tige en acier : 15 % de marge en moins. En échange, elle coûte dix centimes de plastique, et l'arbre du moteur entre directement dedans : ni accouplement, ni bague d'arrêt. Usée, elle se réimprime en une heure.", "README terrestre § 1 et § 9"],
+    "Oui, parce qu'une tige en métal de 4 mm glisse en son cœur et l'empêche de plier. N'importe laquelle convient : elle n'est ni collée ni vissée, la molette l'enferme comme un bouchon. Moteur bloqué, le plastique travaille à 3 MPa, pour 45 admis.\nElle frotte un peu plus qu'une tige en acier : 15 % de marge en moins. En échange, elle coûte dix centimes de plastique, et l'arbre du moteur entre directement dedans : ni accouplement, ni bague d'arrêt. Usée, elle se réimprime en une heure.", "README terrestre § 1 et § 9"],
    ["Rapport de réduction", "Quel est le rapport de chaque vis ?",
     "132 sur les deux axes : une couronne de 132 dents hélicoïdales en azimut, un secteur de la même roue en élévation.\nAvec le réducteur interne du moteur (63,68:1), cela fait environ 8400:1 entre le rotor et le panneau, et 1494 demi-pas par degré.", "README terrestre § 1 et § 6"],
    ["Irréversibilité", "Le panneau tient-il moteur coupé ?",
@@ -141,7 +141,7 @@ const DATA = [
    ["Combien de temps ?", "Combien de temps pour tout imprimer ?",
     "Environ 101 heures et 1,4 kg de PETG pour les 28 pièces, d'après le trancheur, sans aucun support. Une imprimante rapide divise ce temps par deux ou trois.\nLes pièces qui portent l'effort des moteurs ou toute la tête (vis sans fin, roues, ferrures, paliers, moyeu, éclisse) sont pleines, comme celles qui serrent le trépied ; les autres sont remplies à 40 %.", "README terrestre § 2"],
    ["Vis dans le plastique ?", "Vous vissez directement dans le plastique ?",
-    "Une seule fois : la vis M4 qui traverse chaque vis sans fin y taille son filet, serrée très doucement. Partout ailleurs, les gros efforts passent par des boulons traversants, avec un écrou noyé, et les petites vis M3 se vissent dans des écrous ou dans 6 inserts en laiton posés à chaud.", "README terrestre § 4 et § 5"],
+    "Aucune vis. Les gros efforts passent par des boulons traversants, avec un écrou noyé. Seule la molette se visse, à la main, sur un gros filet imprimé. Les petites vis M3 se vissent dans des écrous ou dans 6 inserts en laiton posés à chaud.", "README terrestre § 4 et § 5"],
    ["Sens d'impression", "Le sens d'impression d'un bras a-t-il de l'importance ?",
     "Oui : une pièce imprimée résiste trois fois moins quand on écarte ses couches. Les bras, les consoles de la boîte, les paliers et les ferrures s'impriment couchés, pour que les efforts restent dans le plan des couches.", "README terrestre § 2"],
    ["Pièces de 200 mm", "Toutes les pièces tiennent-elles dans 200 mm ?",

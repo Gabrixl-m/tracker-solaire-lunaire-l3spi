@@ -12,10 +12,10 @@ les plans.
 |---|---|---|
 | [`Dossier_de_conception.pdf`](Dossier_de_conception.pdf) · [Word](Dossier_de_conception.docx) | Analyse fonctionnelle (bête à cornes, pieuvre, FAST), architecture, choix justifiés, amélioration prévue pour la V2 | **Faire valider les 13 écarts du § 6 par l'enseignant** |
 | [`Note_de_calcul.pdf`](Note_de_calcul.pdf) · [Word](Note_de_calcul.docx) | Vent, balourd, couple par axe, réduction, marge, résistance, tenue sur le trépied, consoles de la boîte, rigidité avec moitié moins de vis, basculement, pointage | Faire dans SolidWorks l'étude du moyeu : tout est donné au § 6.2 |
-| [`Justification_DFAM.pdf`](Justification_DFAM.pdf) · [Word](Justification_DFAM.docx) | Matériau, orientation, remplissage, parois, jeux | Imprimer l'éprouvette et une vis sans fin, remplir la fiche des coupons (§ 6) |
+| [`Justification_DFAM.pdf`](Justification_DFAM.pdf) · [Word](Justification_DFAM.docx) | Matériau, orientation, remplissage, parois, jeux | Imprimer l'éprouvette, une vis sans fin et une molette, remplir la fiche des coupons (§ 6) |
 | [`Plans_et_nomenclature.pdf`](Plans_et_nomenclature.pdf) | 34 feuilles A3 : ensembles, base serrée sur le trépied, barre du trépied rallongée, boîte de l'électronique et son perçage, chaque pièce imprimée, support du banc d'essai, nomenclature (ISO 128, ISO 1101) | Noms et visas dans les cartouches |
 | [`Fiches_interface.pdf`](Fiches_interface.pdf) · [Word](Fiches_interface.docx) | 11 fiches M / E / I : croquis coté, encombrement, fixation | Mesurer les articles reçus, trancher, **signer à trois équipes** |
-| [`Controle_et_essais.pdf`](Controle_et_essais.pdf) · [Word](Controle_et_essais.docx) | Rapport de contrôle dimensionnel, fiches d'essais | Mesurer 139 cotes, faire 12 essais |
+| [`Controle_et_essais.pdf`](Controle_et_essais.pdf) · [Word](Controle_et_essais.docx) | Rapport de contrôle dimensionnel, fiches d'essais | Mesurer 142 cotes, faire 12 essais |
 | [`Controle_dimensionnel.csv`](Controle_dimensionnel.csv) | Le tableau du contrôle, pour un tableur | — |
 
 **Ce que ce dossier ne contient pas** : les pièces paramétrées et l'assemblage au format SolidWorks, et la simulation SolidWorks. Seul SolidWorks peut les écrire. Les pièces et

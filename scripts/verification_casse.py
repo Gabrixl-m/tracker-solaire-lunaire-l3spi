@@ -4,7 +4,7 @@ Cas terrestre : qu'est-ce qui casse si un moteur force, si le panneau est bloqu�
 
 Calcul par éléments finis (maillage gmsh, solveur CalculiX) sur la CAO de generate_fourche.py :
   - dents     : une dent de la couronne ou du secteur, et le partage de l'effort entre les dents en prise, avec les défauts d'impression ;
-  - pieces    : vis sans fin (avec et sans la vis M4 qui lui sert de cœur), berceau, palier, secteur, moyeu et couronne quand un moteur force à fond ;
+  - pieces    : vis sans fin (avec et sans la tige de métal qui lui sert de cœur), berceau, palier, secteur, moyeu et couronne quand un moteur force à fond ;
   - structure : bras, éclisse, potence, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg ;
   - boite     : la boîte de l'électronique et ses deux consoles, tenues par leurs crochets et leurs boulons : son poids, puis 5 kg poussés en haut, 10 kg posés dessus.
 Efforts : un moteur courant bloqué (2,4 N·m à la roue), et le plus fort imaginable (5,7 N·m : voir verification_moteurs.py).
@@ -37,7 +37,7 @@ import verification_moteurs as VM
 from generate_tracker import box_span, rot, trans
 
 E_PLEIN, E_COEUR, POISSON = 1900.0, 380.0, 0.38               # MPa : matière pleine ; cœur en gyroïde à 40 % (un cinquième)
-E_ACIER = 200000.0                                             # MPa : vis M4 au cœur de la vis sans fin
+E_ACIER = 200000.0                                             # MPa : tige au cœur de la vis sans fin
 MASSE_VOL = 1.27e-9                                            # t/mm³ : PETG plein ; le cœur en pèse 40 %
 PEAU, PEAU_DESSUS = 1.8, 0.9                                   # mm : 4 périmètres de 0,45 ; couches pleines dessus et dessous
 LIMITE, LIMITE_COUCHES = 45.0, 16.0                            # MPa : traction dans les couches, et en travers
@@ -295,11 +295,12 @@ def piece(cas):
             levre = (np.abs(x - F.U1 + 2.4) < 0.02) & (h(np.minimum(y, 0), z) < F.D6800 / 2 + 0.02) & (y < 9.5)
             return [(levre, (FT, 0, 0)), (fond(1), (0, -FR / 2, 0)), (fond(-1), (0, -FR / 2, 0))]
     elif cas.startswith("vis sans fin"):                              # repère de la vis, couches empilées selon x : appuyée sur ses deux roulements, poussée par trois dents
-        coeur, couches, bout = "sans sa" not in cas, 0, F.COEUR["appui"] - F.COEUR["L"]
-        entiere, milieu = P("Vis_Sans_Fin"), F.U0 + F.R6800["B"] / 2    # coupée au milieu de ses deux portées : elle y pivote librement (prudent, un roulement la guide un peu)
-        acier = G.cyl_x(4.0, 36.0, bout + 20.0).union(G.cyl_x(3.35, 20.0, bout)).val()          # la M4 : tige lisse de 4, puis 20 mm de filet, où il ne reste que 3,35 mm de métal utile
+        coeur, couches, bout = "sans sa" not in cas, 0, F.U0 + F.R6800["B"]          # sans le filet du bout, qui ne porte que la molette
+        entiere, milieu = P("Vis_Sans_Fin").intersect(box_span(-60, bout, -20, 20, -20, 20).val()), F.U0 + F.R6800["B"] / 2    # coupée au milieu de ses deux portées : elle y pivote librement (prudent, un roulement la guide un peu)
+        c = F.COEUR
+        acier = G.cyl_x(3.35, bout - c["fond"], c["fond"]).val()          # tige filetée M4, la moins raide des tiges de 4 mm : 3,35 mm de métal utile
         if coeur:
-            entiere = entiere.fuse(G.cyl_x(F.COEUR["trou"], 56.0, bout).val()).cut(acier)          # le jeu de son trou est rempli : les deux plient ensemble
+            entiere = entiere.fuse(G.cyl_x(c["trou"], bout - c["fond"], c["fond"]).val()).cut(acier)          # le jeu de son trou est rempli : les deux plient ensemble
         forme = [entiere.intersect(box_span(a, b, -20, 20, -20, 20).val()) for a, b in ((-60, -milieu), (-milieu, milieu), (milieu, 60))]
 
         def appuis(x, y, z):
@@ -335,7 +336,7 @@ def piece(cas):
     return maximum(traction(S[n]) for n in libres), maximum(float(S[n][couches]) for n in libres), *plie
 
 
-PIECES = ("secteur", "secteur contre la butée", "palier et son doigt de butée", "berceau", "vis sans fin", "vis sans fin sans sa vis M4", "moyeu contre la butée",
+PIECES = ("secteur", "secteur contre la butée", "palier et son doigt de butée", "berceau", "vis sans fin", "vis sans fin sans sa tige", "moyeu contre la butée",
           "couronne contre la butée")
 
 

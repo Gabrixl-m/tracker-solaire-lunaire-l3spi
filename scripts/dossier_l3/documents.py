@@ -102,7 +102,7 @@ ECARTS = [
     ("Parois de 1,6 mm, ou 1,2 mm ailleurs", "Plancher du capteur (1,0 mm), toit du fond (1,2 mm), sommet des dents (0,8 mm), filet des vis sans fin (0,6 mm)", "Les deux premiers ne portent rien. Les dents et les vis sont calculées : elles tiennent un moteur bloqué (justification DFAM, § 4)", "Épaissir le capteur et le fond ; reprendre une vis sans fin en acier"),
     ("Pas de collage irréversible", "L'aimant, le capteur Hall et les photodiodes sont collés ; dans la boîte, le régulateur, le support de la plaque et les wattmètres tiennent par de l'adhésif double face", "Ils ne portent rien, et la boîte n'a pas un trou de plus", "Colle chaude, qui se décolle, au lieu de l'époxy ; des vis à travers la boîte pour le régulateur"),
     ("Erreur de pointage de 5° au plus", "0,3° le plus souvent ; jusqu'à 11° autour de midi, 29 minutes au plus, du 27 novembre au 16 janvier", "Le Soleil passe au sud du zénith, derrière les butées (note de calcul, § 8). Accepté pour la V1, à résoudre dans la V2 (§ 7)", "Commencer le demi-tour avant midi, par le programme seul : 3,4° au pire sur l'année"),
-    ("Composants pris dans le kit du FabLab", "Roulements 6800 et 6806, boulon M8 × 80, vis M4 × 60 et boîte étanche", "Pièces courantes, sans rien de spécial : la vis sans fin est imprimée, il n'y a plus ni tige trapézoïdale ni accouplement", "Vérifier ce que contient le kit"),
+    ("Composants pris dans le kit du FabLab", "Roulements 6800 et 6806, boulon M8 × 80, rond en acier de 4 mm et boîte étanche", "Pièces courantes, sans rien de spécial : la vis sans fin est imprimée, il n'y a plus ni tige trapézoïdale ni accouplement", "Vérifier ce que contient le kit"),
 ]
 
 
@@ -127,7 +127,7 @@ def conception(c):
         ("FC4", "S'interfacer avec Énergie et Information", "Logements, LDR, AS5600, fins de course, câbles", "Une boîte étanche sur la tête pour toute l'électronique, 4 photodiodes, une origine par axe ; aucun câble ne traverse l'axe d'azimut", "Écarts 1, 3, 4, 5 et 6"),
         ("FC5", "Être fabricable en FDM", "200 mm au plus ; parois ; jeux par coupons", "200 mm au plus, sans support ; jeux à valider sur l'éprouvette", "Tenu, sauf quelques zones minces (écart 10)"),
         ("FC6", "Rester stable", "Pas de basculement ; lest justifié", "Aucun lest : les pieds du trépied sont écartés à 50 cm de l'axe. À 5 m/s, dans toutes les positions et avec un vent de tous les côtés : coefficient de 4,4 au moins (1,6 avec les pieds d'origine, à 23 cm)", "Tenu ; à confirmer par les essais 8 et 10"),
-        ("FC7", "Être démontable et transportable", "Vis, inserts ; pas de collage irréversible", "45 vis de 8 sortes et 6 inserts ; la tête se retire du trépied en desserrant deux vis ; la boîte part avec ses consoles, par deux vis", "Tenu, sauf les collages (écart 11)"),
+        ("FC7", "Être démontable et transportable", "Vis, inserts ; pas de collage irréversible", "43 vis de 7 sortes et 6 inserts ; la tête se retire du trépied en desserrant deux vis ; la boîte part avec ses consoles, par deux vis", "Tenu, sauf les collages (écart 11)"),
         ("FC8", "Respecter les normes de dessin", "ISO 128 et ISO 1101", "34 feuilles, nomenclature comprise", "Tenu"),
     ], [11, 33, 37, 56, 33], centre=(0,))
     d.image(S.fast(), 146, "Diagramme FAST de la fonction principale : de la fonction à la solution.")
@@ -139,7 +139,7 @@ def conception(c):
     d.tableau(["Ensemble", "Pièces", "Plans"], [
         ("Base (fixe)", "Fond, mors, socle, couronne d'azimut, deux roulements 6806 ; serrée sur le manchon du trépied par deux vis M5", "TS-03, 07, 10, 11, 14, 28"),
         ("Fourche (tourne en azimut)", "Moyeu, bague, potence, deux bras, éclisse, deux paliers ; un boulon central M8 × 80", "TS-02, 12, 13, 15 à 18, 20"),
-        ("Bloc moteur (deux fois le même)", "Berceau, vis sans fin imprimée et sa vis M4 × 60, molette, deux 6800, moteur 28BYJ-48", "TS-05, 19, 23, 31"),
+        ("Bloc moteur (deux fois le même)", "Berceau, vis sans fin imprimée et sa tige de 4 mm, molette, deux 6800, moteur 28BYJ-48", "TS-05, 19, 23, 31"),
         ("Panneau (bascule)", "Cadre du SOL10P, deux ferrures, secteur denté, deux bagues d'axe, capteur solaire", "TS-04, 21, 22, 24, 26, 27, 32"),
         ("Boîte de l'électronique (tourne en azimut)", "Deux consoles ; boîte étanche : batterie, régulateur, fusibles, convertisseur, cartes de commande sur leur support imprimé", "TS-08, 29, 30, 33 ; schéma électrique"),
         ("Trépied", "Celui du groupe ; ses trois barres sont rallongées par un plat en aluminium, pour écarter les pieds à 50 cm de l'axe", "TS-09"),
@@ -159,13 +159,13 @@ def conception(c):
     d.tableau(["Question", "Solutions comparées", "Choix", "Pourquoi"], [
         ("Porter le panneau", "Mât central ; fourche", "Fourche", "Première étude, sur un mât : centre de gravité à 56 mm de l'axe, 0,93 N·m rien que pour le poids, et un 28BYJ-48 n'en donnait que 0,50. Avec la fourche, il est à 0,2 mm"),
         ("Réduire", "Engrenages ; courroie ; vis sans fin", "Vis sans fin, 132 : 1", "Tout le rapport en un étage, et la vis bloque la roue même sans courant. Des engrenages iraient aussi, en deux étages (52 : 1) : même couple, 2,5 fois plus vite. Mais seul le petit réducteur du moteur retiendrait alors le panneau, et il faudrait plus de pièces"),
-        ("La vis", "Tige d'acier ; imprimée", "Imprimée, avec une vis M4 en son cœur", "Une tige d'acier, ses bagues et ses accouplements coûtent bien plus cher. En échange, elle frotte un peu plus : 15 % de marge en moins. La M4 l'empêche de plier, et l'arbre du moteur entre directement dans son bout"),
+        ("La vis", "Tige d'acier ; imprimée", "Imprimée, avec une tige en métal de 4 mm en son cœur", "Une tige d'acier, ses bagues et ses accouplements coûtent bien plus cher. En échange, elle frotte un peu plus : 15 % de marge en moins. La tige, un rond en acier ordinaire, l'empêche de plier, et l'arbre du moteur entre directement dans son bout"),
         ("La roue", "Dents droites ; hélicoïdales ; creusées autour de la vis", "132 dents hélicoïdales au pas de 3 mm", "Inclinées comme le filet, elles sont touchées deux fois plus que des dents droites. Des dents creusées demanderaient une roue en face de la vis à 0,2 mm près ; celles-ci acceptent 2 mm"),
         ("Pivot d'azimut", "Un 6202 ; deux 6806", "Deux 6806", "32 mm d'écart contre le basculement : la boîte tire toujours du même côté, et le vent s'y ajoute"),
         ("L'électronique", "Boîte au pied du trépied ; boîte derrière le panneau", "Derrière le panneau", "Aucun câble ne traverse l'axe d'azimut, l'électronique est à l'ombre, tout se transporte d'un bloc. En échange, 2,8 kg de plus en hauteur : un trépied plus large, et un tracker à rentrer au-dessus de 40 km/h de vent"),
         ("Tenir debout", "8 kg de sable sous la colonne ; planche sous les pieds ; barres rallongées", "Barres rallongées, sans lest", "Le trépied tient le même vent qu'avec 8 kg de sable, et rien n'est à porter en plus. Il faut un mètre de plat en aluminium et six vis M5 ; les rivets restent en place, et il se replie toujours"),
         ("Pivot d'élévation", "Un ou deux 608", "Deux 608, symétriques", "Recommandé par le cahier des charges ; le même palier des deux côtés"),
-        ("Assemblage", "Beaucoup de boulons qui pincent ; des formes qui s'emboîtent", "Crêtes en V, crochets et rails, tenus par peu de boulons", "La forme bloque, les boulons gardent emboîté : 45 vis au lieu de 95, sans perdre en rigidité (note de calcul, § 6.7). Les 6 inserts M3 ne tiennent que le fond et la couronne"),
+        ("Assemblage", "Beaucoup de boulons qui pincent ; des formes qui s'emboîtent", "Crêtes en V, crochets et rails, tenus par peu de boulons", "La forme bloque, les boulons gardent emboîté : 43 vis au lieu de 95, sans perdre en rigidité (note de calcul, § 6.7). Les 6 inserts M3 ne tiennent que le fond et la couronne"),
         ("Tenir sur le trépied", "Vis dans le trou central ; serrage autour du manchon", "Serrage, deux vis M5", "Le manchon du trépied est relevé sur photos : ce serrage accepte quelques dixièmes d'écart et ne dépend d'aucun filetage. La tête est posée sur la collerette, sans rotule entre les deux"),
         ("Matière", "PLA ; PETG ; ASA", "PETG clair", "Autorisé dehors, et s'imprime sans caisson chauffé, même pour des pièces de 200 mm (justification DFAM, § 1)"),
         ("Moteurs", "5 V ; 12 V", "12 V", "Même couple, moins de courant, branchés directement sur la batterie"),
@@ -329,7 +329,7 @@ def calcul(c):
               [66, 27, 22, 33, 22], centre=(1, 2, 3, 4))
     d.p("**Un seul capteur d'origine par axe suffit-il ?** Oui. Le vrai programme a été essayé dans un simulateur avec une position volontairement fausse : 8° vers le haut en élévation, 10° de chaque côté en azimut. Chaque fois, la tête arrive sur la butée imprimée "
         "(94,5° et ± 170,6°), le moteur cale 15 à 33 secondes puis se coupe, et l'erreur est vue le soir même au passage sur l'origine. Contre la butée, le coefficient reste d'au moins 3 avec un moteur courant, et de 1,7 (sur une dent) avec le plus fort imaginable. Même en travers des couches, rien ne dépasse 7,4 MPa pour 16 admis.",
-        "**La vis sans fin imprimée** est le maillon qu'on aurait pu craindre. La vis M4 × 60 qui la traverse porte une bonne part de l'effort et garde ses couches comprimées : 3 MPa moteur bloqué, 6 dans le cas extrême. Sans la M4, elle monterait à 9, et plierait de 0,29 mm au lieu de 0,07.")
+        "**La vis sans fin imprimée** est le maillon qu'on aurait pu craindre. La tige en métal de 4 mm glissée en son cœur porte une bonne part de l'effort : 3 MPa moteur bloqué, 6 dans le cas extrême, et 4 en travers des couches pour 16 admis. Sans la tige, elle monterait à 9, et plierait de 0,29 mm au lieu de 0,08.")
     d.h2("6.4. La base serrée sur le trépied")
     d.p("Le fond est posé sur la collerette du trépied. Deux vis M5 tirent le mors et serrent le manchon entre les deux pièces, avec 500 N chacune (0,8 N·m à la clé, dont environ 0,3 pour l'écrou frein). "
         "Les deux pièces sont imprimées pleines. Le calcul ne compte pas l'aide de la collerette : c'est prudent.")
@@ -362,7 +362,7 @@ def calcul(c):
     d.h2("6.7. Moitié moins de vis : la tête est-elle aussi rigide ?")
     d.p("La version précédente avait 95 vis et des vis sans fin en acier ; celle-ci en a 45. Les deux ont été calculées de la même façon, avec les mêmes efforts :")
     centre = lambda k: " et ".join(dict.fromkeys(fr(float(l[k]), 1) for l in c.joint.values())) + " mm"          # deux sens de poussée ; une seule valeur si elles sont égales
-    d.tableau(["", "95 vis", "45 vis"], [
+    d.tableau(["", "95 vis", "43 vis"], [
         ("5 kg poussés sur le haut d'un bras : il plie de", "7,0 mm", "7,2 mm"),
         ("Le centre seul, en laissant les pièces glisser et s'écarter, serrage à moitié perdu", centre("version_precedente_mm"), centre("joint_seul_mm")),
         ("Vent de 20 m/s : l'axe bouge de", "4,0 mm", "3,6 mm"),
@@ -435,8 +435,8 @@ PIECES = [  # nom, dimensions du fichier STL (mm), remplissage, temps, masse (g,
     ("Couronne d'azimut", "128 × 128 × 16,5", "100 %", "7 h 15", 121, "À plat, dents dans le plan des couches", "Une dent travaille en flexion : ses couches ne doivent pas s'ouvrir"),
     ("Ferrure et secteur", "93 × 93 × 22,5", "100 %", "4 h 50", 81, "À plat, dents dans le plan des couches", "Porte le couple du moteur d'élévation"),
     ("Ferrure gauche", "39 × 44 × 12", "100 %", "1 h 15", 21, "À plat", "Porte la moitié du poids du panneau"),
-    ("Vis sans fin (2)", "12 × 12 × 69", "100 %, couches de 0,12", "2 × 1 h 05", 11, "Debout, côté moteur en bas", "Filet lisse et rond, sans support ; la vis M4 qui la traverse garde ses couches comprimées"),
-    ("Molette (2)", "23 × 23 × 11,5", "100 %", "2 × 0 h 20", 7, "À plat", "Tient le roulement et sert à tourner la vis à la main"),
+    ("Vis sans fin (2)", "12 × 12 × 77", "100 %, couches de 0,12", "2 × 1 h 10", 12, "Debout, côté moteur en bas", "Filet lisse et rond, sans support ; une tige en métal plie à la place de ses couches"),
+    ("Molette (2)", "23 × 23 × 11,5", "100 %", "2 × 0 h 20", 7, "Sur sa face extérieure", "Son filet intérieur monte droit, sans support ; elle se visse au bout de la vis"),
     ("Berceau (2)", "74 × 45 × 37,5", "40 %", "2 × 3 h 50", 93, "Les deux creux vers le haut", "Creux des roulements bien ronds, sans support"),
     ("Palier (2)", "78 × 52 × 36", "100 %", "2 × 3 h 20", 103, "Sur la face extérieure, logement vers le haut", "Le doigt de butée est poussé dans le plan des couches"),
     ("Bague d'axe (2)", "23 × 23 × 7", "100 %", "2 × 0 h 10", 3, "Sur la collerette", "Pièce comprimée"),
@@ -481,7 +481,7 @@ def dfam(c):
     d.p("Règle : 1,6 mm sur les pièces structurelles, 1,2 mm ailleurs. Elle est tenue partout, sauf dans ces zones, mesurées sur les fichiers :")
     d.tableau(["Où", "Épaisseur", "Règle", "Pourquoi c'est suffisant"], [
         ("Sommet des dents, couronne et secteur", "0,8 mm", "1,6 mm", f"Forme imposée par le filet de la vis. Le trancheur le remplit de deux cordons côte à côte. Il force, donc il est calculé : {fr(float(c.casse[0]['moteur_courant_bloque_MPa']), 0)} MPa moteur bloqué, coefficient de {fr(45 / float(c.casse[0]['moteur_courant_bloque_MPa']), 0)}"),
-        ("Vis sans fin : sommet du filet ; matière entre le filet et la vis M4", "0,6 mm ; 1,2 mm", "1,6 mm", "La vis M4 en acier porte l'effort avec le plastique, qui travaille à 3 MPa moteur bloqué, 6 au pire"),
+        ("Vis sans fin : sommet du filet ; matière entre le filet et la tige", "0,6 mm ; 1,1 mm", "1,6 mm", "La tige en acier porte l'effort avec le plastique, qui travaille à 3 MPa moteur bloqué, 6 au pire"),
         ("Plancher du capteur solaire ; cloisons entre les photodiodes", "1,0 mm ; 1,2 mm", "1,2 mm", "Ne portent rien. Plus épais, le plancher ferait de l'ombre aux photodiodes. Le trancheur y pose 5 couches pleines"),
         ("Toit du fond, au-dessus du manchon du trépied", "1,2 mm", "1,6 mm", "Ne porte rien : la tête s'appuie sur la collerette"),
     ], [52, 24, 18, 76], centre=(1, 2))
@@ -492,7 +492,8 @@ def dfam(c):
         ("Denture et vis sans fin", "0,15 mm de matière en moins par flanc ; entraxe + 0,1 mm", "0,30 mm", "Il en reste même si tous les défauts d'impression s'ajoutent"),
         ("Arbre du moteur dans le bout de la vis", "Ø5,4 et 3,4 entre plats, pour un arbre de 5 et 3", "0,4 mm", "Large exprès : un moteur fixé un peu de travers ne force pas"),
         ("Vis sans fin dans les 6800", "Ø9,95 pour 10", "serré léger", "Un arbre imprimé sort plus gros"),
-        ("Vis M4 au cœur de la vis sans fin", "Ø4,1, puis Ø3,5 sur 9 mm", "elle y fait son filet", "Pas d'écrou à loger"),
+        ("Tige de 4 mm au cœur de la vis sans fin", "Ø4,2", "0,2 mm", "Elle glisse à la main ; la molette l'enferme, rien à coller"),
+        ("Molette sur le filet du bout de la vis", "Ø9,5 et Ø9,9, pas de 2 mm, flancs à 45°", "0,4 mm", "Elle se visse à la main, comme un bouchon"),
         ("Crêtes en V dans leurs rainures", "aucun jeu sur les flancs, 0,3 mm au sommet", "aucun", "En serrant, les pièces se placent toutes seules et ne glissent plus"),
         ("Berceaux et paliers sur les bras", "40,3 mm pour un bras de 40", "0,15 mm par côté", "Ils coulissent à la main au réglage, puis deux boulons les serrent"),
         ("Logements 608, 6800 et 6806", "diamètre du roulement + 0,15 mm", "serré", "Un trou imprimé sort plus petit que dessiné"),
@@ -504,14 +505,15 @@ def dfam(c):
         ("Trous d'insert M3", "Ø4,0 × 6,5 mm", "0,6 mm de serrage", "Le plastique fond autour du laiton"),
     ], [44, 56, 26, 44])
     d.h1("6. Coupons d'essai, à remplir", page=True)
-    d.p("L'éprouvette (« Eprouvette_Ajustements.stl », 1 h 35, 19 g) et une vis sans fin (1 h 05) s'impriment **avant toute autre pièce**, sur la même machine, avec le même filament et les mêmes réglages.")
-    d.image(K.eprouvette(), 150, "L'éprouvette vue de dessus : un morceau de denture, quatre logements de roulement, un logement d'écrou et un bout de vis sans fin.")
+    d.p("L'éprouvette (« Eprouvette_Ajustements.stl », 1 h 35, 19 g), une vis sans fin (1 h 10) et une molette (20 min) s'impriment **avant toute autre pièce**, sur la même machine, avec le même filament et les mêmes réglages.")
+    d.image(K.eprouvette(), 128, "L'éprouvette vue de dessus : un morceau de denture, quatre logements de roulement, un logement d'écrou et un bout de vis sans fin.")
     d.champs("Imprimante", "Filament, marque", "Température", "Date, visa")
     d.tableau(["Coupon", "Cote prévue", "Cote mesurée", "Essai", "Trop serré", "Bon", "Trop libre"], [
         ("6800, cote réduite", "Ø19,05", "", "Un 6800 entre en forçant à la main", "☐", "☐", "☐"), ("6800, cote des pièces", "Ø19,15", "", "idem", "☐", "☐", "☐"), ("6800, cote augmentée", "Ø19,25", "", "idem", "☐", "☐", "☐"),
         ("608", "Ø22,15", "", "Un 608 entre en forçant à la main", "☐", "☐", "☐"), ("Écrou M5", "8,25 sur plats", "", "L'écrou entre et ne tourne pas", "☐", "☐", "☐"), ("Bout de vis, dehors", "Ø9,95", "", "Un 6800 s'y enfile en forçant légèrement", "☐", "☐", "☐"),
         ("Bout de vis, dedans", "Ø5,4 ; 3,4 entre plats", "", "L'arbre du moteur y entre librement", "☐", "☐", "☐"),
-        ("Denture, 15 dents", "jeu 0,30", "", "La vis sans fin roule dessus, à fond, sans forcer", "☐", "☐", "☐")], [34, 23, 23, 46, 15, 13, 16], centre=(1, 2, 4, 5, 6), hauteur=8.5)
+        ("Denture, 15 dents", "jeu 0,30", "", "La vis sans fin roule dessus, à fond, sans forcer", "☐", "☐", "☐"),
+        ("Molette sur la vis sans fin", "jeu 0,4 au filet", "", "Se visse à la main jusqu'au bout ; la tige de 4 mm y glisse", "☐", "☐", "☐")], [34, 23, 23, 46, 15, 13, 16], centre=(1, 2, 4, 5, 6), hauteur=8.5)
     d.p("**Ensuite.** Si le 6800 va mieux dans un autre logement que celui du milieu, reporter l'écart dans « AJUSTEMENTS » (generate_tracker.py), D608 et D6800 (generate_fourche.py), puis régénérer les pièces ; pour le bout de vis, D_PORTEE et JEU_ARBRE. Le 6806 n'est pas sur l'éprouvette : lui appliquer la même correction. "
         "Si la vis coince dans la denture, baisser le débit de 2 à 3 % et recommencer : ne pas imprimer la couronne (7 h) avant que ce soit bon.")
     d.p("**Puis le banc d'essai** (contrôle et essais, essai 4) : sept pièces, 16 heures d'impression et un moteur montrent que la transmission marche, avant d'imprimer les 88 heures qui restent.")

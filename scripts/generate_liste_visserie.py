@@ -23,10 +23,11 @@ POLICES = "/usr/share/fonts/truetype/dejavu/"
 
 # (désignation, quantité, pièces de la CAO à compter ; () : dans la boîte de l'électronique, ou absent de la CAO)
 LISTE = (
-    ("Roulements, barres du trépied", (
+    ("Roulements, tiges et barres", (
         ("<b>Roulement 6800ZZ</b> (61800-2Z), 10 × 19 × 5 mm : vis sans fin", 4, ("Roulement_6800",)),
         ("<b>Roulement 6806ZZ</b> (61806-2Z), 30 × 42 × 7 mm : azimut", 2, ("Roulement_6806",)),
         ("<b>Roulement 608ZZ</b>, 8 × 22 × 7 mm : axe d'élévation", 2, ("Roulement_608",)),
+        ("<b>Tige en métal de 4 mm</b>, sciée à 62 mm (de 55 à 64) : tige filetée M4 ordinaire (en 1 m) ou rond lisse. Au cœur des deux vis sans fin", 2, ("Tige_Coeur",)),
         ("<b>Plat en aluminium 12 × 3 mm</b>, 1 m (à couper en 3 × 255 mm) : barres du trépied. <b>Mesurer d'abord l'intérieur du U</b>", 1, ()))),
     ("Vis", (
         ("<b>Tête hexagonale M8 × 80</b> (ISO 4014 ou 4017), clé 13 : boulon central", 1, ("Vis_H_M8x80",)),
@@ -35,7 +36,6 @@ LISTE = (
         ("<b>Tête bombée M5 × 40</b> (ISO 7380), clé 3 : pieds des bras (4), serrage sur le trépied (2)", 6, ("Vis_M5x40",)),
         ("<b>Tête bombée M5 × 25</b> (ISO 7380), clé 3 : berceaux (4), paliers (4), consoles (2), boîte (2)", 12, ("Vis_M5x25",)),
         ("<b>Tête bombée M5 × 12</b> (ISO 7380), clé 3 : barres du trépied", 6, ("Vis_M5x12",)),
-        ("<b>CHC M4 × 60</b> (ISO 4762 / DIN 912), clé 3 : au cœur des deux vis sans fin imprimées", 2, ("Vis_CHC_M4x60",)),
         ("<b>CHC M3 × 12</b> (ISO 4762 / DIN 912), clé 2,5 : moteurs (4), ferrures (4), couronne (3), fond (3), capteur, fin de course", 16, ("Vis_CHC_M3x12",)))),
     ("Écrous", (
         ("<b>Écrou frein M8</b> (DIN 985, Nylstop)", 3, ("Ecrou_Frein_M8",)),

@@ -86,8 +86,6 @@ def vis():
         ("Rallonges du trépied", "M5 × 12", 6, "tiennent les plats dans les barres", "20 kg appuyés sur la tête", barre,
          {"vis": cisaillement(5, barre), "barre en aluminium de 1 mm": ALU * 5 * TR.BARRE["e"] / barre}),
         ("Axe d'élévation", "M8 × 40 et × 30", 2, "sont l'axe : le panneau tourne dessus", "le tracker entier soulevé par son panneau", lever, {"vis": cisaillement(8, lever)}),
-        ("Cœur des vis sans fin", "M4 × 60", 2, "raidissent la vis imprimée, tiennent un roulement et la molette", "moteur le plus fort, bloqué", ECARTE,
-         {"vis": RM * math.pi / 32 * 3.55 ** 3 / (math.hypot(ECARTE, 22) * 64 / 4 + POUSSE * F.RP_V / 2)}),
         ("Moteurs", "M3 × 12", 4, "empêchent chaque moteur de tourner sur lui-même", "moteur le plus fort, bloqué", moteur,
          {"vis": cisaillement(3, moteur), "plastique": PETG * 3 * 6 / moteur}),
         ("Ferrures du panneau", "M3 × 12", 4, "transmettent au cadre l'effort du moteur d'élévation", "moteur le plus fort, bloqué", ferrure,
@@ -99,6 +97,18 @@ def vis():
         ("Capteur solaire", "M3 × 12", 1, "tient l'équerre sur le cadre ; un rebord l'empêche de tourner", "rafale de 20 m/s", 2.0, {"vis": tirage(3, 2.0)}),
         ("Fin de course", "M3 × 12", 1, "tient son support sur le palier", "le secteur pousse le levier", 2.0, {"vis": tirage(3, 2.0)}),
     ]
+
+
+def molette():
+    """La molette se visse à la main sur un filet imprimé, au bout de la vis sans fin : (serrage en N pour une main très forte, contrainte entre les couches du bout en MPa,
+    couple qui la dévisserait une fois le plastique tassé en N·mm). Main : 1 N·m ; plastique sur plastique, frottement 0,25 ; sur la bague du roulement, 0,2."""
+    b, main = F.BOUT, 1000.0
+    creux, moyen, pas = b["d"] - 2 * b["creux"], b["d"] - b["creux"] - b["jeu"] / 4, b["pas"] / (2 * math.pi)
+    filet, face = 0.25 * moyen / 2 / math.cos(math.pi / 4), 0.2 * 5.45
+    force = main / (pas + filet + face)
+    tire = force / anneau(creux, F.COEUR["trou"])
+    tord = force * (pas + filet) * creux / 2 / (math.pi / 32 * (creux ** 4 - F.COEUR["trou"] ** 4))
+    return force, tire / 2 + math.hypot(tire / 2, tord), 0.4 * TASSE * force * (filet + face - pas)          # 0,4 : une main normale serre à 0,4 N·m
 
 
 # ce que la tête précédente avait, et pourquoi il n'y en a plus autant : (groupe, vis avant, vis maintenant, raison)
@@ -116,7 +126,7 @@ RETIREES = (
 )
 
 # toutes les petites pièces (vis, écrous, rondelles, inserts, entretoises), endroit par endroit : avant, maintenant
-ENDROITS = (("Bras, potence, moyeu", 32, 16), ("Berceaux, moteurs, vis sans fin", 36, 22), ("Paliers et axe d'élévation", 38, 16), ("Boîte de l'électronique et consoles", 28, 14),
+ENDROITS = (("Bras, potence, moyeu", 32, 16), ("Berceaux, moteurs, vis sans fin", 36, 20), ("Paliers et axe d'élévation", 38, 16), ("Boîte de l'électronique et consoles", 28, 14),
             ("Ferrures du panneau", 16, 8), ("Socle, couronne, serrage du trépied", 26, 20), ("Barres du trépied", 36, 18), ("Capteur solaire, fin de course", 16, 4),
             ("Dans la boîte : plaque, wattmètres", 20, 0))
 
@@ -157,8 +167,12 @@ def main():
     print(f"en tout {total} vis ; {avant} avant")
     for nom, a, m, raison in RETIREES:
         print(f"  {nom:34s} {a:2d} -> {m} : {raison}")
-    assert avant - enleve + 2 == total, f"le compte n'y est pas : {avant} - {enleve} + 2 (cœurs des vis sans fin) != {total}"
+    assert avant - enleve == total, f"le compte n'y est pas : {avant} - {enleve} != {total}"
     assert all(l[-1] >= 2 for l in lignes), "une vis tient moins de deux fois l'effort le plus dur"
+    force, couches, devisse = molette()
+    print(f"molette vissée au bout de la vis sans fin, serrée à fond à la main (1 N·m) : {force:.0f} N, {couches:.0f} MPa entre les couches du bout, pour {PETG_COUCHES:.0f} admis ; "
+          f"serrée normalement et tassée, il faut encore {devisse:.0f} N·mm pour la dévisser, et l'essai à la ficelle n'en met que 25")
+    assert couches < PETG_COUCHES and devisse > 50, "molette : filet imprimé à revoir"
     from generate_liste_visserie import LISTE
     assert sum(e[2] for e in ENDROITS) == sum(q for _t, l in LISTE[1:] for _d, q, _c in l), "compte différent de Liste-visserie.pdf"
     print("petites pièces, avant et maintenant : " + " et ".join(str(sum(e[i] for e in ENDROITS)) for i in (1, 2)))

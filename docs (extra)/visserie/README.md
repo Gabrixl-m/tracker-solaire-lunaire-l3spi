@@ -6,7 +6,7 @@ Guide détaillé de la visserie de la tête rotative du **cas lunaire** (tête �
 > ([un berceau](../explications/fourche_berceau_eclate.png), [la base d'azimut](../explications/fourche_base_eclatee.png),
 > [la structure](../explications/fourche_structure_eclatee.png), [l'axe d'élévation en coupe](../explications/fourche_axe_coupe.png),
 > [le serrage sur le trépied](../explications/fourche_trepied_serrage.png), [la boîte de l'électronique](../explications/fourche_boite_eclatee.png)),
-> l'ordre de montage et les couples de serrage. **45 vis, de 8 sortes** : ce que porte chacune est calculé par `scripts/verification_visserie.py`. La feuille à cocher pour commander est
+> l'ordre de montage et les couples de serrage. **43 vis, de 7 sortes** : ce que porte chacune est calculé par `scripts/verification_visserie.py`. La feuille à cocher pour commander est
 > [`Liste-visserie.pdf`](../../Liste-visserie.pdf).
 >
 > Les vues éclatées ci-dessous montrent la tête à chape du cas lunaire et du
@@ -34,7 +34,6 @@ sortie de son trou le long de son axe (trait gris) ; chaque rondelle et chaque �
 | Vis CHC M3×25 | Fond sous le socle, têtes dans la colonne | 3 | 0 |
 | Vis fraisée M3×8 | Roue d'azimut sur le socle, têtes affleurantes | 3 | 0 |
 | Vis sans tête M3×4 | Blocage de chaque vis sans fin sur son arbre | 2 | 0 |
-| Vis CHC M4×60 | Au cœur des deux vis sans fin imprimées | 0 | 2 |
 | Vis à tête bombée M5×40 | Éclisse, pieds des bras et moyeu (4, avec rondelle large) ; mors qui serre le manchon du trépied (2, avec rondelles ordinaires) | 0 | 6 |
 | Vis à tête bombée M5×25, avec rondelle large | Berceaux (4) et paliers (4) sur les bras et la potence, consoles de la boîte (2), boîte sur ses consoles (2, avec une rondelle d'étanchéité) | 0 | 12 |
 | Vis à tête bombée M5×12, avec rondelle ordinaire | Rallonge de chaque barre du trépied (§ 8 du README terrestre) | 0 | 6 |

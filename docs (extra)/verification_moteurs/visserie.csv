@@ -8,7 +8,6 @@ Fond de la boîte,M5 × 25,2,"plaquent la boîte contre ses consoles, qui porten
 Mors du trépied,M5 × 40,2,serrent toute la tête sur le manchon,verification_base.py,800,vis,12.4
 Rallonges du trépied,M5 × 12,6,tiennent les plats dans les barres,20 kg appuyés sur la tête,160,barre en aluminium de 1 mm,3.4
 Axe d'élévation,M8 × 40 et × 30,2,sont l'axe : le panneau tourne dessus,le tracker entier soulevé par son panneau,33,vis,460.9
-Cœur des vis sans fin,M4 × 60,2,"raidissent la vis imprimée, tiennent un roulement et la molette","moteur le plus fort, bloqué",42,vis,3.2
 Moteurs,M3 × 12,4,empêchent chaque moteur de tourner sur lui-même,"moteur le plus fort, bloqué",3,plastique,298.4
 Ferrures du panneau,M3 × 12,4,transmettent au cadre l'effort du moteur d'élévation,"moteur le plus fort, bloqué",189,"cadre en aluminium de 1,5 mm",2.6
 Couronne,M3 × 12,3,empêchent la grande roue d'azimut de tourner,"moteur le plus fort, bloqué",70,plastique,4.2

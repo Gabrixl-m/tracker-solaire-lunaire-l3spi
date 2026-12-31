@@ -535,16 +535,21 @@ def vis_sans_fin(dos):
     xa, xb, u0 = F.U1 - G.MOT_28["boss_h"] - 0.5, F.U0 + F.R6800["B"] - 0.3, F.U0
     f = Feuille(dos, "TS-23", "Vis sans fin", "2:1", "PETG, 100 %", masse("Vis_Sans_Fin"), "2", modele="Vis_Sans_Fin_x2",
                 notes=["Filet dessiné par son cylindre de tête ; vraie forme dans le détail et dans le modèle 3D. UN SEUL filet, à droite.", "Imprimer debout, côté moteur en bas : couches de 0,12 mm, 100 %, bordure de 5 mm, sans support.",
-                       "La vis M4 × 60 fait son filet dans le trou Ø3,5 : 0,3 N·m. Elle raidit la vis et serre la molette (TS-31).", "Graisse PTFE au montage."])
+                       "Une tige en métal de 4 mm, longue de 55 à 64, glisse dans le trou Ø4,2. La molette (TS-31) se visse au bout et l'enferme.", "Graisse PTFE au montage."])
     a = f.vue(Projection(lisse, "face", coupe=0), 150, 228, (0, 0), ech=2, nom=("A-A", 268))
-    a.axe(-xa, 0, xb, 0, 6)
+    x0, x1, rb = F.BOUT["x0"], F.BOUT["x1"], F.BOUT["d"] / 2
+    a.axe(-xa, 0, x1, 0, 6)
+    for s in (-1, 1):                                                   # fond du filet du bout, en trait fin (ISO 6410)
+        f.trait([a.S(x0, s * (rb - F.BOUT["creux"])), a.S(x1, s * (rb - F.BOUT["creux"]))])
     a.h(-u0, u0, 2, "bas", va=-5.5, vb=-5.5, ctrl=("Écart entre les deux épaulements",))
     a.h(-F.FILET, F.FILET, 1, "bas", va=-F.RC_V, vb=-F.RC_V, libre=True)
-    a.h(-xa, xb, 3, "bas")
-    a.v(-F.D_EPAUL / 2, F.D_EPAUL / 2, 1, "droite", ua=26, ub=26, libre=True, pre="Ø")
-    a.v(-F.D_PORTEE / 2, F.D_PORTEE / 2, 2, "droite", ua=xb - 1, ub=xb - 1, libre=True, pre="Ø", dec=2, ctrl=("Portées des 6800", None, None, EPROUVETTE))
+    a.h(-xa, x1, 3, "bas")
+    a.v(-F.D_EPAUL / 2, F.D_EPAUL / 2, 2, "droite", ua=26, ub=26, libre=True, pre="Ø")
+    a.v(-F.D_PORTEE / 2, F.D_PORTEE / 2, 3, "droite", ua=xb - 1, ub=xb - 1, libre=True, pre="Ø", dec=2, ctrl=("Portées des 6800", None, None, EPROUVETTE))
+    a.v(-rb, rb, 1, "droite", ua=x1 - 1.5, ub=x1 - 1.5, libre=True, pre="Ø", ctrl=("Diamètre du filet du bout",))
     a.note(0, F.RC_V, [f"Ø{nombre(2 * F.RC_V)}, pas de 3, à droite"], 8, 20, ctrl=("Diamètre de tête du filet", None, f"Ø{nombre(2 * F.RC_V)}"))
-    a.note(12, -2.05, ["Ø4,1, puis Ø3,5 sur 9 pour la M4"], 62, 41)
+    a.note(12, -F.COEUR["trou"] / 2, [f"Ø{nombre(F.COEUR['trou'])}, profondeur {nombre(x1 - F.COEUR['fond'])}", "tige en métal de 4 mm"], 62, 46, ctrl=("Trou de la tige", "tige de 4 mm", f"Ø{nombre(F.COEUR['trou'])}", "la tige y glisse"))
+    a.note((x0 + x1) / 2, -rb, [f"filet à droite, pas de {nombre(F.BOUT['pas'])}", "flancs à 45° ; reçoit la molette"], 30, -24)
     a.trace_coupe("B", u=-32, sens=-1, ext=(26, 12))
     b = f.vue(Projection([s.intersect(G.box_span(-60, -32, -20, 20, -20, 20).val()) for s in lisse], "droite"), 300, 228, (0, 0), ech=2, nom=("B-B", 247))
     b.croix((0, 0), F.D_PORTEE, 4)
@@ -556,30 +561,34 @@ def vis_sans_fin(dos):
     d.h(-e, F.PAS - e, 1, "haut", va=F.RC_V, vb=F.RC_V, ctrl=("Pas du filet, mesuré sur 10 filets", None, "3"))
     f.tableau(215, 150, [["Nombre de filets", "1, à droite"], ["Pas", "3 mm"], ["Diamètre primitif", f"{nombre(2 * F.RP_V)} mm"], ["Diamètre au fond du filet", f"{nombre(2 * F.RF_V)} mm"], ["Pente du filet", f"{nombre(math.degrees(F.GAMMA), 1)}°"],
                          ["Angle de flanc", f"{nombre(math.degrees(F.ALPHA))}°"], ["Roues menées", "132 dents, TS-14 et TS-21"]], (44, 46), titre="Filet")
-    f.vue(Projection(lisse, "iso"), 372, 170, ech=1.2)
+    f.vue(Projection(lisse, "iso"), 362, 165, ech=1.1)
     f.fermer()
 
 
 def molette(dos):
-    q, x0 = F.MOLETTE, F.U0 + F.R6800["B"]
-    p, L = piece("Molette_Vis", dx=-x0), q["bout"] - x0
+    q, x0, b_ = F.MOLETTE, F.U0 + F.R6800["B"], F.BOUT
+    p, L, fond = piece("Molette_Vis", dx=-x0), q["bout"] - x0, b_["x1"] + 0.5 - x0
+    lisse, d = [s.translate(cq.Vector(-x0, 0, 0)) for x in F.p_molette(lisse=True).vals() for s in x.Solids()], b_["d"] + b_["jeu"]
     f = Feuille(dos, "TS-31", "Molette de la vis sans fin", "2:1", "PETG, 100 %", masse("Molette_Vis"), "2", modele="Molette_Vis_x2",
-                notes=["Serrée contre la bague intérieure du 6800 par la vis M4 × 60, qui traverse la vis sans fin (TS-23).", "Sa gorge reçoit la ficelle des essais. Son trou épouse aussi l'arbre du moteur, pour l'essayer seul.", "Imprimer sur la face extérieure, 100 %."])
+                notes=["Se visse à la main au bout de la vis sans fin (TS-23), contre la bague intérieure du 6800. Elle enferme la tige en métal de 4 mm.",
+                       "Sa gorge reçoit la ficelle des essais. Le trou à deux méplats épouse l'arbre du moteur, pour l'essayer seul.", "Imprimer sur la face extérieure, 100 %, sans support."])
     a = f.vue(Projection(p, "face", coupe=0), 105, 205, (L / 2, 0), ech=2, nom=("A-A", 246))
     a.axe(0, 0, L, 0, 6)
     a.h(0, L, 2, "bas")
+    a.h(0, fond, 1, "bas", va=-d / 2, vb=-2, libre=True)
     a.v(-q["d"] / 2, q["d"] / 2, 1, "droite", ua=7, ub=7, libre=True, pre="Ø", ctrl=("Fond de la gorge",))
-    a.v(-F.D_EPAUL / 2, F.D_EPAUL / 2, 1, "gauche", ua=0.5, ub=0.5, libre=True, pre="Ø")
-    a.note(5.5, 2.05, ["Ø4,1 pour la M4, lamage Ø7,6"], 34, 34)
-    b = f.vue(Projection(p, "droite"), 215, 205, (0, 0), ech=2, nom=None)
+    a.v(-F.D_EPAUL / 2, F.D_EPAUL / 2, 1, "gauche", ua=0.2, ub=0.2, libre=True, pre="Ø")
+    a.v(-q["moyeu"] / 2, q["moyeu"] / 2, 2, "gauche", ua=1.5, ub=1.5, libre=True, pre="Ø")
+    a.note(fond / 2, d / 2, [f"filet intérieur Ø{nombre(d)}, à droite,", f"pas de {nombre(b_['pas'])}, flancs à 45°"], 34, 40, ctrl=("Filet intérieur", "vis sans fin", f"Ø{nombre(d)}", "se visse à la main"))
+    b = f.vue(Projection(lisse, "droite"), 215, 205, (0, 0), ech=2, nom=None)
     b.croix((0, 0), 23, 4)
     b.trace_coupe("A", v=0, sens=1, ext=(9, 9))
     b.note(8.1, 8.1, ["12 crans pour les doigts"], 18, 14)
-    c = f.vue(Projection(p, "gauche"), 215, 118, (0, 0), ech=2, nom=("C", 146))
-    a.fleche_vue("C", 0, 3.5, -1, 0, 12)
+    b.note(1.2, -1.6, ["2 méplats écartés de 3,2", "arbre du moteur seul"], 40, -30, ctrl=("Écart des méplats de la molette", None, "3,2"))
+    c = f.vue(Projection(lisse, "gauche"), 215, 118, (0, 0), ech=2, nom=("C", 146))
+    a.fleche_vue("C", F.U1 + 0.8 - x0, 9.6, -1, 0, 12)
     c.croix((0, 0), 23, 4)
-    c.note(1.2, 1.6, ["2 méplats, entraxe 3,2", "arbre du moteur seul"], 40, 22, ctrl=("Écart des méplats de la molette", None, "3,2"))
-    f.vue(Projection(p, "iso"), 345, 205, ech=2.2)
+    f.vue(Projection(lisse, "iso"), 345, 205, ech=2.2)
     f.fermer()
 
 
@@ -770,16 +779,15 @@ def support_essai(dos):
 
 
 # ------------------------------------------------------------------------------------------------ ensembles et nomenclature
-VISSERIE = ("Vis_CHC", "Vis_H", "Vis_M", "Ecrou_", "Insert_", "Rondelle_")
+VISSERIE = ("Vis_CHC", "Vis_H", "Vis_M", "Ecrou_", "Insert_", "Rondelle_", "Tige_")
 ENTIERES = VISSERIE + ("Vis_Sans_Fin", "Molette_Vis", "Moteur_", "Arbre_28BYJ", "Photodiode", "Micro_Rupteur")
 
 
 def ensemble(el, az=0.0, visserie=True):
     """[(nom, solides)] de la tête à cette position, avec des roues sans dents et des vis sans fin lisses (représentation normalisée)."""
     garde = dict(G.PARTS)
-    vis = F.p_vis_sans_fin(lisse=True).cut(G.cyl_x(4.0, F.COEUR["taraude"], F.COEUR["appui"] - F.COEUR["L"]))          # la M4 y a taillé son filet
     simple = dict(Couronne_Azimut=sans_dents(F.p_couronne), Ferrure_Secteur=sans_dents(F.p_ferrure_secteur),
-                  Vis_Sans_Fin=[s for x in vis.vals() for s in x.Solids()], Vis_CHC_M4x60=F.p_vis_m4("plein").solids().vals())
+                  Vis_Sans_Fin=[s for x in F.p_vis_sans_fin(lisse=True).vals() for s in x.Solids()], Molette_Vis=[s for x in F.p_molette(lisse=True).vals() for s in x.Solids()])
     for n, s in simple.items():
         G.PARTS[n] = (cq.Workplane().add(cq.Compound.makeCompound(s)), *garde[n][1:])
     try:
@@ -941,14 +949,13 @@ def bloc_moteur(dos):
     a, b = separer(E, ("Vis_Sans_Fin", "Molette_Vis"))
     f = Feuille(dos, "TS-05", "Bloc moteur, coupe par la vis sans fin", "1:1", "voir nomenclature", "", "2", type_doc="Plan de sous-ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
                 notes=["Dessiné sur la potence (azimut) ; le bloc d'élévation est le même, monté sur le bras droit.", "La vis sans fin se pose dans les deux creux du berceau avec ses deux 6800 ; ses épaulements poussent sur leurs bagues intérieures, les lèvres du berceau retiennent leurs bagues extérieures.",
-                       "La vis M4 × 60 raidit la vis imprimée et serre la molette : 0,3 N·m. La vis doit tourner d'une pichenette.", "L'arbre du moteur entre directement dans la vis, avec 0,4 de jeu. Monter le moteur en dernier, après le test à la ficelle.", "Repères : nomenclature TS-06."])
+                       "Une tige en métal de 4 mm raidit la vis imprimée ; la molette, vissée à la main, l'enferme. La vis doit tourner d'une pichenette.", "L'arbre du moteur entre directement dans la vis, avec 0,4 de jeu. Monter le moteur en dernier, après le test à la ficelle.", "Repères : nomenclature TS-06."])
     moteur = [x for n, S in E if n.startswith("Moteur_") for x in S]
     v = f.vue(Projection(a, "face", coupe=F.C, entieres=[x for x in b if x not in moteur], gardees=moteur), 150, 205, (0, F.ZA + 9), nom=("C-C", 262))
     v.axe(F.U_MOT - 22, F.ZA, F.MOLETTE["bout"], F.ZA, 6)
-    bout = F.COEUR["appui"] - F.COEUR["L"]                              # vis M4 : fond du filet en trait fin, fin du filetage en trait fort (ISO 6410)
-    for s in (-1, 1):
-        f.trait([v.S(bout, F.ZA + s * 1.57), v.S(bout + 20, F.ZA + s * 1.57)])
-    f.trait([v.S(bout + 20, F.ZA - 2.0), v.S(bout + 20, F.ZA + 2.0)], 0.5)
+    fond = F.BOUT["d"] / 2 - F.BOUT["creux"]
+    for s in (-1, 1):                                                   # filet du bout, sous la molette : son fond en trait fin (ISO 6410)
+        f.trait([v.S(F.BOUT["x0"], F.ZA + s * fond), v.S(F.BOUT["x1"], F.ZA + s * fond)])
     v.h(-F.U0, F.U0, 1, "bas", libre=True, va=F.ZA - 6, vb=F.ZA - 6)
     v.h(F.U_MOT, F.MOLETTE["bout"], 2, "bas", libre=True, va=F.ZA, vb=F.ZA)
     v.v(F.ZA, F.ZA + F.W_EXT - 5, 2, "droite", libre=True, ua=F.MOLETTE["bout"], ub=20)
@@ -1177,13 +1184,13 @@ NOMENCLATURE = (
     ("Moteurs, roulements, panneau", (
         (20, "Panneau solaire SOL10P, 10 W, percé", "Velleman, fourni", "TS-24", 1, "Cadre_Panneau"), (21, "Moteur pas à pas 28BYJ-48, 12 V", "réducteur 63,68 : 1", "", 2, "Moteur_"),
         (24, "Roulement 6806ZZ, 30 × 42 × 7", "ISO 15", "", 2, "Roulement_6806"), (25, "Roulement 608ZZ, 8 × 22 × 7", "ISO 15", "", 2, "Roulement_608"),
-        (26, "Roulement 6800ZZ, 10 × 19 × 5", "ISO 15", "", 4, "Roulement_6800"))),
+        (26, "Roulement 6800ZZ, 10 × 19 × 5", "ISO 15", "", 4, "Roulement_6800"), (39, "Tige Ø4 × 62, cœur des vis sans fin", "acier", "", 2, "Tige_Coeur"))),
     ("Trépied élargi", (
         (64, "Rallonge de barre, plat 12 × 3 × 255", "aluminium", "TS-09", 3, "Trepied_Rallonge"),)),
     ("Vis, écrous, rondelles, inserts", (
         (34, "Vis H M8 × 80, boulon central", "ISO 4014", "", 1, "Vis_H_M8x80"), (30, "Vis H M8 × 40", "ISO 4017", "", 1, "Vis_H_M8x40"), (31, "Vis H M8 × 30", "ISO 4017", "", 1, "Vis_H_M8x30"),
         (35, "Vis à tête bombée M5 × 40", "ISO 7380", "", 6, "Vis_M5x40"), (36, "Vis à tête bombée M5 × 25", "ISO 7380", "", 12, "Vis_M5x25"), (65, "Vis à tête bombée M5 × 12", "ISO 7380", "", 6, "Vis_M5x12"),
-        (39, "Vis CHC M4 × 60, cœur des vis sans fin", "ISO 4762", "", 2, "Vis_CHC_M4x60"), (43, "Vis CHC M3 × 12", "ISO 4762", "", 16, "Vis_CHC_M3x12"),
+        (43, "Vis CHC M3 × 12", "ISO 4762", "", 16, "Vis_CHC_M3x12"),
         (32, "Écrou frein M8", "DIN 985", "", 3, "Ecrou_Frein_M8"), (38, "Écrou frein M5", "DIN 985", "", 24, "Ecrou_M5"), (45, "Écrou M3", "ISO 4032", "", 10, "Ecrou_M3"),
         (33, "Rondelle large M8", "DIN 9021", "", 2, "Rondelle_Large_M8"), (37, "Rondelle large M5", "DIN 9021", "", 16, ("Rondelle_Large_M5", "Vis_M5x25")), (52, "Rondelle M5, 10 × 1", "ISO 7089", "", 10, "Rondelle_M5"),
         (54, "Rondelle d'étanchéité M5", "caoutchouc EPDM", "", 2, "Joint_EPDM_M5"), (46, "Insert M3 long (5,7 mm)", "laiton, à chaud", "", 6, "Insert_M3_L"))),

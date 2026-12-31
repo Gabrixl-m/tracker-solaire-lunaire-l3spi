@@ -98,7 +98,7 @@ def roues():
     for nom, roue, f, off, angle in (("Azimut", "Couronne_Azimut", (-19, F.ZA - 2, 36), (-50, 163, 254), 24), ("Elevation", "Ferrure_Secteur", (F.XS, F.ZT - 42, 22), (250, 70, 142), 25)):
         a = cq.Assembly(name="roue")
         for i, (n, s) in enumerate(tout):
-            if roue in n or any(f"SA_Bloc_{nom}/{k}" in n for k in ("Vis_Sans_Fin", "Vis_CHC_M4x60", "Molette", "Moteur", "Arbre", "Roulement")):
+            if roue in n or any(f"SA_Bloc_{nom}/{k}" in n for k in ("Vis_Sans_Fin", "Tige_Coeur", "Molette", "Moteur", "Arbre", "Roulement")):
                 a.add(cq.Workplane().add(s), name=str(i), color=G.PARTS[G.part_key(n)][2], loc=G.TO_YUP)
         r = build_renderer(a, SUN, ground=False, fin=True)
         r.SetBackground(1, 1, 1)
@@ -125,18 +125,18 @@ def ficelle():
         a.add(G.PARTS[n][0], name=n, loc=pose, color=G.PARTS[n][2])
     c = cq.Compound.makeCompound(a.toCompound().Solids()).BoundingBox()
     sol, haut = c.ymin, c.ymin + G.MOT_28["d"]                                          # il est posé sur son boîtier rond, Ø28
-    dx = F.U_MOT + 6.0 - (F.U0 + F.R6800["B"])                                           # la molette seule, sur les méplats de l'arbre, à 6 mm de la face du moteur
-    a.add(G.PARTS["Molette_Vis"][0], name="molette", loc=G.trans(dx, 0, 0) * G.rot((1, 0, 0), 90), color=G.PARTS["Molette_Vis"][2])
+    dx = F.U_MOT + 4.5 + F.MOLETTE["bout"]                                               # la molette seule, retournée : sa face extérieure, où est le trou à méplats, vient vers le moteur
+    a.add(G.PARTS["Molette_Vis"][0], name="molette", loc=G.trans(dx, 0, 0) * G.rot((0, 0, 1), 180) * G.rot((1, 0, 0), 90), color=G.PARTS["Molette_Vis"][2])
     a.add(boite_(-215, F.U_MOT - 3, sol - 20, sol, -75, 75), name="table", color=cq.Color(0.72, 0.53, 0.34))
     ruban, x0 = cq.Color(0.93, 0.90, 0.78), F.U_MOT - 9
     a.add(boite_(x0, x0 + 6, haut, haut + 0.6, -15, 15).union(boite_(x0, x0 + 6, sol, sol + 0.6, 14.4, 45)).union(boite_(x0, x0 + 6, sol, sol + 0.6, -45, -14.4))
           .union(boite_(x0, x0 + 6, sol, haut + 0.6, 14.4, 15)).union(boite_(x0, x0 + 6, sol, haut + 0.6, -15, -14.4)), name="ruban", color=ruban)
-    x, bas = gorge + dx, -95.0
+    x, bas = dx - gorge, -95.0
     fil(a, x, 0, 0, bas)
     a.add(boite_(x - 52.6, x + 47.4, bas - 65, bas, rayon - 21, rayon + 21), name="beurre", color=cq.Color(0.97, 0.86, 0.45))
     rendu(a, "fourche_ficelle_moteur.png", (120, 60, 430), (x - 18, -62, 0), 31, [
         ("Moteur tenu au bord\nd'une table", (F.U_MOT - 6, sol + 18, 15), (60, 60)),
-        ("La molette, enfilée\nsur l'arbre du moteur", (dx + F.MOLETTE["bout"] - 1, 9, 5), (1080, 60)),
+        ("La molette, enfilée\nsur l'arbre du moteur", (x + 3, 10, 4), (1080, 60)),
         ("Ficelle : quatre tours", (x + 3, -7, 8), (1130, 260)),
         ("250 g : une plaquette de beurre.\nLe moteur doit la monter", (x + 40, bas - 30, 20), (940, 960)),
     ])
@@ -144,7 +144,7 @@ def ficelle():
     # 2. la tête, sans moteur : l'azimut (l'élévation se fait pareil)
     a, acc = cq.Assembly(name="essai_tete"), None
     for i, (n, s) in enumerate(G.flatten(F.assembler(40.0, 0.0))):
-        if "Couronne_Azimut" in n or any(f"SA_Bloc_Azimut/{k}" in n for k in ("Berceau", "Vis_Sans_Fin", "Vis_CHC_M4x60", "Molette", "Roulement")):
+        if "Couronne_Azimut" in n or any(f"SA_Bloc_Azimut/{k}" in n for k in ("Berceau", "Vis_Sans_Fin", "Tige_Coeur", "Molette", "Roulement")):
             a.add(cq.Workplane().add(s), name=str(i), color=G.PARTS[G.part_key(n)][2], loc=G.TO_YUP)
             if "Molette" in n:
                 acc = s.moved(G.TO_YUP).BoundingBox()
@@ -210,9 +210,9 @@ def montage():
     ajouter(a, "Vis_Sans_Fin", trans(0, h, 0))
     b = F.R6800["B"]
     ajouter(a, "Roulement_6800", trans(-F.U0 - b - 16, h, 0), "r1")
-    ajouter(a, "Roulement_6800", trans(F.U0 + 16, h, 0), "r2")
-    ajouter(a, "Molette_Vis", trans(28, h, 0))
-    a.add(F.p_vis_m4("vrai"), name="Vis_CHC_M4x60", loc=trans(141, h, 0) * G.loc_vis((0, 0, 0), (-1, 0, 0)), color=G.PARTS["Vis_CHC_M4x60"][2])
+    ajouter(a, "Roulement_6800", trans(F.U0 + 20, h, 0), "r2")
+    ajouter(a, "Tige_Coeur", trans(59 - F.COEUR["fond"], h, 0))
+    ajouter(a, "Molette_Vis", trans(92, h, 0))
     dm = -46.0
     ajouter(a, "Moteur_Azimut_28BYJ", trans(dm, 0, 0) * rot((1, 0, 0), F.A_MOT) * G.Location(cq.Plane(origin=(F.U_MOT, 0, 0), xDir=(0, -1, 0), normal=(1, 0, 0))))
     ajouter(a, "Arbre_28BYJ", trans(dm, 0, 0) * G.Location(cq.Plane(origin=(F.U_MOT, 0, 0), xDir=(0, 0, -1), normal=(1, 0, 0))))
@@ -220,31 +220,31 @@ def montage():
         ajouter(a, "Vis_CHC_M3x12", G.loc_vis((F.U_MOT + dm - 30, y, z), (1, 0, 0)), f"vis_{i}")
         ajouter(a, "Ecrou_M3", trans(F.U_MOT + 9.0, y + (20 if i == 0 else -16), z) * rot((0, 1, 0), -90) * rot((0, 0, 1), 30), f"ecrou_{i}")
     rendu(a, "fourche_berceau_eclate.png", (105, 215, -330), (2, 22, 6), 33, [
-        ("Vis sans fin imprimée", (-6, h + 5, 0), (610, 40)),
-        ("Roulement 6800ZZ", (-F.U0 - b / 2 - 16, h + 8, 0), (1000, 40)),
-        ("Roulement 6800ZZ", (F.U0 + b / 2 + 16, h + 8, 0), (330, 100)),
-        ("Molette imprimée", (68, h + 9, 0), (110, 210)),
-        ("Vis M4 × 60, filetée au bout :\nelle se visse au cœur de la vis\nimprimée et la raidit", (112, h - 2, 0), (30, 560)),
+        ("Vis sans fin imprimée", (-6, h + 5, 0), (760, 40)),
+        ("Roulement 6800ZZ", (-F.U0 - b / 2 - 16, h + 8, 0), (1180, 40)),
+        ("Roulement 6800ZZ", (F.U0 + b / 2 + 20, h + 8, 0), (380, 110)),
+        ("Molette imprimée : elle\nse visse au bout de la\nvis, comme un bouchon", (92 + 41, h + 9, 0), (30, 230)),
+        ("Tige en métal de 4 mm : elle\nglisse au cœur de la vis et la raidit", (88, h - 2, 0), (30, 590)),
         ("Moteur 28BYJ-48 :\nson arbre entre\ndirectement dans la vis", (F.U_MOT + dm - 10, 4, -8), (1130, 380)),
         ("2 vis M3 × 12\net 2 écrous", (F.U_MOT + dm - 28, F.oreilles()[1][0], F.oreilles()[1][1]), (1250, 800)),
         ("Berceau imprimé : la vis se pose\ndans ses deux selles", (33, -14, -13), (60, 900)),
     ])
 
-    # la vis sans fin coupée en deux : ce que fait la M4 à l'intérieur
-    a, c = cq.Assembly(name="coeur"), F.COEUR
+    # la vis sans fin coupée en deux : la tige de métal à l'intérieur, et la molette vissée au bout
+    a = cq.Assembly(name="coeur")
     moitie = lambda n, loc=G.Location(): G.PARTS[n][0].val().located(loc).intersect(G.box_span(-90, 90, -40, 40, 0, 40).val())
     clair, gris = cq.Color(0.55, 0.76, 1.0), cq.Color(0.84, 0.86, 0.90)       # la face coupée tourne le dos au soleil : teintes claires
     for n, loc, nom, coul in (("Vis_Sans_Fin", G.Location(), "vis", clair), ("Molette_Vis", G.Location(), "molette", gris),
                               ("Roulement_6800", trans(-F.U0 - b, 0, 0), "r1", G.PARTS["Roulement_6800"][2]), ("Roulement_6800", trans(F.U0, 0, 0), "r2", G.PARTS["Roulement_6800"][2])):
         a.add(moitie(n, loc), name=nom, color=coul)
-    a.add(F.p_vis_m4("vrai"), name="Vis_CHC_M4x60", loc=G.loc_vis((c["appui"], 0, 0), (-1, 0, 0)), color=G.PARTS["Vis_CHC_M4x60"][2])
+    ajouter(a, "Tige_Coeur", G.Location())
     for n, y in (("Moteur_Azimut_28BYJ", -1), ("Arbre_28BYJ", 0)):
         ajouter(a, n, (rot((1, 0, 0), F.A_MOT) if y else G.Location()) * G.Location(cq.Plane(origin=(F.U_MOT, 0, 0), xDir=(0, y, 0) if y else (0, 0, -1), normal=(1, 0, 0))))
     rendu(a, "fourche_vis_coupe.png", (12, 70, -345), (-4, 0, 0), 15.5, [
         ("Vis sans fin imprimée,\ncoupée en deux", (6, 4.0, 0), (560, 190)),
-        ("Molette : la tête de la M4\nla serre", (F.MOLETTE["bout"] - 2.5, 7.5, 0), (40, 190)),
-        ("Vis M4 × 60, partie lisse : 40 mm", (18, -1.2, -1.6), (60, 850)),
-        ("Partie filetée : 20 mm. Au bout, elle taille\nson filet dans le plastique, sur 9 mm", (c["appui"] - c["L"] + 5, -1.2, -1.6), (680, 950)),
+        ("Molette imprimée : elle se visse\nau bout, comme un bouchon", (F.MOLETTE["bout"] - 2.5, 8.5, 0), (30, 90)),
+        ("Filet imprimé", ((F.BOUT["x0"] + F.BOUT["x1"]) / 2, -4.3, 0), (60, 850)),
+        ("Tige en métal de 4 mm,\nlongue de 62 mm", (0, -1.2, -1.6), (560, 900)),
         ("Arbre du moteur,\ndans sa douille", (-F.U1 + 5.0, -1.2, -2.2), (1230, 800)),
         ("Roulement 6800ZZ", (-F.U0 - b / 2, 8.2, 0), (1080, 240)),
     ])

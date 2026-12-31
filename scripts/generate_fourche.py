@@ -2,7 +2,7 @@
 """
 Cas terrestre : tête à fourche entièrement imprimée en PETG, deux moteurs 28BYJ-48 (azimut et élévation).
 
-  - vis sans fin imprimées, un filet au pas de 3 mm, à flancs inclinés de 25° pour s'imprimer debout. Une vis M4 x 60 passe au cœur de chacune et la raidit ;
+  - vis sans fin imprimées, un filet au pas de 3 mm, à flancs inclinés de 25° pour s'imprimer debout. Une tige de métal de 4 mm au cœur de chacune la raidit ;
     l'arbre du moteur entre directement dans son bout : ni accouplement, ni bague d'arrêt ;
   - roues de 132 dents au pas de 3 mm : une couronne en azimut, un secteur en élévation (il ne tourne que de 99°). Dents hélicoïdales,
     inclinées de 6,4° comme le filet de la vis et ouvertes aux deux bouts : la roue n'a pas besoin d'être juste en face de la vis ;
@@ -108,8 +108,9 @@ FILET = 5.5 * PAS                             # demi-longueur filetée (la roue 
 U_MOT = -U1                                   # face du moteur, contre le berceau
 A_MOT = 45.0                                  # corps du moteur tourné de 45° : ses oreilles passent entre la roue et le panneau
 JEU_ARBRE, JEU_MOLETTE = 0.4, 0.2             # douille à méplats de la vis, sur l'arbre du moteur : large, pour qu'un moteur mal centré ne force pas ; trou de la molette
-COEUR = dict(L=60.0, appui=U1 + 1.0, trou=4.1, pilote=3.5, taraude=9.0)      # vis M4 x 60 au cœur de la vis imprimée : appui de sa tête, trous
-MOLETTE = dict(d=20.0, bord=23.0, bout=U1 + 9.0)                             # molette du bout libre : gorge Ø20 pour la ficelle, bords, face extérieure
+COEUR = dict(d=4.0, L=62.0, trou=4.2, fond=-23.0)      # tige de métal glissée au cœur de la vis imprimée, n'importe laquelle de 4 mm (filetée M4, lisse), de 55 à 64 mm ; son trou, borgne
+BOUT = dict(d=9.5, pas=2.0, creux=0.75, jeu=0.4, x0=U0 + 5.5, x1=U0 + 12.5)            # filet imprimé au bout libre : la molette s'y visse, comme un bouchon. jeu : sur le diamètre
+MOLETTE = dict(d=20.0, bord=23.0, bout=U1 + 9.0, moyeu=14.4)                 # molette du bout libre : gorge Ø20 pour la ficelle, bords, face extérieure ; moyeu dans l'ouverture Ø16 du berceau
 W_EXT = D_PROF + 10.1 + 5.0                   # face extérieure
 V0, V1 = -22.0, 15.5                          # étendue du bloc le long du tenon ; V0 est posé sur le plateau de l'imprimante
 V_M5 = ((-10.0, -12.0), (10.0, 6.0))          # ses deux boulons M5 (x, y), en diagonale
@@ -180,10 +181,23 @@ def tailler(roue, k0, k1, z=0.0):
 # ---------------------------------------------------------------------------
 # VIS SANS FIN, ET PIÈCES DU COMMERCE
 
+def filet_bout(z0, z1, jeu=0.0, lisse=False):
+    """Filet du bout libre, plein, axe Z, de z0 à z1 : pas de 2, flancs à 45° pour s'imprimer debout. jeu : sur le diamètre, pour le creux de la molette."""
+    b, p = BOUT, BOUT["pas"]
+    r, plat = (b["d"] + jeu) / 2, (p / 2 - b["creux"]) / 2
+    rf, d0 = r - b["creux"], b["x0"] - 2 * p                 # même départ d'hélice pour la vis et la molette : elles sont en phase
+    if lisse:
+        return cyl_z(2 * r, z1 - z0, z=z0)
+    w, h = plat + b["creux"] + 0.1, b["x1"] - b["x0"] + 4 * p
+    prof = cq.Workplane("XZ").polyline([(rf - 0.1, d0 - w), (r, d0 - plat), (r, d0 + plat), (rf - 0.1, d0 + w)]).close()
+    f = prof.sweep(cq.Workplane().add(cq.Wire.makeHelix(pitch=p, height=h, radius=rf, center=Vector(0, 0, d0))), isFrenet=True)
+    return cyl_z(2 * rf, h + 4 * p, z=d0 - 2 * p).union(f).intersect(cyl_z(3 * r, z1 - z0, z=z0))
+
+
 def p_vis_sans_fin(lisse=False):
     """Vis sans fin imprimée, axe X, centrée sur la roue : filet hélicoïdal, deux épaulements qui poussent directement sur les bagues intérieures des
-    6800, deux portées Ø10 dans ces bagues. Côté moteur (-x), une douille à deux méplats reçoit l'arbre. De l'autre côté entre la vis M4 x 60 qui la
-    raidit d'un bout à l'autre. S'imprime debout, côté moteur en bas, sans support. lisse : le filet remplacé par son cylindre de tête, pour les plans."""
+    6800, deux portées Ø10 dans ces bagues. Côté moteur (-x), une douille à deux méplats reçoit l'arbre. De l'autre côté, un filet reçoit la molette, et un trou
+    borgne la tige de métal qui la raidit. S'imprime debout, côté moteur en bas, sans support. lisse : les filets remplacés par leur cylindre de tête, pour les plans."""
     ta, larg = math.tan(ALPHA), PAS / 2                  # larg : épaisseur du filet au primitif
     z0 = -FILET - 2 * PAS
     helice = cq.Wire.makeHelix(pitch=PAS, height=2 * FILET + 4 * PAS, radius=RF_V, center=Vector(0, 0, z0))
@@ -199,24 +213,31 @@ def p_vis_sans_fin(lisse=False):
     v = v.cut(cyl_z(2 * r, xa - U1 + m["arbre"] - m["l_meplat"] + 0.3, z=-xa))
     v = v.cut(cyl_z(2 * r, xa - fin, z=-xa).intersect(box_span(-9, 9, -plat, plat, -U1, 0)))
     v = v.cut(cq.Workplane().add(cq.Solid.makeCone(r + 0.6, r, 0.6, Vector(0, 0, -xa), Vector(0, 0, 1))))
-    c = COEUR                                            # M4 : trou lisse, puis avant-trou où elle fait son filet
-    pointe = c["appui"] - c["L"]
-    v = v.cut(cyl_z(c["trou"], xb - pointe - c["taraude"], z=pointe + c["taraude"])).cut(cyl_z(c["pilote"], c["taraude"] + 1.5, z=pointe - 1.0))
+    b = BOUT                                             # bout libre : col, puis filet de la molette, chanfreiné pour qu'elle s'y engage seule
+    rb = b["d"] / 2
+    f = filet_bout(b["x0"], b["x1"], lisse=lisse).intersect(cq.Workplane("XZ").polyline([(0, b["x0"]), (rb - 0.85, b["x0"]), (rb, b["x0"] + 0.85), (rb, b["x1"] - 1.0), (rb - 1.0, b["x1"]), (0, b["x1"])]).close()
+                                                            .revolve(360, (0, 0, 0), (0, 1, 0)))
+    v = v.union(cyl_z(2 * (rb - b["creux"]), b["x0"] - xb + 1.0, z=xb - 0.5)).union(f)
+    v = v.cut(cyl_z(COEUR["trou"], b["x1"] + 1 - COEUR["fond"], z=COEUR["fond"]))
     return v.rotate((0, 0, 0), (0, 1, 0), 90)            # +Z -> +X
 
 
-def p_molette():
-    """Molette du bout libre (repère de la vis), serrée par la vis M4 : elle bloque le 6800, sert à tourner la vis à la main, et sa gorge Ø20 reçoit la
-    ficelle des essais. Son trou épouse aussi l'arbre du moteur, pour l'essayer seul. S'imprime sur sa face extérieure."""
-    q, x0, a = MOLETTE, U0 + R6800["B"], COEUR["appui"]
+def p_molette(lisse=False):
+    """Molette du bout libre (repère de la vis), vissée à la main au bout de la vis sans fin : elle serre la bague intérieure du 6800, enferme la tige de métal,
+    sert à tourner la vis à la main, et sa gorge Ø20 reçoit la ficelle des essais. Le trou à méplats de sa face extérieure épouse l'arbre du moteur, pour
+    l'essayer seul ; la tige de 4 mm n'y passe pas. S'imprime sur sa face extérieure."""
+    q, x0, fond = MOLETTE, U0 + R6800["B"], BOUT["x1"] + 0.5
     rg, rb, x1 = q["d"] / 2, q["bord"] / 2, U1 + 0.8
-    pts = [(x0, 0), (x0, D_EPAUL / 2), (x1, D_EPAUL / 2), (x1, rb), (x1 + 1.0, rb), (x1 + 2.5, rg), (q["bout"] - 2.5, rg), (q["bout"] - 1.0, rb), (q["bout"], rb), (q["bout"], 0)]
+    pts = [(x0, 0), (x0, D_EPAUL / 2), (x0 + 0.5, D_EPAUL / 2), (x0 + 0.5, q["moyeu"] / 2), (x1, q["moyeu"] / 2), (x1, rb), (x1 + 1.0, rb), (x1 + 2.5, rg), (q["bout"] - 2.5, rg), (q["bout"] - 1.0, rb),
+           (q["bout"], rb), (q["bout"], 0)]
     m = cq.Workplane("XY").polyline(pts).close().revolve(360, (0, 0, 0), (1, 0, 0))
     for k in range(12):                                  # crans pour les doigts, sur les deux bords seulement
         m = m.cut(cyl_x(3.0, 30, x0, rb + 0.3, 0).rotate((0, 0, 0), (1, 0, 0), 30 * k))
     r, plat = 2.5 + JEU_MOLETTE / 2, (G.MOT_28["meplat"] + JEU_MOLETTE) / 2
-    trou = cyl_x(COEUR["trou"], 30, x0 - 1).union(cyl_x(2 * r, 30, x0 - 1).intersect(box_span(0, 90, -plat, plat, -9, 9)))
-    return m.cut(trou).cut(cyl_x(7.6, 20, a))
+    ro = (BOUT["d"] + BOUT["jeu"]) / 2
+    entree = cq.Workplane().add(cq.Solid.makeCone(ro + 0.12, ro - 0.83, 0.95, Vector(0, 0, x0 - 0.02), Vector(0, 0, 1)))
+    creux = filet_bout(x0 - 0.5, fond, BOUT["jeu"], lisse).union(entree).rotate((0, 0, 0), (0, 1, 0), 90)
+    return m.cut(creux).cut(cyl_x(2 * r, 30, x0).intersect(box_span(0, 90, -plat, plat, -9, 9)))
 
 
 def p_moteur(arbre):
@@ -242,18 +263,6 @@ def p_ecrou_m5():
 def hexa(plan, s, prof):
     """Logement hexagonal (s sur plats) de profondeur prof depuis un plan, vers sa normale."""
     return cq.Workplane(plan).polygon(6, s / math.cos(math.pi / 6)).extrude(prof)
-
-
-def p_vis_m4(filet="creux"):
-    """Vis CHC M4 x 60, tête en z > 0, filetée sur ses 20 derniers millimètres (la vraie vis fait 4 mm partout). « creux » : le filet est un cylindre de 3,4, dans son
-    avant-trou de 3,5, pour que le contrôle des collisions ne compte pas le plastique qu'il taille ; « vrai » : crêtes et creux, pour les images ; « plein » : pour les plans."""
-    v = cyl_z(7, 4).union(cyl_z(4.0, 40, z=-40))
-    if filet == "vrai":
-        dents = [p for k in range(28) for p in ((1.6, -40.35 - 0.7 * k), (2.0, -40.7 - 0.7 * k))]
-        v = v.union(cq.Workplane("XZ").polyline([(0, -39), (2.0, -39), (2.0, -40), *dents, (1.5, -60), (0, -60)]).close().revolve(360, (0, 0, 0), (0, 1, 0)))
-    else:
-        v = v.union(cyl_z(3.4 if filet == "creux" else 4.0, 60, z=-60))
-    return v.cut(cq.Workplane("XY").polygon(6, 3 / math.cos(math.pi / 6)).extrude(3).translate((0, 0, 1.8)))
 
 
 def p_vis_h_m8(L):
@@ -755,7 +764,7 @@ IMPRIMEES = {"Fond_Socle": 1, "Mors_Trepied": 1, "Socle": 1, "Couronne_Azimut": 
 # Masse réelle d'une pièce imprimée (g), d'après PrusaSlicer avec les réglages du README § 2 (4 périmètres, 40 % ou 100 %). Les contrôles
 # prennent les pièces pleines, plus lourdes (prudent pour les moteurs) ; le basculement prend celles-ci (plus légère, la tête bascule plus tôt).
 MASSE_IMPRIMEE = {"Fond_Socle": 35.7, "Mors_Trepied": 13.8, "Socle": 73.6, "Couronne_Azimut": 121.4, "Moyeu": 133, "Bague_Moyeu": 4.5, "Berceau": 46.5,
-                  "Vis_Sans_Fin": 5.5, "Molette_Vis": 3.6, "Palier_Axe": 51.5, "Bague_Axe": 1.7, "Bras_Droit": 209, "Bras_Gauche": 192, "Potence": 59, "Eclisse": 39.3,
+                  "Vis_Sans_Fin": 5.9, "Molette_Vis": 3.6, "Palier_Axe": 51.5, "Bague_Axe": 1.7, "Bras_Droit": 209, "Bras_Gauche": 192, "Potence": 59, "Eclisse": 39.3,
                   "Console_Boite_Droite": 65.5, "Console_Boite_Gauche": 65.5, "Ferrure_Secteur": 81.3, "Ferrure_Gauche": 20.8, "Support_Fin_Course": 9.5,
                   "Capteur_Solaire_Boitier": 18.1, "Capteur_Solaire_Support": 11.7, "Support_Plaque": 20.8}
 PLAN_EL = cq.Plane(origin=(XS, 0, ZT - C), xDir=(0, 1, 0), normal=(1, 0, 0))
@@ -826,7 +835,7 @@ def construire():
     reg("Vis_H_M8x30", p_vis_h_m8(30), acier, G.COL["vis"], "Vis H M8 x 30, axe d'élévation")
     reg("Ecrou_Frein_M8", p_ecrou_m8(), acier, G.COL["rondelle"], "Écrou frein M8")
     reg("Rondelle_Large_M8", cyl_x(24, 2.0, 0).cut(cyl_x(8.4, 4, -1)), acier, G.COL["rondelle"], "Rondelle large M8, 24 x 2")
-    reg("Vis_CHC_M4x60", p_vis_m4(), acier, G.COL["vis"], "Vis CHC M4 x 60, au cœur de la vis sans fin")
+    reg("Tige_Coeur", cyl_x(COEUR["d"], COEUR["L"], COEUR["fond"]), acier, G.COL["vis"], "Tige d'acier de 4 mm, longue de 62, au cœur de la vis sans fin")
 
 
 def loc_x(x, y, z, sens=1):
@@ -841,7 +850,7 @@ def bloc(nom, plan, kappa):
     tour = rot((1, 0, 0), kappa)                                       # filet vrai, centré sur la roue
     G.add(a, "Vis_Sans_Fin", tour, f"Vis_Sans_Fin_{nom}")
     G.add(a, "Molette_Vis", tour, f"Molette_Vis_{nom}")
-    G.add(a, "Vis_CHC_M4x60", tour * G.loc_vis((COEUR["appui"], 0, 0), (-1, 0, 0)), f"Vis_CHC_M4x60_{nom}")
+    G.add(a, "Tige_Coeur", tour, f"Tige_Coeur_{nom}")
     for s in (-1, 1):
         G.add(a, "Roulement_6800", trans(U0 if s > 0 else -U0 - R6800["B"], 0, 0), f"Roulement_6800_{nom}_{s}")
     G.add(a, "Arbre_28BYJ", tour * Location(cq.Plane(origin=(U_MOT, 0, 0), xDir=(0, 0, -1), normal=(1, 0, 0))), f"Arbre_28BYJ_{nom}")
@@ -1079,7 +1088,7 @@ def court(chemin):
 
 def groupe(n):
     """Ensemble rigide auquel appartient une pièce : seules les paires entre ensembles différents changent avec la position."""
-    if any(k in n for k in ("Vis_Sans_Fin", "Molette_Vis", "Vis_CHC_M4x60", "Arbre_28BYJ")):
+    if any(k in n for k in ("Vis_Sans_Fin", "Molette_Vis", "Tige_Coeur", "Arbre_28BYJ")):
         return "vis_az" if "Azimut" in n else "vis_el"
     return "fixe" if "/SA_Tete_Fixe/" in n else "panneau" if "/SA_Panneau/" in n else "tete"
 
@@ -1177,7 +1186,7 @@ def montage():
     eclisse = pris("/Eclisse", "Vis_M5x40_pied", "Rondelle_Large_M5")
     structure = {**coeur, **bras, **eclisse}
     blocs = {a: pris(f"/SA_Bloc_{a}/", sauf=("Vis_M5x25", "Ecrou_M5")) for a in ("Elevation", "Azimut")}
-    vis = {n: s for n, s in blocs["Azimut"].items() if any(k in n for k in ("Vis_Sans_Fin", "Molette_Vis", "Vis_CHC_M4x60", "Roulement_6800"))}
+    vis = {n: s for n, s in blocs["Azimut"].items() if any(k in n for k in ("Vis_Sans_Fin", "Molette_Vis", "Tige_Coeur", "Roulement_6800"))}
     moteur = {n: s for n, s in blocs["Azimut"].items() if "28BYJ" in n}
     berceau = {n: s for n, s in blocs["Azimut"].items() if "/Berceau" in n}
     bloc_el, bloc_az = blocs["Elevation"], blocs["Azimut"]

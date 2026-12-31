@@ -3,7 +3,7 @@
 Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire**, en plus des pièces imprimées de
 `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/a_imprimer/` ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 2).
 
-> **Dernière version (décembre 2026) : tout s'imprime, même les vis sans fin, et il ne reste que 45 vis** (95 avant). Plus de tige en acier, ni
+> **Dernière version (décembre 2026) : tout s'imprime, même les vis sans fin, et il ne reste que 43 vis** (95 avant). Plus de tige trapézoïdale, ni
 > d'accouplement, de bague d'arrêt, de cale ou d'entretoise à acheter. Si tu avais déjà commandé pour une version précédente, le § 0 dit ce qui sert encore.
 > **Commencer par le [banc d'essai](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#4-bis-le-banc-dessai-avant-dimprimer-le-reste)** : un moteur, une vis sans fin et une bouteille d'eau, avant
 > d'imprimer et d'acheter le reste.
@@ -25,19 +25,20 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 
 | | Articles |
 |---|---|
-| **Sert encore** | Les moteurs 28BYJ-48 et toute l'électronique ; les roulements 6800ZZ, 6806ZZ et 608ZZ ; les vis M5 × 25 bombées, M8 × 40 et M8 × 30, CHC M4 × 60 et CHC M3 × 12 ; les écrous freins M5 et M8, les écrous M3, les rondelles larges M5 et M8 ; les inserts M3 longs (5,7 mm) ; la graisse PTFE ; le panneau (s'il était déjà percé : 5 nouveaux trous à faire, § 4) |
-| **Ne sert plus** | Tige trapézoïdale Tr10 × 3, accouplements 5 × 10 mm, bagues d'arrêt et cales ; vis fraisées, vis M5 × 60, M4 × 12, M3 × 8, M3 × 10 et M2, écrous et rondelles M4, inserts courts ; entretoises ; Loctite 243. Et, de la toute première tête : plateau d'aluminium, tiges Ø8 et Ø5, roulements 685 |
-| **À acheter en plus** | 1 vis M8 × 80 avec son écrou frein, 6 vis M5 × 40 et 6 vis M5 × 12 à tête bombée (§ 3) |
+| **Sert encore** | Les moteurs 28BYJ-48 et toute l'électronique ; les roulements 6800ZZ, 6806ZZ et 608ZZ ; les vis M5 × 25 bombées, M8 × 40 et M8 × 30, CHC M3 × 12 ; les écrous freins M5 et M8, les écrous M3, les rondelles larges M5 et M8 ; les inserts M3 longs (5,7 mm) ; la graisse PTFE ; le panneau (s'il était déjà percé : 5 nouveaux trous à faire, § 4) |
+| **Ne sert plus** | Tige trapézoïdale Tr10 × 3, accouplements 5 × 10 mm, bagues d'arrêt et cales ; vis fraisées, vis M5 × 60, M4 × 60, M4 × 12, M3 × 8, M3 × 10 et M2, écrous et rondelles M4, inserts courts ; entretoises ; Loctite 243. Et, de la toute première tête : plateau d'aluminium, tiges Ø8 et Ø5, roulements 685 |
+| **À acheter en plus** | 1 vis M8 × 80 avec son écrou frein, 6 vis M5 × 40 et 6 vis M5 × 12 à tête bombée (§ 3) ; 1 m de rond en acier de 4 mm (§ 1) |
 
-## 1. Mécanique : les roulements
+## 1. Mécanique : roulements et tige de 4 mm
 
-**Les deux vis sans fin s'impriment** (§ 2 du README du cas terrestre) : il ne reste que des roulements à acheter.
+**Les deux vis sans fin s'impriment** (§ 2 du README du cas terrestre) : il ne reste que des roulements à acheter, et une tige de 4 mm toute simple, vendue dans les magasins de bricolage.
 
 | Article | Caractéristiques | Qté | À chercher | Où il va | ≈ Prix |
 |---|---|---|---|---|---|
 | **Roulement 6800ZZ** (61800-2Z) | 10 × 19 × 5 mm | 4 | `6800ZZ bearing 10x19x5` | Deux par vis sans fin, un de chaque côté du filet, dans les creux du berceau | 1–3 € pièce |
 | **Roulement 6806ZZ** (61806-2Z) | 30 × 42 × 7 mm | 2 | `6806ZZ bearing 30x42x7` | Azimut : dans le socle, autour du moyeu | 3 € pièce |
 | **Roulement 608ZZ** | 8 × 22 × 7 mm | 2 | `608ZZ bearing 8x22x7` | Élévation : un dans chaque palier, en haut des bras | 1 € pièce |
+| **Tige en métal de 4 mm** | Rond en acier lisse, ou tige filetée M4 ordinaire, en 1 m. Rien de précis : la scier en **2 × 62 mm** (de 55 à 64, ça va) | 1 | `rond acier étiré 4 mm 1 m`, `tige filetée M4 1 m` | Glissée au cœur des deux vis sans fin, enfermée par la molette : elle les empêche de plier | 1–5 € |
 
 **Pièges à éviter** :
 * **ZZ plutôt que 2RS.** Mêmes cotes, mais les joints en caoutchouc des 2RS freinent : pour de si petits moteurs, c'est du couple perdu.
@@ -114,7 +115,7 @@ Tout est **métrique à pas standard**. Prendre de l'**inox A2-70** (il ne rouil
 sinon de l'acier zingué 8.8. La longueur d'une vis se mesure sous la tête. Les quantités sont
 celles de la CAO, sans rechange. La même liste, à cocher : [`Liste-visserie.pdf`](Liste-visserie.pdf).
 
-**45 vis, et chacune fait un travail utile** : `scripts/verification_visserie.py` compare chaque groupe à l'effort le plus dur qu'il puisse recevoir. Le plus juste le tient encore 2,6 fois. **Ce sont les
+**43 vis, et chacune fait un travail utile** : `scripts/verification_visserie.py` compare chaque groupe à l'effort le plus dur qu'il puisse recevoir. Le plus juste le tient encore 2,6 fois. **Ce sont les
 formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails) ; les vis les gardent seulement serrées.
 
 | Vis (norme) | Qté | Où | Se visse dans | Clé |
@@ -125,7 +126,6 @@ formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails)
 | **M5 × 40 à tête bombée** (ISO 7380), **pas plus longues** | 6 | 4 traversent l'éclisse, les pieds des bras et le moyeu (rondelle large) ; 2 serrent la base sur le manchon du trépied (rondelles ordinaires) | Écrou frein M5 pris dans le moyeu, ou dans le mors | 3 mm |
 | **M5 × 25 à tête bombée** (ISO 7380), **pas plus longues** | 12 | 2 par berceau, 2 par palier d'élévation, 1 par console de la boîte, 2 au fond de la boîte, chacune sur une rondelle large | Écrou frein M5 pris dans la pièce d'en face | 3 mm |
 | **M5 × 12 à tête bombée** (ISO 7380) | 6 | Rallonges des barres du trépied, 2 par barre, tête dessus (§ 6) | Écrou frein M5, dans le creux du U | 3 mm |
-| **M4 × 60 CHC** (ISO 4762), filetée sur 20 mm ou plus | 2 | Au cœur des vis sans fin imprimées : elles les raidissent, et serrent la molette | Le plastique de la vis sans fin | 3 mm |
 | **M3 × 12 CHC** (ISO 4762) | 16 | Moteurs (4), ferrures du panneau (4), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | Écrous M3 (10), inserts (6) | 2,5 mm |
 
 | Écrous et rondelles | Dimensions | Qté | Où |
@@ -138,7 +138,7 @@ formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails)
 | **Rondelle M5** (ISO 7089, DIN 125) | 5,3 × 10 × 1 mm | 10 | Serrage sur le trépied : sous la tête et sous l'écrou des 2 vis (4 ; **pas de rondelle large ici** : elle n'entre pas). Barres du trépied : sous les écrous (6) |
 | **Rondelle d'étanchéité M5** en caoutchouc (EPDM) | 5,3 × 15 × 1,5 mm environ | 2 | Dans la boîte de l'électronique, sous la rondelle large des 2 vis du fond |
 
-![De 248 petites pièces à 118](docs%20%28extra%29/verification_moteurs/visserie.png)
+![De 248 petites pièces à 116](docs%20%28extra%29/verification_moteurs/visserie.png)
 
 **Serrage**
 * **M5 : 1,3 N·m** (2 kg au bout d'une clé de 6,5 cm), en deux fois, en croix pour l'éclisse. L'écrou est pris dans son logement : il ne tourne pas. **Pas les 2 N·m de la version précédente** : le plastique s'écraserait.
@@ -146,7 +146,7 @@ formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails)
 * **Les deux M5 du trépied : 0,8 N·m seulement**, en alternance : pousser le bout de la clé comme pour soulever un kilo. Plus fort, on risque de
   fendre le manchon du trépied.
 * **Les deux M5 du fond de la boîte : doucement**, jusqu'à ce que la rondelle en caoutchouc s'écrase un peu. C'est du plastique mince.
-* **M4 au cœur des vis sans fin : 0,3 N·m**, deux doigts sur la clé : elle a fait son filet dans le plastique.
+* **Les deux molettes, au bout des vis sans fin : à la main**, sans pince. Elles se vissent sur un filet imprimé.
 * **M8 de l'axe : 3 N·m environ**, jusqu'à ce que tout l'empilage soit serré. On serre la bague intérieure du 608, pas le plastique : le
   panneau doit rester libre.
 * **M3 : 0,5 N·m** (petit bras de la clé). Plus fort, la tête s'enfonce.

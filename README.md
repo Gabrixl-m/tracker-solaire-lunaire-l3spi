@@ -34,7 +34,7 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 
 | | 🌙 **Cas lunaire** | 🌍 **Cas terrestre** (démonstration en PETG) |
 |---|---|---|
-| **Ce que c'est** | L'étude de conception du tracker pour la Lune : pôle Sud (programme Artemis) ou sites Apollo | Une tête **à fourche** à moteurs 28BYJ-48, **entièrement imprimée en PETG**, vis sans fin comprises (sauf les roulements et 45 vis), serrée sur le trépied du groupe : **c'est celui qu'on construit** |
+| **Ce que c'est** | L'étude de conception du tracker pour la Lune : pôle Sud (programme Artemis) ou sites Apollo | Une tête **à fourche** à moteurs 28BYJ-48, **entièrement imprimée en PETG**, vis sans fin comprises (sauf les roulements et 43 vis), serrée sur le trépied du groupe : **c'est celui qu'on construit** |
 | **Matériaux** | Aluminium, bronze, inox, titane ; roulements secs (MoS₂) pour le vide | PETG imprimé ; roulements et visserie du commerce |
 | **Support** | Trépied déployable du projet, axe d'élévation à 700 mm | Trépied du groupe, relevé sur photos et **élargi** (pieds à 50 cm de l'axe, sans lest) : la tête serre son manchon ; axe à 846 mm |
 | **On y trouve** | Conditions lunaires, choix de l'angle, trépied, matériaux, couples et marges, vérifications, limites | Principe de la fourche, pièces à imprimer et à acheter, banc d'essai, montage pas à pas, électronique complète, boîte étanche derrière le panneau, énergie, LoRa, effort des moteurs, pannes possibles et essais |
@@ -47,7 +47,7 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 |---|---|---|
 | Support du panneau | Chape et chapeau en U, panneau sur deux rails | **Fourche** : panneau tourné de 90°, pivotant autour de son centre de gravité entre deux bras imprimés ; structure de 348 × 202 × 349 mm, boîte de l'électronique comprise |
 | Pivots d'élévation | Inox Ø8 sur roulements 608 | Vis M8, un roulement 608 par bras |
-| Vis sans fin | Inox, un filet | **Imprimées en PETG**, un filet au pas de 3 mm, avec une vis M4 × 60 au cœur |
+| Vis sans fin | Inox, un filet | **Imprimées en PETG**, un filet au pas de 3 mm, avec une tige en métal de 4 mm au cœur |
 | Moteurs | NEMA 17 (élévation) et NEMA 11 (azimut) | **2 × 28BYJ-48** (12 V), cartes ULN2003 et ESP32-C3 |
 | Roues des vis sans fin | Bronze, 50 et 60 dents | PETG, **132 dents hélicoïdales** sur les deux axes |
 | Masse de la tête (hors panneau) | 1,86 kg | 1,9 kg, et **4,7 kg avec la boîte de l'électronique** (batterie comprise), fixée derrière le panneau |

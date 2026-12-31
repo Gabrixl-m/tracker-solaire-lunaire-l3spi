@@ -1485,7 +1485,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
   de 1,2 à 1,4 jour en mode 1, de 2,7 à 3,8 jours en mode 2 et de **4,8 à 10 jours** en mode 3 (le plus long en novembre, le plus court en juillet).
 * C'est **la saison des pluies et des cyclones (janvier à mars)** qui compte : beaucoup de rayonnement en
   moyenne, mais des séries de jours couverts. **Le vrai danger n'est pas l'énergie, c'est le vent** : en cas
-  d'alerte cyclonique, il faut rentrer le tracker : le trépied bascule entre 39 et 48 km/h (§ 8), bien en dessous des rafales d'un cyclone.
+  d'alerte cyclonique, il faut rentrer le tracker : le trépied bascule entre 38 et 47 km/h (§ 8), bien en dessous des rafales d'un cyclone.
 
 ### 5. Le suivi deux axes vaut-il le coup ici ?
 
@@ -1701,7 +1701,7 @@ plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les
 | | 95 vis | **45 vis** |
 |---|---|---|
 | 5 kg poussés sur le haut d'un bras : il plie de | 7,0 mm | **7,2 mm** |
-| Le centre de la tête seul, en laissant les pièces glisser et s'écarter, serrage à moitié perdu | 5,3 mm | **3,8 à 3,9 mm** |
+| Le centre de la tête seul, en laissant les pièces glisser et s'écarter, serrage à moitié perdu | 5,3 mm | **3,9 mm** |
 | Vent de 72 km/h : l'axe bouge de | 4,0 mm | **3,6 mm** |
 | 10 kg posés sur la boîte : le haut de la boîte bouge de | 8,7 mm | **2,1 mm** |
 | La pièce la plus chargée entre ses couches (limite 16 MPa) | 11,7 MPa | **7,4 MPa** |

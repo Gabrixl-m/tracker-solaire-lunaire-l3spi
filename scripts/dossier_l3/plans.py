@@ -332,7 +332,7 @@ def eclisse(dos):
     h.h(-d, d, 2, "bas")
     h.v(-20, 20, 2, "gauche", decal=9)
     h.v(-11, 11, 1, "gauche", ua=-33, ub=-33, decal=5)
-    h.dia((33, 11), 5.6, 62, 32, pre="4 × ", plus=["lamage Ø15,6, profondeur 2,7", "rondelle large M5"])
+    h.dia((33, 11), 5.6, 62, 32, pre="4 × ", plus=["lamage de 15,6 ouvert sur le bord,", "profondeur 2,7 : rondelle large M5"])
     h.rayon((d - 3, -17), 3, 315, 8, pre="4 × ")
     f.vue(Projection(p, "iso_b"), 330, 170, ech=0.9)
     f.fermer()

@@ -636,6 +636,7 @@ def p_eclisse():
     e = rainurer(e, CRETES["haut"] + CRETES["potence"], z0, 1)
     for x, y in TROUS_PIED:                                           # rondelle large, et la tête de vis à moitié noyée : le cadre du panneau passe au-dessus
         e = e.cut(cyl_z(5.6, 20, x, y, z0 - 5)).cut(cyl_z(15.6, 5, x, y, z1 - ECLISSE["lamage"]))
+        e = e.cut(box_span(x - 7.8, x + 7.8, *sorted((y, math.copysign(21.0, y))), z1 - ECLISSE["lamage"], z1 + 1))      # ouvert sur le bord : pas de paroi de 1,2 mm, et l'eau s'écoule
     return e
 
 

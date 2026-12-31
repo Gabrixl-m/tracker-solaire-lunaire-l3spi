@@ -361,10 +361,10 @@ def calcul(c):
     d.p("Même avec 10 kg posés dessus par erreur, rien ne casse : la structure monte à 7,2 MPa en travers des couches, dans le moyeu (coefficient de 2,2).")
     d.h2("6.7. Moitié moins de vis : la tête est-elle aussi rigide ?")
     d.p("La version précédente avait 95 vis et des vis sans fin en acier ; celle-ci en a 45. Les deux ont été calculées de la même façon, avec les mêmes efforts :")
-    j = {q: l for q, l in c.joint.items()}
+    centre = lambda k: " et ".join(dict.fromkeys(fr(float(l[k]), 1) for l in c.joint.values())) + " mm"          # deux sens de poussée ; une seule valeur si elles sont égales
     d.tableau(["", "95 vis", "45 vis"], [
         ("5 kg poussés sur le haut d'un bras : il plie de", "7,0 mm", "7,2 mm"),
-        ("Le centre seul, en laissant les pièces glisser et s'écarter, serrage à moitié perdu", " et ".join(fr(float(l["version_precedente_mm"]), 1) for l in j.values()) + " mm", " et ".join(fr(float(l["joint_seul_mm"]), 1) for l in j.values()) + " mm"),
+        ("Le centre seul, en laissant les pièces glisser et s'écarter, serrage à moitié perdu", centre("version_precedente_mm"), centre("joint_seul_mm")),
         ("Vent de 20 m/s : l'axe bouge de", "4,0 mm", "3,6 mm"),
         ("10 kg posés sur la boîte : le haut de la boîte bouge de", "8,7 mm", f"{fr(float(c.boite[-1]['haut_de_la_boite_mm']), 1)} mm"),
         ("La pièce la plus chargée entre ses couches (limite 16 MPa)", "11,7 MPa", "7,4 MPa"),

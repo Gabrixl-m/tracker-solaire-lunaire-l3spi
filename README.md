@@ -525,7 +525,7 @@ mécanisme léger, peu coûteux et sobre en énergie.
 | Un axe par coordonnée de la cible | Les deux coordonnées du Soleil (azimut, hauteur), calculées par l'ESP32, donnent directement les angles des deux moteurs : commande simple. Les deux erreurs du capteur solaire (haut / bas, gauche / droite) corrigent chacune un moteur (§ 4) |
 | Boucle de câble plutôt qu'un collecteur tournant | Câbles par le moyeu creux de la chape, boucle dans le socle, azimut limité à ±180° puis retour |
 | Composants du commerce | Moteurs NEMA 17 et 11 (cas lunaire) ou 28BYJ-48 (cas terrestre), roulements standard (6806, 608, 685, 6800), visserie, ESP32 |
-| Même module d'entraînement sur les deux axes | Chaque axe : moteur, accouplement, vis sans fin sur 2 roulements 685 dans un palier, roue |
+| Même module d'entraînement sur les deux axes | Chaque axe : moteur, vis sans fin sur 2 roulements dans un palier, roue. Cas lunaire : un accouplement entre le moteur et la vis, roulements 685. Cas terrestre : l'arbre du moteur entre directement dans la vis, roulements 6800 |
 | Orientation mécanique pour la faible consommation | Moteurs coupés entre deux corrections |
 
 **Ce qui diffère, et pourquoi :**

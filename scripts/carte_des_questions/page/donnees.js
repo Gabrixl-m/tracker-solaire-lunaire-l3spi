@@ -149,7 +149,7 @@ const DATA = [
    ["Éprouvette d'ajustements", "Une pièce imprimée sort aux cotes du dessin ?",
     "Non : les trous sortent trop petits. D'où des jeux d'ajustement, et une éprouvette à imprimer en premier : un morceau de couronne pour essayer la vis sans fin, et des logements de roulements.", "README terrestre § 4"],
    ["Fluage", "Le plastique garde sa forme sous charge ?",
-    "Non, il flue. Le panneau étant équilibré, les dents ne portent presque rien au repos. On resserre le boulon central et les M5 après la première journée.", "README terrestre § 5 et § 9"]
+    "Non, il flue. Le panneau étant équilibré, les dents ne portent presque rien au repos. On resserre les vis après une journée, puis une goutte de silicone les bloque.", "README terrestre § 5 et § 9"]
   ]],
   ["Vent et stabilité", [
    ["Vent de basculement", "À quel vent le trépied bascule-t-il ?",

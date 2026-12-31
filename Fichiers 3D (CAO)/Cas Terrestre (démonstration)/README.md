@@ -231,16 +231,17 @@ La liste complète, avec les noms à chercher, les quantités, les prix indicati
 | Roulement **608ZZ**, 8 × 22 × 7 mm (élévation) | 2 |
 | **Tige en métal de 4 mm** : rond lisse de préférence (acier, inox, aluminium ou laiton), ou tige filetée M4 ordinaire, 1 m à scier en 2 × 62 mm (cœur des deux vis sans fin, azimut et élévation) | 1 |
 | **Moteur 28BYJ-48, 12 V** : en prendre trois, monter les deux plus forts (§ 9) | 3 |
-| Vis M8 à tête hexagonale : × 80, × 40 et × 30 ; 3 écrous frein ; 2 rondelles larges | 3 |
-| Vis M5 à tête bombée : 6 × M5×40, 12 × M5×25, 6 × M5×12 ; 24 écrous frein ; 16 rondelles larges, 10 ordinaires, 2 d'étanchéité (EPDM) | 24 |
-| Vis CHC M3 × 12 ; 10 écrous | 16 |
+| Vis M8 à tête hexagonale : × 80, × 40 et × 30 (ou × 40 sciée) ; 3 écrous ; 2 rondelles moyennes de 18 mm | 3 |
+| Vis M5 à tête ronde : 6 × M5×40, 12 × M5×25, 6 × M5×12 ; 24 écrous ; 24 rondelles moyennes de 12 mm, 2 d'étanchéité (EPDM) | 24 |
+| Vis M3 × 12 à tête ronde (ou CHC) ; 10 écrous | 16 |
 | **Inserts à chaud** M3, longs (5,7 mm) | 6 |
 | **Plat en aluminium 12 × 3 mm**, 1 m (les trois rallonges du trépied, § 8) | 1 |
 | **Boîte de dérivation étanche** IP55, 220 × 170 × 90 mm, à percer (§ 6 bis) | 1 |
 | **Graisse PTFE** : obligatoire (§ 9) | 1 |
+| **Silicone** (joint de salle de bains, neutre de préférence) : bloque les vis (§ 5) | 1 |
 
-**43 vis, de 7 sortes, et 116 petites pièces en tout** (écrous, rondelles et inserts compris) ; la version précédente en demandait 95 et 248. Pas de frein-filet : il n'y a plus de vis de
-pression, et ce produit peut fendre le PETG.
+**43 vis, de 7 sortes, et 114 petites pièces en tout** (écrous, rondelles et inserts compris) ; la version précédente en demandait 95 et 248. **Des sachets de vis de magasin suffisent** : les écrous et les rondelles
+sont dedans. Pas de frein-filet : ce produit peut fendre le PETG. Une goutte de silicone le remplace (§ 5).
 
 **Le cadre du panneau est à percer** (Velleman SOL10P, cadre en aluminium) :
 * **4 trous Ø3,4 dans les deux grands côtés** (356 mm ; 2 de chaque côté : à 15 mm de part et d'autre du milieu, 2 mm plus près du dos que le milieu
@@ -343,7 +344,7 @@ Ce sont les **vraies pièces** de l'axe d'élévation : elles se remontent ensui
 |---|---|
 | `Berceau_x2`, `Vis_Sans_Fin_x2`, `Molette_Vis_x2`, `Palier_Axe_x2`, `Bague_Axe_x2` : **un seul** de chaque | Un moteur 28BYJ-48 de 12 V et sa petite carte ULN2003, un ESP32-C3, un bloc 12 V (1 A suffit) |
 | `Ferrure_Secteur` | 2 roulements 6800ZZ, 1 roulement 608ZZ, graisse PTFE |
-| `Support_Essai` (3 périmètres, 15 %) | 1 bout de tige en métal de 4 mm (62 mm), 1 vis M8 × 40 et son écrou, 4 vis M5 × 25 avec écrous et rondelles larges, 2 vis M3 × 12 et écrous |
+| `Support_Essai` (3 périmètres, 15 %) | 1 bout de tige en métal de 4 mm (62 mm), 1 vis M8 × 40 et son écrou, 4 vis M5 × 25 avec écrous et rondelles, 2 vis M3 × 12 et écrous |
 | | Un serre-joint, de la ficelle, une bouteille d'eau de 1 litre, un feutre |
 
 1. Assembler la vis sans fin et la poser dans le berceau (§ 5, étapes 1 à 3). Ne pas oublier la tige : sans elle, la vis pourrait casser si le moteur se bloque. Presser le 608 dans le palier.
@@ -405,39 +406,40 @@ Le moteur se monte plus tard, une fois le jeu des dents réglé.
 6. **Capteur Hall** : le coller à plat dans la rainure sous la potence, face marquée vers le bas, juste au-dessus de l'aimant une fois la potence posée. Coller aussi ses fils contre la potence et les sortir sur le
    côté : rien ne doit pendre, l'ergot de butée passe à 4 mm dessous. Vérifier au multimètre que sa sortie bascule quand l'aimant passe ; sinon, retourner l'aimant.
 7. **Enfiler le moyeu** par le haut, à travers la couronne et les deux 6806.
-8. Par-dessous, mettre une rondelle large et la **bague du moyeu** sur le **boulon central M8 × 80**, et le pousser à travers le tube. Par-dessus, enfiler la **potence** (ses crêtes n'entrent dans les
-   rainures que dans un sens), l'autre rondelle large et l'écrou frein. Serrer à **7 N·m** (douille de 13), en tenant la tête par-dessous.
-   Le moyeu doit tourner librement, sans jeu en hauteur.
+8. Par-dessous, mettre une rondelle et la **bague du moyeu** sur le **boulon central M8 × 80**, et le pousser à travers le tube. Par-dessus, enfiler la **potence** (ses crêtes n'entrent dans les
+   rainures que dans un sens), l'autre rondelle et l'écrou. Serrer à **4 N·m** (douille de 13), en tenant la tête par-dessous.
+   Le moyeu doit tourner librement, sans jeu en hauteur. **Laisser reposer une nuit, resserrer, puis mettre une goutte de silicone sur l'écrou** : ensuite, l'éclisse le cache.
 
 ### La structure
 
 ![La structure, éclatée](../../docs%20%28extra%29/explications/fourche_structure_eclatee.png)
 
-9. Poser un **bras** de chaque côté de la potence, crêtes dans les rainures du moyeu, puis l'**éclisse** par-dessus. Mettre les 4 vis **M5 × 40** et leurs rondelles larges : elles traversent tout, jusqu'aux écrous
-   du moyeu. Serrer en croix, à **1,3 N·m**, en deux fois. Les crêtes doivent disparaître : s'il reste un espace entre les pièces, ébavurer, ne pas forcer avec les vis.
-10. **Le serrage du trépied** : glisser 2 rondelles M5 et 2 écrous freins dans le **mors**, par-dessous, poser le mors dans le **fond**, et engager les
-    2 autres vis M5 × 40 (rondelle ordinaire sous la tête) de quelques tours. Le mors doit rester libre. Visser le fond sous le socle avec 3 vis M3 × 12.
-11. **Consoles de la boîte** : glisser un écrou M5 par-dessous dans le pied de chaque bras, **accrocher la console par le dessus**, son crochet dans l'encoche du bras, et mettre sa vis M5 × 25 par l'arrière, avec une
-    rondelle large (1,3 N·m). Le crochet porte le poids ; la vis l'empêche seulement de se décrocher.
+9. Poser un **bras** de chaque côté de la potence, crêtes dans les rainures du moyeu, puis l'**éclisse** par-dessus. Mettre les 4 vis **M5 × 40** et leurs rondelles : elles traversent tout, jusqu'aux écrous
+   du moyeu. Serrer en croix, à **1 N·m**, en deux fois. Les crêtes doivent disparaître : s'il reste un espace entre les pièces, ébavurer, ne pas forcer avec les vis.
+10. **Le serrage du trépied** : glisser 2 écrous M5 dans le **mors**, par-dessous, **sans rondelle** (elles n'y entrent pas), poser le mors dans le **fond**, et engager les
+    2 autres vis M5 × 40 (rondelle sous la tête) de quelques tours. Le mors doit rester libre. Visser le fond sous le socle avec 3 vis M3 × 12.
+11. **Console droite de la boîte** : glisser un écrou M5 par-dessous dans le pied de chaque bras, **accrocher la console par le dessus**, son crochet dans l'encoche du bras, et mettre sa vis M5 × 25 par l'arrière, avec une
+    rondelle (1 N·m). Le crochet porte le poids ; la vis l'empêche seulement de se décrocher. **La console gauche attend le moteur d'azimut** : elle cacherait une de ses vis au tournevis.
 12. **Berceau d'azimut** : le glisser par le bout de la potence jusqu'à ce que la vis touche la couronne. Mettre ses 2 vis M5 × 25 et leurs
-    rondelles larges, sans serrer.
+    rondelles, sans serrer.
 
 ### Le panneau
 
 ![Coupe par l'axe d'élévation](../../docs%20%28extra%29/explications/fourche_axe_coupe.png)
 
-13. Mettre la **vis M8 × 40 dans la ferrure du secteur** et la **M8 × 30 dans l'autre**, têtes noyées côté cadre. Visser chaque ferrure sur un grand
+13. Mettre la **vis M8 × 40 dans la ferrure du secteur** et la **M8 × 30 dans l'autre**, têtes noyées côté cadre. Pas de M8 × 30 ? Scier une M8 × 40 à 30 mm, un écrou vissé dessus avant de scier : en
+    le dévissant, il répare le filet. Visser chaque ferrure sur un grand
     côté du cadre (2 × M3 × 12, écrous dans le cadre) : la tête de la vis M8 est alors prisonnière.
 14. Glisser le **berceau d'élévation** par le haut du bras droit et le laisser descendre jusqu'au renfort du bras.
 15. À deux : descendre le panneau entre les bras, le secteur à droite.
 16. Pousser les deux **paliers** par les côtés : le 608 vient sur la vis M8, le palier coiffe le bras. Celui **qui a l'écrou M3 dans le flanc** va à droite.
-17. Mettre leurs vis (2 × M5 × 25 et rondelles larges chacun) et serrer à 1,3 N·m.
-18. De chaque côté, enfiler la **bague d'axe** au travers de la lèvre du palier, jusqu'au 608, et serrer l'**écrou frein M8** (3 N·m environ) : seule la bague intérieure du 608 est serrée,
+17. Mettre leurs vis (2 × M5 × 25 et rondelles chacun) et serrer à 1 N·m.
+18. De chaque côté, enfiler la **bague d'axe** au travers de la lèvre du palier, jusqu'au 608, et serrer l'**écrou M8** (2 N·m environ) : seule la bague intérieure du 608 est serrée,
     **le panneau tourne librement**.
 19. **Équilibrage** : lâcher doucement le panneau dans plusieurs positions. Il doit rester où on le laisse, ou bouger très lentement. S'il
     retombe toujours du même côté, coller une petite masse (un écrou, une rondelle) du côté léger du cadre : moins de 40 g à 100 mm de
     l'axe doivent suffire. Refaire l'essai avec les câbles, en **boucle souple** : un câble raide pèse plus qu'un mauvais équilibre.
-20. Remonter le **berceau d'élévation** jusqu'à ce que sa vis engrène avec le secteur, et mettre ses 2 vis M5 × 25 et rondelles larges, sans
+20. Remonter le **berceau d'élévation** jusqu'à ce que sa vis engrène avec le secteur, et mettre ses 2 vis M5 × 25 et rondelles, sans
     serrer.
 
 ### Réglage du jeu des deux dentures
@@ -445,7 +447,7 @@ Le moteur se monte plus tard, une fois le jeu des dents réglé.
 **Il faut garder un petit jeu, jamais zéro** : une denture imprimée n'est pas ronde au dixième près, et sans jeu elle force à certains
 endroits. Pour chaque axe, **avant de monter le moteur** :
 1. graisser la vis et les dents (graisse PTFE) ;
-2. glisser entre la vis et les dents une bande de **papier épais (120 g, soit 0,15 mm)**, pousser le berceau contre la roue, serrer ses 2 vis à 1,3 N·m ;
+2. glisser entre la vis et les dents une bande de **papier épais (120 g, soit 0,15 mm)**, pousser le berceau contre la roue, serrer ses 2 vis à 1 N·m ;
 3. tourner la **molette** pour faire sortir le papier. Il reste environ 0,3 mm de jeu : **au bord du panneau, on doit sentir à peu près 1 mm de
    battement** ;
 4. faire parcourir **toute la course** à la molette, à la main : ni point dur, ni endroit où rien ne bouge plus. Sinon, reculer le berceau de 0,1 mm ;
@@ -478,6 +480,7 @@ La roue n'a pas besoin d'être exactement en face de la vis : jusqu'à 2 mm de d
 3. **Faire faire un ou deux tours au moteur** (programme du banc d'essai, ou commande `M` du Heltec, § 6) : l'arbre se centre tout seul dans la vis. Serrer alors les deux vis (0,5 N·m).
 4. À partir de là, **ne plus jamais forcer sur la molette** : elle ferait tourner le réducteur du moteur à l'envers, et ses petites dents en plastique peuvent casser. Pour bouger la tête à la main,
    enlever d'abord le moteur (deux vis).
+5. Une fois le moteur d'azimut vissé, **accrocher la console gauche** de la boîte, comme la droite (étape 11). Avant de poser la boîte, resserrer et bloquer les deux vis du berceau d'azimut : elle les cache.
 
 Dans la CAO, l'arbre du moteur et la vis ont exactement le même axe, parce qu'ils sont portés par la même pièce, le berceau. En vrai, un moteur décentré de 0,2 mm ne force toujours pas : c'est à cela que sert le jeu de
 0,4 mm.
@@ -505,34 +508,42 @@ Dans la CAO, l'arbre du moteur et la vis ont exactement le même axe, parce qu'i
 
 | Vis | Qté | Où | Écrou ou insert | Serrage | Tient |
 |---|---|---|---|---|---|
-| **M8 × 80** hexagonale, 2 rondelles larges | 1 | Au centre : bague, moyeu, potence | Écrou frein dans la potence | **7 N·m** | ×4,8 |
-| **M5 × 40** bombée, rondelle large | 4 | Éclisse, pieds des bras, moyeu | Écrou frein sous le moyeu | **1,3 N·m** | ×4,5 |
-| **M5 × 40** bombée, rondelles ordinaires | 2 | Mors, sur le manchon du trépied | Écrou frein dans le mors | **0,8 N·m**, pas plus | ×12 |
-| **M5 × 25** bombée, rondelle large | 12 | Berceaux (2 + 2), paliers (2 + 2), consoles (1 + 1), fond de la boîte (2, avec une rondelle d'étanchéité) | Écrou frein noyé dans la pièce d'en face | **1,3 N·m** ; boîte : doucement | ×4,8 au moins |
-| **M5 × 12** bombée | 6 | Rallonges des barres du trépied (§ 8) | Écrou frein et rondelle, dans le creux du U | 1,3 N·m | ×3,4 |
-| **M8 × 40, M8 × 30** hexagonales | 1 + 1 | Axe d'élévation | Écrou frein M8 | 3 N·m environ | plus de ×100 |
-| **M3 × 12** CHC | 16 | Moteurs (4), ferrures (4), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | 10 écrous, 6 inserts | 0,5 N·m | ×2,6 au moins |
+| **M8 × 80** hexagonale, 2 rondelles | 1 | Au centre : bague, moyeu, potence | Écrou dans la potence | **4 N·m** | ×3,6 |
+| **M5 × 40**, rondelle | 4 | Éclisse, pieds des bras, moyeu | Écrou sous le moyeu | **1 N·m** | ×4,5 |
+| **M5 × 40**, rondelle sous la tête seulement | 2 | Mors, sur le manchon du trépied | Écrou dans le mors | **0,5 N·m**, pas plus | ×2,8 |
+| **M5 × 25**, rondelle | 12 | Berceaux (2 + 2), paliers (2 + 2), consoles (1 + 1), fond de la boîte (2, avec une rondelle d'étanchéité) | Écrou noyé dans la pièce d'en face | **1 N·m** ; boîte : doucement | ×4 au moins |
+| **M5 × 12** | 6 | Rallonges des barres du trépied (§ 8) | Écrou et rondelle, dans le creux du U | 1 N·m | ×3,4 |
+| **M8 × 40, M8 × 30** hexagonales | 1 + 1 | Axe d'élévation | Écrou M8 | 2 N·m environ | plus de ×100 |
+| **M3 × 12** | 16 | Moteurs (4), ferrures (4), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | 10 écrous, 6 inserts | 0,5 N·m | ×2,6 au moins |
 
-**Sans clé dynamométrique** : 1,3 N·m, c'est une force de 2 kg au bout d'une clé de 6,5 cm ; 7 N·m, 5 kg à 14 cm. **Les molettes se vissent à la main**, sans outil. Avec les 2 N·m que demandait la version précédente,
-le plastique s'écrasait sous les têtes.
+**Tout vient de sachets de magasin** : vis en acier zingué à tête ronde cruciforme, avec leurs écrous ordinaires et leurs rondelles moyennes (12 mm pour M5, 18 mm pour M8). Ce qu'il faut prendre est dans
+[`Liste-visserie.pdf`](../../Liste-visserie.pdf). L'acier zingué suffit largement, mais dehors il rouille plus vite que l'inox.
 
-![De 248 petites pièces à 116](../../docs%20%28extra%29/verification_moteurs/visserie.png)
+**Serrer sans clé dynamométrique** : visser jusqu'à ce que la rondelle ne bouge plus, puis encore **un sixième de tour** pour une M5 (la moitié pour les deux du trépied) et **un huitième** pour la M8 du centre. C'est ce que donne
+le calcul de l'écrasement des pièces. Au tournevis, 1 N·m, c'est ferme d'une seule main. Plus fort, le plastique s'écrase sous les têtes. **Les molettes se vissent à la main**, sans outil.
 
-**Avec des sachets de magasin** (vis en acier zingué à tête ronde cruciforme, écrous ordinaires et rondelles moyennes compris), tout se monte pareil, à quatre détails près. Ils sont contrôlés dans la CAO,
-dans toute la course de la tête, et par `scripts/verification_visserie.py` :
+**Bloquer les vis.** Un écrou ordinaire peut se desserrer quand le PETG se tasse. Dans l'ordre :
 
-* **Rondelles M5 de 12 mm** : elles vont partout, à la place des larges et des ordinaires, sauf **côté écrou du mors du trépied : ne rien y mettre**. Son logement ne fait que 10,5 mm ; le plastique y tient encore ×2,8.
-* **Rondelles M8 de 18 mm** au lieu de 24 : serrer alors le boulon central à **5 N·m** (3,5 kg à 14 cm), pas à 7. Le plastique tient ×3,6, et la potence ×4.
-* **Écrous frein : les acheter quand même.** Un écrou ordinaire peut se desserrer quand le PETG se tasse. Il ne convient qu'aux 6 vis M5 × 12 des barres : métal contre métal, tête dessus.
-* **Longueurs** : une deuxième M8 × 40 remplace la M8 × 30 (elles peuvent aller jusqu'à 60 mm), et les M5 × 12 peuvent aller jusqu'à 20 mm. **Jamais plus longues : M8 × 80, M5 × 40, M5 × 25 et M3 × 12**, leur bout toucherait une
-  autre pièce. Les têtes rondes sont un peu plus hautes : décaler la batterie de 1 mm dans sa mousse.
+1. serrer comme dans le tableau ;
+2. **resserrer le lendemain** : le plastique s'est tassé ;
+3. mettre **une goutte de silicone** (un joint de salle de bains convient) contre chaque tête de vis, et sur les écrous qui ne sont pas pris dans un logement : les trois M8,
+   les six des barres du trépied et les cinq M3 du cadre du panneau. Pour les autres, si la tête ne tourne pas, rien ne se desserre ;
+4. tracer un trait de feutre à cheval sur la tête et la pièce : s'il se décale, la vis a tourné.
 
-L'acier zingué courant suffit (les vis tiennent encore ×6,7), mais dehors il rouille plus vite que l'inox. Ce qu'il faut prendre est dans [`Liste-visserie.pdf`](../../Liste-visserie.pdf).
+**Deux endroits à bloquer avant qu'ils soient cachés** : l'écrou du boulon central, avant de poser l'éclisse ; les deux vis du berceau d'azimut, avant de poser la boîte (il ne reste que 5 mm devant leur tête). Les deux vis du
+trépied se desserrent à chaque démontage : pas de silicone, les vérifier à chaque fois. Ni frein-filet ni vernis à ongles : ils peuvent attaquer le PETG. Des écrous frein (DIN 985) vont aussi, dans les mêmes logements ;
+ajouter alors 0,3 N·m en M5 et 1 N·m en M8.
+
+**Longueurs** : jamais plus longues que prévu pour les M8 × 80, M5 × 40, M5 × 25 et M3 × 12, leur bout toucherait une autre pièce. Les M5 × 12 peuvent aller jusqu'à 20 mm. Avec une M8 de 40 mm à gauche, la tête ferait 351 mm de
+large, pour 350 permis. Les têtes rondes sont un peu plus hautes que les bombées de la CAO : décaler la batterie de 1 mm dans sa mousse, et garder des têtes M5 de 3,6 mm de haut au plus, pour les mêmes 350 mm.
+
+![De 248 petites pièces à 114](../../docs%20%28extra%29/verification_moteurs/visserie.png)
 
 **Pourquoi moins de vis, sans rien perdre ?** Avant, les boulons empêchaient les pièces de glisser en les pinçant. Maintenant, c'est leur forme qui les bloque (crêtes en V, crochets, rails, tenons), et chaque vis ne fait plus que les garder
 emboîtées. Le détail de chaque groupe est dans `scripts/verification_visserie.py`, et la comparaison de rigidité avec l'ancienne version au § 9.
 
-**Resserrer le boulon central et les M5 après une journée** (le PETG se tasse un peu), puis de temps en temps. Clés : six pans de 2,5 mm (M3) et de 3 mm (M5), plate de 13 mm, douilles de 8 et de 13 mm, et 5,5 mm pour les écrous M3.
+**Outils** : tournevis cruciformes PH2 (M5) et PH1 (M3), clé plate de 13 mm, douilles de 8 et de 13 mm, et 5,5 mm pour les écrous M3. Un tournevis droit atteint chaque vis si l'on suit l'ordre du montage : c'est contrôlé dans la
+CAO. Avec des vis bombées ou CHC : clés Allen de 3 et de 2,5 mm.
 
 ## 6. Commande : Heltec WiFi LoRa 32 V4 et 28BYJ-48
 
@@ -1089,10 +1100,10 @@ mousse de 10 mm et de l'adhésif double face d'extérieur (type VHB).
 
 ### Montage
 
-1. **Consoles** accrochées aux pieds des bras (§ 5, étape 11), avant de poser le panneau. **Mettre d'abord l'écrou M5 dans son logement**, côté panneau, avec une goutte de colle.
+1. **Consoles** accrochées aux pieds des bras (§ 5) : la droite avant de poser le panneau, la gauche après le moteur d'azimut. **Mettre d'abord l'écrou M5 dans son logement**, côté panneau, avec une goutte de colle.
 2. Poser la boîte **vide** sur les consoles, au milieu, et **marquer les deux trous rouges à travers les consoles**, depuis le côté du panneau : c'est plus juste que de les tracer. Percer à 5,5 mm (avant-trou
    de 3), puis les trous des côtés.
-3. Coller la mousse de 1 mm, puis visser la boîte **par l'intérieur** : vis M5 × 25, rondelle large, rondelle en caoutchouc, fond de la boîte. **Le faire avant de poser la batterie**, qui cache la vis de gauche.
+3. Coller la mousse de 1 mm, puis visser la boîte **par l'intérieur** : vis M5 × 25, rondelle, rondelle en caoutchouc (ou un cordon de silicone), fond de la boîte. **Le faire avant de poser la batterie**, qui cache la vis de gauche.
    Serrer jusqu'à ce que le caoutchouc s'écrase un peu, pas plus : c'est du plastique.
 4. Coller le régulateur au fond, coller dessus le **support de la plaque**, brancher les six fils du régulateur, puis glisser la plaque dans le support, par le haut.
 5. Poser la batterie, bornes en haut, et la caler avec de la mousse. **Brancher la batterie en premier**, puis le panneau, puis la sortie LOAD.
@@ -1249,7 +1260,7 @@ La base est dessinée pour le **trépied du groupe**, sans sa rotule, et **élar
 **collerette** (Ø39). La tête s'y tient ainsi :
 
 * le **fond** est posé sur la collerette : c'est elle qui porte le poids ;
-* le **mors** serre le manchon contre le fond, sur toute sa hauteur, tiré par **deux vis M5 × 40**. La clé de 3 arrive de côté, par une encoche ouverte ;
+* le **mors** serre le manchon contre le fond, sur toute sa hauteur, tiré par **deux vis M5 × 40**. Le tournevis arrive de face, par une encoche ouverte ;
 * rien n'est percé, collé ni vissé dans le haut du trépied : on enlève la tête en desserrant deux vis ;
 * l'encoche sous le socle laissait passer les câbles. Depuis que l'électronique est sur la tête, **rien n'y passe plus**.
 
@@ -1275,8 +1286,8 @@ démonter ni ajouter autour** :
 | Une jambe, par rapport à la verticale | 22° | **44°** |
 | Hauteur de la collerette, de l'axe d'élévation | 540 mm ; 846 mm | inchangées |
 
-**Il faut** : 1 m de plat en aluminium de 12 × 3 mm (trois morceaux de 255 mm), 6 vis M5 × 12 à tête bombée avec leurs rondelles et leurs écrous freins, une scie à métaux, une lime, un foret de
-5,5 mm (le même que pour la boîte), une clé six pans de 3 mm et une douille de 8 mm. **Mesurer d'abord l'intérieur du U** au pied à coulisse : 14 mm d'après les photos. Le plat doit y entrer juste, il peut donc être plus
+**Il faut** : 1 m de plat en aluminium de 12 × 3 mm (trois morceaux de 255 mm), 6 vis M5 × 12 avec leurs rondelles et leurs écrous, une scie à métaux, une lime, un foret de
+5,5 mm (le même que pour la boîte), un embout cruciforme PH2 et une douille de 8 mm. **Mesurer d'abord l'intérieur du U** au pied à coulisse : 14 mm d'après les photos. Le plat doit y entrer juste, il peut donc être plus
 large que 12 mm. Toutes les cotes sont sur la feuille **TS-09** des [plans](../../Dossier%20L3/Plans_et_nomenclature.pdf).
 
 1. **Desserrer la bague orange** du moyeu : il doit coulisser le long de la colonne. Sortir de 15 cm le dernier tube de chaque jambe et refermer les verrous.
@@ -1286,7 +1297,8 @@ large que 12 mm. Toutes les cotes sont sur la feuille **TS-09** des [plans](../.
 3. Scier les deux autres barres, limer les bavures, couper les trois plats et casser leurs angles. Glisser chaque plat dans ses deux moitiés de barre, plaqué sous le dessus du U.
 4. Poser le trépied sur un sol plat. Écarter les jambes jusqu'à **87 cm entre les pieds, les trois fois**. Monter le moyeu jusqu'à ce que les barres soient **à plat** (environ 9 cm plus haut
    qu'avant), et serrer la bague orange. Barres à plat, les jambes ne peuvent plus s'ouvrir.
-5. Pointer, puis **percer** à 5,5 mm à travers la barre et le plat, à **43 mm de chaque rivet** (une cale de bois dessous). Visser : tête dessus, rondelle et écrou dans le creux du U, à 1,3 N·m. Le plat, calé dans le U, ne
+5. Pointer, puis **percer** à 5,5 mm à travers la barre et le plat, à **43 mm de chaque rivet** (une cale de bois dessous). Près de la jambe, il n'y a que 45 mm au-dessus de la barre :
+   ce trou se perce par-dessous, trépied couché. Visser : tête dessus, rondelle et écrou dans le creux du U, à 1 N·m, **en tournant l'écrou** (douille de 8) ; retenir la tête avec un embout cruciforme tenu à la main. Le plat, calé dans le U, ne
    peut pas pivoter autour de sa vis.
 6. Mesurer encore les trois écarts de 87 cm, regarder la bulle, et vérifier que c'est bien le caoutchouc des pieds qui touche le sol.
 7. **L'essai avant de poser la tête** : 9 kg sur la colonne (neuf bouteilles d'eau d'un litre) pendant dix minutes, tubes sortis. Rien ne doit glisser ni plier.
@@ -1331,13 +1343,13 @@ Imprimer ensuite `Fond_Socle` et `Mors_Trepied` en premier (3 h 25, 50 g) et les
    Les têtes des deux vis sont alors du côté libre, sans molette ni manivelle. Au milieu de sa course, le panneau regarde le nord (§ 5, étape 24). Avec une
    boussole, le vrai sud est à **199°** : à La Réunion, l'aiguille montre 19° à l'ouest du vrai nord (celle d'un téléphone peut faire la correction). À 20° près, cela suffit : le programme
    apprend le reste (§ 7).
-3. Serrer les deux vis **en alternance, à 0,8 N·m** : c'est peu, comme soulever un kilo au bout de la clé. Plus fort, on risque de fendre le manchon.
+3. Serrer les deux vis **en alternance, à 0,5 N·m** : c'est peu, au tournevis, du bout des doigts. Plus fort, on risque de fendre le manchon.
 4. **Essayer** : la tête ne doit pas tourner quand on la pousse à la main. Si le manchon tourne avec elle, c'est la colonne du trépied qu'il faut mieux bloquer. Resserrer les
    deux vis après une journée, puis chaque semaine : la boîte tire toujours dessus, et le PETG se tasse un peu.
 
 ### Est-ce que ça tient ?
 
-`scripts/verification_base.py` calcule la base serrée, à 500 N par vis (les 0,8 N·m), sans compter l'aide de la collerette :
+`scripts/verification_base.py` calcule la base serrée, à 500 N par vis (les 0,5 N·m), sans compter l'aide de la collerette :
 
 | | Ce que la base reçoit | Ce qu'elle tient | Marge |
 |---|---|---|---|
@@ -1755,11 +1767,11 @@ Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est ce
 6. **Moteurs coupés**, 500 g accrochés au même endroit : le panneau ne doit pas bouger en 10 minutes.
 7. **Le blocage** : retenir le panneau avec un peson pendant que le moteur pousse. Il doit caler sans rien abîmer. C'est l'essai qui confirme, en
    vrai, qu'un moteur qui force ne casse rien. Le faire une fois, sur chaque axe.
-8. **Le trépied élargi**, tubes sortis : 9 kg posés sur sa colonne pendant dix minutes, rien ne doit glisser ni plier (§ 8). Puis **la base**, avec le fond et le mors seuls : serrés à 0,8 N·m, ils ne doivent pas tourner quand on tire **1,5 kg à 200 mm de l'axe** (3 N·m, plus qu'un moteur bloqué). Le
+8. **Le trépied élargi**, tubes sortis : 9 kg posés sur sa colonne pendant dix minutes, rien ne doit glisser ni plier (§ 8). Puis **la base**, avec le fond et le mors seuls : serrés à 0,5 N·m, ils ne doivent pas tourner quand on tire **1,5 kg à 200 mm de l'axe** (3 N·m, plus qu'un moteur bloqué). Le
    manchon non plus ne doit pas tourner dans le trépied. Ni fissure, ni marque.
 9. **L'azimut** : de −168° à +168° au moteur, **boîte de l'électronique en place** et tous câbles branchés, sans point
    dur ni pas perdu.
-10. **Une journée complète** surveillée, puis resserrer le boulon central et les M5. Le soir, le programme écrit de combien les origines ont bougé : presque rien (§ 6).
+10. **Une journée complète** surveillée, puis resserrer les M5 et les bloquer au silicone (§ 5). Le soir, le programme écrit de combien les origines ont bougé : presque rien (§ 6).
 
 ### Ce que change le PETG dans la durée
 
@@ -1895,6 +1907,7 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Une pièce imprimée sort aux cotes du dessin ? » | **Non.** Les trous sortent trop petits et le haut d'un trou horizontal s'affaisse. D'où les jeux d'ajustement (+0,15 mm sur les logements de roulements, 0,3 mm dans les dentures), les trous en goutte, et l'éprouvette à imprimer en premier (§ 4). |
 | « Peu importe le sens d'impression d'un bras ? » | **Non.** Une pièce résiste trois fois moins quand on écarte ses couches. Les bras, les paliers et les ferrures s'impriment couchés : les efforts restent dans le plan des couches (§ 2). |
 | « Vous imprimez tout à 100 % de remplissage pour que ce soit solide ? » | **Seulement les pièces qui portent l'effort des moteurs ou toute la tête** : vis sans fin, roues, ferrures, paliers, éclisse, moyeu, fond et mors. Pour les bras, les berceaux et le reste, 4 périmètres et 40 % suffisent : la résistance vient surtout des parois. Le berceau, le plus chargé de ceux-là, travaille à 11 MPa dans le pire cas, pour 45 admis (§ 2 et § 9). |
+| « Des écrous ordinaires, ça ne se desserre pas ? » | **On les bloque.** Dans les pièces imprimées, ils sont pris dans leur logement : il suffit que la vis ne tourne pas. On resserre le lendemain, puis une goutte de silicone tient chaque tête, et un trait de feutre montre si elle a bougé (§ 5). |
 | « Vous vissez directement dans le plastique ? » | **Aucune vis.** Les gros efforts passent par des boulons qui traversent, et les petites vis M3 se vissent dans des écrous, ou dans 6 **inserts en laiton posés à chaud** (§ 4). Seule la molette se visse sur un filet imprimé, gros et à la main, et elle ne porte presque rien. On démonte autant qu'on veut. |
 | « Le plastique garde sa forme sous charge ? » | **Non, il flue** : sous une charge permanente, il se déforme lentement. Le panneau est équilibré, donc les dents ne portent presque rien au repos ; on resserre les boulons après une journée, et les calculs ne comptent que la moitié du serrage (§ 5 et § 9). |
 

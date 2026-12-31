@@ -29,7 +29,7 @@ import verification_casse as C
 import verification_moteurs as VM
 from generate_tracker import box_span
 
-SERRAGE = 500.0                                 # N par boulon M5 : la moitié de ce que donnent 1 N·m utile (verification_visserie.py) ; le M8 central serre 3,75 fois plus
+SERRAGE, CENTRE = 500.0, 1250.0                 # N par boulon M5, et pour le M8 central : la moitié de ce que donnent 1 N·m et 4 N·m (verification_visserie.py)
 MU, MU_CRETES = 0.2, 1.5                        # frottement entre deux faces ; entre deux faces à crêtes
 POUSSEE = 50.0                                  # N : 5 kg
 BOUT = 80.0                                     # mm : les pieds des bras sont coupés là, à 80 mm de l'axe
@@ -131,10 +131,10 @@ def pencher(sens):
             charge[i] = charge.get(i, 0) + np.array(force, float) / len(noeuds)
     sous = lambda n, x0, y0, z0, r0, r1: de(n, (np.abs(z - z0) < 0.03) & (np.hypot(x - x0, y - y0) > r0) & (np.hypot(x - x0, y - y0) < r1))
     for x0, y0 in F.TROUS_PIED:                                          # chaque boulon : une force sous la rondelle, la même sous l'écrou
-        poser(sous("eclisse", x0, y0, Z1 - F.ECLISSE["lamage"], 2.7, 7.9), (0, 0, -SERRAGE))
+        poser(sous("eclisse", x0, y0, Z1 - F.ECLISSE["lamage"], 2.7, 6.1), (0, 0, -SERRAGE))
         poser(sous("moyeu", x0, y0, Z0 - 5.4, 2.7, 5.0), (0, 0, SERRAGE))
-    poser(sous("potence", 0, 0, F.Z_SERRE, 4.1, 12.1), (0, 0, -3.75 * SERRAGE))
-    poser(de("moyeu", z < X[piece == 1][:, 2].min() + 0.02), (0, 0, 3.75 * SERRAGE))
+    poser(sous("potence", 0, 0, F.Z_SERRE, 4.1, 9.1), (0, 0, -CENTRE))
+    poser(de("moyeu", z < X[piece == 1][:, 2].min() + 0.02), (0, 0, CENTRE))
     bout = de("droit", np.abs(x - BOUT) < 0.02)                         # la poussée du haut du bras, ramenée au bout coupé du pied : un effort et un moment
     zc = z[bout].mean()
     inertie, f = ((z[bout] - zc) ** 2).sum(), -POUSSEE if "milieu" in sens else POUSSEE

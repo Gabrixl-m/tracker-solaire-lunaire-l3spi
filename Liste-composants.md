@@ -27,7 +27,7 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 |---|---|
 | **Sert encore** | Les moteurs 28BYJ-48 et toute l'électronique ; les roulements 6800ZZ, 6806ZZ et 608ZZ ; les vis M5 × 25 bombées, M8 × 40 et M8 × 30, CHC M3 × 12 ; les écrous freins M5 et M8, les écrous M3, les rondelles larges M5 et M8 ; les inserts M3 longs (5,7 mm) ; la graisse PTFE ; le panneau (s'il était déjà percé : 5 nouveaux trous à faire, § 4) |
 | **Ne sert plus** | Tige trapézoïdale Tr10 × 3, accouplements 5 × 10 mm, bagues d'arrêt et cales ; vis fraisées, vis M5 × 60, M4 × 60, M4 × 12, M3 × 8, M3 × 10 et M2, écrous et rondelles M4, inserts courts ; entretoises ; Loctite 243. Et, de la toute première tête : plateau d'aluminium, tiges Ø8 et Ø5, roulements 685 |
-| **À acheter en plus** | 1 vis M8 × 80 avec son écrou frein, 6 vis M5 × 40 et 6 vis M5 × 12 à tête bombée (§ 3) ; 1 m de rond en acier de 4 mm (§ 1) |
+| **À acheter en plus** | 1 vis M8 × 80 avec son écrou, 6 vis M5 × 40 et 6 vis M5 × 12 (§ 3) ; 1 m de rond lisse de 4 mm (§ 1) |
 
 ## 1. Mécanique : roulements et tige de 4 mm
 
@@ -111,54 +111,47 @@ capteur solaire est au § 7.
 
 ## 3. Visserie
 
-Tout est **métrique à pas standard**. Prendre de l'**inox A2-70** (il ne rouille pas dehors),
-sinon de l'acier zingué 8.8. La longueur d'une vis se mesure sous la tête. Les quantités sont
-celles de la CAO, sans rechange. La même liste, à cocher : [`Liste-visserie.pdf`](Liste-visserie.pdf).
+Tout est **métrique à pas standard**. **Des sachets de vis de magasin suffisent** : acier zingué, tête ronde cruciforme, avec les écrous et les rondelles dedans. L'inox A2 rouille moins dehors. La longueur d'une vis se
+mesure sous la tête. Les quantités sont celles de la CAO, sans rechange. La même liste, à cocher, avec les noms des sachets : [`Liste-visserie.pdf`](Liste-visserie.pdf).
 
 **43 vis, et chacune fait un travail utile** : `scripts/verification_visserie.py` compare chaque groupe à l'effort le plus dur qu'il puisse recevoir. Le plus juste le tient encore 2,6 fois. **Ce sont les
 formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails) ; les vis les gardent seulement serrées.
 
-| Vis (norme) | Qté | Où | Se visse dans | Clé |
+| Vis (norme) | Qté | Où | Se visse dans | Outil |
 |---|---|---|---|---|
-| **M8 × 80 à tête hexagonale** (ISO 4014 ou 4017) | 1 | Au centre de la tête : bague, moyeu et potence, une rondelle large à chaque bout | Écrou frein M8, dans la potence | 13 mm, et une douille de 13 |
-| **M8 × 40 à tête hexagonale** (ISO 4017) | 1 | Axe d'élévation, côté du secteur denté | Écrou frein M8 | 13 mm |
-| **M8 × 30 à tête hexagonale** (ISO 4017) | 1 | Axe d'élévation, l'autre côté | Écrou frein M8 | 13 mm |
-| **M5 × 40 à tête bombée** (ISO 7380), **pas plus longues** | 6 | 4 traversent l'éclisse, les pieds des bras et le moyeu (rondelle large) ; 2 serrent la base sur le manchon du trépied (rondelles ordinaires) | Écrou frein M5 pris dans le moyeu, ou dans le mors | 3 mm |
-| **M5 × 25 à tête bombée** (ISO 7380), **pas plus longues** | 12 | 2 par berceau, 2 par palier d'élévation, 1 par console de la boîte, 2 au fond de la boîte, chacune sur une rondelle large | Écrou frein M5 pris dans la pièce d'en face | 3 mm |
-| **M5 × 12 à tête bombée** (ISO 7380) | 6 | Rallonges des barres du trépied, 2 par barre, tête dessus (§ 6) | Écrou frein M5, dans le creux du U | 3 mm |
-| **M3 × 12 CHC** (ISO 4762) | 16 | Moteurs (4), ferrures du panneau (4), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | Écrous M3 (10), inserts (6) | 2,5 mm |
+| **M8 × 80 à tête hexagonale** (ISO 4014 ou 4017), **pas plus longue** | 1 | Au centre de la tête : bague, moyeu et potence, une rondelle à chaque bout | Écrou M8, dans la potence | 13 mm, et une douille de 13 |
+| **M8 × 40 à tête hexagonale** (ISO 4017) | 1 | Axe d'élévation, côté du secteur denté | Écrou M8 | 13 mm |
+| **M8 × 30 à tête hexagonale** (ISO 4017), ou une M8 × 40 sciée | 1 | Axe d'élévation, l'autre côté | Écrou M8 | 13 mm |
+| **M5 × 40 à tête ronde** (ISO 7045 ou 7380), **pas plus longues** | 6 | 4 traversent l'éclisse, les pieds des bras et le moyeu ; 2 serrent la base sur le manchon du trépied | Écrou M5 pris dans le moyeu, ou dans le mors | Tournevis PH2 |
+| **M5 × 25 à tête ronde** (ISO 7045 ou 7380), **pas plus longues** | 12 | 2 par berceau, 2 par palier d'élévation, 1 par console de la boîte, 2 au fond de la boîte | Écrou M5 pris dans la pièce d'en face | Tournevis PH2 |
+| **M5 × 12 à tête ronde** (ISO 7045 ou 7380) | 6 | Rallonges des barres du trépied, 2 par barre, tête dessus (§ 6) | Écrou M5, dans le creux du U | Douille de 8 |
+| **M3 × 12 à tête ronde** (ISO 7045 ou 4762), **pas plus longues** | 16 | Moteurs (4), ferrures du panneau (4), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | Écrous M3 (10), inserts (6) | Tournevis PH1 |
 
 | Écrous et rondelles | Dimensions | Qté | Où |
 |---|---|---|---|
-| **Écrou frein M8** (DIN 985) | 13 mm sur plats | 3 | Potence (1), axe d'élévation (2) |
-| **Écrou frein M5** (DIN 985, Nylstop) | 8 mm sur plats, 5 mm d'épaisseur | 24 | Un par vis M5, noyé dans le plastique ; 6 dans le creux des barres du trépied |
-| **Écrou M3** (ISO 4032) | 5,5 mm sur plats | 10 | Cadre du panneau (5 : ferrures et capteur), moteurs (4), palier droit (1 : fin de course) |
-| **Rondelle large M8** (DIN 9021) | 8,4 × 24 × 2 mm | 2 | Boulon central |
-| **Rondelle large M5** (DIN 9021) | 5,3 × 15 × 1,2 mm | 16 | Sous les vis M5 × 25 (12) et sous les 4 vis M5 × 40 de l'éclisse |
-| **Rondelle M5** (ISO 7089, DIN 125) | 5,3 × 10 × 1 mm | 10 | Serrage sur le trépied : sous la tête et sous l'écrou des 2 vis (4 ; **pas de rondelle large ici** : elle n'entre pas). Barres du trépied : sous les écrous (6) |
-| **Rondelle d'étanchéité M5** en caoutchouc (EPDM) | 5,3 × 15 × 1,5 mm environ | 2 | Dans la boîte de l'électronique, sous la rondelle large des 2 vis du fond |
+| **Écrou M8** ordinaire (ISO 4032) | 13 mm sur plats | 3 | Potence (1), axe d'élévation (2) |
+| **Écrou M5** ordinaire (ISO 4032) | 8 mm sur plats | 24 | Un par vis M5, noyé dans le plastique ; 6 dans le creux des barres du trépied |
+| **Écrou M3** ordinaire (ISO 4032) | 5,5 mm sur plats | 10 | Cadre du panneau (5 : ferrures et capteur), moteurs (4), palier droit (1 : fin de course) |
+| **Rondelle moyenne M8** (type M) | 8,4 × 18 mm | 2 | Boulon central |
+| **Rondelle moyenne M5** (type M) | 5,3 × 12 mm | 24 | Sous chaque tête de vis M5 × 25 (12) et M5 × 40 (6) ; barres du trépied, sous les écrous (6). **Rien sous l'écrou des 2 vis du trépied** : elle n'y entre pas |
+| **Rondelle d'étanchéité M5** en caoutchouc (EPDM), ou un cordon de silicone | 5,3 × 15 × 1,5 mm environ | 2 | Dans la boîte de l'électronique, sous la rondelle des 2 vis du fond |
 
-![De 248 petites pièces à 116](docs%20%28extra%29/verification_moteurs/visserie.png)
+![De 248 petites pièces à 114](docs%20%28extra%29/verification_moteurs/visserie.png)
 
-**Serrage**
-* **M5 : 1,3 N·m** (2 kg au bout d'une clé de 6,5 cm), en deux fois, en croix pour l'éclisse. L'écrou est pris dans son logement : il ne tourne pas. **Pas les 2 N·m de la version précédente** : le plastique s'écraserait.
-* **M8 du centre : 7 N·m** (5 kg à 14 cm).
-* **Les deux M5 du trépied : 0,8 N·m seulement**, en alternance : pousser le bout de la clé comme pour soulever un kilo. Plus fort, on risque de
-  fendre le manchon du trépied.
+**Serrage** (écrous ordinaires)
+* **M5 : 1 N·m**, en deux fois, en croix pour l'éclisse : la rondelle ne bouge plus, puis encore un sixième de tour. L'écrou est pris dans son logement : il ne tourne pas. Plus fort, le plastique s'écraserait.
+* **M8 du centre : 4 N·m** (3 kg au bout d'une clé de 14 cm) : la rondelle ne bouge plus, puis un huitième de tour.
+* **Les deux M5 du trépied : 0,5 N·m seulement**, en alternance, du bout des doigts. Plus fort, on risque de fendre le manchon du trépied.
 * **Les deux M5 du fond de la boîte : doucement**, jusqu'à ce que la rondelle en caoutchouc s'écrase un peu. C'est du plastique mince.
 * **Les deux molettes, au bout des vis sans fin : à la main**, sans pince. Elles se vissent sur un filet imprimé.
-* **M8 de l'axe : 3 N·m environ**, jusqu'à ce que tout l'empilage soit serré. On serre la bague intérieure du 608, pas le plastique : le
+* **M8 de l'axe : 2 N·m environ**, jusqu'à ce que tout l'empilage soit serré. On serre la bague intérieure du 608, pas le plastique : le
   panneau doit rester libre.
-* **M3 : 0,5 N·m** (petit bras de la clé). Plus fort, la tête s'enfonce.
-* **Pas de frein-filet** : il n'y a plus de vis de pression, et ce produit peut fendre le PETG.
+* **M3 : 0,5 N·m**. Plus fort, la tête s'enfonce.
+* **Bloquer** : resserrer le lendemain, puis une goutte de **silicone** (joint de salle de bains) contre chaque tête de vis, et sur les écrous qui ne sont pas pris dans un logement (M8, barres du trépied, cadre du panneau). **Pas de frein-filet** : ce produit peut fendre le PETG.
 
-**Clés** : six pans de 2,5 et 3 mm ; plate de 13 mm, douilles de 8 et 13 mm, et 5,5 mm pour les écrous M3.
+**Outils** : tournevis cruciformes PH2 et PH1 ; clé plate de 13 mm, douilles de 8 et 13 mm, et 5,5 mm pour les écrous M3. Avec des vis bombées ou CHC : clés Allen de 3 et 2,5 mm.
 
-**En ligne** : un sachet de 20 CHC M3 × 12, un de M5 × 25 bombées, un de 25 écrous freins M5, 20 rondelles larges M5, et le reste à l'unité. Compter 20 à 28 € en tout.
-
-**En magasin de bricolage** : six sachets de vis (M8 × 80, M8 × 40, M5 × 40, M5 × 25, M5 × 12, M3 × 12) et deux lots d'écrous frein (M5 et M8), environ 40 €. Les sachets contiennent aussi les rondelles et les écrous M3 : rien
-d'autre à acheter pour les vis. Les noms exacts sont dans [`Liste-visserie.pdf`](Liste-visserie.pdf). Quatre détails changent au montage : voir « Avec des sachets de magasin » dans le
-[README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 5.
+**En magasin de bricolage** : six sachets de vis (M8 × 80, M8 × 40, M5 × 40, M5 × 25, M5 × 12, M3 × 12), environ 31 €, plus un joint de silicone.
 
 ## 3 bis. Inserts filetés à chaud (laiton)
 
@@ -197,7 +190,7 @@ alors **sans aucun lest** : plus de sacs de sable à acheter (README du cas terr
 | Article | Qté | Pour quoi | ≈ Prix |
 |---|---|---|---|
 | **Plat en aluminium**, 12 mm de large, 3 mm d'épaisseur au moins, 1 m | 1 | Trois morceaux de 25,5 cm, calés dans le U des barres. **Mesurer d'abord l'intérieur du U** au pied à coulisse (environ 14 mm d'après les photos) et prendre la largeur juste en dessous | 5 € |
-| Vis M5 × 12, écrous freins et rondelles M5 | 6 de chaque | Deux par barre, une dans chaque moitié (§ 3) | compris au § 3 |
+| Vis M5 × 12, écrous et rondelles M5 | 6 de chaque | Deux par barre, une dans chaque moitié (§ 3) | compris au § 3 |
 | Scie à métaux, foret de 5,5 mm, lime | — | Couper les barres et les plats, percer, casser les angles | — |
 
 ---

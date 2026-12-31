@@ -146,7 +146,7 @@ def mors(dos):
     p, zv = piece("Mors_Trepied", dz=-zb, tour=-F.A_BASE), F.ZM - zb
     H = F.Z_FOND - F.EP_TOIT - 0.3 - zb
     f = Feuille(dos, "TS-28", "Mors du trépied", "2:1", "PETG, 100 %", masse("Mors_Trepied"), "1", modele="Mors_Trepied",
-                notes=["Alésage : comme celui du fond (TS-11), à ajuster au manchon mesuré.", "Imprimer les logements d'écrou vers le haut, sans support. Rondelles et écrous freins M5 s'y glissent par-dessous."])
+                notes=["Alésage : comme celui du fond (TS-11), à ajuster au manchon mesuré.", "Imprimer les logements d'écrou vers le haut, sans support. Les écrous M5 s'y glissent par-dessous, sans rondelle."])
     c = f.vue(Projection(p, "dessous"), 108, 222, (0, 13), ech=2, nom=("C", 262))
     c.axe(0, -4, 0, 25.4, 5)
     c.h(-21, 21, 1, "bas", ctrl=("Largeur du mors",))
@@ -166,7 +166,7 @@ def mors(dos):
     d.dia((F.X_SERRE, zv), 5.6, 40, 26, pre="2 × ")
     a = f.vue(Projection(p, "droite", coupe=F.X_SERRE), 268, 215, (-12, H / 2), ech=2, nom=("A-A", 246))
     a.axe(-25, zv, 0, zv, 3)
-    a.h(F.Y_ECROU, -1.2, 1, "haut", ctrl=("Appui des rondelles, depuis le joint",))
+    a.h(F.Y_ECROU, -1.2, 1, "haut", ctrl=("Appui des écrous, depuis le joint",))
     a.h(F.Y_ECROU - 1.2, F.Y_ECROU, 1, "bas", dehors="d")
     a.h(F.Y_ECROU - 6.2, F.Y_ECROU, 2, "bas")
     a.v(0, zv + 4.9, 1, "gauche", ub=F.Y_ECROU - 6.2)
@@ -214,7 +214,7 @@ def moyeu(dos):
 def bague(dos):
     p = piece("Bague_Moyeu", dz=-(F.Z_BAS - F.JEU_6806 - F.EP_BAGUE))
     f = Feuille(dos, "TS-13", "Bague du moyeu", "2:1", "PETG, 100 %", masse("Bague_Moyeu"), "1", modele="Bague_Moyeu",
-                notes=["Serrée sous le 6806 bas par le boulon central M8 × 80, avec une rondelle large."])
+                notes=["Serrée sous le 6806 bas par le boulon central M8 × 80, avec une rondelle de 18 mm."])
     a = f.vue(Projection(p, "face", coupe=0), 120, 215, (0, F.EP_BAGUE / 2), ech=2, nom=("A-A", 230))
     a.axe(0, 0, 0, F.EP_BAGUE, 5)
     a.v(0, F.EP_BAGUE, 1, "droite", ctrl=("Épaisseur de la bague",))
@@ -305,7 +305,7 @@ def potence(dos):
     h.v(-xk, xk, 1, "droite", ua=20, ub=20, libre=True, ctrl=("Écart des crêtes",))
     h.dia((ym[1], -10), 5.6, 20, 12, pre="2 × ")
     h.dia((0, 0), F.D_M8, 305, 36)
-    h.note(9.2, 9.2, ["lamage Ø26, en goutte", "rondelle large et écrou M8"], 24, 19)
+    h.note(9.2, 9.2, ["lamage Ø26, en goutte", "rondelle et écrou M8"], 24, 19)
     c = f.vue(Projection(p, LONG_B), 118, 247, ((yb + 20) / 2, 0), nom=("C", 271))
     a.fleche_vue("C", -80, 0, 0, -1, 12)
     c.note(ym[1], 10 + 8.25 / 2, ["2 logements d'écrou M5", "8,25 sur plats, profondeur 6"], 78, 13, ctrl=("Logement des écrous M5, sur plats", None, "8,25"))
@@ -332,7 +332,7 @@ def eclisse(dos):
     h.h(-d, d, 2, "bas")
     h.v(-20, 20, 2, "gauche", decal=9)
     h.v(-11, 11, 1, "gauche", ua=-33, ub=-33, decal=5)
-    h.dia((33, 11), 5.6, 62, 32, pre="4 × ", plus=["lamage de 15,6 ouvert sur le bord,", "profondeur 2,7 : rondelle large M5"])
+    h.dia((33, 11), 5.6, 62, 32, pre="4 × ", plus=["lamage de 15,6 ouvert sur le bord,", "profondeur 2,7 : rondelle M5"])
     h.rayon((d - 3, -17), 3, 315, 8, pre="4 × ")
     f.vue(Projection(p, "iso_b"), 330, 170, ech=0.9)
     f.fermer()
@@ -836,7 +836,7 @@ def rupture(v, u0, u1, h):
 
 
 BASCULE = ("Cadre", "Lamine", "Cellules", "Boite_Jonction", "Capteur_Solaire", "Photodiode", "Ferrure", "Vis_CHC_M3x12_1", "Vis_CHC_M3x12_-1", "Vis_CHC_M3x12_capteur", "Ecrou_M3_ferrure", "Ecrou_M3_capteur",
-           "Vis_H_M8x40", "Vis_H_M8x30", "Bague_Axe", "Ecrou_Frein_M8_D", "Ecrou_Frein_M8_G")
+           "Vis_H_M8x40", "Vis_H_M8x30", "Bague_Axe", "Ecrou_M8_D", "Ecrou_M8_G")
 CONTENU, TRAVERSE = ("Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Support_Plaque", "Wattmetres"), ("Presse_Etoupe", "Interrupteur", "Aerateur", "Antenne_LoRa")
 VIS_BOITE = ("Vis_M5x25_console", "Ecrou_M5_console", "Joint_EPDM", "Vis_M5x25_boite", "Ecrou_M5_boite")
 BOITE = ("Boite_Corps", "Boite_Couvercle", "Console_Boite") + CONTENU + TRAVERSE + VIS_BOITE
@@ -897,7 +897,7 @@ def coupe_ensemble(dos):
 
 
 def axe_azimut(dos):
-    E = [q for q in ensemble(90.0) if not q[0].startswith(BASCULE + BOITE + ("Bras", "Palier", "Support", "Micro", "Roulement_608", "Vis_M5x40_pied", "Rondelle_Large_M5", "Ecrou_M5_base", "Vis_CHC_M3x12_fdc", "Ecrou_M3_fdc"))
+    E = [q for q in ensemble(90.0) if not q[0].startswith(BASCULE + BOITE + ("Bras", "Palier", "Support", "Micro", "Roulement_608", "Vis_M5x40_pied", "Rondelle_M5_pied", "Ecrou_M5_base", "Vis_CHC_M3x12_fdc", "Ecrou_M3_fdc"))
          and "Elevation" not in q[0] and "palier" not in q[0]]                  # sans les bras ni leurs boulons
     a, b = separer(E, ("Vis_Sans_Fin_Azimut",))
     f = Feuille(dos, "TS-03", "Axe d'azimut, coupe B-B", "1:1", "voir nomenclature", "", "1", type_doc="Plan de sous-ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
@@ -969,7 +969,7 @@ def base_trepied(dos):
     """La base serrée sur le manchon du trépied : coupe par l'axe du serrage, coupe par les boulons, et le manchon seul avec ses cotes à mesurer."""
     def local(formes):
         return [s.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -F.A_BASE) for s in formes]
-    bas = garder(ensemble(90.0), "Fond_Socle", "Mors_Trepied", "Socle", "Moyeu", "Bague_Moyeu", "Roulement_6806_2", "Vis_H_M8x80", "Rondelle_Large_M8_1", "Vis_CHC_M3x12_fond", "Insert_M3_L_fond", "Vis_M5x40_serrage", "Rondelle_M5_serrage", "Ecrou_M5_serrage")
+    bas = garder(ensemble(90.0), "Fond_Socle", "Mors_Trepied", "Socle", "Moyeu", "Bague_Moyeu", "Roulement_6806_2", "Vis_H_M8x80", "Rondelle_M8_1", "Vis_CHC_M3x12_fond", "Insert_M3_L_fond", "Vis_M5x40_serrage", "Rondelle_M5_serrage", "Ecrou_M5_serrage")
     bas = [(n, local(S)) for n, S in restreindre(bas, z=(-30, 44))]
     pose = cq.Vector(0, 0, F.Z_COLL - TR.H_COLLERETTE)
     manchon = [s.translate(pose) for s in TR.p_manchon().vals()]
@@ -977,7 +977,7 @@ def base_trepied(dos):
     a, b = separer(bas)
     f = Feuille(dos, "TS-07", "Base serrée sur le trépied", "1:1", "voir nomenclature", "", "1", type_doc="Plan de sous-ensemble", modele="Demo_Trepied", tolerances=False,
                 notes=["Manchon du trépied : cotes relevées sur photos (± 0,3 mm), à mesurer au pied à coulisse avant d'imprimer le fond et le mors.",
-                       "Poser la base sur la collerette, mors desserré, puis serrer les deux vis M5 en alternance : 0,8 N·m, clé de 3.", "Le mors tire le manchon contre le fond ; la collerette porte le poids. Repères : nomenclature TS-06."])
+                       "Poser la base sur la collerette, mors desserré, puis serrer les deux vis M5 en alternance : 0,5 N·m.", "Le mors tire le manchon contre le fond ; la collerette porte le poids. Repères : nomenclature TS-06."])
     manchon = [k for s in manchon for k in s.intersect(G.box_span(-90, 90, -90, 90, -42, 20).val()).Solids()]
     v = f.vue(Projection(a + manchon + corps, "droite", coupe=0, entieres=b), 110, 205, (0, 6), nom=("A-A", 262))
     v.axe(0, -42, 0, 44, 5)
@@ -991,7 +991,7 @@ def base_trepied(dos):
     h = f.vue(Projection(a + manchon, "dessus", coupe=F.ZM, entieres=b), 262, 215, (0, 0), nom=("B-B", 258))
     h.croix((0, 0), 62)
     h.h(-F.X_SERRE, F.X_SERRE, 1, "bas", libre=True, va=-31, vb=-31)
-    for n, u, z, x, y in [(35, F.X_SERRE, 20.3, 318, 246), (52, F.X_SERRE + 3.6, F.Y_TETE + 0.5, 326, 234), (38, F.X_SERRE + 2.5, F.Y_ECROU - 3.5, 326, 200)]:
+    for n, u, z, x, y in [(35, F.X_SERRE, 20.3, 318, 246), (37, F.X_SERRE + 3.6, F.Y_TETE + 0.5, 326, 234), (38, F.X_SERRE + 2.5, F.Y_ECROU - 3.5, 326, 200)]:
         h.bulle(u, z, n, x, y)
     m = f.vue(Projection([x.intersect(G.box_span(-30, 30, -30, 30, F.Z_COLL - 10, 20).val()) for x in manchon], "face"), 110, 86, (0, -3), nom=("Manchon du trépied, seul", 124))
     M, z0, z1 = TR.MANCHON, F.Z_COLL, F.Z_COLL + TR.MANCHON["h"]
@@ -1016,7 +1016,7 @@ def barre_trepied(dos):
     f = Feuille(dos, "TS-09", "Barre du trépied, rallongée", "1:1", "aluminium", "", "3", type_doc="Plan de sous-ensemble", modele="Demo_Trepied", tolerances=False,
                 notes=["Cotes en mm. Sans indication : ± 1 mm. Les rivets d'origine restent en place. Repères : nomenclature TS-06.", "Mesurer d'abord l'intérieur du U (14 mm d'après les photos) : la largeur du plat s'y ajuste.",
                        "Scier UNE barre, au milieu, et vérifier que la jambe s'ouvre jusqu'à 44° : pied à 500 de l'axe, tube du bas sorti de 150. Ensuite seulement, scier les deux autres.",
-                       "Percer la barre et le plat ensemble, en place : barres à plat, bague orange serrée, 866 entre les pieds, trois fois.", "Une vis M5 par joint, tête dessus, rondelle et écrou dans le creux du U : 1,3 N·m, clé de 3 et douille de 8. Le plat, calé dans le U, ne pivote pas."])
+                       "Percer la barre et le plat ensemble, en place : barres à plat, bague orange serrée, 866 entre les pieds, trois fois.", "Une vis M5 par joint, tête dessus, rondelle et écrou dans le creux du U : 1 N·m, par l'écrou, douille de 8. Le plat, calé dans le U, ne pivote pas."])
     f.tol_gen = "± 1"
     v = f.vue(Projection(barre + plat, "face", coupe=0, entieres=visserie + rivets), 205, 243, (l / 2, 0), nom=("A-A", 278))
     for x in (0, l):
@@ -1054,7 +1054,7 @@ def barre_trepied(dos):
     k.h(-g, g, 2, "bas", va=-h, vb=-h)
     k.h(-g + e, g - e, 1, "bas", va=-h, vb=-h, ctrl=("Intérieur du U, avant d'acheter le plat", "pied à coulisse", "14 (photos)", "à mesurer"))
     k.v(-h, h, 1, "gauche", ua=-g, ub=-g)
-    for n, u, z, x, y in [(65, 2.4, 6.0, 100, 106), (64, 4.5, 1.6, 108, 92), (52, 4.4, -0.6, 108, 78), (38, 3.0, -4.0, 108, 64)]:
+    for n, u, z, x, y in [(65, 2.4, 6.0, 100, 106), (64, 4.5, 1.6, 108, 92), (37, 4.4, -0.6, 108, 78), (38, 3.0, -4.0, 108, 64)]:
         k.bulle(u, z, n, x, y)
     # le trépied vu de dessus
     T = [s for n in noms if any(q in n for q in ("Tube", "Embout", "Entretoise", "Rallonge", "Moyeu", "Bague", "Corps", "Verrou")) for s in solides(G.PARTS[n][0])]
@@ -1184,15 +1184,15 @@ NOMENCLATURE = (
     ("Moteurs, roulements, panneau", (
         (20, "Panneau solaire SOL10P, 10 W, percé", "Velleman, fourni", "TS-24", 1, "Cadre_Panneau"), (21, "Moteur pas à pas 28BYJ-48, 12 V", "réducteur 63,68 : 1", "", 2, "Moteur_"),
         (24, "Roulement 6806ZZ, 30 × 42 × 7", "ISO 15", "", 2, "Roulement_6806"), (25, "Roulement 608ZZ, 8 × 22 × 7", "ISO 15", "", 2, "Roulement_608"),
-        (26, "Roulement 6800ZZ, 10 × 19 × 5", "ISO 15", "", 4, "Roulement_6800"), (39, "Tige Ø4 × 62, cœur des vis sans fin", "acier", "", 2, "Tige_Coeur"))),
+        (26, "Roulement 6800ZZ, 10 × 19 × 5", "ISO 15", "", 4, "Roulement_6800"), (39, "Tige Ø4 × 62, cœur des vis sans fin", "acier ou aluminium", "", 2, "Tige_Coeur"))),
     ("Trépied élargi", (
         (64, "Rallonge de barre, plat 12 × 3 × 255", "aluminium", "TS-09", 3, "Trepied_Rallonge"),)),
     ("Vis, écrous, rondelles, inserts", (
-        (34, "Vis H M8 × 80, boulon central", "ISO 4014", "", 1, "Vis_H_M8x80"), (30, "Vis H M8 × 40", "ISO 4017", "", 1, "Vis_H_M8x40"), (31, "Vis H M8 × 30", "ISO 4017", "", 1, "Vis_H_M8x30"),
-        (35, "Vis à tête bombée M5 × 40", "ISO 7380", "", 6, "Vis_M5x40"), (36, "Vis à tête bombée M5 × 25", "ISO 7380", "", 12, "Vis_M5x25"), (65, "Vis à tête bombée M5 × 12", "ISO 7380", "", 6, "Vis_M5x12"),
-        (43, "Vis CHC M3 × 12", "ISO 4762", "", 16, "Vis_CHC_M3x12"),
-        (32, "Écrou frein M8", "DIN 985", "", 3, "Ecrou_Frein_M8"), (38, "Écrou frein M5", "DIN 985", "", 24, "Ecrou_M5"), (45, "Écrou M3", "ISO 4032", "", 10, "Ecrou_M3"),
-        (33, "Rondelle large M8", "DIN 9021", "", 2, "Rondelle_Large_M8"), (37, "Rondelle large M5", "DIN 9021", "", 16, ("Rondelle_Large_M5", "Vis_M5x25")), (52, "Rondelle M5, 10 × 1", "ISO 7089", "", 10, "Rondelle_M5"),
+        (34, "Vis H M8 × 80, boulon central", "ISO 4014", "", 1, "Vis_H_M8x80"), (30, "Vis H M8 × 40", "ISO 4017", "", 1, "Vis_H_M8x40"), (31, "Vis H M8 × 30 (ou × 40 sciée)", "ISO 4017", "", 1, "Vis_H_M8x30"),
+        (35, "Vis à tête ronde M5 × 40", "ISO 7045 ou 7380", "", 6, "Vis_M5x40"), (36, "Vis à tête ronde M5 × 25", "ISO 7045 ou 7380", "", 12, "Vis_M5x25"), (65, "Vis à tête ronde M5 × 12", "ISO 7045 ou 7380", "", 6, "Vis_M5x12"),
+        (43, "Vis à tête ronde M3 × 12", "ISO 7045 ou 4762", "", 16, "Vis_CHC_M3x12"),
+        (32, "Écrou M8", "ISO 4032", "", 3, "Ecrou_M8"), (38, "Écrou M5", "ISO 4032", "", 24, "Ecrou_M5"), (45, "Écrou M3", "ISO 4032", "", 10, "Ecrou_M3"),
+        (33, "Rondelle moyenne M8, 18 mm", "NF E 25-513", "", 2, "Rondelle_M8"), (37, "Rondelle moyenne M5, 12 mm", "NF E 25-513", "", 24, ("Rondelle_M5", "Vis_M5x25")),
         (54, "Rondelle d'étanchéité M5", "caoutchouc EPDM", "", 2, "Joint_EPDM_M5"), (46, "Insert M3 long (5,7 mm)", "laiton, à chaud", "", 6, "Insert_M3_L"))),
     ("Capteurs", (
         (48, "Micro-rupteur à levier", "SPS75GCC ou KW12-3", "", 1, "Micro_Rupteur"), (49, "Aimant Ø5 × 2 et capteur Hall A3144", "origine d'azimut", "", 1, None),

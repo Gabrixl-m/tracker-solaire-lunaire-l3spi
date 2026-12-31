@@ -8,6 +8,7 @@ Cas les plus durs : le moteur le plus fort imaginable, bloqué ; 10 kg posés su
 tracker entier, trépied compris, soulevé par son panneau ; quelqu'un de 20 kg appuyé sur la tête (trépied).
 
 Tout est calculé, rien n'est mesuré. Le PETG se tasse : on ne compte que la moitié du serrage.
+Visserie des sachets de magasin : acier zingué courant, écrous ordinaires, rondelles moyennes (12 mm pour M5, 18 mm pour M8).
 Écrit « docs (extra)/verification_moteurs/ » : visserie.csv et visserie.png.      Utilisation : python scripts/verification_visserie.py   (quelques secondes)
 """
 import csv
@@ -24,13 +25,13 @@ import verification_moteurs as VM
 
 g = VM.PESANTEUR
 SECTION = {3: 5.03, 4: 8.78, 5: 14.2, 8: 36.6}                  # mm² : section résistante du filet
-RM = 700.0                                                      # MPa : inox A2-70, rupture ; cisaillement : 60 %
+RM = 420.0                                                      # MPa : acier 4.8, le plus faible des sachets de vis, rupture ; cisaillement : 60 %
 PETG, PETG_COUCHES, ALU = 45.0, 16.0, 110.0                     # MPa : dans les couches, en travers ; aluminium du cadre et des barres
 GLISSE, TASSE = 0.2, 0.5                                        # frottement de deux pièces serrées ; part du serrage qui reste une fois le plastique tassé
-serre = lambda d, couple: couple / (0.2 * d) * 1000             # N : serrage donné par un couple (N·m) sur une vis de diamètre d (mm), sans le frottement de l'écrou frein
-COUPLE = {5: 1.0, 8: 6.0}                                       # N·m utiles ; à la clé, l'écrou frein en prend environ 0,3 (M5) et 1 (M8) de plus
+serre = lambda d, couple: couple / (0.2 * d) * 1000             # N : serrage donné par un couple (N·m) sur une vis de diamètre d (mm)
+COUPLE, MORS = {5: 1.0, 8: 4.0}, 0.5                            # N·m, avec des écrous ordinaires (un écrou frein en prendrait 0,3 de plus en M5, 1 en M8) ; mors du trépied
 anneau = lambda dehors, dedans: math.pi / 4 * (dehors ** 2 - dedans ** 2)
-RONDELLE_5, RONDELLE_8, TETE_3 = anneau(15, 5.6), anneau(24, 8.4), anneau(5.5, 3.5)            # mm² de plastique sous une rondelle large, sous une tête M3
+RONDELLE_5, RONDELLE_8 = anneau(F.RONDELLE_5[0], 5.6), anneau(F.RONDELLE_8[0], 8.4)             # mm² de plastique sous une rondelle
 ecrou = lambda plats, trou: math.sqrt(3) / 2 * plats ** 2 - math.pi / 4 * trou ** 2            # mm² de plastique sous un écrou
 INSERT = math.pi * 4.6 * 5.7 * 0.6 * PETG_COUCHES               # N : le plastique qui entoure un insert, cisaillé entre ses couches
 
@@ -68,21 +69,21 @@ def vis():
     couronne = FORT * 1000 / math.hypot(*F.TROUS_COURONNE[0]) / len(F.TROUS_COURONNE)
     ferrure = FORT * 1000 / (F.Y_FERR[1] - F.Y_FERR[0])
     barre = 160.0                                               # N : verification_trepied.py, quelqu'un de 20 kg appuyé sur la tête
-    f5, f8 = serre(5, COUPLE[5]) * TASSE, serre(8, COUPLE[8]) * TASSE
+    f5, f8, mors = serre(5, COUPLE[5]) * TASSE, serre(8, COUPLE[8]) * TASSE, serre(5, MORS)
     return [
         ("Pieds des bras", "M5 × 40", 4, "serrent l'éclisse, les deux bras et le moyeu : une seule poutre", "5 kg poussés sur le haut d'un bras", bras,
          {"vis": tirage(5, bras), "plastique sous l'écrou": PETG * ecrou(8, 5.6) / bras, "les pièces s'écartent": f5 / bras}),
         ("Boulon central", "M8 × 80", 1, "serre la potence, le moyeu et sa bague ; garde les couches du tube comprimées", "moteur d'azimut le plus fort, bloqué", potence,
          {"vis": tirage(8, f8), "plastique sous la rondelle": PETG * RONDELLE_8 / (f8 / TASSE), "la potence tourne": f8 / potence}),
         ("Berceaux", "M5 × 25", 4, "bloquent chaque berceau une fois le jeu des dents réglé", "moteur le plus fort, bloqué", ECARTE / 2,
-         {"le berceau glisse": 2 * f5 * GLISSE / ECARTE, "vis": tirage(5, f5)}),
+         {"le berceau glisse": 2 * f5 * GLISSE / ECARTE, "vis": tirage(5, f5), "plastique sous la rondelle": PETG * RONDELLE_5 / (f5 / TASSE)}),
         ("Paliers de l'axe", "M5 × 25", 4, "tiennent le panneau en haut des bras", "le tracker entier soulevé par son panneau", lever / 2,
          {"le palier glisse": 2 * f5 * GLISSE / lever, "vis": cisaillement(5, lever / 2)}),
         ("Consoles de la boîte", "M5 × 25", 2, "gardent le crochet de chaque console dans son encoche", "5 kg tirés vers le haut", KG5 / 2,
          {"vis": cisaillement(5, KG5 / 2), "plastique": PETG * 5 * 6 / (KG5 / 2)}),
         ("Fond de la boîte", "M5 × 25", 2, "plaquent la boîte contre ses consoles, qui portent son poids", "5 kg tirés en arrière, en haut de la boîte", boite,
-         {"vis": tirage(5, boite), "plastique sous l'écrou": PETG * ecrou(8, 5.6) / boite, "fond de la boîte sous la rondelle": 15.0 * math.pi * 15 * BO.PAROI / boite}),
-        ("Mors du trépied", "M5 × 40", 2, "serrent toute la tête sur le manchon", "verification_base.py", 800.0, {"vis": tirage(5, 800.0)}),
+         {"vis": tirage(5, boite), "plastique sous l'écrou": PETG * ecrou(8, 5.6) / boite, "fond de la boîte sous la rondelle": 15.0 * math.pi * F.RONDELLE_5[0] * BO.PAROI / boite}),
+        ("Mors du trépied", "M5 × 40", 2, "serrent toute la tête sur le manchon", "verification_base.py", mors, {"vis": tirage(5, mors), "plastique sous l'écrou, sans rondelle": PETG * ecrou(8, 5.6) / mors}),
         ("Rallonges du trépied", "M5 × 12", 6, "tiennent les plats dans les barres", "20 kg appuyés sur la tête", barre,
          {"vis": cisaillement(5, barre), "barre en aluminium de 1 mm": ALU * 5 * TR.BARRE["e"] / barre}),
         ("Axe d'élévation", "M8 × 40 et × 30", 2, "sont l'axe : le panneau tourne dessus", "le tracker entier soulevé par son panneau", lever, {"vis": cisaillement(8, lever)}),
@@ -111,16 +112,6 @@ def molette():
     return force, tire / 2 + math.hypot(tire / 2, tord), 0.4 * TASSE * force * (filet + face - pas)          # 0,4 : une main normale serre à 0,4 N·m
 
 
-def sachets():
-    """Avec les vis vendues en sachet dans les magasins de bricolage : acier zingué courant (4.8, le plus faible), et rondelles moyennes (12 mm pour M5, 18 mm pour M8) au lieu des
-    larges. Le boulon central se serre alors à 5 N·m (4 utiles), pas à 7. {ce qui pourrait céder : rapport}"""
-    f5, f8 = serre(5, COUPLE[5]), serre(8, 4.0)
-    potence = next(v[5] for v in vis() if v[0] == "Boulon central")
-    return {"plastique sous une rondelle M5 de 12 mm": PETG * anneau(12, 5.6) / f5, "plastique sous une rondelle M8 de 18 mm, à 5 N·m": PETG * anneau(18, 8.4) / f8,
-            "la potence tourne, à 5 N·m": f8 * TASSE / potence, "plastique sous l'écrou du mors, posé sans rondelle (elle n'entre pas)": PETG * ecrou(8, 5.6) / 500.0,
-            "vis en acier 4.8": min(v[6][k] for v in vis() for k in v[6] if k == "vis") * 420.0 / RM}
-
-
 # ce que la tête précédente avait, et pourquoi il n'y en a plus autant : (groupe, vis avant, vis maintenant, raison)
 RETIREES = (
     ("Éclisse et cœur de la potence", 8, 1, "un boulon central M8 tient la potence ; l'éclisse reste, prise sous les 4 boulons des pieds et calée par des crêtes"),
@@ -137,7 +128,7 @@ RETIREES = (
 
 # toutes les petites pièces (vis, écrous, rondelles, inserts, entretoises), endroit par endroit : avant, maintenant
 ENDROITS = (("Bras, potence, moyeu", 32, 16), ("Berceaux, moteurs, vis sans fin", 36, 20), ("Paliers et axe d'élévation", 38, 16), ("Boîte de l'électronique et consoles", 28, 14),
-            ("Ferrures du panneau", 16, 8), ("Socle, couronne, serrage du trépied", 26, 20), ("Barres du trépied", 36, 18), ("Capteur solaire, fin de course", 16, 4),
+            ("Ferrures du panneau", 16, 8), ("Socle, couronne, serrage du trépied", 26, 18), ("Barres du trépied", 36, 18), ("Capteur solaire, fin de course", 16, 4),
             ("Dans la boîte : plaque, wattmètres", 20, 0))
 
 
@@ -183,8 +174,6 @@ def main():
     print(f"molette vissée au bout de la vis sans fin, serrée à fond à la main (1 N·m) : {force:.0f} N, {couches:.0f} MPa entre les couches du bout, pour {PETG_COUCHES:.0f} admis ; "
           f"serrée normalement et tassée, il faut encore {devisse:.0f} N·mm pour la dévisser, et l'essai à la ficelle n'en met que 25")
     assert couches < PETG_COUCHES and devisse > 50, "molette : filet imprimé à revoir"
-    print("avec les vis et les rondelles des sachets de magasin : " + " ; ".join(f"{quoi} ×{k:.1f}" for quoi, k in sachets().items()))
-    assert min(sachets().values()) >= 2, "les sachets de magasin ne conviennent pas"
     from generate_liste_visserie import LISTE
     assert sum(e[2] for e in ENDROITS) == sum(q for _t, l in LISTE[1:] for _d, q, _c in l), "compte différent de Liste-visserie.pdf"
     print("petites pièces, avant et maintenant : " + " et ".join(str(sum(e[i] for e in ENDROITS)) for i in (1, 2)))

@@ -57,6 +57,8 @@ R_ORIGINE = 230.0                             # mesuré : axe -> bout des pieds,
 R_PIEDS = 500.0                               # choisi : barres rallongées, tubes du bas sortis de 15 cm, collerette à la même hauteur
 R_EMBOUT = 10.0
 PLAT = dict(long=255.0, large=12.0, e=3.0)    # rallonge : plat en aluminium, calé sous le dessus du U (large : à ajuster à l'intérieur du U)
+# visserie M5 des sachets de magasin : rondelle moyenne (type M : diamètre, épaisseur) et écrou ordinaire (ISO 4032 : hauteur)
+RONDELLE_5, H_ECROU_5 = (12.0, 1.0), 4.7
 VIS_PLAT, D_VIS = (43.0,), 5.5                # une vis M5 par moitié de barre, au milieu du recouvrement : distance au rivet, trou
 
 A0 = 108.0                                    # met la jambe de face des photos (78°) à 30°, sous la sortie des câbles de la tête
@@ -304,11 +306,11 @@ def p_moyeu():
 
 
 def vis_d_une_barre():
-    """[(pièce, distance au rivet du moyeu, hauteur au-dessus de l'axe des rivets)] : deux vis, tête dessus, écrou frein dans le creux du U."""
+    """[(pièce, distance au rivet du moyeu, hauteur au-dessus de l'axe des rivets)] : deux vis, tête dessus, écrou dans le creux du U."""
     l, z = entraxe(), BARRE["haut"] / 2
     dessous = z - BARRE["e"] - PLAT["e"]
     return [(piece, x, dz) for x in (*VIS_PLAT, *(l - v for v in reversed(VIS_PLAT)))
-            for piece, dz in (("Vis_M5x12", z), ("Rondelle_M5", dessous - 1.0), ("Ecrou_M5", dessous - 1.0 - 5.0))]
+            for piece, dz in (("Vis_M5x12", z), ("Rondelle_M5", dessous - RONDELLE_5[1]), ("Ecrou_M5", dessous - RONDELLE_5[1] - H_ECROU_5))]
 
 
 def visserie():

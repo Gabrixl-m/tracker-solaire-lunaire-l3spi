@@ -257,14 +257,14 @@ def montage():
     ajouter(a, "Roulement_6806", G.TO_YUP * trans(0, 0, 58.0 + 26), "r_haut")
     ajouter(a, "Roulement_6806", G.TO_YUP * trans(0, 0, F.Z_BAS - 42), "r_bas")
     t = math.radians(90 + F.A_BASE)
-    for nom, piece, loc in F.serrage():                              # vis et rondelles côté tête, tirées ; écrous et rondelles au-dessous du mors
-        dehors = nom.endswith(("serrage_0", "serrage_1")) and piece.startswith("Vis") or nom.endswith("a")
+    for nom, piece, loc in F.serrage():                              # vis et rondelles côté tête, tirées ; écrous au-dessous du mors
+        dehors = not piece.startswith("Ecrou")
         ajouter(a, piece, G.TO_YUP * trans(*((48 * math.cos(t), 48 * math.sin(t), -136.0) if dehors else (0, 0, -194.0))) * loc, nom)
     for k, (x, y) in enumerate(F.TROUS_COURONNE):
         ajouter(a, "Vis_CHC_M3x12", G.TO_YUP * G.loc_vis((x, y, F.Z_VOILE + 74), (0, 0, -1)), f"couronne_{k}")
     debout = rot((0, 1, 0), -90)
     ajouter(a, "Vis_H_M8x80", G.TO_YUP * trans(0, 0, F.Z_BAS - 122) * debout)
-    ajouter(a, "Rondelle_Large_M8", G.TO_YUP * trans(0, 0, F.Z_BAS - 90) * debout)
+    ajouter(a, "Rondelle_M8", G.TO_YUP * trans(0, 0, F.Z_BAS - 90) * debout)
     for k, (x, y) in enumerate(F.vis_fond(F.A_BASE)):
         ajouter(a, "Vis_CHC_M3x12", G.TO_YUP * G.loc_vis((x, y, -168.0), (0, 0, 1)), f"m3_{k}")
     rendu(a, "fourche_base_eclatee.png", (330, 230, 520), (0, 10, 0), 39, [
@@ -280,7 +280,7 @@ def montage():
         ("Fond, posé sur la\ncollerette du trépied", yup(16.4, -26.3, -138), (1080, 830)),
         ("3 vis M3 × 12", yup(*F.vis_fond(F.A_BASE)[0], -164), (420, 1000)),
         ("Mors : glissé dans\nle fond par-dessous", yup(22, -1, -168), (1130, 930)),
-        ("2 écrous freins M5\net rondelles", yup(22, -5, -193), (860, 1020)),
+        ("2 écrous M5,\nsans rondelle", yup(22, -5, -193), (860, 1020)),
     ])
 
     # 3. la structure : un boulon central pour la potence, et quatre boulons qui serrent ensemble l'éclisse, les deux bras et le moyeu
@@ -290,14 +290,14 @@ def montage():
         ajouter(a, n, G.TO_YUP * trans(*d))
     debout = rot((0, 1, 0), -90)
     ajouter(a, "Vis_H_M8x80", G.TO_YUP * trans(0, 0, F.Z_BAS - dz - 64) * debout)
-    ajouter(a, "Rondelle_Large_M8", G.TO_YUP * trans(0, 0, F.ZP[0] + 31) * debout)
-    ajouter(a, "Ecrou_Frein_M8", G.TO_YUP * trans(0, 0, F.ZP[0] + 41) * debout)
+    ajouter(a, "Rondelle_M8", G.TO_YUP * trans(0, 0, F.ZP[0] + 31) * debout)
+    ajouter(a, "Ecrou_M8", G.TO_YUP * trans(0, 0, F.ZP[0] + 41) * debout)
     for i, (x, y) in enumerate(F.TROUS_PIED):
         ajouter(a, "Vis_M5x40", G.TO_YUP * trans(x, y, F.ZP[1] + de + 62), f"m5x40_{i}")
-        ajouter(a, "Rondelle_Large_M5", G.TO_YUP * trans(x, y, F.ZP[1] + de + 10), f"r_{i}")
+        ajouter(a, "Rondelle_M5", G.TO_YUP * trans(x, y, F.ZP[1] + de + 10), f"r_{i}")
         ajouter(a, "Ecrou_M5", G.TO_YUP * trans(x, y, F.ZP[0] - 11 - dz - 22), f"e_{i}")
     rendu(a, "fourche_structure_eclatee.png", (330, 330, 760), (10, 150, 0), 36, [
-        ("4 vis M5 × 40 et rondelles\nlarges : elles serrent tout", yup(33, -11, F.ZP[1] + de + 58), (860, 60)),
+        ("4 vis M5 × 40 et rondelles :\nelles serrent tout", yup(33, -11, F.ZP[1] + de + 58), (790, 50)),
         ("Éclisse : relie\nles deux bras", yup(-44, -20, F.ZP[1] + de - 4), (470, 130)),
         ("Bras gauche", yup(F.XG - dx, -20, 230), (30, 170)),
         ("Bras droit", yup(F.XD + dx, -20, 250), (1330, 120)),
@@ -317,7 +317,7 @@ def montage():
         b = s.BoundingBox()
         if b.xmax < 118 or b.zmax < zt - 30 or b.ymax < 0:
             continue
-        c = s if n.split("/")[-1].startswith(("Vis_H_M8", "Ecrou_Frein")) else s.intersect(garde)
+        c = s if n.split("/")[-1].startswith(("Vis_H_M8", "Ecrou_M8")) else s.intersect(garde)
         if c.Volume() > 1e-3:
             a.add(c, name=f"m{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
     xf = F.HW + F.E_BASE + F.E_SECT
@@ -327,7 +327,7 @@ def montage():
         ("Roulement 608", (xf + 3.5, zt + 9, 0), (560, 40)),
         ("Lèvre du palier : retient\nla bague extérieure du 608", (xf + 8.8, zt + 9.5, 0), (980, 40)),
         ("Bague d'axe imprimée, au\ntravers de la lèvre", (xf + 12, zt - 8, 0), (560, 960)),
-        ("Écrou frein M8 : tout\ntourne librement", (xf + 17, zt + 2, 0), (1110, 480)),
+        ("Écrou M8 : tout\ntourne librement", (xf + 17, zt + 2, 0), (1110, 480)),
         ("Palier, boulonné\nsur le bras", (F.XD + 13, zt - 14, 0), (1150, 800)),
     ], avec_legende=True)
 
@@ -356,7 +356,7 @@ def serrage():
     ajouter(a, "Mors_Trepied", trans(0, 0, dz - 27))
     t = math.radians(90 + F.A_BASE)
     for nom, piece, loc in F.serrage():
-        dehors = piece.startswith("Vis") or nom.endswith("a")
+        dehors = not piece.startswith("Ecrou")
         ajouter(a, piece, trans(*((42 * math.cos(t), 42 * math.sin(t), dz) if dehors else (0, 0, dz - 27))) * loc, nom)
     rendu(a, "fourche_trepied_serrage.png", sur(345, 240, 170), (0, 14, 0), 36, [
         ("Socle de la tête", sur(31, 250, dz + 45), (980, 60)),
@@ -372,7 +372,7 @@ def serrage():
     # 2. coupe par l'axe du serrage, vue du sud-est
     a = cq.Assembly(name="coupe")
     garde = G.box_span(-75, 75, 0, 75, -45, 66).rotate((0, 0, 0), (0, 0, 1), 30).val()
-    fixes = [(n, s) for n, s in G.flatten(F.assembler(90.0, 0.0, True, False)) if "/SA_Tete_Fixe/" in n or any(k in n for k in ("Moyeu", "Vis_H_M8x80", "Rondelle_Large_M8_1"))]
+    fixes = [(n, s) for n, s in G.flatten(F.assembler(90.0, 0.0, True, False)) if "/SA_Tete_Fixe/" in n or any(k in n for k in ("Moyeu", "Vis_H_M8x80", "Rondelle_M8_1"))]
     fixes += [(n, cq.Compound.makeCompound(G.PARTS[n][0].vals()).translate(cq.Vector(0, 0, z0))) for n in haut_trepied if "Charniere" not in n and "Tube" not in n]
     for i, (n, s) in enumerate(fixes):
         if s.BoundingBox().zmin < 64 and "Couronne" not in n and not "_couronne_" in n:
@@ -422,7 +422,7 @@ def elargi():
         ("Barre d'origine en U,\nsciée au milieu", sur(l - v - 14, 2, 6), (625, 400)),
         ("Rivet d'origine :\non n'y touche pas", sur(l, 0, 9), (1190, 60)),
         ("Plat en aluminium, 255 mm :\nil se cale dans le U, par-dessous", sur(l / 2, -38, 6), (560, 930)),
-        ("Rondelle et\nécrou frein M5", sur(l - v, -78), (1230, 940)),
+        ("Rondelle et\nécrou M5", sur(l - v, -78), (1230, 940)),
         ("Moyeu", sur(-17, -8, 13), (30, 860)),
     ])
 
@@ -461,7 +461,7 @@ def boite():
     yup = lambda x, y, z: (x, z, -y)
     recul = lambda n: (-215.0 if "Couvercle" in n else -60.0 if any(k in n for k in ("Vis_M5x25_boite", "Joint_EPDM")) else -95.0 if any(k in n for k in BOITE)
                        else -85.0 if "_console_" in n and "Ecrou" not in n else -22.0 if any(k in n for k in ("Console_Boite", "Ecrou_M5_boite")) else 0.0)
-    garder = ("Bras_", "Potence", "SA_Boite", "Couronne", "Socle", "Moyeu", "SA_Bloc_Azimut", "Vis_M5x40_pied", "Rondelle_Large_M5", "Ecrou_Frein_M8_moyeu")
+    garder = ("Bras_", "Potence", "SA_Boite", "Couronne", "Socle", "Moyeu", "SA_Bloc_Azimut", "Vis_M5x40_pied", "Rondelle_M5_pied", "Ecrou_M8_moyeu")
     a = cq.Assembly(name="boite")
     for i, (n, s) in enumerate(G.flatten(F.assembler(90.0, 0.0))):
         if any(k in n for k in garder) and not any(k in n for k in ("Bague_Moyeu", "Insert")):

@@ -350,7 +350,7 @@ def hauteurs():
         return min(x.zmin for x in b) - F.Z_COLL, max(x.zmax for x in b) - F.Z_COLL
     panneau = min(bornes(lambda n: "/SA_Panneau/" in n, float(e))[0] for e in np.arange(-4.5, 94.6, 4.5))
     fixe = bornes(lambda n: "/SA_Tete_Fixe/" in n)[1]
-    dedans = ("Moyeu", "Roulement_6806", "Vis_H_M8x80", "Rondelle_Large_M8")                  # ils tournent dans le socle
+    dedans = ("Moyeu", "Roulement_6806", "Vis_H_M8x80", "Rondelle_M8")                  # ils tournent dans le socle
     tourne = bornes(lambda n: "/SA_Tete_Orientable/" in n and not any(k in n for k in dedans))[0]
     trepied = max(G.PARTS[n][0].val().BoundingBox().zmax for n in G.PARTS if n.startswith("Trepied_") and n != "Trepied_Manchon") - TR.H_COLLERETTE
     print(f"hauteurs au-dessus de la collerette : le panneau descend à {panneau:.0f} mm, la partie fixe de la tête monte à {fixe:.0f} ; "

@@ -335,7 +335,7 @@ def calcul(c):
         "(94,5° et ± 170,6°), le moteur cale 15 à 33 secondes puis se coupe, et l'erreur est vue le soir même au passage sur l'origine. Le coefficient le plus faible est alors celui de la vis sans fin : 1,7 avec un moteur courant, 1,5 avec le plus fort imaginable.",
         "**La vis sans fin imprimée** est le maillon qu'on aurait pu craindre. Le calcul est prudent : ses deux bouts pivotent librement dans leurs roulements, et la tige en métal de 4 mm glissée en son cœur ne la soutient qu'une fois son jeu rattrapé. Moteur bloqué, elle travaille à 10 MPa, 11 dans le cas extrême, pour 16 admis en travers des couches, et plie de 0,5 mm. Sans la tige, elle monterait à 29 MPa et casserait : la tige est indispensable.")
     d.h2("6.4. La base serrée sur le trépied")
-    d.p("Le fond est posé sur la collerette du trépied. Deux vis M5 tirent le mors et serrent le manchon entre les deux pièces, avec 500 N chacune (0,8 N·m à la clé, dont environ 0,3 pour l'écrou frein). "
+    d.p("Le fond est posé sur la collerette du trépied. Deux vis M5 tirent le mors et serrent le manchon entre les deux pièces, avec 500 N chacune (0,5 N·m). "
         "Les deux pièces sont imprimées pleines. Le calcul ne compte pas l'aide de la collerette : c'est prudent.")
     noms_cas = {"serrage": "Serrage seul", "rafale, dans l'axe des boulons, serrage compris": "Rafale de 13,5 m/s, dans l'axe des vis", "rafale, en travers, serrage compris": "Rafale de 13,5 m/s, en travers",
                 "moteur courant bloqué, serrage compris": "Moteur courant bloqué", "moteur le plus fort bloqué, serrage compris": "Moteur le plus fort bloqué"}
@@ -587,7 +587,7 @@ def fiches():
         ("Boîte de l'électronique", "I fournit les cartes · E l'énergie · M la fixe et la perce", K.boitier, [
             ("Encombrement", "220 × 170 × 90 mm, étanche (IP55), couvercle à quatre vis. 200 × 150 × 85 mm au moins à l'intérieur ; 2,8 kg garnie, batterie comprise"),
             ("Contenu", "Batterie ; régulateur ; plaque de 97 × 71 mm (Heltec V4, ESP32-C3, ADS1115, 2 ULN2003A) ; deux wattmètres A4 et A5 ; fusibles"),
-            ("Fixation", "2 vis M5 × 25 par l'intérieur, rondelle large et rondelle en caoutchouc, sur deux consoles imprimées (plans TS-08 et TS-29). Mousse de 1 mm entre les deux"),
+            ("Fixation", "2 vis M5 × 25 par l'intérieur, rondelle de 12 mm et rondelle en caoutchouc, sur deux consoles imprimées (plans TS-08 et TS-29). Mousse de 1 mm entre les deux"),
             ("Perçages", "Fond : 2 trous Ø5,5, à 176 mm l'un de l'autre. Dessous : 4 presse-étoupes PG7. À gauche : 2 presse-étoupes et l'aérateur M12. À droite : S1 et l'antenne. Rien sur le dessus (plan TS-30)"),
             ("Accès", "Couvercle enlevé : USB-C du Heltec par un câble coudé (14 mm libres). Sinon, mise à jour par le WiFi"),
         ], ["Dimensions intérieures, couvercle fermé", "Place prise par les vis du couvercle et les nervures", "Masse de la boîte garnie", "Diamètre des perçages (PG7, S1, SMA, aérateur)"],
@@ -610,7 +610,7 @@ def fiches():
          "Le panneau est **fourni par l'université** : demander l'accord de l'enseignant avant de percer les 5 trous."),
         ("Trépied", "M mesure, imprime et serre · E et I : masse de la boîte", K.trepied, [
             ("Ce qu'il offre", "Un manchon lisse et une collerette, en haut de la colonne. La rotule d'origine est enlevée"),
-            ("Fixation", "Fond posé sur la collerette ; mors tiré par 2 vis M5 × 40 à tête bombée et écrous freins, 0,8 N·m, clé de 3 (plan TS-07). Le haut du trépied n'est ni percé ni collé"),
+            ("Fixation", "Fond posé sur la collerette ; mors tiré par 2 vis M5 × 40 à tête ronde, 0,5 N·m, à vérifier à chaque montage (plan TS-07). Le haut du trépied n'est ni percé ni collé"),
             ("Orientation", "Une jambe au sud, sous l'aimant de la couronne ; quand on regarde le nord, la jambe qui est entre la manivelle et la molette orange est à droite"),
             ("Écartement", "Trois barres rallongées (plan TS-09), dernier tube des jambes sorti de 15 cm : pieds à **500 mm de l'axe, 866 mm entre deux pieds**. Aucun lest"),
             ("Réglage", "Mettre de niveau avec la bulle du trépied, à 3° près, barres à plat, bague orange serrée et colonne descendue ; bloquer la colonne"),
@@ -656,8 +656,8 @@ ESSAIS = [
     ("Le couple en vrai", "La marge calculée existe", "Tête montée, sur batterie ; masses de 50, 150, 300 et 440 g", "Panneau à plat, masse accrochée au cadre à 100 mm de l'axe, côté capteur. Le moteur ramène le panneau de 90° à 75° : il la soulève", "150 g au moins (vent de 5 m/s), 300 g pour suivre jusqu'à 8 m/s ; pas de pas perdu au trait de crayon"),
     ("Le maintien, moteurs coupés", "Le panneau reste en place sans courant", "Masse de 500 g, au même endroit", "Couper l'alimentation, attendre 10 minutes", "Le panneau n'a pas bougé"),
     ("Le blocage", "Un moteur qui force ne casse rien", "Peson", "Retenir le panneau pendant que le moteur pousse, une fois sur chaque axe", "Le moteur cale ; aucune trace sur les dents ni les butées"),
-    ("Le trépied, puis la base", "Le trépied élargi porte la tête et sa boîte ; la base ne glisse pas, et le manchon ne casse pas", "Trépied élargi, 9 kg (neuf bouteilles d'eau d'un litre), fond et mors imprimés, 2 vis M5 × 40, clé de 3, barre de 200 mm et peson",
-     "Pieds à 866 mm l'un de l'autre, tubes sortis : poser 9 kg sur la colonne pendant dix minutes. Puis serrer le fond et le mors seuls sur le manchon, à 0,8 N·m, visser la barre dans les trous du fond et tirer au bout avec le peson, à 200 mm de l'axe : de côté, puis vers le bas pendant dix minutes",
+    ("Le trépied, puis la base", "Le trépied élargi porte la tête et sa boîte ; la base ne glisse pas, et le manchon ne casse pas", "Trépied élargi, 9 kg (neuf bouteilles d'eau d'un litre), fond et mors imprimés, 2 vis M5 × 40, tournevis, barre de 200 mm et peson",
+     "Pieds à 866 mm l'un de l'autre, tubes sortis : poser 9 kg sur la colonne pendant dix minutes. Puis serrer le fond et le mors seuls sur le manchon, à 0,5 N·m, visser la barre dans les trous du fond et tirer au bout avec le peson, à 200 mm de l'axe : de côté, puis vers le bas pendant dix minutes",
      "Aucun tube ne rentre, aucune barre ne plie. De côté, jusqu'à 15 N (3 N·m), rien ne tourne ; vers le bas, avec 20 N (4 N·m, le poids de la boîte et un vent de 5 m/s), le fond reste collé à la collerette ; ni fissure, ni marque"),
     ("L'azimut, boîte en place", "Le moteur fait tourner la tête et sa boîte garnie", "Tête complète sur le trépied, boîte garnie, tous câbles branchés ; cale de 40 mm ; ficelle et 125 g", "Avant de monter le moteur : 125 g à la ficelle, comme à l'essai 4. Puis aller de –168° à + 168° et revenir, trépied de niveau. Recommencer avec la cale sous un pied : le trépied penche de 3°", "Ni point dur, ni câble tendu, ni pas perdu, dans les deux cas"),
     ("Le vent de 5 m/s", "FC1 et FC6 : ni déformation visible, ni basculement", "Banc ventilateur, anémomètre", "Ventilateur placé du côté d'une jambe (il pousse vers le creux opposé, le pire cas). Panneau vertical, face au vent puis de dos ; suivre une lampe pendant l'essai", "Le suivi continue ; rien ne bouge à l'œil ; les trois pieds restent posés"),

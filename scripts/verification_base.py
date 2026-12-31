@@ -26,7 +26,7 @@ import verification_casse as C
 import verification_moteurs as VM
 from generate_tracker import box_span, cyl_z
 
-SERRAGE = 500.0                                # N par boulon M5 : 0,5 N·m, plus le frottement de l'écrou frein, soit 0,8 N·m à la clé
+SERRAGE = 500.0                                # N par boulon M5 : 0,5 N·m
 FROTTEMENT = (0.15, 0.20, 0.30)                # PETG sur plastique lisse : prudent, courant, favorable
 RHO_AIR, CX, S_PANNEAU = 1.2, 1.2, 0.356 * 0.253
 POIDS, BALOURD = 5.84 * 9.81, 5.84 * 9.81 * 0.048         # tête, panneau et boîte de l'électronique (N) ; leur centre de gravité est à 48 mm de l'axe (N·m) : verification_positions.py
@@ -60,7 +60,7 @@ def formes():
 def cas():
     """{nom : efforts}, pour verification_casse.calculer."""
     rho = lambda x, z, s: np.hypot(x - s * F.X_SERRE, z - F.ZM)
-    appui = lambda x, y, z, s, y0: (np.abs(y - y0) < 0.02) & (rho(x, z, s) < 5.05) & (rho(x, z, s) > 2.7)
+    appui = lambda x, y, z, s, y0, r: (np.abs(y - y0) < 0.02) & (rho(x, z, s) < r) & (rho(x, z, s) > 2.7)          # r : rondelle de 12, ou cercle de même surface que l'écrou
     dessus = lambda x, y, z: (np.abs(z - F.Z_FOND) < 0.02) & (np.hypot(x, y) > 27.5)                                # portée du socle
 
     def secteurs(x, y, z):
@@ -69,7 +69,7 @@ def cas():
         return [(m, x[m].mean(), y[m].mean()) for m in l if m.sum() > 3]
 
     def boulons(x, y, z):
-        return [(appui(x, y, z, s, F.Y_TETE), (0, -SERRAGE, 0)) for s in (-1, 1)] + [(appui(x, y, z, s, F.Y_ECROU), (0, SERRAGE, 0)) for s in (-1, 1)]
+        return [(appui(x, y, z, s, F.Y_TETE, 6.05), (0, -SERRAGE, 0)) for s in (-1, 1)] + [(appui(x, y, z, s, F.Y_ECROU, 4.2), (0, SERRAGE, 0)) for s in (-1, 1)]
 
     def renverse(dx, dy, force, moment):
         def e(x, y, z):

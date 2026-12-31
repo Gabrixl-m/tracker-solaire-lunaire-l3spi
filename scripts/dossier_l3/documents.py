@@ -365,16 +365,16 @@ def calcul(c):
     d.tableau(["Effort", "Consoles", "en travers des couches", "Coefficient", "Le haut de la boîte bouge de"],
               [(quoi[l["effort"]], f"{fr(l['consoles_MPa'], 1)} MPa", f"{fr(l['consoles_en_travers_des_couches_MPa'], 1)} MPa", fr(min(45 / float(l["consoles_MPa"]), 16 / float(l["consoles_en_travers_des_couches_MPa"])), 1), f"{fr(l['haut_de_la_boite_mm'], 1)} mm") for l in c.boite],
               [62, 24, 32, 22, 30], centre=(1, 2, 3, 4))
-    d.p("Même avec 10 kg posés dessus par erreur, rien ne casse : la structure monte à 7,2 MPa en travers des couches, dans le moyeu (coefficient de 2,2).")
+    d.p("Même avec 10 kg posés dessus par erreur, rien ne casse : la structure monte à 7,3 MPa en travers des couches, pièce la plus chargée : moyeu (coefficient de 2,2).")
     d.h2("6.7. Moitié moins de vis : la tête est-elle aussi rigide ?")
     d.p("La version précédente avait 95 vis et des vis sans fin en acier ; celle-ci en a 50. Les deux ont été calculées de la même façon, avec les mêmes efforts :")
     centre = lambda k: " et ".join(dict.fromkeys(fr(float(l[k]), 1) for l in c.joint.values())) + " mm"          # deux sens de poussée ; une seule valeur si elles sont égales
     d.tableau(["", "95 vis", "50 vis"], [
-        ("5 kg poussés sur le haut d'un bras : il plie de", "7,0 mm", "7,2 mm"),
+        ("5 kg poussés sur le haut d'un bras : il plie de", "7,0 mm", "7,1 mm"),
         ("Le centre seul, en laissant les pièces glisser et s'écarter, serrage à moitié perdu", centre("version_precedente_mm"), centre("joint_seul_mm")),
-        ("Vent de 20 m/s : l'axe bouge de", "4,0 mm", "3,6 mm"),
+        ("Vent de 20 m/s : l'axe bouge de", "4,0 mm", "3,5 mm"),
         ("10 kg posés sur la boîte : le haut de la boîte bouge de", "8,7 mm", f"{fr(float(c.boite[-1]['haut_de_la_boite_mm']), 1)} mm"),
-        ("La pièce la plus chargée entre ses couches (limite 16 MPa)", "11,7 MPa", "7,4 MPa"),
+        ("La pièce la plus chargée entre ses couches (limite 16 MPa)", "11,7 MPa", "7,3 MPa"),
         ("Moteur courant bloqué, la dent la plus chargée (limite 45 MPa)", "19 MPa", f"{fr(float(c.casse[0]['moteur_courant_bloque_MPa']), 0)} MPa")], [104, 33, 33], centre=(1, 2))
     d.p("Ce n'est pas le nombre de vis qui fait la rigidité, c'est ce qu'elles serrent. Des crêtes en V empêchent les pièces de glisser, l'éclisse et le moyeu sont pleins et plus épais, et un seul boulon M8 traverse le centre. "
         "Chaque groupe de vis de la tête tient au moins 2,8 fois l'effort le plus dur qu'il puisse recevoir, en ne comptant que la moitié du serrage (verification_visserie.py).")

@@ -108,7 +108,7 @@ mise en position (0,11°/s), sans importance pour le suivi, qui ne fait que des 
 | Centre de gravité de ce qui bascule | à 9,3 mm de l'axe | **à 0,2 mm** |
 | Vis sans fin | imprimée, seule, dents de 2,5 mm | **imprimée, dents de 3 mm, raidie par une tige en métal de 4 mm** |
 | Couple transmis au panneau par | une vis de pression sur un méplat limé | **la matière : secteur et ferrure en une pièce** |
-| Haut d'un bras poussé de côté avec 5 kg | plie de 35 mm (23 MPa) | **7 mm (9 MPa)** |
+| Haut d'un bras poussé de côté avec 5 kg | plie de 35 mm (23 MPa) | **7 mm (14 MPa)** |
 | Butées mécaniques | aucune | **sur les deux axes** |
 | Course d'azimut | ±180° | ±168° (butées à ±170,6°) |
 | Électronique | boîtier au pied du trépied, câbles qui se tordent | **derrière le panneau, aucun câble ne traverse l'axe** |
@@ -1159,7 +1159,7 @@ boucle souple autour du socle : le boulon central prend maintenant la place du p
 * **Aucune collision sur toute la course** : panneau contrôlé tous les degrés (3 mm au moins avec la tête, 12 avec les presse-étoupes, l'antenne et l'interrupteur), pièces mobiles
   dans 39 positions. Le montage et la sortie de la boîte passent.
 * **À l'intérieur** : tout tient, chaque écrou de presse-étoupe et ses fils ont leur place, et les vis de droite restent accessibles sans rien démonter.
-* **Solidité** : consoles à 1,3 MPa sous le poids, 8,5 avec 10 kg posés sur la boîte (limite 45), et le haut de la boîte bouge alors de 2 mm. La structure reste à 7,9 MPa, et à 7,2 entre les couches (limite 16).
+* **Solidité** : consoles à 1,4 MPa sous le poids, 8,9 avec 10 kg posés sur la boîte (limite 45), et le haut de la boîte bouge alors de 2 mm. La structure reste à 11,2 MPa, et à 7,3 entre les couches (limite 16).
 * **Le poids de la boîte fait pencher la tête** d'environ 0,5° vers l'arrière, en permanence (0,35° dans le serrage, le reste dans la structure) : régler l'origine d'élévation avec la
   boîte en place. Le programme apprend le reste (§ 7).
 * **Cotes de la boîte** : l'étiquette pour l'extérieur, des photos au réglet pour le corps et les entrées, à 2 mm près.
@@ -1762,9 +1762,9 @@ Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est ce
 * **Le berceau, rempli à 40 %, suffit** : 5 MPa, et 11 dans le cas extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.
 * **Même le pire cas tient** : le moteur le plus fort, contre des dents si mal imprimées qu'une seule porte presque tout l'effort, une combinaison sur cent, donne 37 MPa.
 * **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 10 fois en dessous de sa limite, et l'axe bouge de 0,8 mm (`scripts/dossier_l3/poids_et_vent.py`).
-* **La boîte de l'électronique** : sous son poids, les consoles travaillent à 1,3 MPa. Avec 10 kg posés dessus, à 8,5 (limite 45), et le moyeu à 7,2 en travers des couches (limite 16).
+* **La boîte de l'électronique** : sous son poids, les consoles travaillent à 1,4 MPa. Avec 10 kg posés dessus, à 8,9 (limite 45), et le moyeu à 7,3 en travers des couches (limite 16).
 * **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 4 mm et rien ne dépasse 10 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
-* **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 9 MPa. La première tête pliait de 35 mm.
+* **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 14 MPa (limite 45). La première tête pliait de 35 mm.
 
 ### Moins de vis : aussi solide, aussi rigide ?
 
@@ -1772,11 +1772,11 @@ Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est ce
 
 | | 95 vis | **50 vis** |
 |---|---|---|
-| 5 kg poussés sur le haut d'un bras : il plie de | 7,0 mm | **7,2 mm** |
+| 5 kg poussés sur le haut d'un bras : il plie de | 7,0 mm | **7,1 mm** |
 | Le centre de la tête seul, en laissant les pièces glisser et s'écarter, serrage à moitié perdu | 5,3 mm | **3,9 mm** |
-| Vent de 72 km/h : l'axe bouge de | 4,0 mm | **3,6 mm** |
+| Vent de 72 km/h : l'axe bouge de | 4,0 mm | **3,5 mm** |
 | 10 kg posés sur la boîte : le haut de la boîte bouge de | 8,7 mm | **2,1 mm** |
-| La pièce la plus chargée entre ses couches (limite 16 MPa) | 11,7 MPa | **7,4 MPa** |
+| La pièce la plus chargée entre ses couches (limite 16 MPa) | 11,7 MPa | **7,3 MPa** |
 | Moteur courant bloqué, la dent la plus chargée (limite 45 MPa) | 19 MPa | **15 MPa** |
 
 * **Ce n'est pas le nombre de vis qui fait la rigidité, c'est ce qu'elles serrent.** Une première version allégée pliait presque deux fois plus : elle a été rejetée. Celle-ci a une éclisse plus épaisse, un moyeu plein, et des

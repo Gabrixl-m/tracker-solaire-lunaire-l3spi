@@ -1,0 +1,16 @@
+vis,reference,nombre,ce_qu_elle_fait,cas_le_plus_dur,effort_par_vis_N,ce_qui_cederait_en_premier,securite
+Pieds des bras,M5 × 40,4,"serrent l'éclisse, les deux bras et le moyeu : une seule poutre",5 kg poussés sur le haut d'un bras,110,les pièces s'écartent,3.2
+Boulon central,M8 × 80,1,"serre la potence, le moyeu et sa bague ; garde les couches du tube comprimées","moteur d'azimut le plus fort, bloqué",315,plastique sous la rondelle,3.6
+Berceaux,M5 × 25,4,bloquent chaque berceau une fois le jeu des dents réglé,"moteur le plus fort, bloqué",21,le berceau glisse,3.3
+Paliers de l'axe,M5 × 25,4,tiennent le panneau en haut des bras,le tracker entier soulevé par son panneau,17,le palier glisse,4.2
+Consoles de la boîte,M5 × 25,2,gardent le crochet de chaque console dans son encoche,5 kg tirés vers le haut,25,plastique,55.0
+Fond de la boîte,M5 × 25,2,"plaquent la boîte contre ses consoles, qui portent son poids","5 kg tirés en arrière, en haut de la boîte",51,plastique sous l'écrou,27.2
+Mors du trépied,M5 × 40,2,serrent toute la tête sur le manchon,verification_base.py,500,plastique sous les rondelles,8.0
+Rallonges du trépied,M5 × 12,12,"tiennent les plats dans les barres ; deux par bout, pour que la jambe ne s'ouvre pas si l'une lâche",20 kg appuyés sur la tête,80,barre en aluminium de 1 mm,6.9
+Axe d'élévation,M8 × 40 et × 30,2,sont l'axe : le panneau tourne dessus,le tracker entier soulevé par son panneau,33,vis,276.5
+Moteurs,M3 × 12,4,empêchent chaque moteur de tourner sur lui-même,"moteur le plus fort, bloqué",3,plastique,298.4
+Ferrures du panneau,M3 × 12,5,"trois à droite transmettent au cadre l'effort du moteur d'élévation (si l'une se desserre, les deux autres tiennent ×1.4) ; deux à gauche","moteur le plus fort, bloqué",178,"cadre en aluminium de 1,5 mm",2.8
+Couronne,M3 × 12,3,empêchent la grande roue d'azimut de tourner,"moteur le plus fort, bloqué",70,plastique,4.2
+Fond du socle,M3 × 12,3,tiennent toute la tête sur le fond serré au trépied,10 kg posés derrière la boîte,239,insert,3.3
+Capteur solaire,M3 × 12,1,tient l'équerre sur le cadre ; un rebord l'empêche de tourner,rafale de 20 m/s,2,vis,1056.3
+Fin de course,M3 × 12,1,tient son support sur le palier,le secteur pousse le levier,2,vis,1056.3

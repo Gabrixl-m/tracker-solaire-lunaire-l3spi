@@ -13,7 +13,7 @@ l'origine est inconnue ne fait qu'une course complète, et 20 000 ordres tirés 
 Deux réglages : celui du programme (deux bobines longtemps, une seule brièvement) et le demi-pas régulier de la fiche du moteur.
 
 Cela ne remplace pas l'essai sur la vraie carte : ni l'électronique ni la liaison série réelle ne sont testées. Le couple l'est à part, avec un vrai
-modèle du moteur, de la tige et de la tête : scripts/simulation_moteurs.py.
+modèle du moteur, de la vis sans fin et de la tête : scripts/simulation_moteurs.py.
 
 Utilisation : python scripts/essai_programme_moteurs.py      (il faut g++ ; quelques secondes)
 """

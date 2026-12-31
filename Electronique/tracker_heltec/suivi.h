@@ -85,7 +85,7 @@ void corriger(char axe, float d) {     // d : ° à tourner
   const float e = effet(axe, d > 0 ? -2 : 2);
   if (interrompre || isnan(e) || e > 0.5) return;          // fausse alerte : un nuage, une ombre
   if (e < -0.5) alarme("capteur solaire à l'envers : changer le signe de SENS_CAPTEUR_%s dans reglages.h", a ? "AZ" : "EL");
-  else alarme("%s : le panneau ne suit pas, il est bloqué ou un accouplement est desserré", nomMoteur(axe));
+  else alarme("%s : le panneau ne suit pas, il est bloqué, ou le moteur n'entraîne plus sa vis", nomMoteur(axe));
   panne(axe);
 }
 

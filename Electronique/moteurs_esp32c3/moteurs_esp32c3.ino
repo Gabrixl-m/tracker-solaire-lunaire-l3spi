@@ -3,7 +3,7 @@
 //
 // ATTENTION : programme PAS ENCORE ESSAYÉ sur une vraie carte. Il a été compilé pour elle (Arduino IDE : carte « ESP32C3 Dev
 // Module », USB CDC On Boot : Enabled) et simulé sur PC : seul (scripts/essai_programme_moteurs.py), avec le programme du Heltec
-// (scripts/essai_programme_heltec.py), puis avec un vrai modèle du moteur, de la tige et de la tête (scripts/simulation_moteurs.py).
+// (scripts/essai_programme_heltec.py), puis avec un vrai modèle du moteur, de la vis sans fin et de la tête (scripts/simulation_moteurs.py).
 // Reste à le valider moteur par moteur : commande M du programme du Heltec.
 //
 // Câblage (voir Electronique/Schema_Electrique.pdf, folio 1) :

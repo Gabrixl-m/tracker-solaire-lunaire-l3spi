@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-La boîte de l'électronique (cas terrestre), debout derrière le panneau, sur deux consoles vissées aux bras de la fourche.
+La boîte de l'électronique (cas terrestre), debout derrière le panneau, sur deux consoles accrochées aux bras de la fourche.
 
 C'est une boîte de dérivation étanche IP55 du commerce, 220 x 170 x 90 mm. D'où viennent les cotes :
   - le couvercle et la profondeur totale : l'étiquette de la boîte ;
@@ -36,18 +36,19 @@ PAROI = 2.5                                   # estimée
 P_CORPS = PROFONDEUR - COUVERCLE[2]
 ENTREES = dict(prof=33.0, d=32.0, long=(-59.0, 0.0, 59.0), court=(-43.5, 0.0, 43.5))     # trois par côté, à découper de 10 à 32 mm ; prof : depuis le fond
 VIS_COUVERCLE = (99.0, 74.0)                  # une dans chaque coin
-VIS_FOND, D_FOND = (88.0, 40.0), 5.5          # quatre trous à percer dans le fond : à 88 mm du milieu en long, 40 en large (à 15 et 39 mm des bords)
+VIS_FOND, D_FOND = (88.0, 0.0), 5.5           # deux trous à percer dans le fond, à mi-hauteur, au niveau du centre de gravité : à 88 mm du milieu (à 15 mm des bords)
 JOINT = 1.5                                   # rondelle d'étanchéité (EPDM) sous la tête de chaque vis, dans la boîte
 
-TROUS_FOND = [(sx * VIS_FOND[0], sz * VIS_FOND[1]) for sx in (1, -1) for sz in (-1, 1)]
+TROUS_FOND = [(sx * VIS_FOND[0], VIS_FOND[1]) for sx in (1, -1)]
 
 # --- le contenu : (x0, x1, y0, y1, z0, z1) dans le repère de la boîte, et masses en kg ---------------------------------------
 BATTERIE = (-92.0, -4.0, -78.0, -8.0, -75.0, 25.0)             # 88 x 70 x 100, debout, bornes en haut ; 5,5 mm derrière elle pour les têtes de vis
 BORNES = 7.0                                                   # hauteur des bornes et de leurs cosses coudées
 REGULATEUR = (0.0, 80.0, -33.5, -8.5, -43.0, 67.0)             # 80 x 25 x 110, ses six bornes à droite
-PLAQUE = (-2.0, 68.0, -61.0, -45.0, -38.0, 62.0)               # 70 x 100, modules compris (16 mm), sur entretoises devant le régulateur, sans cacher ses bornes ; borniers à droite,
-                                                               # prise USB-C du Heltec en haut, à 14 mm de la paroi
-WATTMETRES = ((-76.0, -50.4, -14.0, -8.5, 46.0, 66.4), (-46.0, -16.0, -14.0, -8.5, 45.0, 67.0))      # A4 (panneau) et A5 (12 V), sur entretoises
+PLAQUE = (-0.5, 70.5, -61.0, -45.0, -37.0, 60.0)               # 71 x 97, modules compris (16 mm), glissée dans son support devant le régulateur, sans cacher ses bornes ;
+                                                               # borniers à droite, prise USB-C du Heltec en haut, à 16 mm de la paroi
+E_PLAQUE, BORD_PLAQUE = 1.6, 4.0                               # épaisseur de la plaque ; bord sans composant (deux trous de marge)
+WATTMETRES = ((-76.0, -50.4, -14.0, -8.5, 46.0, 66.4), (-46.0, -16.0, -14.0, -8.5, 45.0, 67.0))      # A4 (panneau) et A5 (12 V), collés sur deux épaisseurs d'adhésif double face
 MASSES = {"Boite_Corps": 0.27, "Boite_Couvercle": 0.15, "Batterie_12V": 1.90, "Regulateur_Charge": 0.17, "Plaque_Electronique": 0.22, "Wattmetres": 0.02}
 # batterie : fiche ; le reste est estimé. La plaque compte aussi les fusibles et les fils.
 
@@ -56,7 +57,8 @@ MASSES = {"Boite_Corps": 0.27, "Boite_Couvercle": 0.15, "Batterie_12V": 1.90, "R
 P_ENTREE, P_BANDE = ENTREES["prof"], 62.0                      # au milieu d'une entrée de la boîte ; dans la bande lisse entre les entrées et le couvercle
 TRAVERSEES = (("M2", "Presse_Etoupe_PG7", "dessous", 8.0, P_BANDE), ("B1", "Presse_Etoupe_PG7", "dessous", 30.0, P_BANDE), ("S2", "Presse_Etoupe_PG7", "dessous", 52.0, P_BANDE),
               ("M1", "Presse_Etoupe_PG7", "dessous", 59.0, P_ENTREE), ("PV", "Presse_Etoupe_PG7", "gauche", 43.5, P_ENTREE), ("X6", "Presse_Etoupe_PG7", "gauche", 41.0, P_BANDE),
-              ("Air", "Aerateur_M12", "gauche", 0.0, P_BANDE), ("S1", "Interrupteur_S1", "droite", 52.0, P_BANDE), ("LoRa", "Antenne_LoRa", "droite", 30.0, P_BANDE))
+              ("Air", "Aerateur_M12", "gauche", 0.0, P_BANDE), ("S1", "Interrupteur_S1", "droite", 52.0, P_BANDE), ("LoRa", "Antenne_LoRa", "droite", 30.0, P_BANDE),
+              ("Air2", "Aerateur_M12", "droite", 0.0, P_BANDE))        # deux aérateurs face à face : l'hydrogène d'une batterie en fin de charge doit pouvoir sortir
 PERCAGES = {"Presse_Etoupe_PG7": 12.5, "Interrupteur_S1": 12.0, "Aerateur_M12": 12.0, "Antenne_LoRa": 6.5}                 # diamètres à percer ; l'interrupteur : selon le modèle
 MASSES_TRAVERSEES = {"Presse_Etoupe_PG7": 0.006, "Interrupteur_S1": 0.012, "Aerateur_M12": 0.004, "Antenne_LoRa": 0.016}
 MASSE = sum(MASSES.values()) + sum(MASSES_TRAVERSEES[t[1]] for t in TRAVERSEES)                 # 2,8 kg
@@ -133,6 +135,29 @@ def batterie():
     return b
 
 
+def plaque():
+    x0, x1, y0, y1, z0, z1 = PLAQUE
+    b = BORD_PLAQUE
+    return box_span(x0, x1, y1 - E_PLAQUE, y1, z0, z1).union(box_span(x0 + b, x1 - b, y0, y1 - E_PLAQUE + 0.1, z0 + 1.5, z1 - 1.5))
+
+
+def support_plaque():
+    """Support imprimé de la plaque, collé sur la face du régulateur (adhésif double face) : elle glisse par le haut dans deux rainures, jusqu'à une butée.
+    S'imprime à plat, contre le régulateur en bas, sans support."""
+    x0, x1, _y0, y1, z0, z1 = PLAQUE
+    fond, e, j = REGULATEUR[2] - 0.6, 2.0, 0.25                    # 0,6 mm d'adhésif écrasé
+    s = None
+    for sg, x in ((-1, x0), (1, x1)):                              # profil d'un rail (x, y) : aile sous la plaque, rainure, lèvre à 45°
+        d = lambda u, y: (x + sg * u, y)
+        p = [d(j + e, fond), d(-4.0, fond), d(-4.0, fond - 2.4), d(-1.0, fond - 5.4), d(-2.5, y1 + 1.5), d(-2.5, y1 + j), d(j, y1 + j), d(j, y1 - E_PLAQUE - j), d(-2.0, y1 - E_PLAQUE - 2.0 - 2 * j),
+             d(-2.0, y1 - E_PLAQUE - 3.2 - 2 * j), d(j + e, y1 - E_PLAQUE - 3.2 - 2 * j)]
+        r = cq.Workplane("XY").polyline(p).close().extrude(z1 - z0 - 3.0).translate((0, 0, z0 - 2.0))
+        s = r if s is None else s.union(r)
+    for z in (z0 - 2.0, z1 - 19.0):                                # deux traverses, contre le régulateur
+        s = s.union(box_span(x0 - j - e, x1 + j + e, fond - 2.4, fond, z, z + 14.0))
+    return s.union(box_span(x0 + 8, x1 - 8, y1 - E_PLAQUE - 1.5, fond, z0 - 2.0 - 1.6, z0 - 0.2).cut(box_span(x0 + 14, x1 - 14, -99, fond - 2.4, -99, 99)))       # butée du bas
+
+
 def wattmetres():
     return bloc(WATTMETRES[0]).union(bloc(WATTMETRES[1]))
 
@@ -172,7 +197,8 @@ def enregistrer():
     G.reg("Boite_Couvercle", couvercle(), PLASTIQUE, GRIS, "Boîte de dérivation étanche IP55, 220 x 170 x 90 : couvercle, vers l'arrière")
     G.reg("Batterie_12V", batterie(), PLASTIQUE, ANTHRACITE, "Batterie au plomb étanche 12 V 5 Ah, debout")
     G.reg("Regulateur_Charge", bloc(REGULATEUR).edges("|Y").fillet(4), PLASTIQUE, cq.Color(0.10, 0.42, 0.80), "Régulateur de charge 110 x 80 x 25")
-    G.reg("Plaque_Electronique", bloc(PLAQUE), PLASTIQUE, cq.Color(0.80, 0.66, 0.38), "Plaque à pastilles 7 x 10 cm et ses modules")
+    G.reg("Plaque_Electronique", plaque(), PLASTIQUE, cq.Color(0.80, 0.66, 0.38), "Plaque à pastilles 7 x 10 cm et ses modules")
+    G.reg("Support_Plaque", support_plaque(), "PETG", G.COL["chape"], "Support imprimé de la plaque électronique")
     G.reg("Wattmetres", wattmetres(), PLASTIQUE, cq.Color(0.10, 0.45, 0.30), "Wattmètres INA219 : A4 (panneau) et A5 (12 V)")
     G.reg("Presse_Etoupe_PG7", presse_etoupe(), PLASTIQUE, ANTHRACITE, "Presse-étoupe PG7 et l'amorce de son câble")
     G.reg("Interrupteur_S1", interrupteur(), PLASTIQUE, cq.Color(0.75, 0.10, 0.10), "Interrupteur étanche S1, sous capuchon")
@@ -185,7 +211,7 @@ def enregistrer():
 
 def controler():
     """Tout tient dans la boîte fermée, rien ne se touche, et il reste la place de plier les fils derrière chaque traversée."""
-    l = {"batterie": batterie(), "régulateur": bloc(REGULATEUR), "plaque": bloc(PLAQUE), "wattmètres": wattmetres()}
+    l = {"batterie": batterie(), "régulateur": bloc(REGULATEUR), "plaque": plaque(), "support": support_plaque(), "wattmètres": wattmetres()}
     d, l = dedans().val(), {n: w.val() for n, w in l.items()}
     for n, s in l.items():
         assert s.cut(d).Volume() < 1e-3, f"{n} : ne tient pas dans la boîte"
@@ -211,7 +237,7 @@ def controler():
 
 
 # --- le plan de perçage --------------------------------------------------------------------------------------------------------------
-QUOI = {"M1": "moteur d'élévation", "M2": "moteur d'azimut", "S2": "fin de course", "B1": "capteur Hall", "PV": "panneau", "X6": "capteur solaire", "Air": "aérateur", "S1": "interrupteur S1",
+QUOI = {"M1": "moteur d'élévation", "M2": "moteur d'azimut", "S2": "fin de course", "B1": "capteur Hall", "PV": "panneau", "X6": "capteur solaire", "Air": "aérateur", "Air2": "aérateur", "S1": "interrupteur S1",
         "LoRa": "antenne LoRa"}
 
 
@@ -242,7 +268,7 @@ def plan(chemin):
         ax.text((a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy, texte, ha="center", va="center", rotation=rot, color=couleur, fontsize=13, bbox=dict(fc="white", ec="none", pad=1.2))
     for (x0, x1, _y0, _y1, z0, z1), nom in ((BATTERIE, "batterie,\ndebout"), (REGULATEUR, "régulateur,\nplaque devant"), (WATTMETRES[0], ""), (WATTMETRES[1], "")):
         ax.add_patch(Rectangle((x0, z0), x1 - x0, z1 - z0, fc="#dfe5ea", ec="#9aa7b3", lw=1, ls="--"))
-        ax.text((x0 + x1) / 2, (z0 + z1) / 2 - 4, nom, ha="center", va="center", color="#6b7885", fontsize=13)
+        ax.text((x0 + x1) / 2, (z0 + z1) / 2 - (22 if x0 == REGULATEUR[0] else 4), nom, ha="center", va="center", color="#6b7885", fontsize=13)
     ax.text((WATTMETRES[0][0] + WATTMETRES[1][1]) / 2, WATTMETRES[1][5] + 5, "wattmètres", ha="center", va="center", color="#6b7885", fontsize=13)
     for paroi, us in (("dessous", ENTREES["long"]), ("droite", ENTREES["court"]), ("gauche", ENTREES["court"])):
         for u in us:
@@ -263,9 +289,8 @@ def plan(chemin):
     # cotes du fond
     (xv, zv), g, b = VIS_FOND, -L / 2, -H / 2
     cote((-xv, zv + 10), (xv, zv + 10), f"{2 * xv:.0f}", couleur=rouge, dx=62)
-    cote((xv + 7, -zv), (xv + 7, zv), f"{2 * zv:.0f}", rot=90, couleur=rouge, dy=-14)
-    cote((g, -zv), (-xv, -zv), f"{L / 2 - xv:.0f}", couleur=rouge, dy=6)
-    cote((-xv, b), (-xv, -zv), f"{H / 2 - zv:.0f}", rot=90, couleur=rouge, dx=6)
+    cote((g, zv), (-xv, zv), f"{L / 2 - xv:.0f}", couleur=rouge, dy=6)
+    cote((-xv, b), (-xv, zv), f"{H / 2 + zv:.0f}", rot=90, couleur=rouge, dx=6)
     # cotes des côtés
     for paroi, sg in (("droite", 1), ("gauche", -1)):
         x = sg * (L / 2 + ecart)
@@ -287,7 +312,7 @@ def plan(chemin):
             t, dx, dy = {"droite": ("CÔTÉ DROIT", l / 2, 8), "gauche": ("CÔTÉ GAUCHE", l / 2, 8), "dessous": ("DESSOUS", 26, 12)}[nom]
             ax.text(x + dx, y0 + dy, t, ha="center", va="center", fontsize=15, weight="bold", color=encre)
     noir = [("Boîte vue de derrière, couvercle", encre, "normal"), ("enlevé, côtés rabattus. Cotes en mm.", encre, "normal"), ("", encre, "normal"), (f"Rouge : {len(TROUS_FOND)} trous de {D_FOND:g}".replace(".", ","), rouge, "bold"), ("Bleu : 6 presse-étoupes, trous de 12,5 ;", bleu, "bold"),
-            ("aérateur 12 ; antenne 6,5 ; interrupteur", bleu, "bold"), ("selon son modèle", bleu, "bold"), ("Sans cote : au centre du rond en relief", bleu, "normal")] + [(f"{k} : {QUOI[k]}", bleu, "normal") for k in ("M1", "M2", "S2", "B1")]
+            ("2 aérateurs, trous de 12 ; antenne 6,5 ;", bleu, "bold"), ("interrupteur selon son modèle", bleu, "bold"), ("Sans cote : au centre du rond en relief", bleu, "normal")] + [(f"{k} : {QUOI[k]}", bleu, "normal") for k in ("M1", "M2", "S2", "B1")]
     for i, (t, c, w) in enumerate(noir):
         ax.text(-218, -97 - 7.6 * i, t, ha="left", va="center", fontsize=13.5, color=c, weight=w)
     fig.savefig(chemin, dpi=110, facecolor="white")

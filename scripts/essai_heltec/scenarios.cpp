@@ -53,7 +53,7 @@ void nuagesAuHasard(unsigned graine) {                                   // des 
 double origineAz() { return AZ.angle - variable<long>("posA") / K; }      // vrai angle de l'origine du programme
 double origineEl() { return EL.angle - variable<long>("posE") / K; }
 bool origines() { return variable<bool>("origineE") && variable<bool>("origineA"); }
-bool originesJustes() { return origines() && fabs(origineEl() - s2Bascule) < 0.4 && fabs(origineAz() - aimantCentre) < 0.6; }     // au jeu des dents près
+bool originesJustes() { return origines() && fabs(origineEl() - s2Bascule) < EL.jeu + 0.13 && fabs(origineAz() - aimantCentre) < AZ.jeu + 0.33; }     // au jeu des dents près
 const char *ETATS[] = {"MISE_EN_ROUTE", "ORIGINES", "SUIVI", "NUIT", "GARE", "MANUEL", "ESSAI", "ARRET"};
 
 #pragma pack(push, 1)
@@ -194,7 +194,7 @@ int main(int argc, char **argv) {
     AZ.bloque = true;
     constat("moteur d'azimut : le panneau ne suit pas", 2, 0.7);
     deuxiemeEssai("ALARME");
-  } else if (essai == "accouplement") {
+  } else if (essai == "vis_lachee") {
     beauJour();
     EL.accouple = false;
     constat("moteur d'élévation : le panneau ne suit pas", 2, 0.7);
@@ -392,7 +392,7 @@ int main(int argc, char **argv) {
     taper("M");
     vivre(0.5);
     verifier(antenne == 0, "avant O, la radio n'émet pas : l'antenne n'est peut-être pas vissée");
-    verifier(dit("ohms par bobine") && fabs(EL.angle - 45) < 0.4 && fabs(AZ.angle - 30) < 0.4 && EL.chemin > 5 && AZ.chemin > 5, "M : chaque axe a fait 3° puis est revenu");
+    verifier(dit("ohms par bobine") && fabs(EL.angle - 45) < EL.jeu + 0.13 && fabs(AZ.angle - 30) < AZ.jeu + 0.13 && EL.chemin > 5.5 - 2 * EL.jeu && AZ.chemin > 5.5 - 2 * AZ.jeu, "M : chaque axe a fait 3° puis est revenu");
     taper("T 2026-09-10 9:30:00");
     taper("O");
     double quand;
@@ -511,7 +511,7 @@ int main(int argc, char **argv) {
     taper("?"); vivre(h + 0.01);
     verifier(dit("Tête     azimut") && dit("Alarme   aucune") && dit("Base     tournée"), "? : il dit où il en est");
     taper("E 45.5"); taper("A -30"); vivre(h + 1.5);
-    verifier(etat() == MANUEL && fabs(EL.angle - 45.5) < 0.5 && fabs(AZ.angle + 30) < 1, "E 45.5 et A -30 : il y va (%.1f°, %.1f°) et y reste", EL.angle, AZ.angle);
+    verifier(etat() == MANUEL && fabs(EL.angle - 45.5) < EL.jeu + 0.23 && fabs(AZ.angle + 30) < AZ.jeu + 0.73, "E 45.5 et A -30 : il y va (%.1f°, %.1f°) et y reste", EL.angle, AZ.angle);
     taper("E 200"); vivre(h + 2.2);
     verifier(EL.angle > 89 && EL.angle < 90.6 && EL.contreButee == 0, "E 200 : il s'arrête à plat (%.1f°)", EL.angle);
     static double z = NAN;

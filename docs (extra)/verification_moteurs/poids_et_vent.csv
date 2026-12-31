@@ -1,29 +1,27 @@
 calcul,piece,von_mises_MPa,en_travers_des_couches_MPa,deplacement_mm,securite,securite_en_travers
-"structure, 0 m/s",bras droit,1.22,0.5,0.775,36.9,32.3
-"structure, 0 m/s",bras gauche,1.15,0.4,0.775,39.2,39.9
-"structure, 0 m/s",potence,0.73,0.39,0.775,61.7,40.9
-"structure, 0 m/s",éclisse,0.91,0.51,0.775,49.3,31.4
-"structure, 0 m/s",moyeu,2.3,2.2,0.775,19.5,7.3
-"structure, 0 m/s",palier droit,0.05,0.02,0.775,827.7,1056.3
-"structure, 0 m/s",palier gauche,0.05,0.02,0.775,908.4,1038.2
-"structure, 0 m/s",berceau d'élévation,0.1,0.07,0.775,451.6,232.3
-"structure, 5 m/s",bras droit,1.38,0.5,0.956,32.5,31.7
-"structure, 5 m/s",bras gauche,1.24,0.4,0.956,36.4,39.8
-"structure, 5 m/s",potence,0.85,0.48,0.956,53.0,33.1
-"structure, 5 m/s",éclisse,1.0,0.55,0.956,44.8,29.3
-"structure, 5 m/s",moyeu,2.65,2.63,0.956,17.0,6.1
-"structure, 5 m/s",palier droit,0.08,0.02,0.956,584.4,938.8
-"structure, 5 m/s",palier gauche,0.05,0.02,0.956,918.5,1055.7
-"structure, 5 m/s",berceau d'élévation,0.25,0.16,0.956,178.1,97.1
-"structure, 20 m/s",bras droit,4.11,1.13,4.118,10.9,14.1
-"structure, 20 m/s",bras gauche,2.92,0.57,4.118,15.4,28.2
-"structure, 20 m/s",potence,2.81,1.65,4.118,16.0,9.7
-"structure, 20 m/s",éclisse,2.97,0.92,4.118,15.2,17.4
-"structure, 20 m/s",moyeu,8.45,9.51,4.118,5.3,1.7
-"structure, 20 m/s",palier droit,0.58,0.12,4.118,78.3,138.7
-"structure, 20 m/s",palier gauche,0.21,0.05,4.118,214.4,354.7
-"structure, 20 m/s",berceau d'élévation,2.8,1.62,4.118,16.1,9.9
-"moyeu seul, plein, 5 m/s",moyeu,3.33,2.47,0.021,13.5,6.5
-"moyeu seul, plein, 20 m/s",moyeu,9.29,7.69,0.06,4.8,2.1
-"moyeu seul, comme imprimé, 5 m/s",moyeu,4.19,2.98,0.031,10.7,5.4
-"moyeu seul, comme imprimé, 20 m/s",moyeu,11.17,9.5,0.085,4.0,1.7
+"structure, 0 m/s",bras droit,2.8,1.24,0.671,16.1,12.9
+"structure, 0 m/s",bras gauche,2.44,1.1,0.671,18.4,14.6
+"structure, 0 m/s",potence,0.49,0.24,0.671,92.4,66.8
+"structure, 0 m/s",éclisse,2.64,1.16,0.671,17.1,13.9
+"structure, 0 m/s",moyeu,1.34,1.21,0.671,33.6,13.2
+"structure, 0 m/s",palier droit,0.04,0.01,0.671,1029.1,1403.2
+"structure, 0 m/s",palier gauche,0.04,0.01,0.671,1115.7,1459.0
+"structure, 0 m/s",berceau d'élévation,0.05,0.02,0.671,915.8,657.1
+"structure, 5 m/s",bras droit,2.94,1.23,0.833,15.3,13.0
+"structure, 5 m/s",bras gauche,2.5,1.1,0.833,18.0,14.6
+"structure, 5 m/s",potence,0.58,0.28,0.833,78.0,57.1
+"structure, 5 m/s",éclisse,2.89,1.22,0.833,15.6,13.1
+"structure, 5 m/s",moyeu,1.56,1.49,0.833,28.8,10.8
+"structure, 5 m/s",palier droit,0.06,0.01,0.833,791.7,1236.8
+"structure, 5 m/s",palier gauche,0.04,0.01,0.833,1082.4,1599.5
+"structure, 5 m/s",berceau d'élévation,0.12,0.06,0.833,388.0,279.4
+"structure, 20 m/s",bras droit,6.98,2.0,3.877,6.4,8.0
+"structure, 20 m/s",bras gauche,4.88,1.45,3.877,9.2,11.1
+"structure, 20 m/s",potence,2.0,0.94,3.877,22.5,17.0
+"structure, 20 m/s",éclisse,6.77,3.01,3.877,6.7,5.3
+"structure, 20 m/s",moyeu,5.45,5.5,3.877,8.3,2.9
+"structure, 20 m/s",palier droit,0.48,0.08,3.877,92.8,202.4
+"structure, 20 m/s",palier gauche,0.18,0.03,3.877,256.1,561.8
+"structure, 20 m/s",berceau d'élévation,1.24,0.57,3.877,36.3,28.3
+"moyeu seul, 5 m/s",moyeu,1.87,1.62,0.014,24.0,9.9
+"moyeu seul, 20 m/s",moyeu,5.3,5.43,0.04,8.5,2.9

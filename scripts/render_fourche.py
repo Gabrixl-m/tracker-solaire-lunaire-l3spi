@@ -3,7 +3,7 @@
 Images de la tête à fourche du cas terrestre, écrites dans docs (extra)/ :
   - fourche_*.png et trepied_fourche_*.png : vues d'ensemble, de détail, pièces à imprimer, tête sur le trépied ;
   - explications/fourche_*.png : vues éclatées et coupes annotées, pour le montage et la pose sur le trépied.
-Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [roues] [ficelle] [montage] [boite] [serrage] [elargi] [trepied]        (tout, si rien n'est précisé)
+Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [roues] [ficelle] [banc] [montage] [boite] [serrage] [elargi] [trepied]      (tout, si rien n'est précisé)
 """
 import math
 import os
@@ -55,7 +55,7 @@ def plateau():
 
 
 BOITE = ("Boite_Corps", "Boite_Couvercle", "Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Wattmetres", "Presse_Etoupe", "Interrupteur", "Aerateur", "Antenne_LoRa",
-         "Vis_M5x25_boite", "Joint_EPDM")
+         "Vis_M5x25_boite", "Joint_EPDM", "Support_Plaque")
 
 
 def tete(el, panneau=True, boite=True):
@@ -93,12 +93,12 @@ def ensemble():
 
 
 def roues():
-    """Chaque grande roue avec sa tige et son moteur, le reste de la tête caché : les dents hélicoïdales et le filet qui les pousse."""
+    """Chaque grande roue avec sa vis et son moteur, le reste de la tête caché : les dents hélicoïdales et le filet qui les pousse."""
     tout = G.flatten(F.assembler(40.0, 0.0))
     for nom, roue, f, off, angle in (("Azimut", "Couronne_Azimut", (-19, F.ZA - 2, 36), (-50, 163, 254), 24), ("Elevation", "Ferrure_Secteur", (F.XS, F.ZT - 42, 22), (250, 70, 142), 25)):
         a = cq.Assembly(name="roue")
         for i, (n, s) in enumerate(tout):
-            if roue in n or any(f"SA_Bloc_{nom}/{k}" in n for k in ("Tige", "Accouplement", "Moteur", "Bague", "Roulement")):
+            if roue in n or any(f"SA_Bloc_{nom}/{k}" in n for k in ("Vis_Sans_Fin", "Tige_Coeur", "Molette", "Moteur", "Arbre", "Roulement")):
                 a.add(cq.Workplane().add(s), name=str(i), color=G.PARTS[G.part_key(n)][2], loc=G.TO_YUP)
         r = build_renderer(a, SUN, ground=False, fin=True)
         r.SetBackground(1, 1, 1)
@@ -109,30 +109,34 @@ def ficelle():
     """Le test à la ficelle, avec les vraies pièces : le moteur seul au bord d'une table (250 g), puis la tête sans moteur (125 g)."""
     from render_explications import rendu
     boite_ = lambda x0, x1, y0, y1, z0, z1: cq.Workplane().add(cq.Solid.makeBox(x1 - x0, y1 - y0, z1 - z0, cq.Vector(x0, y0, z0)))
-    rayon = F.D_ACC / 2 + 0.7
+    rayon = F.MOLETTE["d"] / 2 + 0.6
+    gorge = (F.U1 + 0.8 + 2.5 + F.MOLETTE["bout"] - 2.5) / 2                             # milieu de la gorge de la molette, dans le repère de la vis
 
     def fil(a, x, y, z, bas):
-        """Quatre tours sur l'accouplement d'axe X centré en (x, y, z), puis le brin qui descend jusqu'à la hauteur bas, du côté de la caméra."""
+        """Quatre tours dans la gorge de la molette, d'axe X, centrée en (x, y, z), puis le brin qui descend jusqu'à la hauteur bas, du côté de la caméra."""
         for i in range(4):
-            a.add(cq.Workplane().add(cq.Solid.makeTorus(rayon, 0.7, cq.Vector(x + 1.7 * (i - 1.5), y, z), cq.Vector(1, 0, 0))), name=f"tour_{i}", color=cq.Color(0.80, 0.05, 0.25))
-        a.add(cq.Workplane().add(cq.Solid.makeCylinder(0.7, y - bas, cq.Vector(x - 2.6, bas, z + rayon), cq.Vector(0, 1, 0))), name="brin", color=cq.Color(0.80, 0.05, 0.25))
+            a.add(cq.Workplane().add(cq.Solid.makeTorus(rayon, 0.5, cq.Vector(x + 0.8 * (i - 1.5), y, z), cq.Vector(1, 0, 0))), name=f"tour_{i}", color=cq.Color(0.80, 0.05, 0.25))
+        a.add(cq.Workplane().add(cq.Solid.makeCylinder(0.5, y - bas, cq.Vector(x - 1.2, bas, z + rayon), cq.Vector(0, 1, 0))), name="brin", color=cq.Color(0.80, 0.05, 0.25))
 
     # 1. le moteur seul, tenu par du ruban adhésif au bord d'une table (repère du berceau, y vers le haut)
     a = cq.Assembly(name="essai_moteur")
-    a.add(G.PARTS["Moteur_Azimut_28BYJ"][0], name="moteur", loc=G.Location(cq.Plane(origin=(F.U_MOT, 0, 0), xDir=(0, 0, 1), normal=(1, 0, 0))), color=G.PARTS["Moteur_Azimut_28BYJ"][2])
+    pose = G.Location(cq.Plane(origin=(F.U_MOT, 0, 0), xDir=(0, 0, 1), normal=(1, 0, 0)))
+    for n in ("Moteur_Azimut_28BYJ", "Arbre_28BYJ"):
+        a.add(G.PARTS[n][0], name=n, loc=pose, color=G.PARTS[n][2])
     c = cq.Compound.makeCompound(a.toCompound().Solids()).BoundingBox()
     sol, haut = c.ymin, c.ymin + G.MOT_28["d"]                                          # il est posé sur son boîtier rond, Ø28
-    a.add(G.PARTS["Accouplement_5x10"][0], name="accouplement", loc=G.trans(F.U_ACC - F.L_ACC, 0, 0), color=G.PARTS["Accouplement_5x10"][2])
+    dx = F.U_MOT + 4.5 + F.MOLETTE["bout"]                                               # la molette seule, retournée : sa face extérieure, où est le trou à méplats, vient vers le moteur
+    a.add(G.PARTS["Molette_Vis"][0], name="molette", loc=G.trans(dx, 0, 0) * G.rot((0, 0, 1), 180) * G.rot((1, 0, 0), 90), color=G.PARTS["Molette_Vis"][2])
     a.add(boite_(-215, F.U_MOT - 3, sol - 20, sol, -75, 75), name="table", color=cq.Color(0.72, 0.53, 0.34))
     ruban, x0 = cq.Color(0.93, 0.90, 0.78), F.U_MOT - 9
     a.add(boite_(x0, x0 + 6, haut, haut + 0.6, -15, 15).union(boite_(x0, x0 + 6, sol, sol + 0.6, 14.4, 45)).union(boite_(x0, x0 + 6, sol, sol + 0.6, -45, -14.4))
           .union(boite_(x0, x0 + 6, sol, haut + 0.6, 14.4, 15)).union(boite_(x0, x0 + 6, sol, haut + 0.6, -15, -14.4)), name="ruban", color=ruban)
-    x, bas = F.U_ACC - F.L_ACC / 2, -95.0
+    x, bas = dx - gorge, -95.0
     fil(a, x, 0, 0, bas)
     a.add(boite_(x - 52.6, x + 47.4, bas - 65, bas, rayon - 21, rayon + 21), name="beurre", color=cq.Color(0.97, 0.86, 0.45))
     rendu(a, "fourche_ficelle_moteur.png", (120, 60, 430), (x - 18, -62, 0), 31, [
         ("Moteur tenu au bord\nd'une table", (F.U_MOT - 6, sol + 18, 15), (60, 60)),
-        ("Accouplement Ø20", (F.U_ACC - 3, 8, 6), (1130, 90)),
+        ("La molette, enfilée\nsur l'arbre du moteur", (x + 3, 10, 4), (1080, 60)),
         ("Ficelle : quatre tours", (x + 3, -7, 8), (1130, 260)),
         ("250 g : une plaquette de beurre.\nLe moteur doit la monter", (x + 40, bas - 30, 20), (940, 960)),
     ])
@@ -140,22 +144,52 @@ def ficelle():
     # 2. la tête, sans moteur : l'azimut (l'élévation se fait pareil)
     a, acc = cq.Assembly(name="essai_tete"), None
     for i, (n, s) in enumerate(G.flatten(F.assembler(40.0, 0.0))):
-        if "Couronne_Azimut" in n or any(f"SA_Bloc_Azimut/{k}" in n for k in ("Berceau", "Tige", "Accouplement", "Bague", "Roulement", "Cale")):
+        if "Couronne_Azimut" in n or any(f"SA_Bloc_Azimut/{k}" in n for k in ("Berceau", "Vis_Sans_Fin", "Tige_Coeur", "Molette", "Roulement")):
             a.add(cq.Workplane().add(s), name=str(i), color=G.PARTS[G.part_key(n)][2], loc=G.TO_YUP)
-            if "Accouplement" in n:
-                acc = s.moved(G.TO_YUP).BoundingBox().center
-    x, y, z = acc.x, acc.y, acc.z
+            if "Molette" in n:
+                acc = s.moved(G.TO_YUP).BoundingBox()
+    x, y, z = acc.xmax - F.MOLETTE["bout"] + gorge, acc.center.y, acc.center.z
     bas = y - 95
     fil(a, x, y, z, bas)
     pot = cq.Workplane().add(cq.Solid.makeCone(25, 32, 62, cq.Vector(x - 2.6, bas - 64, z + rayon), cq.Vector(0, 1, 0)))
     a.add(pot, name="pot", color=cq.Color(0.93, 0.95, 0.98))
     a.add(cq.Workplane().add(cq.Solid.makeCylinder(34, 2, cq.Vector(x - 2.6, bas - 2, z + rayon), cq.Vector(0, 1, 0))), name="couvercle", color=cq.Color(0.25, 0.50, 0.85))
-    rendu(a, "fourche_ficelle_tete.png", (x - 60, y + 95, z + 470), (x + 48, y - 48, z), 31, [
-        ("Pas encore\nde moteur", (x - 14, y, z), (40, 120)),
-        ("La tige doit tourner\ntoute seule", (x + 62, y + 3, z + 4), (640, 60)),
-        ("Les dents de la\ngrande roue", (x + 84, y - 9, z - 4), (1230, 330)),
-        ("Ficelle : quatre tours\nsur l'accouplement", (x + 2, y - 8, z + 9), (1040, 640)),
-        ("125 g : un pot de\nyaourt plein", (x + 24, bas - 30, z + 34), (1000, 900)),
+    rendu(a, "fourche_ficelle_tete.png", (x + 40, y + 330, z + 330), (x - 30, y - 42, z), 31, [
+        ("Pas encore\nde moteur", (x - 79, y, z), (40, 120)),
+        ("La vis doit tourner\ntoute seule", (x - 42 - 9, y + 3, z), (330, 40)),
+        ("Les dents de la\ngrande roue", (x + 6, y + 4, z - 26), (1180, 150)),
+        ("Ficelle : quatre tours\ndans la gorge de la molette", (x + 2, y + 6, z + 9), (1010, 480)),
+        ("125 g : un pot de\nyaourt plein", (x + 24, bas - 30, z + 34), (1120, 900)),
+    ])
+
+
+def banc():
+    """Le banc d'essai : les vraies pièces de l'axe d'élévation sur leur support, au bord d'une table ; le moteur monte une bouteille d'eau de 1 litre."""
+    from render_explications import rendu
+    boite_ = lambda x0, x1, y0, y1, z0, z1: cq.Workplane().add(cq.Solid.makeBox(x1 - x0, y1 - y0, z1 - z0, cq.Vector(x0, y0, z0)))
+    a, el = cq.Assembly(name="banc"), 61.0
+    for i, (n, s) in enumerate(F.banc(el)):
+        k = None if n == "Support_Essai" else G.part_key(n)
+        a.add(cq.Workplane().add(s), name=str(i), loc=G.TO_YUP, color=cq.Color(0.95, 0.45, 0.10) if k is None else G.PARTS[k][2])
+    z0 = F.Z_BANC
+    a.add(boite_(F.XD - 8, F.XD + 170, -95, 95, z0 - 18, z0), name="table", loc=G.TO_YUP, color=cq.Color(0.72, 0.53, 0.34))
+    t = math.radians(F.FICELLE[1] + el - 90.0)                                              # la ficelle pend du trou au bout du secteur
+    y, z, bas = F.FICELLE[0] * math.cos(t), F.ZT + F.FICELLE[0] * math.sin(t), 158.0
+    rouge, x = cq.Color(0.80, 0.05, 0.25), F.XS - 6
+    a.add(cq.Workplane().add(cq.Solid.makeCylinder(0.7, z - bas, cq.Vector(x, y, bas))), name="ficelle", loc=G.TO_YUP, color=rouge)
+    a.add(cq.Workplane().add(cq.Solid.makeCylinder(0.7, 14, cq.Vector(x - 1, y, z), cq.Vector(1, 0, 0))), name="noeud", loc=G.TO_YUP, color=rouge)
+    profil = [(0, bas), (14, bas), (14, bas - 14), (12, bas - 14), (12, bas - 24), (39, bas - 66), (39, bas - 235), (0, bas - 235)]
+    a.add(cq.Workplane("XZ", origin=(x, y, 0)).polyline(profil).close().revolve(360, (0, 0, 0), (0, 1, 0)), name="bouteille", loc=G.TO_YUP, color=cq.Color(0.62, 0.82, 0.97))
+    yup = lambda x_, y_, z_: (x_, z_, -y_)
+    rendu(a, "fourche_banc_essai.png", yup(-250, 250, 350), yup(F.XS + 10, 6, 214), 33, [
+        ("Secteur denté", yup(F.XS - 5, 26, F.ZT - 30), (60, 60)),
+        ("Molette : un trait de\nfeutre, pour voir si le\nmoteur perd des pas", yup(F.XS - 6, F.MOLETTE["bout"], F.ZT - F.C + 6), (40, 330)),
+        ("Bouteille d'eau de 1 litre :\nle moteur doit la monter", yup(x - 20, y + 10, bas - 66), (40, 930)),
+        ("Palier et\nroulement 608", yup(F.XD - 8, 0, F.ZT + 30), (1290, 60)),
+        ("Moteur\n28BYJ-48", yup(F.XS, -52, F.ZT - F.C + 10), (1330, 330)),
+        ("Vis sans fin imprimée,\ndans son berceau", yup(F.XS - 5, -9, F.ZT - F.C), (1140, 560)),
+        ("Support d'essai : la seule\npièce en plus", yup(F.XD - 10, -8, 195), (900, 920)),
+        ("Bord d'une table,\net un serre-joint", yup(F.XD - 8, -75, 176), (1190, 710)),
     ])
 
 
@@ -170,29 +204,49 @@ def montage():
     def ajouter(a, n, loc, nom=None):
         a.add(G.PARTS[n][0], name=nom or n, loc=loc, color=G.PARTS[n][2])
 
-    # 1. un bloc d'entraînement : tout ce qui se monte sur la tige, dans l'ordre (repère du berceau : x le long de la tige, y vers la roue)
-    a, dz, m = cq.Assembly(name="berceau"), -78.0, G.MOT_28
+    # 1. un bloc d'entraînement : la vis et ses roulements au-dessus de leurs deux selles, le moteur en bout (repère du berceau, y vers le haut)
+    a, h, m = cq.Assembly(name="berceau"), 62.0, G.MOT_28
     ajouter(a, "Berceau", G.Location())
-    ajouter(a, "Tige_Tr10", trans(12, 0, dz))
-    s0 = F.U0
-    for nom, x, sens in (("Roulement_6800", -s0 - F.R6800["B"], 1), ("Roulement_6800", s0 + 44, 1)):
-        ajouter(a, nom, trans(x - (44 if x < 0 else 0), 0, dz), f"{nom}_{x:.0f}")
-    for i, (n, x) in enumerate((("Cale_10x16x05", -s0 - 34), ("Bague_Arret_10", -s0 - 26), ("Bague_Arret_10", s0 + 22), ("Cale_10x16x05", s0 + 38))):
-        ajouter(a, n, trans(x, 0, dz), f"{n}_{i}")
-    ajouter(a, "Accouplement_5x10", trans(-128, 0, dz))
-    ajouter(a, "Moteur_Azimut_28BYJ", trans(-158, 0, dz) * G.Location(cq.Plane(origin=(0, 0, 0), xDir=(0, -1, 0), normal=(1, 0, 0))))
-    for s in (-1, 1):
-        ajouter(a, "Vis_CHC_M3x10", G.loc_vis((-128, s * m["entraxe"] / 2, m["decal"] + dz), (-1, 0, 0)), f"vis_{s}")
-        ajouter(a, "Ecrou_M3", trans(-178, s * m["entraxe"] / 2, m["decal"] + dz) * rot((0, 1, 0), -90), f"ecrou_{s}")
-    rendu(a, "fourche_berceau_eclate.png", (-95, 165, -400), (-38, -14, -40), 33, [
-        ("Berceau imprimé : les deux 6800\net le moteur y sont alignés", (20, 15, 10), (640, 40)),
-        ("Moteur 28BYJ-48", (-168, 8, dz - 8), (1230, 330)),
-        ("Accouplement 5 × 10", (-115, 9, dz), (1200, 960)),
-        ("Roulement 6800ZZ", (-s0 - 47, 8, dz), (1010, 860)),
-        ("Cale 10 × 16 × 0,5", (-s0 - 34, 6, dz), (790, 980)),
-        ("Bague d'arrêt Ø10,\navec sa vis de serrage", (-s0 - 21, 8, dz), (520, 850)),
-        ("Tige Tr10 × 3 en acier,\n105 mm : la vis sans fin", (20, 4, dz), (60, 930)),
-        ("Bague, cale, 6800 : les\nmêmes, dans l'autre sens", (s0 + 38, 7, dz), (30, 330)),
+    ajouter(a, "Vis_Sans_Fin", trans(0, h, 0))
+    b = F.R6800["B"]
+    ajouter(a, "Roulement_6800", trans(-F.U0 - b - 16, h, 0), "r1")
+    ajouter(a, "Roulement_6800", trans(F.U0 + 20, h, 0), "r2")
+    ajouter(a, "Tige_Coeur", trans(59 - F.COEUR["fond"], h, 0))
+    ajouter(a, "Molette_Vis", trans(92, h, 0))
+    dm = -46.0
+    ajouter(a, "Moteur_Azimut_28BYJ", trans(dm, 0, 0) * rot((1, 0, 0), F.A_MOT) * G.Location(cq.Plane(origin=(F.U_MOT, 0, 0), xDir=(0, -1, 0), normal=(1, 0, 0))))
+    ajouter(a, "Arbre_28BYJ", trans(dm, 0, 0) * G.Location(cq.Plane(origin=(F.U_MOT, 0, 0), xDir=(0, 0, -1), normal=(1, 0, 0))))
+    for i, (y, z) in enumerate(F.oreilles()):
+        ajouter(a, "Vis_CHC_M3x12", G.loc_vis((F.U_MOT + dm - 30, y, z), (1, 0, 0)), f"vis_{i}")
+        ajouter(a, "Ecrou_M3", trans(F.U_MOT + 9.0, y + (20 if i == 0 else -16), z) * rot((0, 1, 0), -90) * rot((0, 0, 1), 30), f"ecrou_{i}")
+    rendu(a, "fourche_berceau_eclate.png", (105, 215, -330), (2, 22, 6), 33, [
+        ("Vis sans fin imprimée", (-6, h + 5, 0), (760, 40)),
+        ("Roulement 6800ZZ", (-F.U0 - b / 2 - 16, h + 8, 0), (1180, 40)),
+        ("Roulement 6800ZZ", (F.U0 + b / 2 + 20, h + 8, 0), (380, 110)),
+        ("Molette imprimée : elle\nse visse au bout de la\nvis, comme un bouchon", (92 + 41, h + 9, 0), (30, 230)),
+        ("Tige en métal de 4 mm : elle\nglisse au cœur de la vis et la raidit", (88, h - 2, 0), (30, 590)),
+        ("Moteur 28BYJ-48 :\nson arbre entre\ndirectement dans la vis", (F.U_MOT + dm - 10, 4, -8), (1130, 380)),
+        ("2 vis M3 × 12\net 2 écrous", (F.U_MOT + dm - 28, F.oreilles()[1][0], F.oreilles()[1][1]), (1250, 800)),
+        ("Berceau imprimé : la vis se pose\ndans ses deux selles", (33, -14, -13), (60, 900)),
+    ])
+
+    # la vis sans fin, dessinée ouverte (elle est d'un seul morceau) : la tige de métal à l'intérieur, et la molette vissée au bout
+    a = cq.Assembly(name="coeur")
+    moitie = lambda n, loc=G.Location(): G.PARTS[n][0].val().located(loc).intersect(G.box_span(-90, 90, -40, 40, 0, 40).val())
+    clair, gris = cq.Color(0.55, 0.76, 1.0), cq.Color(0.84, 0.86, 0.90)       # la face coupée tourne le dos au soleil : teintes claires
+    for n, loc, nom, coul in (("Vis_Sans_Fin", G.Location(), "vis", clair), ("Molette_Vis", G.Location(), "molette", gris),
+                              ("Roulement_6800", trans(-F.U0 - b, 0, 0), "r1", G.PARTS["Roulement_6800"][2]), ("Roulement_6800", trans(F.U0, 0, 0), "r2", G.PARTS["Roulement_6800"][2])):
+        a.add(moitie(n, loc), name=nom, color=coul)
+    ajouter(a, "Tige_Coeur", G.Location())
+    for n, y in (("Moteur_Azimut_28BYJ", -1), ("Arbre_28BYJ", 0)):
+        ajouter(a, n, (rot((1, 0, 0), F.A_MOT) if y else G.Location()) * G.Location(cq.Plane(origin=(F.U_MOT, 0, 0), xDir=(0, y, 0) if y else (0, 0, -1), normal=(1, 0, 0))))
+    rendu(a, "fourche_vis_coupe.png", (12, 70, -345), (-4, 0, 0), 15.5, [
+        ("Vis sans fin imprimée, d'un seul morceau\n(dessinée ouverte, pour voir l'intérieur)", (6, 4.0, 0), (640, 40)),
+        ("Molette imprimée : elle se visse\nau bout, comme un bouchon", (F.MOLETTE["bout"] - 2.5, 8.5, 0), (30, 90)),
+        ("Filet imprimé", ((F.BOUT["x0"] + F.BOUT["x1"]) / 2, -4.3, 0), (60, 850)),
+        ("Tige en métal de 4 mm,\nlongue de 62 mm", (0, -1.2, -1.6), (560, 900)),
+        ("Arbre du moteur,\ndans sa douille", (-F.U1 + 5.0, -1.2, -2.2), (1230, 800)),
+        ("Roulement 6800ZZ", (-F.U0 - b / 2, 8.2, 0), (1080, 240)),
     ])
 
     # 2. la base d'azimut, de haut en bas
@@ -203,54 +257,56 @@ def montage():
     ajouter(a, "Roulement_6806", G.TO_YUP * trans(0, 0, 58.0 + 26), "r_haut")
     ajouter(a, "Roulement_6806", G.TO_YUP * trans(0, 0, F.Z_BAS - 42), "r_bas")
     t = math.radians(90 + F.A_BASE)
-    for nom, piece, loc in F.serrage():                              # vis et rondelles côté tête, tirées ; écrous et rondelles au-dessous du mors
-        dehors = nom.endswith(("serrage_0", "serrage_1")) and piece.startswith("Vis") or nom.endswith("a")
+    for nom, piece, loc in F.serrage():                              # vis et rondelles côté tête, tirées ; écrous au-dessous du mors
+        dehors = not piece.startswith("Ecrou")
         ajouter(a, piece, G.TO_YUP * trans(*((48 * math.cos(t), 48 * math.sin(t), -136.0) if dehors else (0, 0, -194.0))) * loc, nom)
     for k, (x, y) in enumerate(F.TROUS_COURONNE):
-        ajouter(a, "Vis_FHC_M3x10", G.TO_YUP * G.loc_vis((x, y, F.Z_VOILE + 74), (0, 0, -1)), f"fhc_{k}")
-    for k, (x, y) in enumerate(F.TROUS_TUBE):
-        ajouter(a, "Vis_CHC_M4x60", G.TO_YUP * G.loc_vis((x, y, F.Z_BAS - 126), (0, 0, 1)), f"m4_{k}")
-        ajouter(a, "Ecrou_M4", G.TO_YUP * trans(x, y, F.ZP[0] + 108), f"em4_{k}")
+        ajouter(a, "Vis_CHC_M3x12", G.TO_YUP * G.loc_vis((x, y, F.Z_VOILE + 74), (0, 0, -1)), f"couronne_{k}")
+    debout = rot((0, 1, 0), -90)
+    ajouter(a, "Vis_H_M8x80", G.TO_YUP * trans(0, 0, F.Z_BAS - 122) * debout)
+    ajouter(a, "Rondelle_M8", G.TO_YUP * trans(0, 0, F.Z_BAS - 90) * debout)
     for k, (x, y) in enumerate(F.vis_fond(F.A_BASE)):
         ajouter(a, "Vis_CHC_M3x12", G.TO_YUP * G.loc_vis((x, y, -168.0), (0, 0, 1)), f"m3_{k}")
     rendu(a, "fourche_base_eclatee.png", (330, 230, 520), (0, 10, 0), 39, [
-        ("4 écrous M4", yup(11.2, 0, F.ZP[0] + 109), (1050, 20)),
         ("Moyeu : tourne\navec la tête", yup(46, 10, F.ZP[0] + 90), (1200, 100)),
-        ("6 vis fraisées\nM3 × 10", yup(27, 0, F.Z_VOILE + 74), (1200, 230)),
+        ("3 vis M3 × 12", yup(27, 0, F.Z_VOILE + 74), (1200, 260)),
         ("Couronne de 132 dents :\nfixe, vissée sur le socle", yup(-62, -8, F.ZA + 46), (40, 210)),
         ("6806 haut : dépasse de\n1 mm, centre la couronne", yup(20, -5, 89), (1060, 370)),
         ("Socle", yup(-31, 0, 40), (120, 400)),
         ("6806 bas, 32 mm\nplus bas que l'autre", yup(-20, 0, -12), (60, 530)),
-        ("Bague du moyeu", yup(16, 0, -28), (1080, 580)),
-        ("4 vis M4 × 60 : serrent la\nbague contre le moyeu", yup(11.2, 0, -90), (1040, 710)),
-        ("2 vis CHC M5 × 40\net rondelles : clé de 4", yup(-55, -45, -135), (60, 740)),
+        ("Bague du moyeu", yup(16, 0, -28), (1080, 560)),
+        ("Boulon central M8 × 80 :\nil serre la bague, le moyeu\net la potence", yup(4, 0, -88), (1040, 660)),
+        ("2 vis M5 × 40\net rondelles", yup(-55, -45, -135), (60, 740)),
         ("Fond, posé sur la\ncollerette du trépied", yup(16.4, -26.3, -138), (1080, 830)),
         ("3 vis M3 × 12", yup(*F.vis_fond(F.A_BASE)[0], -164), (420, 1000)),
         ("Mors : glissé dans\nle fond par-dessous", yup(22, -1, -168), (1130, 930)),
-        ("2 écrous freins M5\net rondelles", yup(22, -5, -193), (860, 1020)),
+        ("2 écrous M5,\nsans rondelle", yup(22, -5, -193), (860, 1020)),
     ])
 
-    # 3. la structure : tout est pris entre le moyeu et l'éclisse par des boulons M5
+    # 3. la structure : un boulon central pour la potence, et quatre boulons qui serrent ensemble l'éclisse, les deux bras et le moyeu
     a = cq.Assembly(name="structure")
-    dx, dz = 55.0, 50.0
-    for n, d in (("Moyeu", (0, 0, -dz)), ("Potence", (0, 0, 0)), ("Bras_Droit", (dx, 0, 0)), ("Bras_Gauche", (-dx, 0, 0)), ("Eclisse", (0, 0, dz))):
+    dx, dz, de = 55.0, 50.0, 62.0
+    for n, d in (("Moyeu", (0, 0, -dz)), ("Potence", (0, 0, 0)), ("Bras_Droit", (dx, 0, 0)), ("Bras_Gauche", (-dx, 0, 0)), ("Eclisse", (0, 0, de))):
         ajouter(a, n, G.TO_YUP * trans(*d))
-    for i, (x, y) in enumerate(F.TROUS_COEUR + F.TROUS_PIED):
-        ajouter(a, "Vis_FHC_M5x40", G.TO_YUP * trans(x, y, F.Z_ECL + dz + 45), f"m5x40_{i}")
+    debout = rot((0, 1, 0), -90)
+    ajouter(a, "Vis_H_M8x80", G.TO_YUP * trans(0, 0, F.Z_BAS - dz - 64) * debout)
+    ajouter(a, "Rondelle_M8", G.TO_YUP * trans(0, 0, F.ZP[0] + 31) * debout)
+    ajouter(a, "Ecrou_M8", G.TO_YUP * trans(0, 0, F.ZP[0] + 41) * debout)
+    for i, (x, y) in enumerate(F.TROUS_PIED):
+        ajouter(a, "Vis_M5x40", G.TO_YUP * trans(x, y, F.ZP[1] + de + 62), f"m5x40_{i}")
+        ajouter(a, "Rondelle_M5", G.TO_YUP * trans(x, y, F.ZP[1] + de + 10), f"r_{i}")
         ajouter(a, "Ecrou_M5", G.TO_YUP * trans(x, y, F.ZP[0] - 11 - dz - 22), f"e_{i}")
-    for i, (x, y) in enumerate(F.TROUS_BOUT):
-        ajouter(a, "Vis_FHC_M5x25", G.TO_YUP * trans(x, y, F.Z_ECL + dz + 30), f"m5x25_{i}")
-        ajouter(a, "Ecrou_M5", G.TO_YUP * trans(x + math.copysign(dx, x), y, F.ZP[0] - 22), f"eb_{i}")
-    rendu(a, "fourche_structure_eclatee.png", (330, 330, 760), (10, 165, 0), 34, [
-        ("8 vis fraisées M5 × 40", yup(13, 13, F.Z_ECL + dz + 45), (900, 40)),
-        ("4 vis fraisées M5 × 25", yup(-62, -11, F.Z_ECL + dz + 30), (330, 40)),
-        ("Éclisse", yup(70, -20, F.ZP[1] + dz + 2), (1050, 250)),
+    rendu(a, "fourche_structure_eclatee.png", (330, 330, 760), (10, 150, 0), 36, [
+        ("4 vis M5 × 40 et rondelles :\nelles serrent tout", yup(33, -11, F.ZP[1] + de + 58), (790, 50)),
+        ("Éclisse : relie\nles deux bras", yup(-44, -20, F.ZP[1] + de - 4), (470, 130)),
         ("Bras gauche", yup(F.XG - dx, -20, 230), (30, 170)),
         ("Bras droit", yup(F.XD + dx, -20, 250), (1330, 120)),
-        ("Potence : porte le\nberceau d'azimut", yup(0, F.Y_POT, 92), (640, 950)),
-        ("Moyeu", yup(-44, -15, F.ZP[0] - dz - 6), (300, 800)),
-        ("8 écrous M5 noyés\ndans le moyeu", yup(32, -11, F.ZP[0] - dz - 32), (900, 860)),
-        ("2 × 2 écrous M5 noyés\nsous les bras", yup(62 + dx, -11, F.ZP[0] - 20), (1180, 720)),
+        ("Crêtes en V : rien\nne peut glisser", yup(42 + dx, -20, F.ZP[1] - F.ECLISSE["ep"] + 1), (1240, 620)),
+        ("Écrou M8 et rondelle", yup(-6, 0, F.ZP[0] + 46), (60, 560)),
+        ("Potence : porte le\nberceau d'azimut", yup(0, F.Y_POT, 92), (900, 800)),
+        ("Moyeu", yup(-44, -15, F.ZP[0] - dz - 6), (220, 780)),
+        ("Écrous M5 noyés\ndans le moyeu", yup(32, -11, F.ZP[0] - dz - 32), (960, 940)),
+        ("Boulon central M8 × 80", yup(3, 0, F.Z_BAS - dz - 60), (240, 980)),
     ])
 
     # 4. coupe par l'axe d'élévation, côté droit : ce qui tourne et ce qui est serré
@@ -261,19 +317,17 @@ def montage():
         b = s.BoundingBox()
         if b.xmax < 118 or b.zmax < zt - 30 or b.ymax < 0:
             continue
-        c = s if n.split("/")[-1].startswith(("Vis_H_M8", "Ecrou_Frein")) else s.intersect(garde)
+        c = s if n.split("/")[-1].startswith(("Vis_H_M8", "Ecrou_M8")) else s.intersect(garde)
         if c.Volume() > 1e-3:
             a.add(c, name=f"m{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
     xf = F.HW + F.E_BASE + F.E_SECT
     rendu(a, "fourche_axe_coupe.png", (100, zt + 45, 175), (155, zt, 0), 34, [
         ("Vis M8 × 40, tête prise\ndans la ferrure", (F.HW + 3, zt - 4, 0), (30, 760)),
         ("Ferrure et secteur\ndenté, d'une pièce", (F.XS, zt + 14, 0), (40, 200)),
-        ("Cale de 1 mm", (xf + 0.5, zt + 5.5, 0), (420, 60)),
-        ("Roulement 608", (xf + 4.5, zt + 9, 0), (690, 40)),
-        ("Lèvre du palier : retient\nla bague extérieure du 608", (xf + 9.3, zt + 10.5, 0), (980, 40)),
-        ("3 cales de 1 mm, au\ntravers de la lèvre", (xf + 9.5, zt - 6, 0), (560, 960)),
-        ("Rondelle large", (xf + 12, zt + 10.5, 0), (1220, 250)),
-        ("Écrou frein M8 : serre la bague\nintérieure, tout tourne librement", (xf + 17, zt + 2, 0), (1010, 560)),
+        ("Roulement 608", (xf + 3.5, zt + 9, 0), (560, 40)),
+        ("Lèvre du palier : retient\nla bague extérieure du 608", (xf + 8.8, zt + 9.5, 0), (980, 40)),
+        ("Bague d'axe imprimée, au\ntravers de la lèvre", (xf + 12, zt - 8, 0), (560, 960)),
+        ("Écrou M8 : tout\ntourne librement", (xf + 17, zt + 2, 0), (1110, 480)),
         ("Palier, boulonné\nsur le bras", (F.XD + 13, zt - 14, 0), (1150, 800)),
     ], avec_legende=True)
 
@@ -302,7 +356,7 @@ def serrage():
     ajouter(a, "Mors_Trepied", trans(0, 0, dz - 27))
     t = math.radians(90 + F.A_BASE)
     for nom, piece, loc in F.serrage():
-        dehors = piece.startswith("Vis") or nom.endswith("a")
+        dehors = not piece.startswith("Ecrou")
         ajouter(a, piece, trans(*((42 * math.cos(t), 42 * math.sin(t), dz) if dehors else (0, 0, dz - 27))) * loc, nom)
     rendu(a, "fourche_trepied_serrage.png", sur(345, 240, 170), (0, 14, 0), 36, [
         ("Socle de la tête", sur(31, 250, dz + 45), (980, 60)),
@@ -311,28 +365,28 @@ def serrage():
         ("Manchon du trépied", sur(10.4, 250, F.Z_COLL + 9), (1100, 540)),
         ("Collerette : elle\nporte la tête", sur(19, 262, F.Z_COLL), (1120, 650)),
         ("Corps du trépied", sur(44, 262, F.Z_COLL - 28), (1130, 800)),
-        ("2 vis M5 × 40, serrées\npar le côté libre, clé de 4", sur(66, 197.5, dz + F.ZM), (30, 330)),
+        ("2 vis M5 × 40, serrées\npar le côté libre", sur(66, 197.5, dz + F.ZM), (30, 330)),
         ("Jambe tournée\nvers le sud", sur(54, 270, F.Z_COLL - 72), (1080, 960)),
     ])
 
     # 2. coupe par l'axe du serrage, vue du sud-est
     a = cq.Assembly(name="coupe")
     garde = G.box_span(-75, 75, 0, 75, -45, 66).rotate((0, 0, 0), (0, 0, 1), 30).val()
-    fixes = [(n, s) for n, s in G.flatten(F.assembler(90.0, 0.0, True, False)) if "/SA_Tete_Fixe/" in n or any(k in n for k in ("Moyeu", "Vis_CHC_M4"))]
+    fixes = [(n, s) for n, s in G.flatten(F.assembler(90.0, 0.0, True, False)) if "/SA_Tete_Fixe/" in n or any(k in n for k in ("Moyeu", "Vis_H_M8x80", "Rondelle_M8_1"))]
     fixes += [(n, cq.Compound.makeCompound(G.PARTS[n][0].vals()).translate(cq.Vector(0, 0, z0))) for n in haut_trepied if "Charniere" not in n and "Tube" not in n]
     for i, (n, s) in enumerate(fixes):
-        if s.BoundingBox().zmin < 64 and "Couronne" not in n and not ("Vis_FHC" in n or "Insert_M3_C" in n):
+        if s.BoundingBox().zmin < 64 and "Couronne" not in n and not "_couronne_" in n:
             if "Vis_Molette" in n:
                 continue
-            c = s.intersect(G.cyl_z(80, 110, z=-45).val()) if "Vis_CHC_M4" in n else s.intersect(garde)
+            c = s.intersect(G.cyl_z(80, 110, z=-45).val()) if "Vis_H_M8x80" in n else s.intersect(garde)
             if c.Volume() > 1e-2:
                 a.add(cq.Workplane().add(c), name=f"c{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
     rendu(a, "fourche_trepied_coupe.png", sur(250, 300, 75), (0, 10, 0), 27, [
         ("Socle", sur(29.5, 210, 52), (60, 60)),
-        ("Moyeu et ses vis M4 :\nils tournent", sur(12, 240, 30), (40, 220)),
-        ("Fond", sur(27, 210, 5), (60, 420)),
+        ("Moyeu et son boulon\ncentral : ils tournent", sur(12, 240, 30), (40, 220)),
+        ("Fond", sur(16, 210, 2), (60, 420)),
         ("Collerette : elle\nporte la tête", sur(18.5, 210, F.Z_COLL - 0.5), (60, 640)),
-        ("7 mm libres : passage gardé\npour des fils, vide ici", sur(20, 30, F.Z_FOND + 3.5), (1080, 230)),
+        ("4 mm libres sous\nle boulon central", sur(8, 30, F.Z_FOND + 2), (1080, 230)),
         ("Manchon du trépied,\nserré sur toute sa hauteur", sur(9.3, 30, 4), (1120, 400)),
         ("Mors, tiré par\nles 2 vis M5", sur(18, 30, 2), (1160, 600)),
         ("Colonne", sur(12, 210, -24), (420, 960)),
@@ -361,14 +415,14 @@ def elargi():
             a.add(G.PARTS[piece][0], name=nom, loc=G.TO_YUP * G.trans(0, 0, 34 if piece.startswith("Vis") else -62 if piece.startswith("Rondelle") else -76) * loc, color=G.PARTS[piece][2])
     c, w = p + e * (l / 2), e.cross(cq.Vector(0, 0, 1))
     oeil = c + w * 560 + cq.Vector(0, 0, 210) - e * 60
-    v = TR.VIS_PLAT
+    v = TR.VIS_PLAT[0]
     rendu(a, "fourche_trepied_rallonge.png", yup(oeil.toTuple()), yup((c - cq.Vector(0, 0, 12)).toTuple()), 32, [
         ("Bague orange : la desserrer pour que\nle moyeu coulisse, puis la resserrer", sur(-17, 26, 8), (30, 40)),
-        ("Vis M4 × 12, tête dessus", sur(v[1], 38), (490, 200)),
-        ("Barre d'origine en U,\nsciée au milieu", sur(l - v[1] - 8, 2, 6), (625, 400)),
+        ("Vis M5 × 12, tête dessus", sur(v, 38), (430, 200)),
+        ("Barre d'origine en U,\nsciée au milieu", sur(l - v - 14, 2, 6), (625, 400)),
         ("Rivet d'origine :\non n'y touche pas", sur(l, 0, 9), (1190, 60)),
         ("Plat en aluminium, 255 mm :\nil se cale dans le U, par-dessous", sur(l / 2, -38, 6), (560, 930)),
-        ("Rondelle et\nécrou frein M4", sur(l - v[0], -78), (1230, 940)),
+        ("Rondelle et\nécrou M5", sur(l - v, -78), (1230, 940)),
         ("Moyeu", sur(-17, -8, 13), (30, 860)),
     ])
 
@@ -406,17 +460,17 @@ def boite():
     from render_explications import rendu
     yup = lambda x, y, z: (x, z, -y)
     recul = lambda n: (-215.0 if "Couvercle" in n else -60.0 if any(k in n for k in ("Vis_M5x25_boite", "Joint_EPDM")) else -95.0 if any(k in n for k in BOITE)
-                       else 34.0 if any(k in n for k in ("Vis_CHC_M5x60_console", "Rondelle_M5_console")) else 0.0)
-    garder = ("Bras_", "Potence", "Eclisse", "SA_Boite", "Couronne", "Socle", "Moyeu", "SA_Bloc_Azimut", "Vis_FHC_M5")
+                       else -85.0 if "_console_" in n and "Ecrou" not in n else -22.0 if any(k in n for k in ("Console_Boite", "Ecrou_M5_boite")) else 0.0)
+    garder = ("Bras_", "Potence", "SA_Boite", "Couronne", "Socle", "Moyeu", "SA_Bloc_Azimut", "Vis_M5x40_pied", "Rondelle_M5_pied", "Ecrou_M8_moyeu")
     a = cq.Assembly(name="boite")
     for i, (n, s) in enumerate(G.flatten(F.assembler(90.0, 0.0))):
         if any(k in n for k in garder) and not any(k in n for k in ("Bague_Moyeu", "Insert")):
             a.add(cq.Workplane().add(s.moved(G.trans(0, recul(n), 0))), name=f"p{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
     xv, zv, z0, zp = *F.BO.VIS_FOND, F.Z_BOITE, F.Z_VIS_BRAS
     rendu(a, "fourche_boite_eclatee.png", (-560, 400, 660), (10, 172, 118), 33, [
-        ("Console gauche, vissée au pied du bras\n(la droite est son miroir)", yup(-108, -80, 128), (30, 930)),
-        ("2 boulons M5 × 60\npar console", yup(-F.X_VIS_BRAS[1], 56, zp + 4), (30, 60)),
-        ("4 vis M5 × 25, têtes et joints\ndans la boîte", yup(-xv, F.Y_BOITE - 66, z0 + zv + 5), (440, 60)),
+        ("Console gauche : son crochet\nse pose dans une encoche\ndu bras", yup(-108, -60, 118), (30, 830)),
+        ("Un boulon M5 × 25\npar console", yup(-F.X_VIS_BRAS, -33 - 85, zp), (330, 990)),
+        ("2 vis M5 × 25, têtes et joints\ndans la boîte", yup(-xv, F.Y_BOITE - 66, z0 + zv + 5), (440, 60)),
         ("Boîte étanche 220 × 170 × 90,\nvissée par l'intérieur", yup(30, F.Y_BOITE - 140, z0 + 81), (900, 190)),
         ("Couvercle : il s'ouvre\nvers l'arrière", yup(-60, F.Y_BOITE - 306, z0 - 70), (900, 1010)),
     ])
@@ -452,9 +506,9 @@ def trepied():
 
 def main():
     os.makedirs(RA.OUT, exist_ok=True)
-    choix = sys.argv[1:] or ["ensemble", "roues", "ficelle", "montage", "boite", "serrage", "elargi", "trepied"]
+    choix = sys.argv[1:] or ["ensemble", "roues", "ficelle", "banc", "montage", "boite", "serrage", "elargi", "trepied"]
     F.construire()
-    for nom, vue in (("ensemble", ensemble), ("roues", roues), ("ficelle", ficelle), ("trepied", trepied), ("montage", montage), ("boite", boite), ("serrage", serrage), ("elargi", elargi)):
+    for nom, vue in (("ensemble", ensemble), ("roues", roues), ("ficelle", ficelle), ("banc", banc), ("trepied", trepied), ("montage", montage), ("boite", boite), ("serrage", serrage), ("elargi", elargi)):
         if nom in choix:
             vue()
 

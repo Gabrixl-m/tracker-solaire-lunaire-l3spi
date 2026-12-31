@@ -1,5 +1,5 @@
 base,pieds_mm,calcul_du_vent,pente_limite_sans_vent_deg,coefficient_5_m_s,coefficient_5_m_s_pente_3_deg,coefficient_8_m_s,vent_de_basculement_km_h,pire_azimut_deg,pire_elevation_deg,vent_souffle_vers_deg,vent_de_basculement_panneau_a_plat_km_h,poussee_en_haut_N,vent_de_glissement_km_h
-trépied élargi,500,courant,17.2,7.089,5.885,2.769,47.9,54.0,-4.5,345.0,61.1,14.3,46.0
-trépied élargi,500,sévère,17.2,4.607,3.822,1.8,38.6,56.0,-4.5,345.0,50.3,14.3,38.0
-trépied d'origine,230,courant,6.3,2.536,1.323,0.991,28.7,66.0,-4.5,315.0,36.4,5.1,46.0
-trépied d'origine,230,sévère,6.3,1.647,0.859,0.643,23.1,66.0,-4.5,320.0,30.8,5.1,38.0
+trépied élargi,500,courant,17.3,5.507,4.573,2.151,42.2,70.0,-4.5,290.0,60.2,13.8,42.0
+trépied élargi,500,sévère,17.3,4.451,3.696,1.739,38.0,66.0,-4.5,320.0,48.4,13.8,38.0
+trépied d'origine,230,courant,6.3,1.967,1.03,0.768,25.2,70.0,-4.5,290.0,35.8,4.9,42.0
+trépied d'origine,230,sévère,6.3,1.589,0.832,0.621,22.7,66.0,-4.5,320.0,29.8,4.9,38.0

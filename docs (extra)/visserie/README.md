@@ -6,12 +6,11 @@ Guide détaillé de la visserie de la tête rotative du **cas lunaire** (tête �
 > ([un berceau](../explications/fourche_berceau_eclate.png), [la base d'azimut](../explications/fourche_base_eclatee.png),
 > [la structure](../explications/fourche_structure_eclatee.png), [l'axe d'élévation en coupe](../explications/fourche_axe_coupe.png),
 > [le serrage sur le trépied](../explications/fourche_trepied_serrage.png), [la boîte de l'électronique](../explications/fourche_boite_eclatee.png)),
-> l'ordre de montage et les couples de serrage. La feuille à cocher pour commander est
+> l'ordre de montage et les couples de serrage. **50 vis, de 7 sortes** : ce que porte chacune est calculé par `scripts/verification_visserie.py`. La feuille à cocher pour commander est
 > [`Liste-visserie.pdf`](../../Liste-visserie.pdf).
 >
 > Les vues éclatées ci-dessous montrent la tête à chape du cas lunaire et du
-> [modèle idéal personnel](../../.modele_ideal_personnel/README.md). Dans le cas terrestre, seul le capteur solaire se monte
-> pareil.
+> [modèle idéal personnel](../../.modele_ideal_personnel/README.md). Le cas terrestre se monte autrement.
 
 **Code couleur**, le même que dans les fichiers STEP et les rendus : les **vis sont en
 orange**, les **rondelles et les écrous en vert clair**. Dans les vues éclatées, chaque vis est
@@ -28,26 +27,23 @@ sortie de son trou le long de son axe (trait gris) ; chaque rondelle et chaque �
 |---|---|---|---|
 | Vis CHC M2,5×6 | NEMA 11 d'azimut sur son support | 4 | 0 |
 | Vis CHC M3×6 | Arrêt en rotation de la tête, à travers la colonne du trépied | 1 | 0 |
-| Vis CHC M3×8 | Cas lunaire : NEMA 17 (4) et bague d'arrêt (2). Cas terrestre : support du fin de course (2) | 6 | 2 |
-| Vis CHC M3×10 | Capteur solaire (4). Cas terrestre : aussi les moteurs (4) | 4 | 8 |
-| Vis CHC M3×12 | Cas lunaire : paliers et supports sur la chape. Cas terrestre : ferrures sur le cadre du panneau (8), fond sous le socle (3) | 8 | 11 |
+| Vis CHC M3×8 | NEMA 17 (4) et bague d'arrêt (2) | 6 | 0 |
+| Vis CHC M3×10 | Capteur solaire (4) | 4 | 0 |
+| Vis CHC M3×12 | Cas lunaire : paliers et supports sur la chape. Cas terrestre : moteurs (4), ferrures sur le cadre du panneau (4), couronne (3), fond sous le socle (3), capteur solaire (1), fin de course (1) | 8 | 16 |
 | Vis CHC M3×14 | Rails sur le chapeau (4) ; cadre du panneau sur les rails (4) | 8 | 0 |
 | Vis CHC M3×25 | Fond sous le socle, têtes dans la colonne | 3 | 0 |
-| Vis fraisée M3 (× 8 cas lunaire, × 10 cas terrestre) | Roue ou couronne d'azimut sur le socle, têtes affleurantes | 3 | 6 |
+| Vis fraisée M3×8 | Roue d'azimut sur le socle, têtes affleurantes | 3 | 0 |
 | Vis sans tête M3×4 | Blocage de chaque vis sans fin sur son arbre | 2 | 0 |
-| Vis CHC M4×60 | Tube du moyeu | 0 | 4 |
-| Vis fraisée M5×40 et M5×25 | Structure : éclisse, bras, potence, moyeu | 0 | 8 et 4 |
-| Vis à tête bombée M5×25, avec rondelle large | Berceaux et paliers sur les bras et la potence (16), boîte de l'électronique sur ses consoles (4, avec une rondelle d'étanchéité) | 0 | 20 |
-| Vis CHC M5×40, avec 2 rondelles M5 ordinaires | Mors qui serre le manchon du trépied | 0 | 2 |
-| Vis CHC M5×60, avec 1 rondelle M5 ordinaire | Consoles de la boîte, à travers les pieds des bras | 0 | 4 |
-| Vis à tête bombée M4×12, avec 1 rondelle M4 | Rallonge de chaque barre du trépied (§ 8 du README terrestre) | 0 | 12 |
+| Vis à tête ronde M5×40, avec rondelle | Éclisse, pieds des bras et moyeu (4) ; mors qui serre le manchon du trépied (2) | 0 | 6 |
+| Vis à tête ronde M5×25, avec rondelle | Berceaux (4) et paliers (4) sur les bras et la potence, consoles de la boîte (2), boîte sur ses consoles (2, avec une rondelle d'étanchéité) | 0 | 12 |
+| Vis à tête ronde M5×12, avec rondelle | Rallonge de chaque barre du trépied (§ 8 du README terrestre) | 0 | 6 |
+| Vis à tête hexagonale M8×80, avec 2 rondelles | Au centre de la tête : bague, moyeu et potence | 0 | 1 |
 | Vis à tête hexagonale M8×40 et M8×30 | Axe d'élévation | 0 | 1 et 1 |
-| Vis M2×12 | Micro-rupteur | 0 | 2 |
 | Rondelle M3 (3,2 × 7 × 0,5) | Sous les 4 vis posées sur les lumières de la chaîne d'azimut | 4 | 0 |
-| Rondelle large M8 ; cales 8×14×1 et 10×16×0,5 | Axe d'élévation ; bagues d'arrêt des tiges | 0 | 2 ; 8 et 4 |
-| Écrou M3 | Cas lunaire : rails (4) et capteur (2). Cas terrestre : ferrures (8), moteurs (4), capteur (2) | 6 | 14 |
-| Écrou frein M5 ; écrou frein M4 ; écrou M4 ; écrou frein M8 | Un par vis | 0 | 38 ; 12 ; 4 ; 2 |
-| Insert à chaud M3 × 5,7 / M3 × 3 | Cas terrestre seulement | 0 | 5 / 8 |
+| Rondelle moyenne M8 (18 mm) ; moyenne M5 (12 mm) ; d'étanchéité M5 | Sous les têtes, et sous l'écrou du boulon central et des barres du trépied | 0 | 2 ; 24 ; 2 |
+| Écrou M3 | Cas lunaire : rails (4) et capteur (2). Cas terrestre : ferrures (4), moteurs (4), capteur (1), fin de course (1) | 6 | 10 |
+| Écrou M5 ; écrou M8 (ordinaires, ceux des sachets de vis) | Un par vis | 0 | 24 ; 3 |
+| Insert à chaud M3 × 5,7 | Cas terrestre seulement : dans le socle | 0 | 6 |
 
 Les chiffres du cas terrestre sont comptés dans la CAO par `scripts/generate_liste_visserie.py`.
 
@@ -106,14 +102,15 @@ Les chiffres du cas terrestre sont comptés dans la CAO par `scripts/generate_li
   du cadre. Un écrou M3 posé sur l'aile, dans le cadre, la serre ; on l'atteint par le dos
   ouvert du panneau.
 
-## Étape 11 : capteur solaire (dans la fourche : sur le petit côté haut du cadre)
+## Étape 11 : capteur solaire
 
 ![Capteur solaire](capteur_eclate.png)
 
 * Le boîtier se visse sur son équerre par 2 × M3×10, par-dessous.
 * L'équerre se visse contre le petit côté du cadre (côté du pivot libre) par 2 × M3×10, avec
-  un écrou M3 à l'intérieur du cadre pour chacune. **Dans la fourche, elle va sur le petit côté haut**
-  du cadre (les grands côtés portent les ferrures) : même équerre, mêmes vis.
+  un écrou M3 à l'intérieur du cadre pour chacune.
+* **Dans le cas terrestre**, l'équerre est différente : le boîtier y glisse dans deux rails, et une seule vis M3×12 la tient sur le **petit
+  côté haut** du cadre (les grands côtés portent les ferrures).
 
 ## Régénérer ces images
 

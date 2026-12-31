@@ -6,104 +6,104 @@ moteur seul (gf·cm);5 V, à vide, demi-pas : vitesse maximale de démarrage;;;;
 moteur seul (gf·cm);moteur coupé : couple pour tourner l'arbre;;;;simulé : 494;vrai : 630 à 650;;
 moteur seul (gf·cm);12 V, poids sur ficelle, demi-pas, 120 par seconde;;;;simulé : 323;vrai : 350 au moins;;
 ce programme;;azimut;0;10000;0,00;0,00;;
-ce programme;;azimut;5;10000;0,05;0,00;;
-ce programme;;azimut;8;10000;1,25;0,00;;
-ce programme;;azimut;10;10000;7,81;0,10;;
+ce programme;;azimut;5;10000;0,08;0,00;;
+ce programme;;azimut;8;10000;3,48;0,03;;
+ce programme;;azimut;10;10000;17,46;0,60;;
 ce programme;;élévation;0;10000;0,00;0,00;;
 ce programme;;élévation;5;10000;0,00;0,00;;
-ce programme;;élévation;8;10000;0,02;0,00;;
-ce programme;;élévation;10;10000;0,79;0,00;;
+ce programme;;élévation;8;10000;0,23;0,00;;
+ce programme;;élévation;10;10000;2,84;0,00;;
 demi-pas régulier;;azimut;0;2000;0,00;0,00;;
-demi-pas régulier;;azimut;5;2000;0,00;0,00;;
-demi-pas régulier;;azimut;8;2000;3,95;0,10;;
-demi-pas régulier;;azimut;10;2000;16,75;0,30;;
+demi-pas régulier;;azimut;5;2000;0,40;0,00;;
+demi-pas régulier;;azimut;8;2000;10,40;0,25;;
+demi-pas régulier;;azimut;10;2000;31,25;1,80;;
 demi-pas régulier;;élévation;0;2000;0,00;0,00;;
 demi-pas régulier;;élévation;5;2000;0,00;0,00;;
-demi-pas régulier;;élévation;8;2000;0,30;0,00;;
-demi-pas régulier;;élévation;10;2000;3,40;0,00;;
-ce programme;;azimut;0;500;;;8,6;3,7
-ce programme;;azimut;5;500;;;4,2;2,0
-ce programme;;azimut;8;500;;;2,4;1,0
-ce programme;;élévation;0;500;;;35,6;12,3
-ce programme;;élévation;5;500;;;8,4;3,5
-ce programme;;élévation;8;500;;;3,8;1,5
-demi-pas régulier;;azimut;5;500;;;3,6;1,5
-demi-pas régulier;;azimut;8;500;;;2,0;0,8
-demi-pas régulier;;élévation;5;500;;;7,0;2,9
-demi-pas régulier;;élévation;8;500;;;3,2;1,2
-une seule chose change;jeu des dents 0,40 mm;azimut;5;1000;0,00;0,00;;
+demi-pas régulier;;élévation;8;2000;1,40;0,00;;
+demi-pas régulier;;élévation;10;2000;7,80;0,20;;
+ce programme;;azimut;0;500;;;7,0;3,0
+ce programme;;azimut;5;500;;;3,5;1,5
+ce programme;;azimut;8;500;;;2,0;0,8
+ce programme;;élévation;0;500;;;26,9;8,4
+ce programme;;élévation;5;500;;;7,0;2,6
+ce programme;;élévation;8;500;;;3,1;1,2
+demi-pas régulier;;azimut;5;500;;;3,0;1,2
+demi-pas régulier;;azimut;8;500;;;1,7;0,6
+demi-pas régulier;;élévation;5;500;;;5,9;2,2
+demi-pas régulier;;élévation;8;500;;;2,7;1,0
+une seule chose change;jeu des dents 0,40 mm;azimut;5;1000;0,10;0,00;;
 une seule chose change;jeu des dents 0,40 mm;élévation;5;1000;0,00;0,00;;
-une seule chose change;jeu des dents 0,30 mm;azimut;5;1000;0,00;0,00;;
+une seule chose change;jeu des dents 0,30 mm;azimut;5;1000;0,10;0,00;;
 une seule chose change;jeu des dents 0,30 mm;élévation;5;1000;0,00;0,00;;
-une seule chose change;jeu des dents 0,20 mm;azimut;5;1000;0,00;0,00;;
+une seule chose change;jeu des dents 0,20 mm;azimut;5;1000;0,10;0,00;;
 une seule chose change;jeu des dents 0,20 mm;élévation;5;1000;0,00;0,00;;
-une seule chose change;jeu des dents 0,10 mm;azimut;5;1000;0,00;0,00;;
+une seule chose change;jeu des dents 0,10 mm;azimut;5;1000;0,10;0,00;;
 une seule chose change;jeu des dents 0,10 mm;élévation;5;1000;0,00;0,00;;
-une seule chose change;jeu des dents 0,05 mm;azimut;5;1000;0,00;0,00;;
+une seule chose change;jeu des dents 0,05 mm;azimut;5;1000;0,10;0,00;;
 une seule chose change;jeu des dents 0,05 mm;élévation;5;1000;0,00;0,00;;
-une seule chose change;jeu des dents 0,00 mm;azimut;5;1000;0,00;0,00;;
+une seule chose change;jeu des dents 0,00 mm;azimut;5;1000;0,10;0,00;;
 une seule chose change;jeu des dents 0,00 mm;élévation;5;1000;0,00;0,00;;
-une seule chose change;jeu des dents -0,02 mm;azimut;5;1000;0,40;0,10;;
-une seule chose change;jeu des dents -0,02 mm;élévation;5;1000;0,40;0,00;;
-une seule chose change;jeu des dents -0,04 mm;azimut;5;1000;5,40;4,80;;
-une seule chose change;jeu des dents -0,04 mm;élévation;5;1000;4,10;4,70;;
-une seule chose change;jeu des dents -0,06 mm;azimut;5;1000;11,80;23,30;;
-une seule chose change;jeu des dents -0,06 mm;élévation;5;1000;9,80;22,60;;
-une seule chose change;jeu des dents -0,08 mm;azimut;5;1000;13,30;44,60;;
-une seule chose change;jeu des dents -0,08 mm;élévation;5;1000;11,20;41,60;;
-une seule chose change;jeu des dents -0,10 mm;azimut;5;1000;8,70;63,40;;
-une seule chose change;jeu des dents -0,10 mm;élévation;5;1000;10,00;58,00;;
-une seule chose change;jeu des dents -0,15 mm;azimut;5;1000;5,80;83,90;;
-une seule chose change;jeu des dents -0,15 mm;élévation;5;1000;6,60;81,40;;
-une seule chose change;jeu des dents -0,20 mm;azimut;5;1000;3,90;92,90;;
-une seule chose change;jeu des dents -0,20 mm;élévation;5;1000;3,00;93,20;;
-une seule chose change;sans graisse;azimut;5;1000;4,60;0,30;;
+une seule chose change;jeu des dents -0,02 mm;azimut;5;1000;0,40;0,20;;
+une seule chose change;jeu des dents -0,02 mm;élévation;5;1000;1,00;0,10;;
+une seule chose change;jeu des dents -0,04 mm;azimut;5;1000;8,90;11,80;;
+une seule chose change;jeu des dents -0,04 mm;élévation;5;1000;8,10;11,70;;
+une seule chose change;jeu des dents -0,06 mm;azimut;5;1000;12,20;36,90;;
+une seule chose change;jeu des dents -0,06 mm;élévation;5;1000;11,70;35,80;;
+une seule chose change;jeu des dents -0,08 mm;azimut;5;1000;9,80;61,20;;
+une seule chose change;jeu des dents -0,08 mm;élévation;5;1000;12,10;56,30;;
+une seule chose change;jeu des dents -0,10 mm;azimut;5;1000;7,50;75,30;;
+une seule chose change;jeu des dents -0,10 mm;élévation;5;1000;8,20;72,70;;
+une seule chose change;jeu des dents -0,15 mm;azimut;5;1000;3,50;92,60;;
+une seule chose change;jeu des dents -0,15 mm;élévation;5;1000;3,00;90,50;;
+une seule chose change;jeu des dents -0,20 mm;azimut;5;1000;1,40;97,80;;
+une seule chose change;jeu des dents -0,20 mm;élévation;5;1000;1,40;96,70;;
+une seule chose change;sans graisse;azimut;5;1000;13,20;1,10;;
 une seule chose change;sans graisse;élévation;5;1000;0,10;0,00;;
-une seule chose change;sans graisse, 8 m/s;azimut;8;1000;47,80;6,10;;
-une seule chose change;sans graisse, 8 m/s;élévation;8;1000;11,40;0,10;;
-une seule chose change;roulements de la tige pincés : 5 mN·m;azimut;5;1000;0,10;0,00;;
-une seule chose change;roulements de la tige pincés : 5 mN·m;élévation;5;1000;0,00;0,00;;
-une seule chose change;roulements de la tige pincés : 10 mN·m;azimut;5;1000;1,90;0,30;;
-une seule chose change;roulements de la tige pincés : 10 mN·m;élévation;5;1000;0,70;0,00;;
-une seule chose change;roulements de la tige pincés : 15 mN·m;azimut;5;1000;7,50;2,90;;
-une seule chose change;roulements de la tige pincés : 15 mN·m;élévation;5;1000;4,80;1,10;;
-une seule chose change;roulements de la tige pincés : 20 mN·m;azimut;5;1000;18,20;14,80;;
-une seule chose change;roulements de la tige pincés : 20 mN·m;élévation;5;1000;13,00;7,80;;
-une seule chose change;roulements de la tige pincés : 30 mN·m;azimut;5;1000;22,70;45,90;;
-une seule chose change;roulements de la tige pincés : 30 mN·m;élévation;5;1000;24,10;35,00;;
-une seule chose change;câble ou branche : 0,2 N·m à la roue;azimut;5;1000;0,10;0,00;;
+une seule chose change;sans graisse, 8 m/s;azimut;8;1000;57,40;20,10;;
+une seule chose change;sans graisse, 8 m/s;élévation;8;1000;30,70;1,10;;
+une seule chose change;roulements de la vis pincés : 5 mN·m;azimut;5;1000;0,20;0,00;;
+une seule chose change;roulements de la vis pincés : 5 mN·m;élévation;5;1000;0,00;0,00;;
+une seule chose change;roulements de la vis pincés : 10 mN·m;azimut;5;1000;2,30;0,50;;
+une seule chose change;roulements de la vis pincés : 10 mN·m;élévation;5;1000;0,80;0,10;;
+une seule chose change;roulements de la vis pincés : 15 mN·m;azimut;5;1000;9,10;4,60;;
+une seule chose change;roulements de la vis pincés : 15 mN·m;élévation;5;1000;5,90;2,50;;
+une seule chose change;roulements de la vis pincés : 20 mN·m;azimut;5;1000;18,30;14,90;;
+une seule chose change;roulements de la vis pincés : 20 mN·m;élévation;5;1000;12,70;10,30;;
+une seule chose change;roulements de la vis pincés : 30 mN·m;azimut;5;1000;22,50;47,50;;
+une seule chose change;roulements de la vis pincés : 30 mN·m;élévation;5;1000;24,90;36,60;;
+une seule chose change;câble ou branche : 0,2 N·m à la roue;azimut;5;1000;0,80;0,00;;
 une seule chose change;câble ou branche : 0,2 N·m à la roue;élévation;5;1000;0,00;0,00;;
-une seule chose change;câble ou branche : 0,4 N·m à la roue;azimut;5;1000;1,80;0,10;;
-une seule chose change;câble ou branche : 0,4 N·m à la roue;élévation;5;1000;0,10;0,00;;
-une seule chose change;câble ou branche : 0,8 N·m à la roue;azimut;5;1000;10,10;3,90;;
-une seule chose change;câble ou branche : 0,8 N·m à la roue;élévation;5;1000;5,00;1,80;;
-une seule chose change;câble ou branche : 1,2 N·m à la roue;azimut;5;1000;21,80;26,10;;
-une seule chose change;câble ou branche : 1,2 N·m à la roue;élévation;5;1000;18,30;16,80;;
+une seule chose change;câble ou branche : 0,4 N·m à la roue;azimut;5;1000;4,10;0,50;;
+une seule chose change;câble ou branche : 0,4 N·m à la roue;élévation;5;1000;0,90;0,00;;
+une seule chose change;câble ou branche : 0,8 N·m à la roue;azimut;5;1000;20,60;14,10;;
+une seule chose change;câble ou branche : 0,8 N·m à la roue;élévation;5;1000;12,80;6,60;;
+une seule chose change;câble ou branche : 1,2 N·m à la roue;azimut;5;1000;24,60;50,60;;
+une seule chose change;câble ou branche : 1,2 N·m à la roue;élévation;5;1000;21,10;39,30;;
 une seule chose change;trépied penché, jusqu'à 6°;azimut;5;1000;0,10;0,00;;
 une seule chose change;trépied penché, jusqu'à 6°;élévation;5;1000;0,00;0,00;;
-une seule chose change;trépied penché, jusqu'à 10°;azimut;5;1000;0,30;0,00;;
+une seule chose change;trépied penché, jusqu'à 10°;azimut;5;1000;1,30;0,00;;
 une seule chose change;trépied penché, jusqu'à 10°;élévation;5;1000;0,00;0,00;;
-une seule chose change;batterie à 11,0 V;azimut;5;1000;0,20;0,10;;
-une seule chose change;batterie à 11,0 V;élévation;5;1000;0,00;0,00;;
-une seule chose change;batterie à 10,0 V;azimut;5;1000;3,10;0,10;;
-une seule chose change;batterie à 10,0 V;élévation;5;1000;0,70;0,00;;
-une seule chose change;batterie à 9,0 V;azimut;5;1000;10,40;1,40;;
-une seule chose change;batterie à 9,0 V;élévation;5;1000;3,10;0,30;;
-une seule chose change;moteurs à 80 % de leur force;azimut;5;1000;2,30;0,10;;
-une seule chose change;moteurs à 80 % de leur force;élévation;5;1000;0,80;0,00;;
-une seule chose change;moteurs à 60 % de leur force;azimut;5;1000;27,80;4,40;;
-une seule chose change;moteurs à 60 % de leur force;élévation;5;1000;16,80;1,60;;
-une seule chose change;moteurs pas triés;azimut;5;1000;0,70;0,00;;
+une seule chose change;batterie à 11,0 V;azimut;5;1000;0,90;0,20;;
+une seule chose change;batterie à 11,0 V;élévation;5;1000;0,20;0,00;;
+une seule chose change;batterie à 10,0 V;azimut;5;1000;5,40;0,30;;
+une seule chose change;batterie à 10,0 V;élévation;5;1000;1,00;0,00;;
+une seule chose change;batterie à 9,0 V;azimut;5;1000;15,30;2,10;;
+une seule chose change;batterie à 9,0 V;élévation;5;1000;6,20;0,50;;
+une seule chose change;moteurs à 80 % de leur force;azimut;5;1000;4,30;0,10;;
+une seule chose change;moteurs à 80 % de leur force;élévation;5;1000;1,10;0,00;;
+une seule chose change;moteurs à 60 % de leur force;azimut;5;1000;31,70;7,70;;
+une seule chose change;moteurs à 60 % de leur force;élévation;5;1000;20,70;2,80;;
+une seule chose change;moteurs pas triés;azimut;5;1000;1,10;0,10;;
 une seule chose change;moteurs pas triés;élévation;5;1000;0,10;0,00;;
-une seule chose change;3 moteurs testés, les 2 plus forts montés, 8 m/s;azimut;8;1000;0,00;0,00;;
+une seule chose change;3 moteurs testés, les 2 plus forts montés, 8 m/s;azimut;8;1000;0,60;0,00;;
 une seule chose change;3 moteurs testés, les 2 plus forts montés, 8 m/s;élévation;8;1000;0,20;0,00;;
-une seule chose change;moteur mal connu : fourchettes deux fois plus larges;azimut;5;1000;0,30;0,00;;
-une seule chose change;moteur mal connu : fourchettes deux fois plus larges;élévation;5;1000;0,20;0,00;;
-ficelle, têtes bien montées;60 g (la moitié), 105 g (99 sur 100);azimut;;2500;;;;
-ficelle, têtes montées n'importe comment;125 g suffisent;azimut;5;1831;1,20;0,00;;
-ficelle, têtes montées n'importe comment;125 g ne suffisent pas;azimut;5;3169;12,53;38,62;;
-ficelle, têtes bien montées;40 g (la moitié), 75 g (99 sur 100);élévation;;2500;;;;
-ficelle, têtes montées n'importe comment;125 g suffisent;élévation;5;2321;0,04;0,00;;
-ficelle, têtes montées n'importe comment;125 g ne suffisent pas;élévation;5;2679;9,41;42,44;;
-journée entière;13240 mouvements;azimut;5;40;0,00;;;
+une seule chose change;moteur mal connu : fourchettes deux fois plus larges;azimut;5;1000;0,50;0,00;;
+une seule chose change;moteur mal connu : fourchettes deux fois plus larges;élévation;5;1000;0,10;0,00;;
+ficelle, têtes bien montées;70 g (la moitié), 120 g (99 sur 100);azimut;;2500;;;;
+ficelle, têtes montées n'importe comment;125 g suffisent;azimut;5;1505;2,13;0,00;;
+ficelle, têtes montées n'importe comment;125 g ne suffisent pas;azimut;5;3495;13,42;40,49;;
+ficelle, têtes bien montées;40 g (la moitié), 80 g (99 sur 100);élévation;;2500;;;;
+ficelle, têtes montées n'importe comment;125 g suffisent;élévation;5;2252;0,40;0,00;;
+ficelle, têtes montées n'importe comment;125 g ne suffisent pas;élévation;5;2748;10,19;44,47;;
+journée entière;13240 mouvements;azimut;5;40;2,50;;;
 journée entière;14400 mouvements;élévation;5;40;0,00;;;

@@ -3,7 +3,7 @@
 //   ./simulation cas ...        n corrections de 0,5°, chacune faite par une tête différente : toutes les incertitudes sont tirées au hasard
 //   ./simulation marge ...      pour chaque tête, de combien on peut multiplier l'effort avant de perdre un pas
 //   ./simulation jour ...       une journée entière par tête : toutes les corrections, puis le retour du soir
-//   ./simulation ficelle ...    des têtes bien ou mal montées : la tige tourne-t-elle avec un petit poids, sans moteur ? et avec le moteur ?
+//   ./simulation ficelle ...    des têtes bien ou mal montées : la vis tourne-t-elle avec un petit poids, sans moteur ? et avec le moteur ?
 //   ./simulation trace ...      une seule correction, écrite point par point
 // « programme.cpp » est le vrai programme de l'ESP32-C3 (Electronique/moteurs_esp32c3), compilé tel quel.
 #include "Arduino.h"
@@ -172,36 +172,37 @@ static void tirer(Hasard &h, char axe_, Moteur &m, Tete &t, Vent &v) {
     m = lot[axe_ == 'A' ? 0 : 1].second;
   }
   const double w = opt("vent", 5), q = w * w / 100;
-  t.mu = h.t(opt("mu0", 0.10), opt("mu1", 0.18), opt("mu2", 0.33)); t.repos = h.u(1.0, 1.5);
-  t.frottement_tige = h.u(0.4e-3, 3.0e-3); t.voile = h.u(0, 1); t.angle_voile = h.u(0, 2 * PI);
+  t.mu = h.t(opt("mu0", 0.12), opt("mu1", 0.22), opt("mu2", 0.40)); t.repos = h.u(1.0, 1.5);
+  m.jeu += h.u(2, 10) * PI / 180;                          // douille à méplats au bout de la vis, sur l'arbre du moteur
+  t.frottement_vis = h.u(0.4e-3, 3.0e-3); t.voile = h.u(0, 1); t.angle_voile = h.u(0, 2 * PI);
   t.jeu = h.u(0.08e-3, 0.40e-3); t.k = h.u(2e5, 8e5); t.repos_tete = h.u(1.0, 2.0); t.graisse = h.u(0, 1e-3);
   if (axe_ == 'A') {                                       // mêmes hypothèses que verification_moteurs.py : roulements, dévers, câbles, vent
-    const double masse = 6.33, bras = 0.0428;
+    const double masse = 6.10, bras = 0.0473;
     t.J = 0.087 * h.u(0.9, 1.2); t.frottement = h.u(0.01, 0.04) * masse / 3.2;
     t.oppose = masse * 9.81 * std::sin(h.u(0, opt("pente", 3)) * PI / 180) * bras * h.u(0.85, 1.15) + h.u(0, 0.08);
     v.c = 0.65 * q * h.u(0.5, 1.1);
   } else {
-    const double masse = 1.37 * h.n(1, 0.03), y = h.n(0, 1.5e-3), z = h.n(0, 2e-3), el = h.u(5, 92) * PI / 180;
-    t.J = 0.0128 * h.u(0.9, 1.2); t.frottement = h.u(0.001, 0.004);
+    const double masse = 1.35 * h.n(1, 0.03), y = h.n(0, 1.5e-3), z = h.n(0, 2e-3), el = h.u(5, 92) * PI / 180;
+    t.J = 0.0147 * h.u(0.9, 1.2); t.frottement = h.u(0.001, 0.004);
     t.oppose = masse * 9.81 * std::fabs(y * std::sin(el) + z * std::cos(el)) + h.u(0, 0.05);
     v.c = 0.38 * q * h.u(0.7, 1.3);
   }
   if (opt("montage", 0)) {                                 // montage n'importe comment : dents parfois trop serrées, roulements parfois pincés, graisse parfois oubliée
-    t.jeu = h.u(-0.15e-3, 0.40e-3); t.frottement_tige = 0.4e-3 * std::pow(100, h.u(0, 1));
-    if (h.u(0, 1) < 0.5) t.mu = h.t(0.45, 0.60, 0.80);
+    t.jeu = h.u(-0.15e-3, 0.40e-3); t.frottement_vis = 0.4e-3 * std::pow(100, h.u(0, 1));
+    if (h.u(0, 1) < 0.5) t.mu = h.t(0.54, 0.72, 0.96);
   }
   // valeurs imposées sur la ligne de commande
   if (OPT.count("jeu")) t.jeu = OPT["jeu"] * 1e-3;
-  if (OPT.count("tige_mNm")) t.frottement_tige = OPT["tige_mNm"] * 1e-3;
+  if (OPT.count("vis_mNm")) t.frottement_vis = OPT["vis_mNm"] * 1e-3;
   if (OPT.count("V")) m.V = OPT["V"];
   m.K *= opt("force", 1); t.oppose += opt("dur", 0);       // force : moteur plus faible (< 1) ; dur : N·m de plus à la roue, qui s'opposent toujours
   m.preparer();
 }
-// Sans moteur ni vent : une masse pendue à une ficelle enroulée sur l'accouplement (Ø20). Vrai si la tige fait un tour entier.
+// Sans moteur ni vent : une masse pendue à une ficelle enroulée dans la gorge de la molette (Ø20). Vrai si la vis fait un tour entier.
 static bool tourne_a_la_ficelle(double s, Tete t, double grammes, const Moteur &m, Hasard h) {
   Etat e = poser(s, m, t, Vent(), h);
   const double depart = e.ph, C = grammes * 1e-3 * 9.81 * 0.0105;
-  t.J_tige += grammes * 1e-3 * 0.0105 * 0.0105;
+  t.J_vis += grammes * 1e-3 * 0.0105 * 0.0105;
   for (long k = 0; k < points(20); k++) { tete(e, t, s * C, -s * t.oppose); if (s * (e.ph - depart) > 2 * PI) return true; if (k > points(1) && s * (e.ph - depart) < 0.02) return false; }
   return false;
 }
@@ -219,7 +220,7 @@ int main(int argc, char **argv) {
   if (quoi == "cas") printf("tete;perdus;tourne_deg;attendu_deg;effort_max_mNm;effort_moyen_mNm;contre_Nm;frottement;moteur;jeu_mm\n");
   if (quoi == "marge") printf("tete;marge\n");
   if (quoi == "jour") printf("tete;mouvements;degres;perdus;pire\n");
-  if (quoi == "ficelle") printf("tete;grammes;perdus;tourne_deg;frottement;jeu_mm;tige_mNm\n");
+  if (quoi == "ficelle") printf("tete;grammes;perdus;tourne_deg;frottement;jeu_mm;vis_mNm\n");
   if (quoi == "trace") printf("t_s;rotor;ordre;tete_deg;arbre_mNm;contre_Nm\n");
   for (int g = g0; g < g0 + N; g++) {
     Hasard h(1000003ull * g + (ax == 'A' ? 1 : 2)); Moteur m; Tete t; Vent v; tirer(h, ax, m, t, v); eteindre();
@@ -241,10 +242,10 @@ int main(int argc, char **argv) {
       printf("%d;%d;%.0f;%.0f;%.0f\n", g, mouvements, angle, perdus, pire); fflush(stdout);
       continue;
     }
-    double grammes = 0;                                    // la plus petite masse qui fait tourner la tige, à 5 g près
+    double grammes = 0;                                    // la plus petite masse qui fait tourner la vis, à 5 g près
     if (quoi == "ficelle") { double a = 0, b = 1280; if (!tourne_a_la_ficelle(s, t, b, m, h)) a = b; while (b - a > 5) { const double c = (a + b) / 2; (tourne_a_la_ficelle(s, t, c, m, h) ? b : a) = c; } grammes = b; }
     const Resultat r = bouger(e, ax, s * pas, m, t, v, h, quoi == "trace" ? stdout : nullptr);
-    if (quoi == "ficelle") printf("%d;%.0f;%.1f;%.4f;%.3f;%.3f;%.2f\n", g, grammes, r.perdu, r.tourne / r.attendu, t.mu, t.jeu * 1e3, t.frottement_tige * 1e3);
+    if (quoi == "ficelle") printf("%d;%.0f;%.1f;%.4f;%.3f;%.3f;%.2f\n", g, grammes, r.perdu, r.tourne / r.attendu, t.mu, t.jeu * 1e3, t.frottement_vis * 1e3);
     if (quoi == "cas") printf("%d;%.1f;%.4f;%.4f;%.2f;%.2f;%.3f;%.3f;%.3f;%.3f\n", g, r.perdu, r.tourne, r.attendu, r.effort_max, r.effort_moyen, r.contre, t.mu, m.K / K_MOYEN, t.jeu * 1e3);
   }
   return 0;

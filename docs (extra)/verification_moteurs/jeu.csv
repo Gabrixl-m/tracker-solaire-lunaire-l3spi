@@ -1,0 +1,7 @@
+reglage,axe,jeu_restant_1_sur_100_mm,jeu_restant_moitie_mm,jeu_restant_99_sur_100_mm,sans_jeu_%,bloquees_%
+"à un seul endroit, papier de 0,15 mm",azimut,-0.09,0.07,0.31,22.28,3.9
+"à un seul endroit, papier de 0,15 mm",élévation,-0.09,0.08,0.31,21.84,3.89
+"au plus serré de six endroits, papier de 0,15 mm",azimut,0.04,0.21,0.36,0.24,0.02
+"au plus serré de six endroits, papier de 0,15 mm",élévation,0.05,0.22,0.36,0.23,0.02
+"au plus serré de six endroits, deux feuilles (0,2 mm)",azimut,0.15,0.32,0.47,0.0,0.0
+"au plus serré de six endroits, deux feuilles (0,2 mm)",élévation,0.16,0.33,0.47,0.01,0.0

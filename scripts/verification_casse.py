@@ -4,12 +4,12 @@ Cas terrestre : qu'est-ce qui casse si un moteur force, si le panneau est bloqu�
 
 Calcul par éléments finis (maillage gmsh, solveur CalculiX) sur la CAO de generate_fourche.py :
   - dents     : une dent de la couronne ou du secteur, et le partage de l'effort entre les dents en prise, avec les défauts d'impression ;
-  - pieces    : palier, secteur, moyeu et couronne quand un moteur force à fond contre une butée ;
-  - structure : bras, potence, éclisse, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg ;
-  - boite     : la boîte de l'électronique et ses deux consoles, tenues par leurs seuls boulons : son poids, puis 5 kg poussés en haut, 10 kg posés dessus.
-Efforts : un moteur courant bloqué (2,85 N·m à la roue), et le plus fort imaginable (6,45 N·m : voir verification_moteurs.py).
-Matière : PETG imprimé, 1900 MPa. Les roues, les ferrures, les paliers et les berceaux sont pleins (README, § 2). Les autres pièces, remplies
-à 40 %, ont une paroi pleine (4 périmètres, 5 et 4 couches) et un cœur cinq fois plus souple ; la contrainte donnée est celle du plastique
+  - pieces    : vis sans fin (avec sa tige de métal, libre dans son trou, et sans elle), berceau, palier, secteur, moyeu et couronne quand un moteur force à fond ;
+  - structure : bras, éclisse, potence, moyeu, paliers et berceau, collés là où ils sont boulonnés : vent de 20 m/s, poussée de 5 kg ;
+  - boite     : la boîte de l'électronique et ses deux consoles, tenues par leurs crochets et leurs boulons : son poids, puis 5 kg poussés en haut, 10 kg posés dessus.
+Efforts : un moteur courant bloqué (2,4 N·m à la roue), et le plus fort imaginable (5,7 N·m : voir verification_moteurs.py).
+Matière : PETG imprimé, 1900 MPa. Les vis sans fin, les roues, les ferrures, les paliers, le moyeu, la potence et l'éclisse sont pleins (README, § 2). Les autres pièces, berceaux compris,
+remplies à 40 %, ont une paroi pleine (4 périmètres, 5 et 4 couches) et un cœur cinq fois plus souple ; la contrainte donnée est celle du plastique
 lui-même. Limites : 45 MPa en traction, 16 en travers des couches.
 
 Tout est calculé, rien n'a été mesuré sur une pièce imprimée.
@@ -37,13 +37,16 @@ import verification_moteurs as VM
 from generate_tracker import box_span, rot, trans
 
 E_PLEIN, E_COEUR, POISSON = 1900.0, 380.0, 0.38               # MPa : matière pleine ; cœur en gyroïde à 40 % (un cinquième)
+E_ACIER = 200000.0                                             # MPa : tige au cœur de la vis sans fin
 MASSE_VOL = 1.27e-9                                            # t/mm³ : PETG plein ; le cœur en pèse 40 %
 PEAU, PEAU_DESSUS = 1.8, 0.9                                   # mm : 4 périmètres de 0,45 ; couches pleines dessus et dessous
 LIMITE, LIMITE_COUCHES = 45.0, 16.0                            # MPa : traction dans les couches, et en travers
-COUPLE = {"courant": VM.CALE_COURANT / 1000 * F.ZR * float(VM.rendement(0.18)), "fort": VM.CALE_FORT / 1000 * F.ZR * float(VM.rendement(0.10))}
+COUPLE = {"courant": VM.CALE_COURANT / 1000 * F.ZR * float(VM.rendement(VM.FROTTEMENT[1])), "fort": VM.CALE_FORT / 1000 * F.ZR * float(VM.rendement(VM.FROTTEMENT[0]))}
 MAILLE = 2.0                                                   # mm, taille des éléments d'une pièce seule
 TMP = os.path.join(tempfile.gettempdir(), "verification_casse")
 
+
+F.CONE, F.FOND_ROND = 0.0, 1.1                 # deux détails qui ne portent rien : sinon la coupe du calcul tombe pile sur le fond d'un trou, et le mailleur refuse
 
 # ---------------------------------------------------------------------------
 # CALCUL PAR ÉLÉMENTS FINIS
@@ -69,7 +72,7 @@ def modules(X, q, couches):
 
 
 def calculer(nom, corps, maille, appuis, cas, zone=None, pesanteur=None):
-    """corps : [(forme, None si elle est pleine, ou l'axe d'empilement des couches si elle est remplie à 40 %)] ; appuis(x, y, z) : [(noeuds, (bloqué x, y, z))] ; cas : {nom : efforts(x, y, z) -> [(noeuds, (N, N, N))]} ;
+    """corps : [(forme, None si elle est pleine, l'axe d'empilement des couches si elle est remplie à 40 %, ou « acier »)] ; appuis(x, y, z) : [(noeuds, (bloqué x, y, z))] ; cas : {nom : efforts(x, y, z) -> [(noeuds, (N, N, N))]} ;
     zone : (taille fine, x0, x1, y0, y1, z0, z1) ; pesanteur : {cas : mm/s²}, si les pièces pèsent (vers -z). Renvoie (positions, numéros des noeuds de chaque corps, noeuds tenus ou chargés, {cas : (U, S)}),
     S : contrainte du plastique, tirée de la déformation avec le module de la matière pleine."""
     import gmsh
@@ -114,7 +117,7 @@ def calculer(nom, corps, maille, appuis, cas, zone=None, pesanteur=None):
         elements[m] = q[v > 2e-7]                                   # écarte les rares éléments plats
     decoupes, elements = elements, {}
     for (i, couches), q in decoupes.items():
-        e = np.full(len(q), E_PLEIN) if couches is None else modules(X, q, couches)
+        e = np.full(len(q), E_PLEIN if couches is None else E_ACIER) if couches in (None, "acier") else modules(X, q, couches)
         for v in np.unique(e):
             elements[i, float(v)] = q[e == v]
     util = np.unique(np.concatenate([q.ravel() for q in elements.values()]))
@@ -130,7 +133,7 @@ def calculer(nom, corps, maille, appuis, cas, zone=None, pesanteur=None):
             k += len(q)
         h.write("*BOUNDARY\n")
         for masque, bloque in appuis(x, y, z):
-            assert masque.sum() > 5, f"{nom} : appui introuvable"
+            assert masque.any(), f"{nom} : appui introuvable"
             touches |= set(map(int, util[masque]))
             for i in range(3):
                 if bloque[i]:
@@ -191,8 +194,8 @@ def forme_dents():
 
 
 def une_dent(ou):
-    """(raideur en N/mm, traction maximale en MPa pour 1 N). La tige ne touche une dent hélicoïdale que sur 2 mm de large ; ou : « milieu » (roue en
-    face de la tige) ou « cote » (roue décalée de 2 mm)."""
+    """(raideur en N/mm, traction maximale en MPa pour 1 N). La vis ne touche une dent hélicoïdale que sur 2 mm de large ; ou : « milieu » (roue en
+    face de la vis) ou « cote » (roue décalée de 2 mm)."""
     pa, al = 2 * math.pi / F.ZR, F.ALPHA
     milieu = {"milieu": 0.0, "cote": 2.0}[ou]
     grille, _g, flanc = F.bords_creux(0.0, 40)
@@ -231,11 +234,11 @@ def partage(raideur, effort, defaut=0.05, tirages=400):
 # 2. LES PIÈCES QUE TRAVERSE L'EFFORT D'UN MOTEUR BLOQUÉ (calcul fait pour le moteur le plus fort)
 
 T = COUPLE["fort"]                                             # N·m
-FT, FR = T / F.RP * 1000, T / F.RP * 1000 * math.tan(F.ALPHA)        # N : poussée de la tige sur la denture, et effort qui l'écarte
+FT, FR = T / F.RP * 1000, T / F.RP * 1000 * math.tan(F.ALPHA)        # N : poussée de la vis sur la denture, et effort qui l'écarte
 
 
 def secteur(el):
-    """Le secteur, avec ses vraies dents seulement devant la tige, à l'élévation el ; ailleurs, la jante s'arrête au fond des creux (prudent, et calcul plus léger)."""
+    """Le secteur, avec ses vraies dents seulement devant la vis, à l'élévation el ; ailleurs, la jante s'arrête au fond des creux (prudent, et calcul plus léger)."""
     vrai, pa = F.tailler, 360.0 / F.ZR
 
     def tailler(roue, k0, k1, z=0.0):
@@ -251,15 +254,63 @@ def secteur(el):
         F.tailler = vrai
 
 
+def vis_sans_fin(avec_tige):
+    """La vis sans fin, moteur le plus fort bloqué : (traction maximale, traction en travers des couches, en MPa ; de combien elle plie, en mm), puis la traction maximale avec un
+    moteur courant. Couches empilées selon x. Ses deux bouts pivotent librement dans leurs roulements (prudent : un roulement la guide un peu), et sa poussée s'étale sur son
+    épaulement. La tige est libre dans son trou : elle ne porte qu'une fois le jeu rattrapé, en touchant le trou au milieu et à ses deux bouts. Calcul fait avec la moins bonne des
+    tiges, une M4 filetée ; une barre lisse en aluminium, moins raide mais mieux ajustée, donne 10,2 MPa dans la vis et 86 MPa dans la tige, une en acier 9,6 et 98.
+    Le jeu compte plus que la matière : une barre en acier de 3,8 mm donne 12,9 MPa, une de 3,7 16 ; et avec un trou de 4,4 au lieu de 4,2, une de 4 mm monte à 12,7."""
+    h, c, jeu, utile = np.hypot, F.COEUR, F.COEUR["trou"] - 3.9, 3.35          # la moins raide des tiges de 4 mm, et la plus fine : une tige filetée M4 (Ø3,9, 3,35 mm de métal utile)
+    bout, milieu = F.U0 + F.R6800["B"], F.U0 + F.R6800["B"] / 2                # sans le filet du bout, qui ne porte que la molette ; les appuis sont au milieu des deux portées
+    a, b, tour = c["fond"] + 2.0, bout - 2.0, FT * F.PAS / (2 * math.pi * F.RP_V) * 2.2          # bouts de la tige ; effort qui fait tourner la vis, frottement compris
+    ecart = np.array([0, -FR, tour]) / h(FR, tour)                             # direction dans laquelle la vis plie
+    entiere = cq.Shape.importBrep(os.path.join(TMP, "Vis_Sans_Fin.brep")).intersect(box_span(-60, bout, -20, 20, -20, 20).val())
+    forme = [entiere.intersect(box_span(u, v, -20, 20, -20, 20).val()) for u, v in ((-60, -milieu), (-milieu, milieu), (milieu, 60))]
+
+    def appuis(x, y, z):
+        rond = lambda x0: (np.abs(h(y, z) - F.D_PORTEE / 2) < 0.03) & (np.abs(x - x0) < 0.01)
+        un, k = np.zeros(len(x), bool), np.nonzero(rond(milieu))[0]
+        un[k[np.argmin(np.abs(y[k]))]] = True                                  # un seul noeud tenu selon x : la poussée est déjà équilibrée
+        return [(rond(milieu), (0, 1, 1)), (rond(-milieu), (0, 1, 1)), (un, (1, 0, 0))]
+
+    def libre(x, y, z):                                                        # le flanc du filet tourné vers -x, en face de la roue : trois dents en prise
+        r, t = h(y, z), np.arctan2(z, y)
+        bord = F.PAS * (t / (2 * math.pi) - 0.25) - (F.PAS / 4 - math.tan(F.ALPHA) * (r - F.RP_V))          # le filet passe en x = -PAS / 4, en face de la roue
+        flanc = lambda n: (r > 3.7) & (r < 5.0) & (np.abs(t) < 0.35) & (np.abs(x - n * F.PAS - bord) < 0.05)
+        return [(flanc(n), (FT / 3, -FR / 3, tour / 3)) for n in (-1, 0, 1)] + [((np.abs(x - F.U0) < 0.02) & (r > F.D_PORTEE / 2 + 0.02), (-FT, 0, 0))]
+
+    def tige(x, y, z):                                                         # la tige repousse la vis avec 100 N
+        trou, u = np.abs(h(y, z) - c["trou"] / 2) < 0.03, -(y * ecart[1] + z * ecart[2])
+        return [(trou & (np.abs(x) < 4) & (u > 1.2), -100 * ecart), (trou & (np.abs(x - a) < 3) & (u < -1.2), 100 * b / (b - a) * ecart), (trou & (np.abs(x - b) < 3) & (u < -1.2), -100 * a / (b - a) * ecart)]
+
+    X, noeuds, touches, r = calculer("vis_" + ("avec" if avec_tige else "sans"), [(f, None) for f in forme], 0.9, appuis, {"libre": libre, "tige": tige})
+    libres = [n for n in r["libre"][1] if any(n in noeuds[i] for i in range(3)) and n not in touches]
+    S = {k: np.array([r[k][1][n] for n in libres]) for k in r}
+
+    def axe(k, x0):                                                            # déplacement moyen de l'axe de la vis en x0
+        U = r[k][0]
+        return np.mean([np.asarray(U[n])[:3] for n in (U if isinstance(U, dict) else range(len(U))) if abs(X[n][0] - x0) < 1.0 and h(X[n][1], X[n][2]) < F.RF_V], axis=0)
+    fleche = lambda k: (axe(k, 0) - axe(k, a) * b / (b - a) + axe(k, b) * a / (b - a)) @ ecart          # entre le milieu et les bouts de la tige
+    plie_tige = 100 * (a * b) ** 2 / (3 * E_ACIER * math.pi / 64 * utile ** 4 * (b - a))
+
+    def cas(k):                                                                # k : part de l'effort du moteur le plus fort
+        p = max(0.0, (k * fleche("libre") - jeu) / (plie_tige - fleche("tige"))) if avec_tige else 0.0
+        s, u = k * S["libre"] + p * S["tige"], k * axe("libre", 0) + p * axe("tige", 0)
+        return maximum(traction(q) for q in s), maximum(s[:, 0].tolist()), float(h(*u[1:]))
+    return *cas(1.0), cas(COUPLE["courant"] / T)[0]
+
+
 def piece(cas):
-    """(traction maximale, traction en travers des couches) en MPa."""
+    """(traction maximale, traction en travers des couches) en MPa ; pour une vis sans fin, voir vis_sans_fin()."""
+    if cas.startswith("vis sans fin"):
+        return vis_sans_fin("sans sa" not in cas)
     h = np.hypot
     P = lambda n: cq.Shape.importBrep(os.path.join(TMP, n + ".brep"))
     if cas in ("secteur", "secteur contre la butée"):
         contre = cas != "secteur"
         el, couches = F.EL_BUTEES[1] if contre else 45.0, 0
         forme, a = secteur(el).moved(rot((1, 0, 0), el - 90.0)), math.radians(90.0 - el)
-        vis = [(-F.AX[0] + y, -F.AX[1] + z) for y in F.Y_FERR for z in F.Z_FERR]
+        vis = [(-F.AX[0] + y, -F.AX[1] + z) for y, z in F.VIS_FERR[1]]
         vis = [(y * math.cos(a) + z * math.sin(a), z * math.cos(a) - y * math.sin(a)) for y, z in vis]
 
         def appuis(x, y, z):
@@ -276,22 +327,23 @@ def piece(cas):
         forme, couches, f = P("Palier_Axe").moved(trans(0, 0, -F.ZT)), 0, T * 1000 / F.R_DOIGT
 
         def appuis(x, y, z):
-            vis = np.any([(h(y - vy, z - vz) < 7.5) & (x > F.XD + 15.05) for vy in (-10, 10) for vz in F.Z_M5], axis=0)
+            vis = np.any([(h(y - vy, z - vz) < 7.5) & (x > F.XD + 15.05) for vy, vz in F.VIS_PALIER], axis=0)
             return [(vis, (1, 1, 1)), (np.abs(np.abs(y) - 20.15) < 0.02, (0, 1, 0))]
 
         def efforts(x, y, z):
-            loge = (np.abs(h(y, z) - F.D608 / 2) < 0.03) & (x < F.XD - 3.3)
+            loge = (np.abs(h(y, z) - F.D608 / 2) < 0.03) & (x < F.XD - 4.3)
             return [((np.abs(y + F.L_DOIGT) < 0.02) & (z > 20.4) & (z < 29.6) & (x < F.XS + F.E_SECT / 2 + 0.1), (0, f, 0)),
                     (loge & (y < -8), (0, -(f + FT), 0)), (loge & (z > 8), (0, 0, FR))]
-    elif cas == "berceau et ses joues":                              # repère du berceau : x le long de la tige, y vers la roue, z = dehors
-        forme, couches = P("Berceau"), 2
+    elif cas == "berceau":                                           # repère du bloc : x le long de la vis, y vers la roue (couches empilées selon y), z = dehors
+        forme, couches = P("Berceau"), 1
 
         def appuis(x, y, z):
-            return [(np.any([(h(x - vx, y - vy) < 7.5) & (z > F.W_EXT - 0.02) for vx in (-10, 10) for vy in F.V_M5], axis=0), (1, 1, 1))]
+            return [(np.any([(h(x - vx, y - vy) < 7.5) & (z > F.W_EXT - 0.02) for vx, vy in F.V_M5], axis=0), (1, 1, 1))]
 
-        def efforts(x, y, z):
-            loge = lambda s: (np.abs(h(y, z) - F.D6800 / 2) < 0.06) & (s * x > F.U0 - 0.01) & (s * x < F.U0 + 5.11)
-            return [(loge(1), (FT, -FR / 2, 0)), (loge(-1), (0, -FR / 2, 0))]
+        def efforts(x, y, z):                                         # poussée sur une lèvre, roulements au fond des deux selles
+            fond = lambda s: (np.abs(h(y, z) - F.D6800 / 2) < 0.06) & (y < -4) & (s * x > F.U0 - 0.2) & (s * x < F.U0 + 5.2)
+            levre = (np.abs(x - F.U0 - F.R6800["B"] - F.JEU_LONG) < 0.02) & (h(np.minimum(y, 0), z) < F.D6800 / 2 + 0.02) & (y < 9.5)
+            return [(levre, (FT, 0, 0)), (fond(1), (0, -FR / 2, 0)), (fond(-1), (0, -FR / 2, 0))]
     else:
         f, couches = T * 1000 / 50.7, 2
         if cas == "moyeu contre la butée":
@@ -302,13 +354,14 @@ def piece(cas):
             forme = P("Couronne_Azimut").intersect(box_span(-20, 20, -62, -30, F.Z_SOCLE - 1, F.ZA + 6).val())
             appuis = lambda x, y, z: [((y > -30.02) | (np.abs(np.abs(x) - 20) < 0.02), (1, 1, 1))]
             efforts = lambda x, y, z: [((np.abs(x - 4.0) < 0.02) & (y > -54.2) & (z > F.Z_VOILE + 1.6), (-f, 0, 0))]
-    _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, couches if cas.startswith("moyeu") else None)], MAILLE, appuis, {"bloqué": efforts})
+    _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, couches if cas == "berceau" else None)], MAILLE, appuis, {"bloqué": efforts})        # seul le berceau est à 40 %
     S = r["bloqué"][1]
     libres = [n for n in S if n not in touches]
     return maximum(traction(S[n]) for n in libres), maximum(float(S[n][couches]) for n in libres)
 
 
-PIECES = ("secteur", "secteur contre la butée", "palier et son doigt de butée", "berceau et ses joues", "moyeu contre la butée", "couronne contre la butée")
+PIECES = ("secteur", "secteur contre la butée", "palier et son doigt de butée", "berceau", "vis sans fin", "vis sans fin sans sa tige", "moyeu contre la butée",
+          "couronne contre la butée")
 
 
 # ---------------------------------------------------------------------------
@@ -317,22 +370,21 @@ PIECES = ("secteur", "secteur contre la butée", "palier et son doigt de butée"
 def corps_structure():
     """Pièces de structure (nom, forme, axe des couches, remplie à 40 % ?) sans leurs trous de vis, à leur place, avec les cales qui les collent là où elles sont
     boulonnées ; et l'étendue de ces cales (x0, x1, z0, z1), larges de 40 mm en y."""
-    garde = {k: getattr(F, k) for k in ("trou_insert", "TROUS_COEUR", "TROUS_PIED", "TROUS_BOUT", "TROUS_TUBE", "V_M5", "Z_M5")}
+    garde = {k: getattr(F, k) for k in ("trou_insert", "TROUS_PIED", "V_M5", "VIS_PALIER", "CRETES")}
     F.regler()
     F.trou_insert = lambda wp, *a, **k: wp
-    F.TROUS_COEUR = F.TROUS_PIED = F.TROUS_BOUT = F.TROUS_TUBE = []
-    F.V_M5 = F.Z_M5 = ()
+    F.TROUS_PIED, F.V_M5, F.VIS_PALIER, F.CRETES = [], (), (), dict(haut=(), bas=(), potence=(), h=2.0)
     try:
         palier = F.p_palier_axe().val()
-        l = [("bras droit", F.p_bras(1).val(), 1, True), ("bras gauche", F.p_bras(-1).val(), 1, True), ("potence", F.p_potence().val(), 2, True),
-             ("éclisse", F.p_eclisse().val(), 2, True), ("moyeu", F.p_moyeu().val(), 2, True), ("palier droit", palier, 0, False),
+        l = [("bras droit", F.p_bras(1).val(), 1, True), ("bras gauche", F.p_bras(-1).val(), 1, True), ("potence", F.p_potence().val(), 2, False),
+             ("éclisse", F.p_eclisse().val(), 2, False), ("moyeu", F.p_moyeu().val(), 2, False), ("palier droit", palier, 0, False),
              ("palier gauche", palier.moved(trans(F.XG + F.XD, 0, 0) * rot((0, 0, 1), 180)), 0, False),
-             ("berceau d'élévation", F.p_berceau().val().moved(cq.Location(F.PLAN_EL)), 0, False)]
+             ("berceau d'élévation", F.p_berceau().val().moved(cq.Location(F.PLAN_EL)), 2, True)]
     finally:
         for k, v in garde.items():
             setattr(F, k, v)
     zt, ze, xd, xg = F.ZT, F.ZT - F.C, F.XD, F.XG
-    cales = ((20.0, 20.3, 82, 106), (-20.3, -20.0, 82, 106), (xd + 10, xd + 10.1, zt - F.Z_JUPE, zt - 17), (xg - 10.1, xg - 10, zt - F.Z_JUPE, zt - 17),
+    cales = ((xd + 10, xd + 10.1, zt - F.Z_JUPE, F.H_PROF), (xg - 10.1, xg - 10, zt - F.Z_JUPE, F.H_PROF),
              (xd + 10, xd + 10.1, ze + F.V0, ze + F.V1))
     return l + [("cale", box_span(x0, x1, -20, 20, z0, z1).val(), 0, False) for x0, x1, z0, z1 in cales], cales
 
@@ -346,23 +398,25 @@ def bord_colle(X, cale, rayon=3.0):
 
 
 def coffret(force, bras):
-    """Ce que les deux consoles de la boîte transmettent aux pieds des bras : effort vers le bas (N), et sa distance à leur face arrière (mm)."""
+    """Ce que les deux consoles de la boîte transmettent aux pieds des bras : effort vers le bas (N), et sa distance à leur face arrière (mm). En haut, le crochet tire ;
+    en bas, le pied de la console appuie."""
     def e(x, y, z):
         pied = [(np.abs(y + 20) < 0.02) & (sg * x > F.X_CONSOLE[0]) & (sg * x < F.X_CONSOLE[-1]) for sg in (1, -1)]
-        c = force / 2 * bras / 21.0                                 # couple repris entre le haut et le bas du pied, à 21 mm l'un de l'autre
-        return [t for p in pied for t in ((p & (z > 82) & (z < 111), (0, 0, -force / 2)), (p & (z > 103), (0, -c, 0)), (p & (z < 90), (0, c, 0)))]
+        crochet = [(np.abs(y - F.RAINURE[0]) < 0.02) & (z > F.ZP[1] - F.RAINURE[3] - 0.01) & (sg * x > F.X_CONSOLE[0] - 0.6) & (sg * x < F.X_CONSOLE[1] + 0.6) for sg in (1, -1)]
+        c = force / 2 * bras / 18.0                                 # couple repris entre le crochet et le bas du pied, à 18 mm l'un de l'autre
+        return [t for p, q in zip(pied, crochet) for t in ((p & (z > 82) & (z < 106), (0, 0, -force / 2)), (q, (0, -c, 0)), (p & (z < 90), (0, c, 0)))]
     return e
 
 
 def structure():
-    """{cas : (déplacement de l'axe droit, écartement de la tige et de la roue en mm, {pièce : (von Mises, traction en travers des couches) en MPa})}."""
+    """{cas : (déplacement de l'axe droit, écartement de la vis et de la roue en mm, {pièce : (von Mises, traction en travers des couches) en MPa})}."""
     (corps, cales), h = corps_structure(), np.hypot
     zt, ze, r608 = F.ZT, F.ZT - F.C, F.D608 / 2
     tube = lambda x, y, z: [((np.abs(h(x, y) - (30 + G.AJ["moyeu"]) / 2) < 0.05) & (((z > F.Z_BAS - 0.01) & (z < F.Z_BAS + 7.01)) | ((z > 57.99) & (z < 65.01))), (1, 1, 1))]
-    axe = lambda sg, x, y, z: (np.abs(h(y, z - zt) - r608) < 0.06) & ((x > F.XD - 10.51) & (x < F.XD - 3.49) if sg > 0 else (x > F.XG + 3.49) & (x < F.XG + 10.51))
+    axe = lambda sg, x, y, z: (np.abs(h(y, z - zt) - r608) < 0.06) & ((x > F.XD - 10.51) & (x < F.XD - 4.3) if sg > 0 else (x > F.XG + 4.3) & (x < F.XG + 10.51))
     joue = lambda s, x, y, z: (np.abs(h(x - F.XS, z - ze) - F.D6800 / 2) < 0.06) & (s * y > F.U0 - 0.01) & (s * y < F.U0 + 5.11)
 
-    def chaine(couple):                                             # poussée de la tige sur sa joue, et sa réaction sur l'axe
+    def chaine(couple):                                             # poussée de la vis sur sa selle, et sa réaction sur l'axe
         ft = couple / F.RP * 1000
         fr = ft * math.tan(F.ALPHA)
         return lambda x, y, z: [(axe(1, x, y, z), (0, -ft, fr)), (joue(1, x, y, z), (0, ft, -fr / 2)), (joue(-1, x, y, z), (0, 0, -fr / 2))]
@@ -374,10 +428,10 @@ def structure():
            "5 kg poussés sur le haut d'un bras": avec(lambda x, y, z: [(axe(1, x, y, z), (-50.0, 0, 0))]), "10 kg posés sur la boîte": avec(coffret(98.0, 110.0))}
     X, noeuds, touches, r = calculer("structure", [(f, c if creuse else None) for _n, f, c, creuse in corps], 5.0, tube, cas)
     ecartes = touches | set(map(int, np.nonzero(np.any([bord_colle(X, c) for c in cales], axis=0))[0]))
-    m_axe, m_tige = axe(1, *X.T), joue(1, *X.T) | joue(-1, *X.T)
+    m_axe, m_vis = axe(1, *X.T), joue(1, *X.T) | joue(-1, *X.T)
     sortie = {}
     for nom, (U, S) in r.items():
-        u, v = (np.mean([U[n][:3] for n in map(int, np.nonzero(m)[0]) if n in U], axis=0) for m in (m_axe, m_tige))
+        u, v = (np.mean([U[n][:3] for n in map(int, np.nonzero(m)[0]) if n in U], axis=0) for m in (m_axe, m_vis))
         sortie[nom] = float(np.linalg.norm(u)), float(u[2] - v[2]), {}
         for i, ns in noeuds.items():
             n, (piece_, _f, couches, _c) = [n for n in ns if n in S and n not in ecartes], corps[i]
@@ -394,25 +448,23 @@ PAROI_BOITE = 2.2                                              # mm : 2,5 mm de 
 
 def boite():
     """{cas : (von Mises et traction en travers des couches dans les consoles, von Mises dans la boîte, en MPa ; déplacement du haut de la boîte en mm)}. La boîte
-    n'est liée aux consoles que sous ses quatre vis : on ne compte ni la semelle qui la porte, ni la joue qui la guide (prudent)."""
-    y0, z0, zv, t = F.Y_BOITE, F.Z_BOITE, BO.VIS_FOND[1], PAROI_BOITE
+    est vissée au milieu de chaque console et posée sur sa semelle ; on ne compte pas la joue qui la guide (prudent)."""
+    y0, z0, t = F.Y_BOITE, F.Z_BOITE, PAROI_BOITE
     corps_ = BO.rectangle(*BO.FOND, 7, 0, BO.P_CORPS, BO.DEPOUILLE).cut(BO.rectangle(BO.FOND[0] - 2 * t, BO.FOND[1] - 2 * t, 5, -t, BO.P_CORPS, BO.DEPOUILLE))
     r, (l, h, e) = 2 * math.tan(math.radians(BO.DEPOUILLE)) * BO.P_CORPS, BO.COUVERCLE
     couv = BO.rectangle(l, h, 11, -BO.P_CORPS, e).cut(BO.rectangle(BO.FOND[0] + r - 2 * t, BO.FOND[1] + r - 2 * t, 5, -BO.P_CORPS + 1, e - t + 1))
     coque = corps_.union(couv).translate((0, y0 - 1.0, z0)).val()                         # 1 mm entre la boîte et les consoles, comblé sous les vis
     F.regler()
-    garde, F.X_VIS_BRAS, BO.VIS_FOND = (F.X_VIS_BRAS, BO.VIS_FOND), (), (0.0, zv)         # consoles sans leurs trous
-    try:
-        consoles = [F.p_console(sg).val() for sg in (1, -1)]
-    finally:
-        F.X_VIS_BRAS, BO.VIS_FOND = garde
+    consoles = [F.p_console(sg).val() for sg in (1, -1)]
     cales = [G.cyl_dir(15, 1.0, (x, y0, z0 + z), (0, -1, 0)).val() for x, z in BO.TROUS_FOND]
+    zs = z0 - BO.FOND[1] / 2 - 1.0                                                         # la mousse, entre la semelle et le dessous de la boîte
+    cales += [box_span(*sorted((sg * 82.0, sg * 102.0)), y0 - 62.0, y0 - 44.0, zs - 1.5, zs + 1.2).cut(cq.Workplane().add(coque)).cut(cq.Workplane().add(c)).val() for sg, c in zip((1, -1), consoles)]
     bas, haut = z0 - BO.FOND[1] / 2, z0 + h / 2
 
     def appuis(x, y, z):
-        pied = np.abs(y + 20) < 0.02
-        boulon = np.any([np.hypot(np.abs(x) - v, z - F.Z_VIS_BRAS) < 7 for v in F.X_VIS_BRAS], axis=0)
-        return [(pied & boulon, (1, 1, 1)), (pied & (z < F.ZP[0] + 2), (0, 1, 0))]
+        pied, y1 = np.abs(y + 20) < 0.02, F.RAINURE[0] + 0.2
+        boulon = pied & (np.hypot(np.abs(x) - F.X_VIS_BRAS, z - F.Z_VIS_BRAS) < 7)
+        return [(boulon, (1, 1, 1)), ((np.abs(y - y1) < 0.02) & (z < F.ZP[1] - F.RAINURE[2]), (0, 1, 0)), (pied & (z < F.ZP[0] + 2), (0, 1, 0))]
 
     def avec_poids(zone, force):
         def e(x, y, z):
@@ -469,7 +521,7 @@ def graphique(lignes):
 def main():
     os.makedirs(TMP, exist_ok=True)
     F.construire()
-    for n in ("Palier_Axe", "Berceau", "Moyeu", "Couronne_Azimut"):
+    for n in ("Palier_Axe", "Berceau", "Vis_Sans_Fin", "Moyeu", "Couronne_Azimut"):
         G.PARTS[n][0].val().exportBrep(os.path.join(TMP, n + ".brep"))
     taches = [("structure", ""), ("boite", "")] + [("dent", o) for o in ("milieu", "cote")] + [("piece", c) for c in PIECES]
     # « spawn » : un processus simplement copié après la construction de la CAO peut rester bloqué (fils d'exécution d'OpenCascade)
@@ -479,7 +531,7 @@ def main():
     print(f"moteur bloqué : courant {COUPLE['courant']:.2f} N·m à la roue ({COUPLE['courant'] / F.RP * 1000:.0f} N sur la denture), le plus fort {T:.2f} N·m ({FT:.0f} N)")
     raideur, contact = r["dent", "milieu"]
     decale = r["dent", "cote"][1]
-    print(f"1. DENTS : raideur {raideur:.0f} N/mm ; {contact:.2f} MPa par newton (roue en face de la tige), {decale:.2f} (roue décalée de 2 mm)")
+    print(f"1. DENTS : raideur {raideur:.0f} N/mm ; {contact:.2f} MPa par newton (roue en face de la vis), {decale:.2f} (roue décalée de 2 mm)")
     dents = {}
     for nom, couple in (("vent de 10 m/s", 0.03 + VM.VENT_10["élévation"]), ("vent de 20 m/s", 0.03 + 4 * VM.VENT_10["élévation"]), ("moteur courant bloqué", COUPLE["courant"]),
                         ("moteur le plus fort bloqué", T)):
@@ -489,18 +541,20 @@ def main():
     print("2. PIÈCES, moteur bloqué (MPa) : moteur courant ; le plus fort ; en travers des couches, le plus fort")
     lignes = [("Dent la plus chargée", dents["moteur courant bloqué"][0], dents["moteur le plus fort bloqué"][0], None)]
     for c in PIECES:
-        t, q = r["piece", c]
-        lignes.append(("Secteur denté, panneau bloqué" if c == "secteur" else c[0].upper() + c[1:], t * part, t, q))
-        print(f"   {c:30s} {t * part:5.1f} ; {t:5.1f} ; {q:5.1f}")
+        t, q, *vis = r["piece", c]
+        courant = vis[1] if vis else t * part                       # la tige de la vis sans fin ne porte qu'une fois son jeu rattrapé : ce n'est pas proportionnel
+        if "sans sa" not in c:
+            lignes.append(("Secteur denté, panneau bloqué" if c == "secteur" else c[0].upper() + c[1:], courant, t, q))
+        print(f"   {c:30s} {courant:5.1f} ; {t:5.1f} ; {q:5.1f}" + (f" ; elle plie de {vis[0]:.2f} mm" if vis else ""))
     print(f"   limites : {LIMITE:.0f} MPa, et {LIMITE_COUCHES:.0f} en travers des couches")
     print("3. STRUCTURE")
     prise = F.RT - (F.C - F.RC_V)
     for nom, (dep, ecart, c) in r["structure", ""].items():
-        print(f"   {nom} : l'axe bouge de {dep:.1f} mm ; la tige et la roue s'écartent de {ecart:.2f} mm (en prise sur {prise:.1f}) ; contraintes (MPa ; en travers des couches) : " + ", ".join(f"{k} {v:.1f} ; {q:.1f}" for k, (v, q) in c.items()))
+        print(f"   {nom} : l'axe bouge de {dep:.1f} mm ; la vis et la roue s'écartent de {ecart:.2f} mm (en prise sur {prise:.1f}) ; contraintes (MPa ; en travers des couches) : " + ", ".join(f"{k} {v:.1f} ; {q:.1f}" for k, (v, q) in c.items()))
         if nom.startswith("moteur"):
             v, q = (max(l) for l in zip(*(x for k, x in c.items() if not k.startswith(("palier", "berceau")))))      # ces deux-là ont leur propre calcul
             lignes.append(("Bras, potence, moyeu", v * part, v, q))
-    print("4. BOÎTE ET CONSOLES, tenues par leurs seuls boulons")
+    print("4. BOÎTE ET CONSOLES, tenues par un crochet, un boulon et une semelle chacune")
     for nom, (c, q, b, d) in r["boite", ""].items():
         print(f"   {nom:40s} consoles {c:5.1f} MPa (en travers des couches {q:4.1f}) ; boîte {b:4.1f} MPa ; le haut de la boîte bouge de {d:.1f} mm")
     if "--rien-ecrire" not in sys.argv:

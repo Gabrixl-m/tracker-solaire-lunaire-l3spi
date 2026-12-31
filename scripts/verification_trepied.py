@@ -24,8 +24,9 @@ import generate_trepied as TR
 import verification_moteurs as VM
 
 E_ALU, LIMITE, G0 = 69000.0, 110.0, VM.PESANTEUR
-MASSE_TETE, DECALAGE = 6.12, 48.0                                    # kg, et mm entre son centre de gravité et l'axe (verification_positions.py)
-S_PANNEAU, S_TETE = 0.0901, 0.0820                                   # m² ; tête et boîte dans la pire direction, Cx compris
+MASSE_TETE, DECALAGE = 5.84, 48.0                                    # kg, et mm entre son centre de gravité et l'axe (verification_positions.py)
+MASSE_TREPIED = 1.0                                                  # kg, estimée ; comptée en haut des jambes (sans elle, le calcul renverse le trépied trop tôt)
+S_PANNEAU, S_TETE = 0.0901, 0.0802                                   # m² ; tête et boîte dans la pire direction, Cx compris
 Z_VENT = 846.0 - (TR.H_BORD - TR.JAMBE["z"])                         # mm, de l'articulation des jambes à l'axe d'élévation
 CHARGES = (("poids du tracker", 0.0, 0.0, 0.0), ("vent de 5 m/s", 5.0, 1.8, 0.0), ("vent de 8 m/s", 8.0, 1.8, 0.0), ("vent de 40 km/h", 40 / 3.6, 1.2, 0.0),
            ("10 kg posés sur la tête", 0.0, 0.0, 10.0), ("quelqu'un s'appuie dessus, 20 kg", 0.0, 0.0, 20.0))          # vent (m/s), coefficient de force, masse en plus
@@ -168,7 +169,7 @@ def poser(c, corps, pieds, force, moment, accroche):
 
 def main():
     c, corps, pieds = trepied()
-    lignes = []
+    lignes, propre = [], np.array([0, 0, -MASSE_TREPIED * G0])
     print(f"pieds à {TR.R_PIEDS:.0f} mm de l'axe, barres de {TR.entraxe():.0f} mm entre rivets ; limite de l'aluminium {LIMITE:.0f} MPa")
     for nom, vent, cf, masse in CHARGES:
         pire = dict.fromkeys(("appui", "tire", "pousse", "clips", "tube du haut", "tube du bas", "barre", "colonne", "descend", "penche"), 0.0)
@@ -178,7 +179,7 @@ def main():
             plus = np.array([0, 0, -masse * G0])                      # posé du même côté que la boîte, à 6 cm de l'axe
             moment = np.cross(d * DECALAGE, poids) + np.cross(d * 60, plus) + np.cross([0, 0, Z_VENT], d * f_vent)
             for accroche in (0.5, 500.0):
-                u, n = poser(c, corps, pieds, poids + plus + d * f_vent, moment, accroche)
+                u, n = poser(c, corps, pieds, poids + propre + plus + d * f_vent, moment, accroche)
                 e = c.efforts(u)
                 v = {"appui": max(n.values()), "tire": max(e["barre"][1], e["rallonge"][1]), "pousse": max(e["barre"][2], e["rallonge"][2]), "clips": e["tube du bas"][2],
                      "tube du haut": e["tube du haut"][0], "tube du bas": e["tube du bas"][0], "barre": max(e["barre"][0], e["rallonge"][0]), "colonne": e["colonne"][0],

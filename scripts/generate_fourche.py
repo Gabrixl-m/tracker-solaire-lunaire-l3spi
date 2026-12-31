@@ -106,6 +106,7 @@ X_VIS_BRAS, Z_VIS_BRAS = 92.0, 93.0           # son boulon M5 dans le pied du br
 # --- bloc d'entraînement (repère local : x le long de la vis, moteur du côté -x ; y vers la roue ; z vers le tenon) ----
 U0, U1 = 29.5, 37.0                           # selles : le 6800 (5 mm) puis une lèvre de 2,3 mm. La roue passe à 1,3 mm des roulements
 CONE = 0.3                                    # petit cône au pied des épaulements de la vis sans fin : le chanfrein du 6800 le recouvre
+FOND_ROND = 1.0                               # le trou rond du moteur descend 1 mm plus bas que la partie ronde de son arbre
 JEU_LONG = 0.2                                # jeu en long de la vis sans fin, de chaque côté : le berceau peut rétrécir de 0,3 % en refroidissant sans pincer les roulements
 D_EPAUL, D_PORTEE = 11.8, 9.95                # vis : épaulement contre la bague intérieure du 6800 ; portée dans cette bague
 FILET = 5.5 * PAS                             # demi-longueur filetée (la roue ne touche la vis que sur 14 mm de chaque côté)
@@ -214,7 +215,7 @@ def p_vis_sans_fin(lisse=False):
         pts = [(0, sg * FILET), (RF_V, sg * FILET), (re, sg * (FILET + 3.5)), (re, sg * U0), *([(rp + CONE, sg * U0), (rp, sg * (U0 + CONE))] if CONE else [(rp, sg * U0)]), (rp, sg * (bout - 0.5)), (rp - 0.5, sg * bout), (0, sg * bout)]
         v = v.union(cq.Workplane("XZ").polyline(pts).close().revolve(360, (0, 0, 0), (0, 1, 0)))
     r, plat, fin = 2.5 + JEU_ARBRE / 2, (m["meplat"] + JEU_ARBRE) / 2, U1 - m["arbre"] - 0.7            # douille : ronde, puis à deux méplats, 0,7 mm plus profonde que l'arbre
-    v = v.cut(cyl_z(2 * r, xa - U1 + m["arbre"] - m["l_meplat"] + 1.0, z=-xa))                # 1 mm de plus que la partie ronde de l'arbre : le moteur ne pousse jamais la vis
+    v = v.cut(cyl_z(2 * r, xa - U1 + m["arbre"] - m["l_meplat"] + FOND_ROND, z=-xa))                # 1 mm de plus que la partie ronde de l'arbre : le moteur ne pousse jamais la vis
     v = v.cut(cyl_z(2 * r, xa - fin, z=-xa).intersect(box_span(-9, 9, -plat, plat, -U1, 0)))
     v = v.cut(cq.Workplane().add(cq.Solid.makeCone(r + 0.6, r, 0.6, Vector(0, 0, -xa), Vector(0, 0, 1))))
     b = BOUT                                             # bout libre : col, puis filet de la molette, chanfreiné pour qu'elle s'y engage seule

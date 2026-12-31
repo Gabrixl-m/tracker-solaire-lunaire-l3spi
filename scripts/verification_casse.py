@@ -46,7 +46,7 @@ MAILLE = 2.0                                                   # mm, taille des 
 TMP = os.path.join(tempfile.gettempdir(), "verification_casse")
 
 
-F.CONE = 0.0                                   # ce cône de 0,3 mm ne porte rien, et le mailleur le refuse
+F.CONE, F.FOND_ROND = 0.0, 1.1                 # deux détails qui ne portent rien : sinon la coupe du calcul tombe pile sur le fond d'un trou, et le mailleur refuse
 
 # ---------------------------------------------------------------------------
 # CALCUL PAR ÉLÉMENTS FINIS

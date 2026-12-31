@@ -310,8 +310,8 @@ def trepied():
 
 def eprouvette():
     """L'éprouvette d'ajustements, vue de dessus, avec ce que chaque empreinte permet d'essayer."""
-    f = Croquis("eprouvette", 165, 86)
-    v = f.vue(Projection(F.eprouvette().vals(), "dessus"), 80, 48, ech=1.0)
+    f = Croquis("eprouvette", 165, 128)
+    v = f.vue(Projection(F.eprouvette().vals(), "dessus"), 80, 64, ech=1.0)
     b = v.p.boite
     v.h(b[0], b[2], 1, "bas")
     for i, t in enumerate(("6800\n– 0,1", "6800\nprévu", "6800\n+ 0,1")):
@@ -320,6 +320,7 @@ def eprouvette():
     v.note(-20 - 10.5, -38, ["608"], -14, -3)
     v.note(3 + 4.4, -36 + 2.2, ["bout de vis", "6800 dessus, arbre dedans"], 36, 8)
     v.note(22 + 3.6, -36 - 1, ["écrou M5"], 18, -4)
+    v.note(17, -74 - 12, ["6806 dans l'anneau", "au milieu : bout du moyeu"], 23, -2)
     return f.enregistrer()
 
 

@@ -38,7 +38,7 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 | **Roulement 6800ZZ** (61800-2Z) | 10 × 19 × 5 mm | 4 | `6800ZZ bearing 10x19x5` | Deux par vis sans fin, un de chaque côté du filet, dans les creux du berceau | 1–3 € pièce |
 | **Roulement 6806ZZ** (61806-2Z) | 30 × 42 × 7 mm | 2 | `6806ZZ bearing 30x42x7` | Azimut : dans le socle, autour du moyeu | 3 € pièce |
 | **Roulement 608ZZ** | 8 × 22 × 7 mm | 2 | `608ZZ bearing 8x22x7` | Élévation : un dans chaque palier, en haut des bras | 1 € pièce |
-| **Tige en métal de 4 mm** | Rond en acier lisse, ou tige filetée M4 ordinaire, en 1 m. Rien de précis : la scier en **2 × 62 mm** (de 55 à 64, ça va) | 1 | `rond acier étiré 4 mm 1 m`, `tige filetée M4 1 m` | Glissée au cœur des deux vis sans fin, enfermée par la molette : elle les empêche de plier | 1–6 € |
+| **Tige en métal de 4 mm** | Rond en acier lisse de préférence, ou tige filetée M4 ordinaire, en 1 m. Rien de précis : la scier en **2 × 62 mm** (de 55 à 64, ça va) | 1 | `rond acier étiré 4 mm 1 m`, `tige filetée M4 1 m` | Glissée au cœur des deux vis sans fin, enfermée par la molette : elle les empêche de plier | 1–6 € |
 
 **Pièges à éviter** :
 * **ZZ plutôt que 2RS.** Mêmes cotes, mais les joints en caoutchouc des 2RS freinent : pour de si petits moteurs, c'est du couple perdu.

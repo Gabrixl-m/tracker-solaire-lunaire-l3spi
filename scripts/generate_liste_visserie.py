@@ -27,7 +27,7 @@ LISTE = (
         ("<b>Roulement 6800ZZ</b> (61800-2Z), 10 × 19 × 5 mm : vis sans fin", 4, ("Roulement_6800",)),
         ("<b>Roulement 6806ZZ</b> (61806-2Z), 30 × 42 × 7 mm : azimut", 2, ("Roulement_6806",)),
         ("<b>Roulement 608ZZ</b>, 8 × 22 × 7 mm : axe d'élévation", 2, ("Roulement_608",)),
-        ("<b>Tige en métal de 4 mm</b>, sciée à 62 mm (de 55 à 64) : tige filetée M4 ordinaire (en 1 m) ou rond lisse. Au cœur des deux vis sans fin", 2, ("Tige_Coeur",)),
+        ("<b>Tige en métal de 4 mm</b>, sciée à 62 mm (de 55 à 64) : rond lisse de préférence, ou tige filetée M4 ordinaire (en 1 m). Au cœur des deux vis sans fin", 2, ("Tige_Coeur",)),
         ("<b>Plat en aluminium 12 × 3 mm</b>, 1 m (à couper en 3 × 255 mm) : barres du trépied. <b>Mesurer d'abord l'intérieur du U</b>", 1, ()))),
     ("Vis", (
         ("<b>Tête hexagonale M8 × 80</b> (ISO 4014 ou 4017), clé 13 : boulon central", 1, ("Vis_H_M8x80",)),

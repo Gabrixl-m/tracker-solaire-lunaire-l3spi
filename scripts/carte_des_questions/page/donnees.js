@@ -117,7 +117,7 @@ const DATA = [
   ]],
   ["Transmission", [
    ["Une vis imprimée ?", "Une vis sans fin en plastique, est-ce sérieux ?",
-    "Oui, parce qu'une vis M4 en acier la traverse de bout en bout : elle l'empêche de plier et garde ses couches serrées. Moteur bloqué, le plastique travaille à 3 MPa, pour 45 admis.\nElle frotte un peu plus qu'une tige en acier : 15 % de marge en moins. En échange, elle coûte dix centimes de plastique, et l'arbre du moteur entre directement dedans : ni accouplement, ni bague d'arrêt. Usée, elle se réimprime en une heure.", "README terrestre § 1 et § 9"],
+    "Oui, parce qu'une vis M4 en acier la traverse de bout en bout : elle l'empêche de plier et garde ses couches serrées. Une tige ronde raidirait autant, mais il faudrait la coller ; la vis tient seule et serre la molette. Moteur bloqué, le plastique travaille à 3 MPa, pour 45 admis.\nElle frotte un peu plus qu'une tige en acier : 15 % de marge en moins. En échange, elle coûte dix centimes de plastique, et l'arbre du moteur entre directement dedans : ni accouplement, ni bague d'arrêt. Usée, elle se réimprime en une heure.", "README terrestre § 1 et § 9"],
    ["Rapport de réduction", "Quel est le rapport de chaque vis ?",
     "132 sur les deux axes : une couronne de 132 dents hélicoïdales en azimut, un secteur de la même roue en élévation.\nAvec le réducteur interne du moteur (63,68:1), cela fait environ 8400:1 entre le rotor et le panneau, et 1494 demi-pas par degré.", "README terrestre § 1 et § 6"],
    ["Irréversibilité", "Le panneau tient-il moteur coupé ?",

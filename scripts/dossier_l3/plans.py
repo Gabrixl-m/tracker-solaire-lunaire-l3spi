@@ -777,8 +777,9 @@ ENTIERES = VISSERIE + ("Vis_Sans_Fin", "Molette_Vis", "Moteur_", "Arbre_28BYJ", 
 def ensemble(el, az=0.0, visserie=True):
     """[(nom, solides)] de la tête à cette position, avec des roues sans dents et des vis sans fin lisses (représentation normalisée)."""
     garde = dict(G.PARTS)
+    vis = F.p_vis_sans_fin(lisse=True).cut(G.cyl_x(4.0, F.COEUR["taraude"], F.COEUR["appui"] - F.COEUR["L"]))          # la M4 y a taillé son filet
     simple = dict(Couronne_Azimut=sans_dents(F.p_couronne), Ferrure_Secteur=sans_dents(F.p_ferrure_secteur),
-                  Vis_Sans_Fin=[s for x in F.p_vis_sans_fin(lisse=True).vals() for s in x.Solids()])
+                  Vis_Sans_Fin=[s for x in vis.vals() for s in x.Solids()], Vis_CHC_M4x60=F.p_vis_m4("plein").solids().vals())
     for n, s in simple.items():
         G.PARTS[n] = (cq.Workplane().add(cq.Compound.makeCompound(s)), *garde[n][1:])
     try:
@@ -944,10 +945,14 @@ def bloc_moteur(dos):
     moteur = [x for n, S in E if n.startswith("Moteur_") for x in S]
     v = f.vue(Projection(a, "face", coupe=F.C, entieres=[x for x in b if x not in moteur], gardees=moteur), 150, 205, (0, F.ZA + 9), nom=("C-C", 262))
     v.axe(F.U_MOT - 22, F.ZA, F.MOLETTE["bout"], F.ZA, 6)
+    bout = F.COEUR["appui"] - F.COEUR["L"]                              # vis M4 : fond du filet en trait fin, fin du filetage en trait fort (ISO 6410)
+    for s in (-1, 1):
+        f.trait([v.S(bout, F.ZA + s * 1.57), v.S(bout + 20, F.ZA + s * 1.57)])
+    f.trait([v.S(bout + 20, F.ZA - 2.0), v.S(bout + 20, F.ZA + 2.0)], 0.5)
     v.h(-F.U0, F.U0, 1, "bas", libre=True, va=F.ZA - 6, vb=F.ZA - 6)
     v.h(F.U_MOT, F.MOLETTE["bout"], 2, "bas", libre=True, va=F.ZA, vb=F.ZA)
     v.v(F.ZA, F.ZA + F.W_EXT - 5, 2, "droite", libre=True, ua=F.MOLETTE["bout"], ub=20)
-    for n, u, z, X, Y in [(21, -46, 70, 62, 214), (26, -32, 83.5, 84, 256), (22, -12, F.ZA + 2, 122, 160), (39, 10, F.ZA, 182, 160), (26, 32, 67.5, 216, 172), (23, 43, 84, 232, 190), (10, 30, 98, 216, 246), (6, 0, 92, 150, 252)]:
+    for n, u, z, X, Y in [(21, -46, 70, 62, 214), (26, -32, 83.5, 84, 256), (22, -12, F.ZA + 3.6, 122, 160), (39, 10, F.ZA, 182, 160), (26, 32, 67.5, 216, 172), (23, 43, 84, 232, 190), (10, 30, 98, 216, 246), (6, 0, 92, 150, 252)]:
         v.bulle(u, z, n, X, Y)
     f.vue(Projection([x for n, S in E if not n.startswith("Potence") for x in S], ((-0.9, 1.0, 0.7), (-1.0, -0.9, 0))), 340, 165, ech=0.95)
     f.fermer()

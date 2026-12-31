@@ -244,6 +244,18 @@ def hexa(plan, s, prof):
     return cq.Workplane(plan).polygon(6, s / math.cos(math.pi / 6)).extrude(prof)
 
 
+def p_vis_m4(filet="creux"):
+    """Vis CHC M4 x 60, tête en z > 0, filetée sur ses 20 derniers millimètres (la vraie vis fait 4 mm partout). « creux » : le filet est un cylindre de 3,4, dans son
+    avant-trou de 3,5, pour que le contrôle des collisions ne compte pas le plastique qu'il taille ; « vrai » : crêtes et creux, pour les images ; « plein » : pour les plans."""
+    v = cyl_z(7, 4).union(cyl_z(4.0, 40, z=-40))
+    if filet == "vrai":
+        dents = [p for k in range(28) for p in ((1.6, -40.35 - 0.7 * k), (2.0, -40.7 - 0.7 * k))]
+        v = v.union(cq.Workplane("XZ").polyline([(0, -39), (2.0, -39), (2.0, -40), *dents, (1.5, -60), (0, -60)]).close().revolve(360, (0, 0, 0), (0, 1, 0)))
+    else:
+        v = v.union(cyl_z(3.4 if filet == "creux" else 4.0, 60, z=-60))
+    return v.cut(cq.Workplane("XY").polygon(6, 3 / math.cos(math.pi / 6)).extrude(3).translate((0, 0, 1.8)))
+
+
 def p_vis_h_m8(L):
     """Vis M8 à tête hexagonale : sous tête en x = 0, corps vers +X."""
     t = cq.Workplane("YZ").polygon(6, 13 / math.cos(math.pi / 6)).extrude(-5.3)
@@ -814,8 +826,7 @@ def construire():
     reg("Vis_H_M8x30", p_vis_h_m8(30), acier, G.COL["vis"], "Vis H M8 x 30, axe d'élévation")
     reg("Ecrou_Frein_M8", p_ecrou_m8(), acier, G.COL["rondelle"], "Écrou frein M8")
     reg("Rondelle_Large_M8", cyl_x(24, 2.0, 0).cut(cyl_x(8.4, 4, -1)), acier, G.COL["rondelle"], "Rondelle large M8, 24 x 2")
-    reg("Vis_CHC_M4x60", cyl_z(7, 4).union(cyl_z(4.0, 40, z=-40)).union(cyl_z(3.4, 60, z=-60)).cut(cq.Workplane("XY").polygon(6, 3 / math.cos(math.pi / 6)).extrude(3).translate((0, 0, 1.8))),
-        acier, G.COL["vis"], "Vis CHC M4 x 60, au cœur de la vis sans fin")
+    reg("Vis_CHC_M4x60", p_vis_m4(), acier, G.COL["vis"], "Vis CHC M4 x 60, au cœur de la vis sans fin")
 
 
 def loc_x(x, y, z, sens=1):

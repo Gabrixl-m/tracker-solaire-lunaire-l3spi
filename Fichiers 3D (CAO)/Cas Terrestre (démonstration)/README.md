@@ -71,7 +71,7 @@ en frottement. La tête fait les trois :
    par le **centre de gravité** de tout ce qui bascule (panneau, ferrures, secteur, capteur) : à 0,2 mm près sur la CAO. Le moteur ne
    porte donc presque pas de poids.
 2. **La vis sans fin s'imprime, et une vis M4 × 60 passe en son cœur.** Elle est d'une seule pièce avec ses deux épaulements : ni bague d'arrêt, ni cale, ni
-   accouplement, l'arbre du moteur entre directement dans son bout. Seule, elle plierait de 0,25 mm quand le moteur force à fond ; avec la M4, de 0,05 mm.
+   accouplement, l'arbre du moteur entre directement dans son bout. Seule, elle plierait de 0,29 mm quand le moteur force à fond ; avec la M4, de 0,07 mm.
    Le plastique frotte un peu plus que l'acier (rendement de 0,31, contre 0,37 avec une tige du commerce), mais elle ne coûte que quelques centimes.
 3. **Une grande roue de 132 dents hélicoïdales sur chaque axe.** Les dents sont inclinées de 6,4°, comme le filet de la vis, et ouvertes
    aux deux bouts : au moins trois portent ensemble, et la roue peut être **décalée de 2 mm** par rapport à la vis sans rien changer. En
@@ -382,6 +382,10 @@ ferrures. On les réunit ensuite, on règle le jeu des dents, on monte **les mot
    sans s'arrêter, puis serrer **très doucement (0,3 N·m)**, deux doigts sur la clé.
 3. Graisser le filet et **poser la vis dans les deux creux du berceau**, le trou du moteur du côté des deux petits trous d'oreilles. Elle doit **tourner d'une pichenette**. Elle garde 0,2 mm de jeu en
    long : c'est voulu. La roue, une fois en face, l'empêchera d'en sortir.
+
+![La vis sans fin coupée en deux, avec la M4 en son cœur](../../docs%20%28extra%29/explications/fourche_vis_coupe.png)
+
+*La M4 est une vis CHC ordinaire : 4 mm de diamètre partout, filetée seulement au bout, comme presque toutes les vis longues. Une M4 filetée d'un bout à l'autre convient aussi.*
 
 Le moteur se monte plus tard, une fois le jeu des dents réglé.
 
@@ -1852,7 +1856,8 @@ la réponse courte et l'endroit où elle est détaillée.
 | « Et si le programme se trompe ? » | **Trois barrières** : l'ESP32-C3 refuse un ordre hors course, il s'arrête si le Heltec se tait, et des butées dans les pièces arrêtent la tête (§ 6). |
 | « Et si un moteur tombe en panne quand personne ne regarde ? » | **Le programme le voit et s'arrête** : il mesure le courant pendant chaque mouvement, et vérifie avec les photodiodes que le panneau a vraiment tourné. Il prévient par LoRa et ne réessaie qu'une fois, le lendemain (§ 6). |
 | « Pourquoi une fourche et pas un contrepoids ? » | **Un contrepoids ajoute 0,9 kg** pour équilibrer un panneau décentré. La fourche fait passer l'axe par le centre de gravité : rien à ajouter (§ 1). |
-| « Une vis sans fin en plastique, ça tient ? » | **Oui, avec une vis d'acier en son cœur.** Une M4 × 60 la traverse : elle plie cinq fois moins (0,05 mm au lieu de 0,25) et ses couches restent comprimées. Moteur bloqué, elle travaille à 3 MPa pour 45 admis. Une vis tout en acier frotterait un peu moins (rendement de 0,37 au lieu de 0,31), mais elle coûte bien plus cher que ces 15 % de marge (§ 1 et § 9). |
+| « Une vis sans fin en plastique, ça tient ? » | **Oui, avec une vis d'acier en son cœur.** Une M4 × 60 la traverse : elle plie quatre fois moins (0,07 mm au lieu de 0,29) et ses couches restent comprimées. Moteur bloqué, elle travaille à 3 MPa pour 45 admis. Une vis tout en acier frotterait un peu moins (rendement de 0,37 au lieu de 0,31), mais elle coûte bien plus cher que ces 15 % de marge (§ 1 et § 9). |
+| « Pourquoi une vis M4 en son cœur, et pas une tige ronde ? » | **Elles raidissent autant l'une que l'autre** (0,07 et 0,06 mm de flèche, moteur bloqué), mais la vis fait deux travaux de plus : elle tient toute seule en place, et sa tête serre la molette et les couches du plastique. Une tige ronde demanderait de la colle ou une bague d'arrêt. Et une tige de 5 mm, comme sur la première tête, ne laisserait que 0,7 mm de plastique au fond du filet (§ 5). |
 | « Plastique contre plastique : ça va s'user ! » | **Oui, mais lentement si c'est graissé** : environ 0,01 mm par an, pour 0,3 mm de jeu, d'après des essais publiés sur d'autres pièces. On regarde le filet tous les mois, et une vis usée se réimprime en une heure (§ 9). |
 | « Une vis et une roue imprimées, elles engrènent vraiment ? » | **Oui, sur la CAO** : la forme des dents est calculée pour ce filet-là, et elles sont inclinées comme lui. Écart mini 0,13 mm, au moins trois dents en prise. L'éprouvette le vérifie en vrai, avant d'imprimer la couronne (§ 4 et § 9). |
 | « Vos dents sont droites ou hélicoïdales ? » | **Hélicoïdales** : inclinées de 6,4° à droite, comme le filet de la vis. Des dents droites marcheraient avec un peu plus de jeu, mais la vis les toucherait deux fois moins. Des dents creusées, qui entourent la vis, toucheraient plus, mais il faudrait que la roue soit en face de la vis à 0,2 mm près : trop demander à des pièces imprimées (§ 1). |

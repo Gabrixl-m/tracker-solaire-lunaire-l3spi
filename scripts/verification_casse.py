@@ -253,7 +253,7 @@ def secteur(el):
 
 
 def piece(cas):
-    """(traction maximale, traction en travers des couches) en MPa."""
+    """(traction maximale, traction en travers des couches) en MPa ; et, pour une vis sans fin, de combien elle plie (mm)."""
     h = np.hypot
     P = lambda n: cq.Shape.importBrep(os.path.join(TMP, n + ".brep"))
     if cas in ("secteur", "secteur contre la butée"):
@@ -295,10 +295,12 @@ def piece(cas):
             levre = (np.abs(x - F.U1 + 2.4) < 0.02) & (h(np.minimum(y, 0), z) < F.D6800 / 2 + 0.02) & (y < 9.5)
             return [(levre, (FT, 0, 0)), (fond(1), (0, -FR / 2, 0)), (fond(-1), (0, -FR / 2, 0))]
     elif cas.startswith("vis sans fin"):                              # repère de la vis, couches empilées selon x : appuyée sur ses deux roulements, poussée par trois dents
-        coeur, couches = "sans sa" not in cas, 0
+        coeur, couches, bout = "sans sa" not in cas, 0, F.COEUR["appui"] - F.COEUR["L"]
         entiere, milieu = P("Vis_Sans_Fin"), F.U0 + F.R6800["B"] / 2    # coupée au milieu de ses deux portées : elle y pivote librement (prudent, un roulement la guide un peu)
+        acier = G.cyl_x(4.0, 36.0, bout + 20.0).union(G.cyl_x(3.35, 20.0, bout)).val()          # la M4 : tige lisse de 4, puis 20 mm de filet, où il ne reste que 3,35 mm de métal utile
+        if coeur:
+            entiere = entiere.fuse(G.cyl_x(F.COEUR["trou"], 56.0, bout).val()).cut(acier)          # le jeu de son trou est rempli : les deux plient ensemble
         forme = [entiere.intersect(box_span(a, b, -20, 20, -20, 20).val()) for a, b in ((-60, -milieu), (-milieu, milieu), (milieu, 60))]
-        acier = G.cyl_x(F.COEUR["trou"], F.U0 + 4.0 + 13.0, -13.0).union(G.cyl_x(F.COEUR["pilote"], 9.0, -22.0)).val()
 
         def appuis(x, y, z):
             r = h(y, z)
@@ -320,14 +322,17 @@ def piece(cas):
             forme = P("Couronne_Azimut").intersect(box_span(-20, 20, -62, -30, F.Z_SOCLE - 1, F.ZA + 6).val())
             appuis = lambda x, y, z: [((y > -30.02) | (np.abs(np.abs(x) - 20) < 0.02), (1, 1, 1))]
             efforts = lambda x, y, z: [((np.abs(x - 4.0) < 0.02) & (y > -54.2) & (z > F.Z_VOILE + 1.6), (-f, 0, 0))]
+    plie = ()
     if cas.startswith("vis"):
         _X, noeuds, touches, r = calculer(cas.replace(" ", "_"), [(f, None) for f in forme] + ([(acier, "acier")] if coeur else []), 0.9, appuis, {"bloqué": efforts})
         S = {n: v for n, v in r["bloqué"][1].items() if any(n in noeuds[i] for i in range(3))}
+        U = r["bloqué"][0]
+        plie = (max(float(np.hypot(*np.asarray(U[n])[1:])) for n in (U if isinstance(U, dict) else range(len(U)))),)          # de combien elle s'écarte de son axe (mm)
     else:
         _X, _n, touches, r = calculer(cas.replace(" ", "_"), [(forme, couches if cas == "berceau" else None)], MAILLE, appuis, {"bloqué": efforts})        # seul le berceau est à 40 %
         S = r["bloqué"][1]
     libres = [n for n in S if n not in touches]
-    return maximum(traction(S[n]) for n in libres), maximum(float(S[n][couches]) for n in libres)
+    return maximum(traction(S[n]) for n in libres), maximum(float(S[n][couches]) for n in libres), *plie
 
 
 PIECES = ("secteur", "secteur contre la butée", "palier et son doigt de butée", "berceau", "vis sans fin", "vis sans fin sans sa vis M4", "moyeu contre la butée",
@@ -511,10 +516,10 @@ def main():
     print("2. PIÈCES, moteur bloqué (MPa) : moteur courant ; le plus fort ; en travers des couches, le plus fort")
     lignes = [("Dent la plus chargée", dents["moteur courant bloqué"][0], dents["moteur le plus fort bloqué"][0], None)]
     for c in PIECES:
-        t, q = r["piece", c]
+        t, q, *plie = r["piece", c]
         if "sans sa" not in c:
             lignes.append(("Secteur denté, panneau bloqué" if c == "secteur" else c[0].upper() + c[1:], t * part, t, q))
-        print(f"   {c:30s} {t * part:5.1f} ; {t:5.1f} ; {q:5.1f}")
+        print(f"   {c:30s} {t * part:5.1f} ; {t:5.1f} ; {q:5.1f}" + "".join(f" ; elle plie de {d:.2f} mm" for d in plie))
     print(f"   limites : {LIMITE:.0f} MPa, et {LIMITE_COUCHES:.0f} en travers des couches")
     print("3. STRUCTURE")
     prise = F.RT - (F.C - F.RC_V)

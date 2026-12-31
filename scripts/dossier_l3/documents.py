@@ -329,7 +329,7 @@ def calcul(c):
               [66, 27, 22, 33, 22], centre=(1, 2, 3, 4))
     d.p("**Un seul capteur d'origine par axe suffit-il ?** Oui. Le vrai programme a été essayé dans un simulateur avec une position volontairement fausse : 8° vers le haut en élévation, 10° de chaque côté en azimut. Chaque fois, la tête arrive sur la butée imprimée "
         "(94,5° et ± 170,6°), le moteur cale 15 à 33 secondes puis se coupe, et l'erreur est vue le soir même au passage sur l'origine. Contre la butée, le coefficient reste d'au moins 3 avec un moteur courant, et de 1,7 (sur une dent) avec le plus fort imaginable. Même en travers des couches, rien ne dépasse 7,4 MPa pour 16 admis.",
-        "**La vis sans fin imprimée** est le maillon qu'on aurait pu craindre. La vis M4 × 60 qui la traverse porte une bonne part de l'effort et garde ses couches comprimées : 3 MPa moteur bloqué, 6 dans le cas extrême. Sans la M4, elle monterait à 9, et plierait de 0,25 mm au lieu de 0,05.")
+        "**La vis sans fin imprimée** est le maillon qu'on aurait pu craindre. La vis M4 × 60 qui la traverse porte une bonne part de l'effort et garde ses couches comprimées : 3 MPa moteur bloqué, 6 dans le cas extrême. Sans la M4, elle monterait à 9, et plierait de 0,29 mm au lieu de 0,07.")
     d.h2("6.4. La base serrée sur le trépied")
     d.p("Le fond est posé sur la collerette du trépied. Deux vis M5 tirent le mors et serrent le manchon entre les deux pièces, avec 500 N chacune (0,8 N·m à la clé, dont environ 0,3 pour l'écrou frein). "
         "Les deux pièces sont imprimées pleines. Le calcul ne compte pas l'aide de la collerette : c'est prudent.")

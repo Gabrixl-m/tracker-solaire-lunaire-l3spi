@@ -389,7 +389,7 @@ ferrures. On les réunit ensuite, on règle le jeu des dents, on monte **les mot
 
 ![La vis sans fin coupée en deux, avec sa tige et sa molette](../../docs%20%28extra%29/explications/fourche_vis_coupe.png)
 
-*La tige : une tige filetée M4 ordinaire, ou un rond en acier lisse de 4 mm, vendus en 1 m dans les magasins de bricolage (1 à 5 €). À défaut, un clou de 4 × 90 mm, tête et pointe coupées ;
+*La tige : une tige filetée M4 ordinaire, ou un rond en acier lisse de 4 mm, vendus en 1 m dans les magasins de bricolage (1 à 6 €). À défaut, un clou de 4 × 90 mm, tête et pointe coupées ;
 pas un clou de 100 mm, qui fait souvent 4,2 mm : il n'entrerait pas. Elle n'est ni collée, ni vissée.*
 
 Le moteur se monte plus tard, une fois le jeu des dents réglé.

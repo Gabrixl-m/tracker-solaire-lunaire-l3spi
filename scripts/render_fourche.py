@@ -353,19 +353,19 @@ def serrage():
     # 2. coupe par l'axe du serrage, vue du sud-est
     a = cq.Assembly(name="coupe")
     garde = G.box_span(-75, 75, 0, 75, -45, 66).rotate((0, 0, 0), (0, 0, 1), 30).val()
-    fixes = [(n, s) for n, s in G.flatten(F.assembler(90.0, 0.0, True, False)) if "/SA_Tete_Fixe/" in n or any(k in n for k in ("Moyeu", "Vis_H_M8x90", "Rondelle_Large_M8_1"))]
+    fixes = [(n, s) for n, s in G.flatten(F.assembler(90.0, 0.0, True, False)) if "/SA_Tete_Fixe/" in n or any(k in n for k in ("Moyeu", "Vis_H_M8x80", "Rondelle_Large_M8_1"))]
     fixes += [(n, cq.Compound.makeCompound(G.PARTS[n][0].vals()).translate(cq.Vector(0, 0, z0))) for n in haut_trepied if "Charniere" not in n and "Tube" not in n]
     for i, (n, s) in enumerate(fixes):
         if s.BoundingBox().zmin < 64 and "Couronne" not in n and not "_couronne_" in n:
             if "Vis_Molette" in n:
                 continue
-            c = s.intersect(G.cyl_z(80, 110, z=-45).val()) if "Vis_H_M8x90" in n else s.intersect(garde)
+            c = s.intersect(G.cyl_z(80, 110, z=-45).val()) if "Vis_H_M8x80" in n else s.intersect(garde)
             if c.Volume() > 1e-2:
                 a.add(cq.Workplane().add(c), name=f"c{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
     rendu(a, "fourche_trepied_coupe.png", sur(250, 300, 75), (0, 10, 0), 27, [
         ("Socle", sur(29.5, 210, 52), (60, 60)),
         ("Moyeu et son boulon\ncentral : ils tournent", sur(12, 240, 30), (40, 220)),
-        ("Fond", sur(27, 210, 5), (60, 420)),
+        ("Fond", sur(16, 210, 2), (60, 420)),
         ("Collerette : elle\nporte la tête", sur(18.5, 210, F.Z_COLL - 0.5), (60, 640)),
         ("4 mm libres sous\nle boulon central", sur(8, 30, F.Z_FOND + 2), (1080, 230)),
         ("Manchon du trépied,\nserré sur toute sa hauteur", sur(9.3, 30, 4), (1120, 400)),
@@ -441,7 +441,7 @@ def boite():
     from render_explications import rendu
     yup = lambda x, y, z: (x, z, -y)
     recul = lambda n: (-215.0 if "Couvercle" in n else -60.0 if any(k in n for k in ("Vis_M5x25_boite", "Joint_EPDM")) else -95.0 if any(k in n for k in BOITE)
-                       else -45.0 if "Vis_M5x25_console" in n else -22.0 if any(k in n for k in ("Console_Boite", "Ecrou_M5_boite")) else 0.0)
+                       else -85.0 if "_console_" in n and "Ecrou" not in n else -22.0 if any(k in n for k in ("Console_Boite", "Ecrou_M5_boite")) else 0.0)
     garder = ("Bras_", "Potence", "SA_Boite", "Couronne", "Socle", "Moyeu", "SA_Bloc_Azimut", "Vis_M5x40_pied", "Rondelle_Large_M5", "Ecrou_Frein_M8_moyeu")
     a = cq.Assembly(name="boite")
     for i, (n, s) in enumerate(G.flatten(F.assembler(90.0, 0.0))):
@@ -449,8 +449,8 @@ def boite():
             a.add(cq.Workplane().add(s.moved(G.trans(0, recul(n), 0))), name=f"p{i}", loc=G.TO_YUP, color=G.PARTS[G.part_key(n)][2])
     xv, zv, z0, zp = *F.BO.VIS_FOND, F.Z_BOITE, F.Z_VIS_BRAS
     rendu(a, "fourche_boite_eclatee.png", (-560, 400, 660), (10, 172, 118), 33, [
-        ("Console gauche : son crochet se pose\ndans une encoche du bras", yup(-108, -100, 128), (30, 930)),
-        ("Un boulon M5 × 25\npar console", yup(-F.X_VIS_BRAS, -33 - 45, zp), (30, 740)),
+        ("Console gauche : son crochet\nse pose dans une encoche\ndu bras", yup(-108, -60, 118), (30, 830)),
+        ("Un boulon M5 × 25\npar console", yup(-F.X_VIS_BRAS, -33 - 85, zp), (330, 990)),
         ("2 vis M5 × 25, têtes et joints\ndans la boîte", yup(-xv, F.Y_BOITE - 66, z0 + zv + 5), (440, 60)),
         ("Boîte étanche 220 × 170 × 90,\nvissée par l'intérieur", yup(30, F.Y_BOITE - 140, z0 + 81), (900, 190)),
         ("Couvercle : il s'ouvre\nvers l'arrière", yup(-60, F.Y_BOITE - 306, z0 - 70), (900, 1010)),

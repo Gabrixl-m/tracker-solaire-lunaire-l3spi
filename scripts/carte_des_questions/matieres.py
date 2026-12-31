@@ -48,6 +48,8 @@ def matiere_de(p, LUN):
         return "diode"
     if p in ("Vis_Azimut", "Vis_Elevation"):
         return "inox" if LUN else "petg_noir"
+    if p.startswith(("Vis_Sans_Fin", "Molette_Vis")):  # imprimées, comme les roues
+        return "petg_gris"
     if p.startswith(("Vis_", "Ecrou", "Rondelle", "Cale_", "Trepied_Vis")):
         return "inox"
     if p.startswith("Roulement"):
@@ -76,7 +78,7 @@ def matiere_de(p, LUN):
         if p == "Capteur_Solaire_Support":
             return "alu"
         return "titane"
-    if p.startswith(("Couronne_", "Ferrure_", "Bague_Moyeu")):
+    if p.startswith(("Couronne_", "Ferrure_", "Bague_Moyeu", "Bague_Axe")):
         return "petg_gris"
     if p == "Micro_Rupteur":
         return "noir_plast"

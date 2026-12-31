@@ -44,7 +44,7 @@ PETIT = (
     "Bille",
 )
 EXCL = ("Ancrage", "Unite_Controle", "Faisceau")  # absents de la scène
-CACHES = ("Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Wattmetres", "Joint_EPDM")  # dans la boîte fermée
+CACHES = ("Batterie_12V", "Regulateur_Charge", "Plaque_Electronique", "Support_Plaque", "Wattmetres", "Joint_EPDM")  # dans la boîte fermée
 
 
 # ---------------------------------------------------------------------------------------- les deux assemblages
@@ -240,7 +240,7 @@ def ecrire_3d(assy, k):
         lin, ang = (0.08, 0.30) if petit else (0.04, 0.14)
         if court.startswith(("Couronne", "Ferrure_Secteur", "Roue_")):
             lin, ang = 0.05, 0.2
-        if court.startswith("Tige_"):
+        if court.startswith(("Tige_", "Vis_Sans_Fin")):
             lin, ang = 0.05, 0.22
         if court.startswith("Patin"):
             lin, ang = 0.10, 0.25

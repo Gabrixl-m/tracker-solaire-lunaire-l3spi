@@ -107,7 +107,7 @@ mise en position (0,11°/s), sans importance pour le suivi, qui ne fait que des 
 | Centre de gravité de ce qui bascule | à 9,3 mm de l'axe | **à 0,2 mm** |
 | Vis sans fin | imprimée, seule, dents de 2,5 mm | **imprimée, dents de 3 mm, raidie par une vis M4 × 60** |
 | Couple transmis au panneau par | une vis de pression sur un méplat limé | **la matière : secteur et ferrure en une pièce** |
-| Haut d'un bras poussé de côté avec 5 kg | plie de 35 mm (23 MPa) | **7 mm (8 MPa)** |
+| Haut d'un bras poussé de côté avec 5 kg | plie de 35 mm (23 MPa) | **7 mm (9 MPa)** |
 | Butées mécaniques | aucune | **sur les deux axes** |
 | Course d'azimut | ±180° | ±168° (butées à ±170,6°) |
 | Électronique | boîtier au pied du trépied, câbles qui se tordent | **derrière le panneau, aucun câble ne traverse l'axe** |
@@ -155,6 +155,7 @@ Le cas lunaire, lui, **n'est pas modifié**.
 `scripts/generate_fourche.py` assemble la tête complète (152 pièces, toute la visserie et la boîte de l'électronique comprises) et contrôle :
 * **aucune interférence**, dans dix positions qui vont d'une butée à l'autre sur les deux axes ; ni avec le trépied, sur lequel la base se pose sans rien toucher ;
 * **garde du panneau** : 3,0 mm au moins, de −4° à 94° ;
+* **garde de ce qui tourne** : 1,2 mm au moins au-dessus de la couronne, qui est fixe (hors roulements et dents) ;
 * **engrènement** : la vis et les dents ne se chevauchent jamais, le plus petit écart est de 0,13 mm ;
 * **butées** : le panneau s'arrête à −4,5° et 94,5°, l'azimut à ±170,6° ;
 * **montage** : chaque ensemble peut vraiment être amené à sa place, dans l'ordre du § 5, sans rien toucher ;
@@ -1103,7 +1104,7 @@ boucle souple autour du socle : le boulon central prend maintenant la place du p
 * **Aucune collision sur toute la course** : panneau contrôlé tous les degrés (3 mm au moins avec la tête, 12 avec les presse-étoupes, l'antenne et l'interrupteur), pièces mobiles
   dans 39 positions. Le montage et la sortie de la boîte passent.
 * **À l'intérieur** : tout tient, chaque écrou de presse-étoupe et ses fils ont leur place, et les vis de droite restent accessibles sans rien démonter.
-* **Solidité** : consoles à 1,3 MPa sous le poids, 8,5 avec 10 kg posés sur la boîte (limite 45), et le haut de la boîte bouge alors de 2 mm. La structure reste à 8,3 MPa, et à 7,4 entre les couches (limite 16).
+* **Solidité** : consoles à 1,3 MPa sous le poids, 8,5 avec 10 kg posés sur la boîte (limite 45), et le haut de la boîte bouge alors de 2 mm. La structure reste à 7,9 MPa, et à 7,2 entre les couches (limite 16).
 * **Le poids de la boîte fait pencher la tête** d'environ 0,5° vers l'arrière, en permanence (0,35° dans le serrage, le reste dans la structure) : régler l'origine d'élévation avec la
   boîte en place. Le programme apprend le reste (§ 7).
 * **Cotes de la boîte** : l'étiquette pour l'extérieur, des photos au réglet pour le corps et les entrées, à 2 mm près.

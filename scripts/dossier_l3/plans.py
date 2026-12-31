@@ -543,13 +543,13 @@ def vis_sans_fin(dos):
     a.h(-xa, xb, 3, "bas")
     a.v(-F.D_EPAUL / 2, F.D_EPAUL / 2, 1, "droite", ua=26, ub=26, libre=True, pre="Ø")
     a.v(-F.D_PORTEE / 2, F.D_PORTEE / 2, 2, "droite", ua=xb - 1, ub=xb - 1, libre=True, pre="Ø", dec=2, ctrl=("Portées des 6800", None, None, EPROUVETTE))
-    a.note(0, F.RC_V, [f"Ø{nombre(2 * F.RC_V)}, 1 filet, pas de 3, à droite"], 8, 20, ctrl=("Diamètre de tête du filet", None, f"Ø{nombre(2 * F.RC_V)}"))
+    a.note(0, F.RC_V, [f"Ø{nombre(2 * F.RC_V)}, pas de 3, à droite"], 8, 20, ctrl=("Diamètre de tête du filet", None, f"Ø{nombre(2 * F.RC_V)}"))
     a.note(12, -2.05, ["Ø4,1, puis Ø3,5 sur 9 pour la M4"], 62, 41)
     a.trace_coupe("B", u=-32, sens=-1, ext=(26, 12))
     b = f.vue(Projection([s.intersect(G.box_span(-60, -32, -20, 20, -20, 20).val()) for s in lisse], "droite"), 300, 228, (0, 0), ech=2, nom=("B-B", 247))
     b.croix((0, 0), F.D_PORTEE, 4)
     plat = (G.MOT_28["meplat"] + F.JEU_ARBRE) / 2
-    b.note(1.5, plat, ["2 méplats, entraxe 3,4", "arbre du moteur, 0,4 de jeu"], 22, 10, ctrl=("Écart des méplats de l'arbre", None, "3,4"))
+    b.note(1.5, plat, ["2 méplats écartés de 3,4", "arbre du moteur, 0,4 de jeu"], 22, 10, ctrl=("Écart des méplats de l'arbre", None, "3,4"))
     q = Projection([s.intersect(G.box_span(-5.2, 5.2, -9, 9, 2.6, 9).val()) for s in vraie], "face", coupe=0, section=True)
     d = f.vue(q, 110, 118, (0, 4.2), ech=9, nom=("Filet, coupe par l'axe (9:1)", 150))
     e = F.PAS / 4 - math.tan(F.ALPHA) * (F.RC_V - F.RP_V)                              # demi-largeur du sommet du filet

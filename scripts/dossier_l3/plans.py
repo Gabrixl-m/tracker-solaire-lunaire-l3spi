@@ -849,7 +849,7 @@ def vues_exterieures(dos):
     ech, zb = 0.2, F.Z_COLL
     fixe = [x.BoundingBox() for n, S in E if not n.startswith(BASCULE) for x in S]             # la structure, sans ce qui bascule avec le panneau
     y0, y1, zh = min(b.ymin for b in fixe), max(b.ymax for b in fixe), max(b.zmax for b in fixe)
-    f = Feuille(dos, "TS-01", "Tête du tracker, vues extérieures", "1:5", "voir nomenclature", "5,8 kg, tout compris", "1", type_doc="Plan d'ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
+    f = Feuille(dos, "TS-01", "Tête du tracker, vues extérieures", "1:5", "voir nomenclature", "5,9 kg, tout compris", "1", type_doc="Plan d'ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
                 notes=["Panneau dessiné à 40° d'élévation, azimut 0°. Repères : voir TS-02 à TS-08.", "Cotes d'encombrement : la structure, sans le panneau ni ce qui bascule avec lui. Limite du cahier des charges : 350 mm sur chaque dimension.",
                        "La boîte de l'électronique est comptée dans cet encombrement (TS-08) ; le trépied, sous la tête, ne l'est pas."])
     D = ((0, 1, 0), (-1, 0, 0))
@@ -883,7 +883,7 @@ def vues_exterieures(dos):
 
 def coupe_ensemble(dos):
     a, b = separer(ensemble(90.0), ("Vis_Sans_Fin_Elevation",))
-    f = Feuille(dos, "TS-02", "Coupe A-A par les deux axes", "1:2", "voir nomenclature", "5,8 kg, tout compris", "1", type_doc="Plan d'ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
+    f = Feuille(dos, "TS-02", "Coupe A-A par les deux axes", "1:2", "voir nomenclature", "5,9 kg, tout compris", "1", type_doc="Plan d'ensemble", modele="Tete_Rotative_Fourche", tolerances=False,
                 notes=["Panneau à plat (élévation 90°), azimut 0°. Repères : nomenclature TS-06.", "Aligner les deux 608 en faisant coulisser les paliers, puis serrer les vis M5.",
                        "Référence A : axe commun des deux 6806 (azimut). À contrôler au montage aussi : les deux 608 coaxiaux à Ø0,2 près."])
     v = f.vue(Projection(a, "face", coupe=0, entieres=b), 142, 150, (0, 185), ech=0.5, nom=("A-A", 250))
@@ -1212,7 +1212,7 @@ NOMENCLATURE = (
 
 def nomenclature(dos):
     noms = [n.split("/")[-1] for n, _s in G.flatten(F.assembler(40.0, 0.0))] + TR.enregistrer() + [n for _p, _l, n in TR.visserie()]
-    f = Feuille(dos, "TS-06", "Nomenclature", "sans", "", "5,8 kg, tout compris", "1", type_doc="Nomenclature", modele="Tete_Rotative_Fourche", tolerances=False,
+    f = Feuille(dos, "TS-06", "Nomenclature", "sans", "", "5,9 kg, tout compris", "1", type_doc="Nomenclature", modele="Tete_Rotative_Fourche", tolerances=False,
                 notes=["Quantités comptées sur l'assemblage 3D. L'électronique est dans le schéma électrique et la liste des composants.", "Achats : Liste-visserie.pdf et Liste-composants.md. Les repères absents sont ceux de pièces supprimées.",
                        "TS-34 : support du banc d'essai, hors du tracker."])
     W = (10, 10, 76, 40, 14)

@@ -239,7 +239,7 @@ def ecrire():
         Paragraph("<b>Scier les M8 :</b> 40 mm côté secteur denté, 30 mm de l'autre, à 2 mm près (40 à gauche, et la tête dépasserait les 350 mm du cahier des charges). Visser un écrou avant de scier : en le "
                   "dévissant, il répare le filet. Il faut des vis filetées jusqu'à la tête.", petit),
         Paragraph("<b>Écrous ordinaires : à bloquer.</b> Serrer, resserrer le lendemain (le PETG se tasse), puis mettre une goutte de silicone contre chaque tête de vis, et sur les écrous qui ne sont pas pris dans le plastique. "
-                  "<b>Serrage :</b> M5, 1 N·m ; les deux M5 du trépied, 0,5 ; M8 du centre, 4 ; M8 de l'axe, 2 ; M3, 0,5. Pas de frein-filet : il peut fendre le PETG.", petit),
+                  "<b>Serrage :</b> M5, 0,7 N·m ; les deux M5 du trépied, 0,5 ; M8 du centre, 4 ; M8 de l'axe, 1 ; M3, 0,3. <b>Vérifier en magasin que les M8 × 80 sont filetées jusqu'à la tête</b> : deux sont à scier. Pas de frein-filet : il peut fendre le PETG.", petit),
         Paragraph("<b>Outils :</b> tournevis cruciformes PH2 (M5) et PH1 (M3), clé plate de 13, douilles de 8 et de 13, scie à métaux.", petit),
         Paragraph("<b>Sachets :</b> acier zingué, assez solide (calculé), mais il rouille plus vite dehors que l'inox. Prix du 31 décembre 2026, contenu vu sur les photos : compter les écrous et les "
                   "rondelles, et vérifier le stock avant de payer. Décaler la batterie de 1 mm dans sa mousse, pour la tête d'une vis. Les liens bleus sont cliquables.", petit),

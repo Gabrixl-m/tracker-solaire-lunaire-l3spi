@@ -6,7 +6,7 @@ Guide détaillé de la visserie de la tête rotative du **cas lunaire** (tête �
 > ([un berceau](../explications/fourche_berceau_eclate.png), [la base d'azimut](../explications/fourche_base_eclatee.png),
 > [la structure](../explications/fourche_structure_eclatee.png), [l'axe d'élévation en coupe](../explications/fourche_axe_coupe.png),
 > [le serrage sur le trépied](../explications/fourche_trepied_serrage.png), [la boîte de l'électronique](../explications/fourche_boite_eclatee.png)),
-> l'ordre de montage et les couples de serrage. **43 vis, de 7 sortes** : ce que porte chacune est calculé par `scripts/verification_visserie.py`. La feuille à cocher pour commander est
+> l'ordre de montage et les couples de serrage. **50 vis, de 7 sortes** : ce que porte chacune est calculé par `scripts/verification_visserie.py`. La feuille à cocher pour commander est
 > [`Liste-visserie.pdf`](../../Liste-visserie.pdf).
 >
 > Les vues éclatées ci-dessous montrent la tête à chape du cas lunaire et du

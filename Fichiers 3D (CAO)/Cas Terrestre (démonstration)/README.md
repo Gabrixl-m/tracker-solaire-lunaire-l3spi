@@ -461,7 +461,7 @@ Le moteur se monte plus tard, une fois le jeu des dents réglé.
 **Il faut garder un petit jeu, jamais zéro, et partout.** Une roue imprimée n'est pas ronde au dixième près, et le plastique gonfle au soleil : c'est **l'endroit le plus serré de la course** qui décide.
 Des dents sans jeu sont la première cause de blocage (§ 9). Pour chaque axe, **avant de monter le moteur**, et d'abord **à sec** (la graisse fait déchirer le papier) :
 1. glisser entre la vis et les dents **deux bandes de papier ordinaire l'une sur l'autre** (80 g, 0,1 mm chacune), pousser le berceau contre la roue, serrer ses 2 vis à 0,7 N·m ;
-2. tourner la **molette** pour faire sortir le papier. Il reste environ 0,4 mm de jeu : **au bord du panneau, on doit sentir à peu près 1 mm de battement** ;
+2. tourner la **molette** pour faire sortir le papier. Il reste environ 0,4 mm de jeu entre les dents, et la vis bouge de 0,4 mm en long : **au bord du panneau, on doit sentir 2 à 3 mm de battement** ;
 3. **refaire passer les deux bandes à cinq autres endroits**, d'un bout à l'autre de la course (120 tours de molette en azimut, 35 en élévation). Là où elles forcent ou se déchirent, c'est plus serré :
    **desserrer, reculer le berceau et refaire le réglage à cet endroit-là** ;
 4. graisser la vis et les dents (graisse PTFE), puis faire parcourir **toute la course** à la molette, à la main : ni point dur, ni endroit où rien ne bouge plus. Sinon, reculer le berceau de 0,1 mm ;
@@ -474,8 +474,8 @@ Des dents sans jeu sont la première cause de blocage (§ 9). Pour chaque axe, *
    | Jusqu'à 125 g | Le moteur y arrivera, mais **quelque chose frotte : chercher quoi** avant de continuer |
    | Plus de 125 g | **Ne pas monter le moteur.** Reculer le berceau de 0,1 mm, regraisser, vérifier que les deux 6800 sont au fond de leurs creux et que la vis tourne d'une pichenette hors de la roue |
 
-**Dans le doute, laisser plus de jeu** : jusqu'à 1,5 mm de battement au bord du panneau, tout marche encore (moins de 0,7° de flottement, pour 5° permis). Trop peu, et tout se bloque. **Après la première heure au
-soleil, vérifier qu'on sent toujours ce battement.**
+**Dans le doute, laisser plus de jeu** : jusqu'à 3 mm de battement au bord du panneau, tout marche encore (1° de flottement, pour 5° permis). Trop peu, et tout se bloque. **Après la première heure au
+soleil, vérifier qu'il reste au moins 1,5 mm de battement.**
 
 **C'est le test le plus important du montage.** Le moteur lève deux fois ce poids (§ 9, essai 1). En simulation, aucune tête qui le réussit n'est restée bloquée (§ 9).
 
@@ -1648,7 +1648,7 @@ l'axe, il doit les remonter dès que le trépied penche. Moins un moteur force, 
 * **Suivi jusqu'à 8 m/s (29 km/h).** Au-delà, garer le panneau à plat : ce n'est plus le moteur qui limite, c'est le trépied (§ 8).
 * **Équilibré** : le centre de gravité de ce qui bascule est sur l'axe. Même décalé de 3 mm par l'impression, il ne demanderait que 0,04 N·m, pour
   0,95 disponibles.
-* **Fluide** : au moins trois dents portent ensemble, et le jeu est le même partout (0,30 mm, soit 0,27° au panneau). Il reste du jeu même si
+* **Fluide** : au moins trois dents portent ensemble, et le jeu est le même partout (0,30 mm, soit 0,27° au panneau ; 0,65° avec le jeu en long de la vis). Il reste du jeu même si
   toutes les erreurs s'ajoutent : entraxe 0,1 mm trop court, dents 0,1 mm trop épaisses, roue décalée de 1,5 mm, vis de travers de 0,5°.
 * **Démarrage** : l'inertie du panneau, vue à travers la vis sans fin et le réducteur, est négligeable. Le moteur démarre directement à sa vitesse, sans rampe.
 
@@ -1761,7 +1761,7 @@ Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est ce
 * **Le filet de la molette** tient même serré par une main très forte (1 N·m) : 13 MPa entre les couches, pour 16. Serré normalement, il travaille à 5 MPa, et il faut encore six fois l'effort de l'essai à la ficelle pour le dévisser.
 * **Le berceau, rempli à 40 %, suffit** : 5 MPa, et 11 dans le cas extrême. Les pièces remplies à 40 % sont calculées comme elles sont imprimées : une paroi pleine de 1,8 mm et un cœur cinq fois plus souple.
 * **Même le pire cas tient** : le moteur le plus fort, contre des dents si mal imprimées qu'une seule porte presque tout l'effort, une combinaison sur cent, donne 37 MPa.
-* **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 10 fois en dessous de sa limite, et l'axe bouge de 0,9 mm (`scripts/dossier_l3/poids_et_vent.py`).
+* **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 10 fois en dessous de sa limite, et l'axe bouge de 0,8 mm (`scripts/dossier_l3/poids_et_vent.py`).
 * **La boîte de l'électronique** : sous son poids, les consoles travaillent à 1,3 MPa. Avec 10 kg posés dessus, à 8,5 (limite 45), et le moyeu à 7,2 en travers des couches (limite 16).
 * **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 4 mm et rien ne dépasse 10 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
 * **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 9 MPa. La première tête pliait de 35 mm.
@@ -1859,7 +1859,7 @@ de ceux de ce document. **Ils ont trouvé un défaut qui aurait vraiment bloqué
 | Question | Réponse |
 |---|---|
 | **Le système rotatif est-il le bon ?** | **Oui, avec ces moteurs-là.** La vis sans fin démultiplie 132 fois, tient le panneau sans courant, n'a qu'un seul engrènement à régler, et c'est le même bloc sur les deux axes. Elle n'est pas parfaite : comparaison plus bas |
-| **La tête est-elle solide et rigide ?** | **Oui.** Les vis ne comptent que pour la moitié de leur serrage, et rien ne passe la moitié de ce que tient le plastique avec un moteur courant bloqué (§ 9). Même à 20 % du serrage, ce sont les crêtes en V qui tiennent |
+| **La tête est-elle solide et rigide ?** | **Oui.** Les vis ne comptent que pour la moitié de leur serrage, et, avec un moteur courant bloqué, aucune pièce ne dépasse 60 % de ce que tient le plastique (§ 9). Même à 20 % du serrage, ce sont les crêtes en V qui tiennent |
 | **Chaque vis est-elle utile ? En manque-t-il ?** | **50 vis, toutes utiles.** Il en manquait à deux endroits : une à la ferrure du secteur, une à chaque bout des barres du trépied. Elles sont ajoutées, et elles sont déjà dans les sachets |
 | **La tête tournera-t-elle en vrai ?** | **Oui, si les essais sont faits dans l'ordre** : les chances sont plus bas |
 | **Tient-elle debout, pieds à 50 cm ?** | **Oui, avec de la marge** : 4,5 fois le vent du cahier des charges dans la pire position. Il faut 38 km/h pour la renverser, et 48 panneau à plat. Mais **1,4 kg poussés en haut du panneau suffisent** : ne pas s'y appuyer |

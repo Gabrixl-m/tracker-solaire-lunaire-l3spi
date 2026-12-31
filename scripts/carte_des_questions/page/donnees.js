@@ -90,8 +90,8 @@ const DATA = [
     "Toute la structure est en PETG imprimé, vis sans fin comprises : 28 pièces. Seuls la boîte de l'électronique, les roulements, la visserie et les moteurs sont achetés. La première version avait un plateau d'aluminium à faire découper : il a disparu.", "README terrestre § 1 et § 2"],
    ["Des boulons M5", "Pourquoi de si grosses vis ?",
     "Parce qu'elles traversent les pièces et serrent le plastique entre une tête et un écrou, au lieu de tirer sur un petit insert. Les vis M3 ne tiennent que de petites pièces.", "README terrestre § 5"],
-   ["43 vis seulement ?", "Moitié moins de vis qu'avant : est-ce moins solide ?",
-    "Non, d'après le calcul. Des crêtes en V et des crochets empêchent les pièces de glisser ; les vis les gardent emboîtées. Avec 43 vis au lieu de 95, le centre de la tête plie même un peu moins : 3,9 mm au lieu de 5,3 sous la même poussée.\nChaque groupe de vis tient au moins 2,6 fois l'effort le plus dur qu'il puisse recevoir.", "README terrestre § 5 et § 9"],
+   ["50 vis seulement ?", "Moitié moins de vis qu'avant : est-ce moins solide ?",
+    "Non, d'après le calcul. Des crêtes en V et des crochets empêchent les pièces de glisser ; les vis les gardent emboîtées. Avec 50 vis au lieu de 95, le centre de la tête plie même un peu moins : 3,9 mm au lieu de 5,3 sous la même poussée.\nChaque groupe de vis tient au moins 2,6 fois l'effort le plus dur qu'il puisse recevoir.", "README terrestre § 5 et § 9"],
    ["C'est rigide, du plastique ?", "Des bras en plastique ne vont-ils pas plier ?",
     "Les bras sont des caissons de 40 mm d'épaisseur, imprimés couchés. Avec 5 kg poussés sur le haut d'un bras, il plie de 7 mm (35 mm dans la première version). Avec un vent de 20 m/s, l'axe bouge de 4 mm.", "README terrestre § 9"]
   ]],
@@ -153,7 +153,7 @@ const DATA = [
   ]],
   ["Vent et stabilité", [
    ["Vent de basculement", "À quel vent le trépied bascule-t-il ?",
-    "Entre 38 et 47 km/h, panneau vertical ; entre 49 et 60 km/h, panneau à plat. Le premier chiffre suit la norme du vent, plus sévère.\nC'est calculé sans aucun lest, dans toutes les positions de la tête, avec un vent de tous les côtés. Au sol, les pieds sont écartés à 50 cm de l'axe. Avec ceux d'origine, à 23 cm, le trépied basculait dès 23 km/h.", "README terrestre § 8"],
+    "Entre 38 et 42 km/h, panneau vertical ; entre 48 et 60 km/h, panneau à plat. Le premier chiffre suit la norme du vent, plus sévère.\nC'est calculé sans aucun lest, dans toutes les positions de la tête, avec un vent de tous les côtés. Au sol, les pieds sont écartés à 50 cm de l'axe. Avec ceux d'origine, à 23 cm, le trépied basculait dès 23 km/h.", "README terrestre § 8"],
    ["Vent de 5 m/s", "Le vent de démonstration de 5 m/s est-il tenu ?",
     "Oui, dans toutes les positions et sans lest : ce qui retient vaut au moins 4,4 fois ce qui renverse, et encore 3,7 fois sur un sol penché de 3°.\nLes moteurs gardent ×6,4 en élévation et ×3,3 en azimut, et encore ×2,7 et ×1,4 dans le cas le plus faible sur 100.", "README terrestre § 8 et § 9"],
    ["Consignes de vent", "Que faire quand le vent se lève ?",
@@ -233,7 +233,7 @@ const DATA = [
    ["Passage au zénith", "À La Réunion, le Soleil passe presque au zénith : le tracker suit-il ?",
     "Oui, sauf 40 minutes autour de midi, de fin novembre à mi-janvier. Le Soleil passe alors au sud, du côté que l'azimut n'atteint pas : le panneau change de côté par le nord, avec un écart qui monte à 11°. C'est 0,1 % de la production de ces journées. On l'accepte pour cette V1 ; la V2 devra suivre le Soleil par le sud.", "README terrestre § 8 bis et § 12"],
    ["Saison des cyclones", "La saison des cyclones pose-t-elle un problème ?",
-    "Pas pour l'énergie : janvier à mars donne encore 54 à 61 Wh par jour. Le problème est le vent : le trépied bascule entre 38 et 47 km/h, très en dessous des rafales d'un cyclone. En cas d'alerte, il faut rentrer le tracker.", "README terrestre § 8 et § 8 bis"],
+    "Pas pour l'énergie : janvier à mars donne encore 54 à 61 Wh par jour. Le problème est le vent : le trépied bascule entre 38 et 42 km/h, très en dessous des rafales d'un cyclone. En cas d'alerte, il faut rentrer le tracker.", "README terrestre § 8 et § 8 bis"],
    ["Fiabilité des chiffres", "Ces chiffres sont-ils mesurés ?",
     "Non : ce sont des estimations. Le rayonnement vient de moyennes mensuelles pour Saint-Denis (Weather Spark, réanalyse de modèle météo) et PVGIS n'a pas pu être consulté ; la consommation du Heltec dépend du programme. Les deux wattmètres A4 (panneau) et A5 (tracker) donneront les vraies valeurs.", "README terrestre § 8 bis"]
   ]],

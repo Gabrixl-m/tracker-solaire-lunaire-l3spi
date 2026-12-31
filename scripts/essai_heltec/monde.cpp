@@ -77,7 +77,7 @@ struct Axe {
   double angle = 0;                                                      // le vrai angle de la tête
   double vis = 0;                                                        // l'angle que donnerait la vis sans fin, sans jeu
   long rotor = 0;                                                        // demi-pas
-  double jeu = 0.27;                                                     // °, entre la vis sans fin et la roue
+  double jeu = 0.75;                                                     // °, entre la vis sans fin et la roue : les dents (0,4 mm), et la vis qui bouge de 0,4 mm en long
   bool branche = true, accouple = true, bloque = false;
   double sensMoteur = 1;                                                 // -1 : fils à l'envers
   int bobineCoupee = -1;

@@ -43,21 +43,26 @@ Pieces SolidWorks/
 
 ## Identiques à 100 % ?
 
-**Oui, et c'est vérifié deux fois** : sans SolidWorks, puis dans SolidWorks 2026.
+**Oui, et c'est vérifié trois fois** : sans SolidWorks, dans SolidWorks 2026, puis sur les fichiers que SolidWorks a écrits.
 
 * **Avant**, sans SolidWorks : chaque pièce a été reconstruite avec les mêmes fonctions et les mêmes cotes que dans la macro, puis comparée au fichier STEP qu'on imprime. Plus grand écart, sur toutes les
   pièces : 0,00002 mm.
 * **Pendant**, dans SolidWorks : après chaque fonction, la macro compare le volume et le centre de gravité à ceux de l'original. À la fin, elle compare aussi la surface totale, et un point sur chaque face (sur les
   dents, qui se répètent, une centaine de points). Elle n'écrit **OK** que si tout correspond. Un trou décalé de 0,05 mm, ou trop grand de 0,1 mm, est repéré : essayé.
+* **Après**, sur les fichiers de SolidWorks : les 25 STEP qu'il a écrits ont été comparés aux pièces que les scripts Python dessinent, avec 34 306 points pris sur toutes les faces, dans les deux sens
+  ([`comparer.py`](../../scripts/solidworks/comparer.py)). Ce contrôle ne se sert pas des mesures de la macro.
 
-**Ce que SolidWorks 2026 a donné**, sur 1 622 points de contrôle :
+**Ce que SolidWorks 2026 a donné** (plus grand écart avec l'original) :
 
-| Pièces | Plus grand écart avec l'original |
-|---|---|
-| Les 20 pièces sans filet ni dents | **0,00000 mm** |
-| Les 5 pièces à filet ou à dents (`Couronne_Azimut`, `Vis_Sans_Fin`, `Molette_Vis`, `Ferrure_Secteur`, `Eprouvette_Ajustements`) | **moins de 0,0005 mm** |
+| Pièces | Mesuré dans SolidWorks, 1 622 points | Mesuré sur ses fichiers, contre les pièces Python |
+|---|---|---|
+| Les 20 pièces sans filet ni dents | **0,00000 mm** | **0,0000 mm** (0,0004 mm au pire endroit du `Berceau`), **et 0,00000 mm³** de matière en trop ou en moins |
+| Les 5 pièces à filet ou à dents (`Couronne_Azimut`, `Vis_Sans_Fin`, `Molette_Vis`, `Ferrure_Secteur`, `Eprouvette_Ajustements`) | **moins de 0,0005 mm** | **moins de 0,0006 mm** (0,002 mm au pire endroit de la vis sans fin) |
 
-Chaque logiciel calcule les surfaces en hélice à sa façon : d'où ces quelques dix-millièmes de millimètre, des centaines de fois moins que ce que l'imprimante sait faire. Au-delà de 0,01 mm, la macro le signale.
+Chaque logiciel calcule les surfaces en hélice à sa façon : d'où ces petits écarts, bien plus petits que ce que l'imprimante sait faire. Au-delà de 0,01 mm, la macro le signale.
+
+**Les deux bouts des dents de `Ferrure_Secteur` ne se ressemblent pas, et c'est voulu.** D'un côté, les dents s'arrêtent avant une zone lisse : c'est la piste qui appuie sur le fin de course. De l'autre, le bord
+du secteur coupe la dernière dent en biais. La pièce Python est exactement pareille.
 
 ## Si une ligne du rapport n'est pas parfaite
 
@@ -112,7 +117,8 @@ Le numéro est celui que la macro demande.
 
 Il demande les pièces paramétrées **et** l'assemblage complet avec ses mobilités.
 
-* **Les pièces** : elles sortent bien. Il reste à déposer les 25 fichiers `.SLDPRT` ici, sur GitHub (*Add file › Upload files*).
+* **Les pièces** : elles sortent bien. Il reste à déposer les 25 fichiers `.SLDPRT` ici, sur GitHub (*Add file › Upload files*). À savoir avant : ce dépôt est public, et SolidWorks écrit dans chaque
+  `.SLDPRT` le nom de la session Windows et le dossier du PC. Les fichiers STEP, eux, n'en contiennent pas.
 * **L'assemblage avec ses deux rotations** : pas encore fait. En attendant, [`Tete_Rotative_Fourche.step`](../Fichiers%203D%20%28CAO%29/Tete_Rotative_Fourche.step) s'ouvre dans SolidWorks comme un
   assemblage complet, avec les vis, les roulements et les moteurs, mais sans mouvement.
 
@@ -127,6 +133,7 @@ Elle est écrite par les scripts de [`scripts/solidworks/`](../../scripts/solidw
 | `recettes.py` | Les 25 pièces, décrites fonction par fonction comme on les dessinerait dans SolidWorks. Les cotes viennent de `scripts/generate_fourche.py` |
 | `esquisses.py` | Les contours, et le calcul automatique des relations et des cotes de chaque esquisse |
 | `verifier.py` | **Compare chaque pièce au fichier STEP imprimé**, et note dans `references.json` ce que la macro doit trouver après chaque fonction |
+| `comparer.py` | **Compare les fichiers sortis du vrai SolidWorks aux pièces que les scripts Python dessinent** |
 | `moteur.vba`, `macro.py` | La partie fixe de la macro, et le script qui écrit `Construire_pieces.swb` et le tableau ci-dessus |
 | `essai_macro.py`, `faux_solidworks.py`, `pont_uno.py`, `api_solidworks.json` | **L'essai sans SolidWorks** : LibreOffice exécute le vrai code de la macro, face à un SolidWorks simulé, réglé sur la documentation officielle, qui contrôle chaque commande et construit vraiment les pièces. Réussi pour les 25 pièces, deux fois : avec les conventions de la documentation, puis avec les conventions contraires |
 
@@ -136,4 +143,5 @@ Si la CAO change, depuis la racine du dépôt :
 python scripts/solidworks/verifier.py                     # compare les 25 pièces aux fichiers STEP (une minute)
 python scripts/solidworks/macro.py                        # réécrit la macro et le tableau
 python scripts/solidworks/essai_macro.py documentee TOUT  # l'essaie (quelques minutes ; LibreOffice et python3-uno)
+python scripts/solidworks/comparer.py "Pieces SolidWorks" # après SolidWorks : compare ses STEP aux pièces Python (deux minutes)
 ```

@@ -41,6 +41,10 @@ class Refus(Exception):
     """Erreur de programmation de la macro : commande inexistante, mauvais arguments..."""
 
 
+class Absente(Refus):
+    """Commande qui existe, mais pas dans la version de SolidWorks simulée : la macro doit s'en passer."""
+
+
 BONS = {"double": (int, float), "int": (int, float), "short": (int, float), "bool": (bool, int), "string": (str,)}
 
 
@@ -598,7 +602,8 @@ class GestionFonctions(Faux):
         d.cache = None
         return f
 
-    def _extruder(self, creuse, un, sens, t1, d1, d2, t0, dec, dec_inv):
+    def _extruder(self, creuse, un, sens, t1, d1, d2, t0, dec, dec_inv, depouille=0.0):
+        """depouille : angle (radians) dont la section s'élargit en s'éloignant du plan."""
         e = self._esquisse()
         faces = e.faces()
         if not faces:
@@ -615,17 +620,22 @@ class GestionFonctions(Faux):
         else:
             a, b = (-d2, d1) if s > 0 else (-d1, d2)
         a, b = (a + dec) * 1000, (b + dec) * 1000
-        sol = [cq.Solid.extrudeLinear(f.moved(cq.Location(Vector(*(n * a)))), Vector(*(n * (b - a)))) for f in faces]
+        if depouille:
+            assert un and t1 == 0
+            a, b = (a, b) if s > 0 else (b, a)                              # on part du plan de l'esquisse
+            sol = [cq.Solid.extrudeLinear(f.outerWire().moved(cq.Location(Vector(*(n * a)))), [], Vector(*(n * (b - a))), -math.degrees(depouille)) for f in faces]
+        else:
+            sol = [cq.Solid.extrudeLinear(f.moved(cq.Location(Vector(*(n * a)))), Vector(*(n * (b - a)))) for f in faces]
         cotes = [d1] + ([] if un else [d2]) + ([abs(dec)] if t0 == 3 else [])
         return self._appliquer("Cut" if creuse else "Extrusion", "Enlev. mat.-Extru." if creuse else "Boss.-Extru.", [(-1 if creuse else 1, sol)], cotes)
 
     def FeatureExtrusion3(self, un, flip, sens, t1, t2, d1, d2, k1, k2, dd1, dd2, a1, a2, r1, r2, s1, s2, fusion, portee, auto, t0, dec, dec_inv):
-        assert not (flip or k1 or k2 or r1 or r2 or s1 or s2) and fusion and portee and auto and t1 in (0, 6) and t2 == 0 and d1 > 0
-        return self._extruder(False, un, sens, t1, d1, d2, t0, dec, dec_inv)
+        assert not (flip or k2 or r1 or r2 or s1 or s2) and fusion and portee and auto and t1 in (0, 6) and t2 == 0 and d1 > 0
+        return self._extruder(False, un, sens, t1, d1, d2, t0, dec, dec_inv, (-a1 if dd1 else a1) if k1 else 0.0)
 
     def FeatureCut3(self, un, flip, sens, t1, t2, d1, d2, k1, k2, dd1, dd2, a1, a2, r1, r2, s1, s2, normale, portee, auto, p3, p4, p5, t0, dec, dec_inv):
-        assert not (flip or k1 or k2 or r1 or r2 or s1 or s2 or normale or p5) and portee and auto and t1 in (0, 6) and t2 == 0 and d1 > 0
-        return self._extruder(True, un, sens, t1, d1, d2, t0, dec, dec_inv)
+        assert not (flip or k2 or r1 or r2 or s1 or s2 or normale or p5) and portee and auto and t1 in (0, 6) and t2 == 0 and d1 > 0
+        return self._extruder(True, un, sens, t1, d1, d2, t0, dec, dec_inv, (-a1 if dd1 else a1) if k1 else 0.0)
 
     def FeatureRevolve2(self, un, plein, mince, creuse, inv, deux, t1, t2, a1, a2, r1, r2, o1, o2, tt, e1, e2, fusion, portee, auto):
         assert un and plein and not mince and abs(a1 - 2 * math.pi) < 1e-9 and fusion and portee and auto
@@ -910,6 +920,12 @@ class Document(Faux):
         if self.cache is None:
             self.cache = tuple(Corps(s) for s in self.corps)
         return self.cache
+
+    def ecrire_MaterialPropertyValues(self, v):
+        assert len(v) == 9 and all(0 <= x <= 1 for x in v), f"couleur illisible : {v}"
+
+    def GetType(self):
+        return 1
 
     def InsertAxis2(self, _taille):
         p = [o.objet for o in self.choisis(0)]

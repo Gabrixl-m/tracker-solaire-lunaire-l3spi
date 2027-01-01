@@ -103,7 +103,7 @@ ECARTS = [
     ("Pas de collage irréversible", "L'aimant, le capteur Hall et les photodiodes sont collés ; dans la boîte, le régulateur, le support de la plaque et les wattmètres tiennent par de l'adhésif double face", "Ils ne portent rien, et la boîte n'a pas un trou de plus", "Colle chaude, qui se décolle, au lieu de l'époxy ; des vis à travers la boîte pour le régulateur"),
     ("Erreur de pointage de 5° au plus", "0,3° le plus souvent ; jusqu'à 11° autour de midi, 29 minutes au plus, du 26 novembre au 16 janvier", "Le Soleil passe au sud du zénith, derrière les butées (note de calcul, § 8). Accepté pour la V1, à résoudre dans la V2 (§ 7)", "Commencer le demi-tour avant midi, par le programme seul : 3,4° au pire sur l'année"),
     ("Composants pris dans le kit du FabLab", "Roulements 6800 et 6806, visserie en sachets de magasin, tige de 4 mm et boîte étanche", "Pièces courantes, sans rien de spécial : la vis sans fin est imprimée, il n'y a plus ni tige trapézoïdale ni accouplement", "Vérifier ce que contient le kit"),
-    ("Conception, pièces et simulation dans SolidWorks", "CAO paramétrée écrite en Python (CadQuery), exportée en STEP ; calculs avec CalculiX", "Une cote changée refait d'un coup les pièces, les contrôles et les plans", "Les pièces paramétrées existent : une macro les construit dans SolidWorks (« Fichiers SolidWorks (macro) »). Refaire l'assemblage avec ses mobilités et l'étude du moyeu (note de calcul, § 6.2)"),
+    ("Conception, pièces et simulation dans SolidWorks", "CAO paramétrée écrite en Python (CadQuery), exportée en STEP ; calculs avec CalculiX", "Une cote changée refait d'un coup les pièces, les contrôles et les plans", "Les pièces paramétrées et l'assemblage mobile existent : deux macros les ont construits dans SolidWorks (« Fichiers SolidWorks (macro) »). Refaire l'étude du moyeu (note de calcul, § 6.2)"),
     ("Résister à l'humidité et à la pluie", "PETG et boîte étanche, mais les deux moteurs et les roulements sont à l'air libre ; vis en acier zingué", "Démonstration par temps sec ; un capot garderait la chaleur des moteurs", "Imprimer un capot par moteur ; prendre des vis en inox"),
     ("Régulateur accessible", "Dans la boîte, derrière la plaque électronique, qui glisse sans outil ; ses voyants sont cachés", "Tout tient dans une seule boîte ; ses mesures arrivent par radio", "Prendre une boîte plus large, ou coller le régulateur sous le couvercle"),
 ]
@@ -139,6 +139,7 @@ def conception(c):
         "de gravité de tout ce qui bascule : le moteur n'a presque pas de poids à porter.")
     d.image(img("Images", "fourche_iso.png"), 92, "La tête, panneau à 40° d'élévation (modèle 3D).")
     d.image(S.cinematique(), 150, "Schéma cinématique, vu de face. Deux mobilités, une par moteur.")
+    d.image(os.path.join(RG.SOLIDWORKS, "Tracker_Complet_SolidWorks_2026.jpg"), 96, "L'assemblage SolidWorks et ses deux mobilités. Azimut et élévation : 0° et 40°, 60° et 20°, −120° et 80°.")
     d.tableau(["Ensemble", "Pièces", "Plans"], [
         ("Base (fixe)", "Fond, mors, socle, couronne d'azimut, deux roulements 6806 ; serrée sur le manchon du trépied par deux vis M5", "TS-03, 07, 10, 11, 14, 28"),
         ("Fourche (tourne en azimut)", "Moyeu, bague, potence, deux bras, éclisse, deux paliers ; un boulon central M8 × 80", "TS-02, 12, 13, 15 à 18, 20"),
@@ -199,7 +200,7 @@ def conception(c):
         ("Note de calcul", "Note_de_calcul", "La reprendre avec les moteurs mesurés (essai 1)"),
         ("Simulation SolidWorks", "Note de calcul, § 6.2 : toutes les données et les résultats attendus", "Faire l'étude du moyeu dans SolidWorks et comparer"),
         ("Justification DFAM", "Justification_DFAM", "Imprimer l'éprouvette et remplir la fiche des coupons"),
-        ("Fichiers SolidWorks", "Pièces paramétrées : une macro les construit, dans « Cas Terrestre (démonstration)/Fichiers SolidWorks (macro) ». Assemblage en STEP, dans « Fichiers 3D (CAO) »", "Déposer les 25 pièces construites par la macro, puis faire l'assemblage avec ses mobilités"),
+        ("Fichiers SolidWorks", "Pièces paramétrées, et assemblage avec ses deux rotations (Tracker_Complet.SLDASM), dans « Cas Terrestre (démonstration)/Fichiers SolidWorks (macro)/Pieces SolidWorks »", "Rendre ce dossier entier, sans séparer les fichiers"),
         ("Plans et nomenclature", "Plans_et_nomenclature.pdf (34 feuilles A3)", "Noms et visas dans les cartouches"),
         ("Fiches d'interface", "Fiches_interface", "Mesurer les articles reçus, puis signer à trois équipes"),
         ("Contrôle dimensionnel", "Controle_et_essais, § 2", "Imprimer, mesurer, remplir"),
@@ -314,7 +315,7 @@ def calcul(c):
     d.h2("6.2. L'étude à refaire dans SolidWorks : le moyeu")
     d.p("Le cahier des charges demande une étude statique SolidWorks (poids et vent) d'une pièce critique. Le moyeu convient : c'est la plus chargée, et tout le poids et tout le vent passent par son tube. Voici de quoi la faire, et ce qu'elle doit donner.")
     d.tableau(["Étape", "Réglage"], [
-        ("Pièce", "« a_imprimer/Moyeu.step » (plan TS-12), ouverte dans SolidWorks. L'ergot de butée sert de repère"),
+        ("Pièce", "« Moyeu.SLDPRT », construite par la macro, ou « a_imprimer/Moyeu.step » : c'est la même (plan TS-12). L'ergot de butée sert de repère"),
         ("Matériau", "Personnalisé, élastique linéaire isotrope : module 1900 MPa, Poisson 0,38, masse volumique 1270 kg/m³, limite de traction 45 MPa. Comparer aussi la contrainte le long du tube à 16 MPa, car les couches sont en travers"),
         ("Fixations", "Géométrie fixe sur deux bandes du tube, larges de 7 mm, à la place des roulements 6806 : la première au bout du tube, la seconde de 32 à 39 mm du bout (outil « Ligne de séparation »)"),
         ("Poids", f"Charge distante sur la face plate de la bride (Ø95) : {fr(c.poids_moyeu, 1)} N, vers le tube, appliquée à 51,9 mm de l'axe du côté opposé à l'ergot, et à 8,2 mm sur le côté. C'est la boîte qui le décale ainsi"),

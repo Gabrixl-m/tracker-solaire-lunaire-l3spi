@@ -8,7 +8,9 @@ Les pièces sorties du vrai SolidWorks sont-elles les mêmes que celles dessiné
   - sur les pièces sans filet ni dents, les deux formes sont aussi soustraites l'une de l'autre, dans les deux sens : il ne doit rien rester.
 C'est un contrôle extérieur : il ne se sert ni des mesures de la macro, ni de references.json.
 
-Utilisation : python scripts/solidworks/comparer.py "dossier Pieces SolidWorks" [pièce...]        (quelques minutes pour tout ; la couronne est la plus longue)
+L'assemblage et les pièces achetées sont relus par relire.py.
+
+Utilisation : python scripts/solidworks/comparer.py ["dossier Pieces SolidWorks"] [pièce...]        (quelques minutes pour tout ; la couronne est la plus longue)
 """
 import multiprocessing
 import os
@@ -22,6 +24,7 @@ from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import verifier as V
 
+DOSSIER = os.path.join(V.R.F.RG.SOLIDWORKS, "Pieces SolidWorks")
 TOL = 0.01                                    # mm et mm3 : la même limite que la macro
 MORCEAUX = 8                                  # chaque liste de faces est partagée en 8, pour occuper tous les processeurs
 _memo = {}
@@ -73,10 +76,11 @@ def matiere(t):
 
 
 def main():
-    if len(sys.argv) < 2 or not os.path.isdir(os.path.join(sys.argv[1], "STEP")):
+    choix, t0 = sys.argv[1:], time.time()
+    dossier = choix.pop(0) if choix and os.path.isdir(choix[0]) else DOSSIER
+    if not os.path.isdir(os.path.join(dossier, "STEP")):
         print(__doc__)
         return 2
-    dossier, choix, t0 = sys.argv[1], sys.argv[2:], time.time()
     noms = [r().nom for r, _n in V.R.PIECES]
     a_faire = [i for i, n in enumerate(noms) if not choix or n in choix]
     absents = [noms[i] for i in a_faire if not os.path.exists(os.path.join(dossier, "STEP", noms[i] + ".STEP"))]

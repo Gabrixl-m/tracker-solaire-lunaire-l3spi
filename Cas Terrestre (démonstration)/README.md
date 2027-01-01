@@ -21,7 +21,7 @@ l'électronique. Le panneau, le capteur solaire et le principe de la commande, c
 > | 💻 **[Partie Information](Partie%20Information/README.md)** | Programmes, implantation des cartes, brochage |
 > | 🔋 **[Partie Energie](Partie%20Energie/README.md)** | Schéma électrique, section des fils, bilan sur un an |
 > | 📦 **[Fichiers 3D (CAO)](Fichiers%203D%20%28CAO%29)** | Pièces à imprimer et assemblages |
-> | 🧩 **[Fichiers SolidWorks (macro)](Fichiers%20SolidWorks%20%28macro%29/README.md)** | Une macro qui construit les mêmes pièces dans SolidWorks, avec cotes et variables |
+> | 🧩 **[Fichiers SolidWorks (macro)](Fichiers%20SolidWorks%20%28macro%29/README.md)** | Les mêmes pièces en vraies pièces SolidWorks, avec cotes et variables, et l'assemblage complet, qui tourne sur ses deux axes : [`Tracker_Complet.SLDASM`](Fichiers%20SolidWorks%20%28macro%29/Pieces%20SolidWorks/Tracker_Complet.SLDASM) |
 > | 🛒 **[Liste-composants.md](Liste-composants.md)** | Tout ce qu'il faut acheter, pour les trois parties |
 >
 > Ce README reste le document complet ; celui de chaque partie en est l'entrée courte.
@@ -1824,7 +1824,7 @@ Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est ce
 | Panneau non percé, moteurs en 5 V | ⚠️ Six petits trous dans le cadre (pas dans le panneau) ; moteurs en 12 V |
 | Interfaces : aimants AS5600, 4 LDR, batterie dans l'embase | ❌ Non faites : micro-rupteur et capteur Hall, photodiodes BPW34, batterie dans une boîte étanche sur la tête, derrière le panneau |
 | Livrables : dossier de conception, note de calcul, DFAM, plans ISO 128 / 1101, fiches d'interface, contrôle | ✅ Écrits, dans [`Dossier L3/`](Partie%20Mati%C3%A8re/Dossier%20L3/README.md). Restent les noms, les signatures, les mesures et les essais |
-| Livrables : fichiers et simulation SolidWorks, maquette testée | ✅ Pièces paramétrées : une [macro](Fichiers%20SolidWorks%20%28macro%29/README.md) les construit dans SolidWorks 2026, 25 sur 25 identiques aux fichiers à imprimer. ❌ À faire : l'assemblage avec ses deux rotations, la simulation (données et résultats attendus dans la [note de calcul](Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2) et la maquette |
+| Livrables : fichiers et simulation SolidWorks, maquette testée | ✅ Pièces paramétrées et assemblage complet avec ses deux rotations, dans [`Pieces SolidWorks/`](Fichiers%20SolidWorks%20%28macro%29/Pieces%20SolidWorks) : construits dans SolidWorks 2026 par deux [macros](Fichiers%20SolidWorks%20%28macro%29/README.md) (25 pièces sur 25 identiques aux fichiers à imprimer, 154 composants à leur place). ❌ À faire : la simulation (données et résultats attendus dans la [note de calcul](Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2) et la maquette |
 
 **Les 16 écarts, avec leur raison et ce qu'il faudrait changer en cas de refus**, sont dans le [dossier de conception](Partie%20Mati%C3%A8re/Dossier%20L3/Dossier_de_conception.pdf), § 6 : à montrer à
 l'enseignant **avant de commander, d'imprimer et de scier le trépied**, et à faire signer.
@@ -1928,7 +1928,7 @@ d'un moteur bloqué longtemps. Chacun de ces points a son essai dans le tableau 
 | `Fichiers 3D (CAO)/Support_Essai.stl` | Le support du **banc d'essai** (§ 4 bis) |
 | `Fichiers 3D (CAO)/Tete_Rotative_Fourche.step` | L'assemblage de la tête, avec les roulements, les moteurs, la boîte de l'électronique et toute la visserie |
 | `Fichiers 3D (CAO)/Demo_Trepied.step` | La tête sur le trépied du groupe élargi, avec le panneau et le capteur solaire (§ 8) |
-| **[`Fichiers SolidWorks (macro)/`](Fichiers%20SolidWorks%20%28macro%29/README.md)** et `scripts/solidworks/` | **Les 25 pièces imprimées en vraies pièces SolidWorks paramétrées** : une macro les construit, puis vérifie qu'elles sont identiques aux fichiers à imprimer |
+| **[`Fichiers SolidWorks (macro)/`](Fichiers%20SolidWorks%20%28macro%29/README.md)** et `scripts/solidworks/` | **Les fichiers SolidWorks** : les 25 pièces imprimées en vraies pièces paramétrées, et l'assemblage complet avec ses deux rotations ([`Tracker_Complet.SLDASM`](Fichiers%20SolidWorks%20%28macro%29/Pieces%20SolidWorks/Tracker_Complet.SLDASM)). Deux macros les ont construits |
 | `scripts/generate_fourche.py` | **Génère tout ce qui précède** et fait les contrôles : interférences, garde, engrènement, butées, montage, masses, stabilité |
 | `scripts/generate_boite.py` | La boîte de l'électronique : cotes, contenu, perçages. Contrôle que tout tient dedans, et dessine le plan de perçage (§ 6 bis) |
 | `scripts/generate_trepied.py` | Le trépied du groupe, relevé sur photos, et ses barres rallongées ; ses cotes à mesurer sont en haut du fichier (§ 8) |
@@ -1955,7 +1955,8 @@ d'un moteur bloqué longtemps. Chacun de ces points a son essai dans le tableau 
 
 Dans SolidWorks, `Tete_Rotative_Fourche.step` s'ouvre en sous-ensembles : `SA_Tete_Fixe` (socle et couronne), `SA_Tete_Orientable` (tout ce qui tourne),
 `SA_Bloc_Azimut` et `SA_Bloc_Elevation` (les deux berceaux garnis), `SA_Boite` (la boîte de l'électronique et ses consoles) et `SA_Panneau` (ce qui bascule autour de l'axe
-d'élévation). Ce sont des formes sans historique. Pour des pièces avec leurs esquisses et leurs cotes, lancer la [macro](Fichiers%20SolidWorks%20%28macro%29/README.md).
+d'élévation). Ce sont des formes sans historique ni mouvement. Pour des pièces avec leurs esquisses et leurs cotes, et un assemblage qui tourne, ouvrir plutôt
+[`Tracker_Complet.SLDASM`](Fichiers%20SolidWorks%20%28macro%29/Pieces%20SolidWorks/Tracker_Complet.SLDASM) ([mode d'emploi](Fichiers%20SolidWorks%20%28macro%29/README.md)).
 
 Régénération, depuis la racine du dépôt :
 
@@ -1978,6 +1979,8 @@ python scripts/essai_programme_moteurs.py          # programme de l'ESP32-C3, si
 python scripts/essai_programme_heltec.py           # les deux programmes ensemble : journées, pannes, coupures (une minute)
 python scripts/generate_liste_visserie.py          # Liste-visserie.pdf, comparée à la CAO
 python scripts/solidworks/verifier.py              # les pièces de la macro SolidWorks, comparées aux STEP (une minute), puis macro.py pour l'écrire
+python scripts/solidworks/assemblage.py --trepied  # la macro de l'assemblage SolidWorks, et le trépied (une minute)
+python scripts/solidworks/relire.py                # relit les fichiers SolidWorks et les compare à la CAO (une minute)
 xvfb-run -a python scripts/render_fourche.py       # images
 ```
 

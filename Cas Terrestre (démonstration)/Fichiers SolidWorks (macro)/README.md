@@ -170,8 +170,8 @@ Le cahier des charges demande les pièces paramétrées **et** l'assemblage comp
 
 * **À rendre : le dossier `Pieces SolidWorks` entier**, en ZIP (clic droit › *Compresser dans un fichier ZIP*). Il contient `Tracker_Complet.SLDASM`, ses cinq sous-ensembles, les 25 pièces imprimées, les 33
   pièces achetées et le trépied. Ne pas séparer les fichiers. Seul `Anciennes versions`, qui apparaît quand on relance une macro, peut être effacé.
-* **Il reste une étude à faire dans SolidWorks** : celle du moyeu, sous le poids et le vent. Ouvrir [`Moyeu.SLDPRT`](Pieces%20SolidWorks/Moyeu.SLDPRT) et suivre la [note de calcul](../Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2 :
-  tous les réglages et les résultats attendus y sont.
+* **L'étude de résistance n'est pas faite dans SolidWorks** : la licence étudiante gratuite n'a pas le module Simulation. Celle du moyeu, sous le poids et le vent, est faite avec CalculiX : réglages et résultats sont dans la
+  [note de calcul](../Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2. C'est l'un des 16 écarts à faire accepter par l'enseignant.
 
 Avec un autre logiciel, ouvrir [`Tete_Rotative_Fourche.step`](../Fichiers%203D%20%28CAO%29/Tete_Rotative_Fourche.step) : la tête complète, mais sans cotes ni mouvement.
 

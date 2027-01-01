@@ -29,12 +29,12 @@ import verifier as W
 MACRO = os.path.join(W.F.RG.SOLIDWORKS, "Construire_pieces.swb")
 
 
-def adapter(code):
+def adapter(code, saisie=True):
     """Le code de la macro, avec le faux SolidWorks à la place du vrai : {module: code}. LibreOffice n'accepte pas un module aussi long : les sous-programmes des
     pièces sont répartis dans d'autres modules, et « Private » devient « Public » pour qu'ils se voient."""
     entree = re.findall(r"(?m)^(?:Private |Public )?(?:Sub|Function) (\w+)\(\)", code)
     assert entree == ["main"], f"SolidWorks lancerait {entree[-1]}, le dernier sous-programme sans argument"
-    for m in re.findall(r"\.(?:CreatePoint|AddRelation)[ (].*", code):
+    for m in re.findall(r"\.(?:CreatePoint|CreateTransform|AddRelation|AddComponents3)[ (].*", code):
         assert re.search(r"\(\(\w+\)", m), f"un tableau doit être envoyé entre doubles parenthèses, sinon SolidWorks lit des zéros : {m}"
 
     def remplace(a, b, n=None):
@@ -43,7 +43,8 @@ def adapter(code):
         code = code.replace(a, b)
     remplace("Application.SldWorks", "FauxSW", 1)
     remplace("Sub main()", "Sub Principal()", 1)
-    remplace("InputBox(", "Saisie(", 1)
+    if saisie:
+        remplace("InputBox(", "Saisie(", 1)
     remplace("MsgBox ", "Annonce ")
     remplace("\\", "/")
     code = code.replace("(combi / 4)", "(combi \\ 4)")                     # la division entière, elle, reste
@@ -131,6 +132,9 @@ def jouer(code, pieces, app):
                         r = o.ecrire(q[2], venir(q[3]))
                     lien.send(("bon", r))
                 except Exception as e:
+                    if isinstance(e, FS.Absente):
+                        lien.send(("erreur", str(e)))
+                        continue
                     print(f"!!! {type(o).__name__}.{q[2]} : {type(e).__name__} {e}", flush=True)
                     if not isinstance(e, (FS.Refus, AssertionError)):
                         traceback.print_exc()

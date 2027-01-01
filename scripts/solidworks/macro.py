@@ -18,7 +18,7 @@ import sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 import recettes as R
-from esquisses import PLANS, coter, polygone
+from esquisses import Contour, PLANS, coter, echange, polygone
 
 SORTIE = os.path.join(R.F.RG.SOLIDWORKS, "Construire_pieces.swb")
 LONG = 880                                    # longueur d'une chaîne par ligne (VBA : 1023 caractères au plus)
@@ -121,7 +121,10 @@ class Ecrivain:
             self.dit(f"Esquisse {q(f.nom)}, {q(f.axe)}")
             self.dessin(f.nom, f.contours, ["XYZ"[k] for k in PLANS[f.axe]])
             self.attendu(i)
-            self.dit(f"{'Ajouter' if f.signe > 0 else 'Enlever'} {n(f.a)}, {n(f.b)}")
+            if f.evase:
+                self.dit(f"Evaser {'False' if f.signe > 0 else 'True'}, {n(f.a)}, {n(f.b)}, {n(f.evase)}")
+            else:
+                self.dit(f"{'Ajouter' if f.signe > 0 else 'Enlever'} {n(f.a)}, {n(f.b)}")
             if f.ep is not None:
                 assert abs(float(f.ep) - (f.b - f.a)) < 1e-9, (self.p.nom, f.nom)
                 self.variable(f.ep)
@@ -129,7 +132,8 @@ class Ecrivain:
         elif f.genre == "revolution":
             x = f.axe == "X"                                      # axe X : esquisse dans le plan (x, y), y = rayon ; axe Z : dans le plan (x, z), x = rayon
             self.dit(f"Esquisse {q(f.nom)}, {q('Z' if x else 'Y')}")
-            self.dessin(f.nom, [polygone([(a, r) if x else (r, a) for a, r in prof]) for prof in f.profils], ["X", "R"] if x else ["R", "Z"], "u" if x else "v")
+            profils = [prof if isinstance(prof, Contour) else polygone(prof) for prof in f.profils]
+            self.dessin(f.nom, profils if x else [echange(c) for c in profils], ["X", "R"] if x else ["R", "Z"], "u" if x else "v")
             self.attendu(i)
             self.dit(f"Tourner {'False' if f.signe > 0 else 'True'}")
         elif f.genre == "filet":

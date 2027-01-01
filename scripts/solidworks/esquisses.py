@@ -378,8 +378,12 @@ def _dedans(a, b):
     return p[0] >= q[0] and p[1] <= q[1] and p[2] >= q[2] and p[3] <= q[3] and p != q
 
 
-def prisme(axe, a, b, contours):
+def prisme(axe, a, b, contours, evase=0.0):
+    """Extrusion de a à b ; evase : angle (degrés) dont elle s'élargit en allant de b vers a."""
     v = [0, 0, 0]
+    if evase:
+        (c,), v[RANG[axe]] = contours, a - b
+        return [cq.Solid.extrudeLinear(_fil(c, axe, b), [], Vector(*v), -evase)]
     v[RANG[axe]] = b - a
     dehors = [c for c in contours if not any(_dedans(c, d) for d in contours if d is not c)]
     sol = []
@@ -389,8 +393,20 @@ def prisme(axe, a, b, contours):
     return sol
 
 
+def echange(c):
+    """Le même contour, ses deux coordonnées échangées."""
+    w = lambda p: (p[1], p[0])
+    return Contour([("L", w(t[1]), w(t[2])) if t[0] == "L" else ("C", w(t[1]), t[2]) if t[0] == "C" else ("A", w(t[1]), w(t[2]), w(t[3]), -t[4]) for t in c.traits],
+                   [(n, {"U": "V", "V": "U"}.get(g, g), r, v) for n, g, r, v in c.cotes])
+
+
 def tourne(axe, points):
-    """Solide de révolution autour d'un axe : points (position le long de l'axe, rayon)."""
+    """Solide de révolution autour d'un axe : points (position le long de l'axe, rayon), ou un contour avec des arcs dans ces coordonnées."""
+    if isinstance(points, Contour):
+        plan = {"X": "Z", "Z": "Y"}[axe]                                        # esquisse dans le plan (x, y) ou (x, z), comme dans la macro
+        d = [0, 0, 0]
+        d[RANG[axe]] = 1
+        return [cq.Solid.revolve(_fil(points if axe == "X" else echange(points), plan, 0.0), [], 360.0, Vector(0, 0, 0), Vector(*d))]
     c = polygone(points)
     autre = {"X": "Y", "Y": "X", "Z": "X"}[axe]                                 # direction du rayon dans l'esquisse
     def P(p):
@@ -414,11 +430,11 @@ class Piece:
         self.fonctions.append(f)
         return f
 
-    def plus(self, nom, axe, a, b, *contours, ep=None):
-        return self._ajoute(Fonction("extrusion", nom, signe=1, axe=axe, a=float(a), b=float(b), contours=contours, ep=ep))
+    def plus(self, nom, axe, a, b, *contours, ep=None, evase=0.0):
+        return self._ajoute(Fonction("extrusion", nom, signe=1, axe=axe, a=float(a), b=float(b), contours=contours, ep=ep, evase=evase))
 
-    def moins(self, nom, axe, a, b, *contours, ep=None):
-        return self._ajoute(Fonction("extrusion", nom, signe=-1, axe=axe, a=float(a), b=float(b), contours=contours, ep=ep))
+    def moins(self, nom, axe, a, b, *contours, ep=None, evase=0.0):
+        return self._ajoute(Fonction("extrusion", nom, signe=-1, axe=axe, a=float(a), b=float(b), contours=contours, ep=ep, evase=evase))
 
     def tour_plus(self, nom, axe, *profils):
         return self._ajoute(Fonction("revolution", nom, signe=1, axe=axe, profils=profils))
@@ -440,7 +456,7 @@ class Piece:
     # --- reconstruction ici
     def outils(self, f):
         if f.genre == "extrusion":
-            return [(f.signe, prisme(f.axe, f.a, f.b, f.contours))]
+            return [(f.signe, prisme(f.axe, f.a, f.b, f.contours, f.evase))]
         if f.genre == "revolution":
             return [(f.signe, [s for p in f.profils for s in tourne(f.axe, p)])]
         if f.genre in ("filet", "lisse"):
@@ -477,5 +493,5 @@ def miroir_x(p, nom, titre, original):
     for f in p.fonctions:
         assert f.genre == "extrusion"
         a, b = (-f.b, -f.a) if f.axe == "X" else (f.a, f.b)
-        q._ajoute(Fonction("extrusion", f.nom, signe=f.signe, axe=f.axe, a=a, b=b, contours=[contour(c, f.axe) for c in f.contours], ep=f.ep))
+        q._ajoute(Fonction("extrusion", f.nom, signe=f.signe, axe=f.axe, a=a, b=b, contours=[contour(c, f.axe) for c in f.contours], ep=f.ep, evase=f.evase))
     return q

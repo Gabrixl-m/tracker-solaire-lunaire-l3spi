@@ -1,5 +1,7 @@
 {
 "ISldWorks": {
+  "SetUserPreferenceIntegerValue": {"ret": "bool", "args": [["UserPreferenceValue", "int"], ["Value", "int"]]},
+  "GetUserPreferenceIntegerValue": {"ret": "int", "args": [["UserPreferenceValue", "int"]]},
   "CloseDoc": {"ret": "void", "args": [["Name", "string"]]},
   "NewPart": {"ret": "object", "args": []},
   "RevisionNumber": {"ret": "string", "args": []},
@@ -10,7 +12,14 @@
   "GetUserPreferenceStringValue": {"ret": "string", "args": [["UserPreference", "int"]]},
   "GetCurrentMacroPathName": {"ret": "string", "args": []},
   "GetMathUtility": {"ret": "object", "args": []},
-  "GetCurrentLanguage": {"ret": "string", "args": []}},
+  "GetCurrentLanguage": {"ret": "string", "args": []},
+  "NewAssembly": {"ret": "object", "args": []},
+  "OpenDoc6": {"ret": "ModelDoc2", "args": [["FileName", "string"], ["Type", "int"], ["Options", "int"], ["Configuration", "string"], ["Errors", "ref int"], ["Warnings", "ref int"]]},
+  "LoadFile4": {"ret": "ModelDoc2", "args": [["FileName", "string"], ["ArgString", "string"], ["ImportData", "object"], ["Errors", "ref int"]]},
+  "GetImportFileData": {"ret": "object", "args": [["FileName", "string"]]},
+  "ActivateDoc3": {"ret": "object", "args": [["Name", "string"], ["UseUserPreferences", "bool"], ["Option", "int"], ["Errors", "ref int"]]},
+  "GetOpenDocumentByName": {"ret": "object", "args": [["DocumentName", "string"]]}
+},
 "IModelDoc2": {
   "get_SelectionManager": {"ret": "object", "args": []},
   "set_SelectionManager": {"ret": "void", "args": [["Retval", "object"]]},
@@ -48,12 +57,18 @@
   "get_FeatureManager": {"ret": "FeatureManager", "args": []},
   "get_Extension": {"ret": "ModelDocExtension", "args": []},
   "get_SketchManager": {"ret": "SketchManager", "args": []},
-  "EditRebuild3": {"ret": "bool", "args": []}},
+  "EditRebuild3": {"ret": "bool", "args": []},
+  "GetType": {"ret": "int", "args": []},
+  "get_MaterialPropertyValues": {"ret": "object", "args": []},
+  "set_MaterialPropertyValues": {"ret": "void", "args": [["Retval", "object"]]},
+  "Save3": {"ret": "bool", "args": [["Options", "int"], ["Errors", "ref int"], ["Warnings", "ref int"]]}
+},
 "IPartDoc": {
   "FirstFeature": {"ret": "object", "args": []},
   "FeatureExtrusion2": {"ret": "void", "args": [["Sd", "bool"], ["Flip", "bool"], ["Dir", "bool"], ["T1", "int"], ["T2", "int"], ["D1", "double"], ["D2", "double"], ["Dchk1", "bool"], ["Dchk2", "bool"], ["Ddir1", "bool"], ["Ddir2", "bool"], ["Dang1", "double"], ["Dang2", "double"], ["OffsetReverse1", "bool"], ["OffsetReverse2", "bool"], ["Merge", "bool"]]},
   "FeatureRevolve2": {"ret": "void", "args": [["Angle", "double"], ["ReverseDir", "bool"], ["Angle2", "double"], ["RevType", "int"], ["Merge", "bool"]]},
-  "GetBodies2": {"ret": "object", "args": [["BodyType", "int"], ["BVisibleOnly", "bool"]]}},
+  "GetBodies2": {"ret": "object", "args": [["BodyType", "int"], ["BVisibleOnly", "bool"]]}
+},
 "IModelDocExtension": {
   "GetMassProperties": {"ret": "object", "args": [["Accuracy", "int"], ["Status", "ref int"]]},
   "SelectByID2": {"ret": "bool", "args": [["Name", "string"], ["Type", "string"], ["X", "double"], ["Y", "double"], ["Z", "double"], ["Append", "bool"], ["Mark", "int"], ["Callout", "Callout"], ["SelectOption", "int"]]},
@@ -63,7 +78,9 @@
   "GetUserPreferenceToggle": {"ret": "bool", "args": [["UserPref", "int"], ["UserPrefOption", "int"]]},
   "SetUserPreferenceToggle": {"ret": "bool", "args": [["UserPref", "int"], ["UserPrefOption", "int"], ["Value", "bool"]]},
   "SetUserPreferenceInteger": {"ret": "bool", "args": [["UserPref", "int"], ["UserPrefOption", "int"], ["Value", "int"]]},
-  "SetUserPreferenceDouble": {"ret": "bool", "args": [["UserPref", "int"], ["UserPrefOption", "int"], ["Value", "double"]]}},
+  "SetUserPreferenceDouble": {"ret": "bool", "args": [["UserPref", "int"], ["UserPrefOption", "int"], ["Value", "double"]]},
+  "GetLastFeatureAdded": {"ret": "Feature", "args": []}
+},
 "ISketchManager": {
   "InsertSketch": {"ret": "void", "args": [["UpdateEditRebuild", "bool"]]},
   "CreatePoint": {"ret": "SketchPoint", "args": [["X", "double"], ["Y", "double"], ["Z", "double"]]},
@@ -75,7 +92,8 @@
   "get_AddToDB": {"ret": "bool", "args": []},
   "set_AddToDB": {"ret": "void", "args": [["ToDatabase", "bool"]]},
   "get_DisplayWhenAdded": {"ret": "bool", "args": []},
-  "set_DisplayWhenAdded": {"ret": "void", "args": [["Display", "bool"]]}},
+  "set_DisplayWhenAdded": {"ret": "void", "args": [["Display", "bool"]]}
+},
 "IFeatureManager": {
   "InsertCutBlend": {"ret": "Feature", "args": [["Closed", "bool"], ["KeepTangency", "bool"], ["ForceNonRational", "bool"], ["TessToleranceFactor", "double"], ["StartMatchingType", "short"], ["EndMatchingType", "short"], ["IsThinBody", "bool"], ["Thickness1", "double"], ["Thickness2", "double"], ["ThinType", "short"], ["UseFeatScope", "bool"], ["UseAutoSelect", "bool"]]},
   "InsertProtrusionSwept3": {"ret": "Feature", "args": [["Propagate", "bool"], ["Alignment", "bool"], ["TwistCtrlOption", "short"], ["KeepTangency", "bool"], ["BAdvancedSmoothing", "bool"], ["StartMatchingType", "short"], ["EndMatchingType", "short"], ["IsThinBody", "bool"], ["Thickness1", "double"], ["Thickness2", "double"], ["ThinType", "short"], ["PathAlign", "short"], ["Merge", "bool"], ["UseFeatScope", "bool"], ["UseAutoSelect", "bool"], ["TwistAngle", "double"], ["BMergeSmoothFaces", "bool"]]},
@@ -84,19 +102,25 @@
   "InsertRefPlane": {"ret": "object", "args": [["FirstConstraint", "int"], ["FirstConstraintAngleOrDistance", "double"], ["SecondConstraint", "int"], ["SecondConstraintAngleOrDistance", "double"], ["ThirdConstraint", "int"], ["ThirdConstraintAngleOrDistance", "double"]]},
   "InsertCutSwept4": {"ret": "Feature", "args": [["Propagate", "bool"], ["Alignment", "bool"], ["TwistCtrlOption", "short"], ["KeepTangency", "bool"], ["BAdvancedSmoothing", "bool"], ["StartMatchingType", "short"], ["EndMatchingType", "short"], ["IsThinBody", "bool"], ["Thickness1", "double"], ["Thickness2", "double"], ["ThinType", "short"], ["PathAlign", "short"], ["UseFeatScope", "bool"], ["UseAutoSelect", "bool"], ["TwistAngle", "double"], ["BMergeSmoothFaces", "bool"], ["AssemblyFeatureScope", "bool"], ["AutoSelectComponents", "bool"], ["PropagateFeatureToParts", "bool"]]},
   "FeatureRevolve2": {"ret": "Feature", "args": [["SingleDir", "bool"], ["IsSolid", "bool"], ["IsThin", "bool"], ["IsCut", "bool"], ["ReverseDir", "bool"], ["BothDirectionUpToSameEntity", "bool"], ["Dir1Type", "int"], ["Dir2Type", "int"], ["Dir1Angle", "double"], ["Dir2Angle", "double"], ["OffsetReverse1", "bool"], ["OffsetReverse2", "bool"], ["OffsetDistance1", "double"], ["OffsetDistance2", "double"], ["ThinType", "int"], ["ThinThickness1", "double"], ["ThinThickness2", "double"], ["Merge", "bool"], ["UseFeatScope", "bool"], ["UseAutoSelect", "bool"]]},
-  "FeatureCircularPattern4": {"ret": "Feature", "args": [["Number", "int"], ["Spacing", "double"], ["FlipDirection", "bool"], ["DName", "string"], ["GeometryPattern", "bool"], ["EqualSpacing", "bool"], ["VaryInstance", "bool"]]}},
+  "FeatureCircularPattern4": {"ret": "Feature", "args": [["Number", "int"], ["Spacing", "double"], ["FlipDirection", "bool"], ["DName", "string"], ["GeometryPattern", "bool"], ["EqualSpacing", "bool"], ["VaryInstance", "bool"]]}
+},
 "ISelectionMgr": {
   "get_EnableContourSelection": {"ret": "bool", "args": []},
   "set_EnableContourSelection": {"ret": "void", "args": [["ValueOut", "bool"]]},
-  "CreateSelectData": {"ret": "SelectData", "args": []}},
+  "CreateSelectData": {"ret": "SelectData", "args": []}
+},
 "ISelectData": {
   "get_X": {"ret": "double", "args": []},
   "set_X": {"ret": "void", "args": [["X", "double"]]},
   "get_Y": {"ret": "double", "args": []},
   "set_Y": {"ret": "void", "args": [["Y", "double"]]},
   "get_Mark": {"ret": "int", "args": []},
-  "set_Mark": {"ret": "void", "args": [["Mark", "int"]]}},
+  "set_Mark": {"ret": "void", "args": [["Mark", "int"]]}
+},
 "IFeature": {
+  "GetErrorCode": {"ret": "int", "args": []},
+  "GetNextSubFeature": {"ret": "object", "args": []},
+  "GetFirstSubFeature": {"ret": "object", "args": []},
   "get_Name": {"ret": "string", "args": []},
   "set_Name": {"ret": "void", "args": [["Retval", "string"]]},
   "GetNextFeature": {"ret": "object", "args": []},
@@ -108,68 +132,110 @@
   "set_Description": {"ret": "void", "args": [["Description", "string"]]},
   "GetSpecificFeature2": {"ret": "object", "args": []},
   "get_CustomPropertyManager": {"ret": "CustomPropertyManager", "args": []},
-  "GetTypeName2": {"ret": "string", "args": []}},
+  "GetTypeName2": {"ret": "string", "args": []}
+},
 "ISketch": {
   "GetSketchSegments": {"ret": "object", "args": []},
   "GetConstrainedStatus": {"ret": "int", "args": []},
   "get_ModelToSketchTransform": {"ret": "MathTransform", "args": []},
   "set_ModelToSketchTransform": {"ret": "void", "args": [["Xform", "MathTransform"]]},
   "GetSketchPoints2": {"ret": "object", "args": []},
-  "get_RelationManager": {"ret": "SketchRelationManager", "args": []}},
+  "get_RelationManager": {"ret": "SketchRelationManager", "args": []}
+},
 "ISketchPoint": {
   "get_X": {"ret": "double", "args": []},
   "get_Y": {"ret": "double", "args": []},
   "Select2": {"ret": "bool", "args": [["Append", "bool"], ["Mark", "int"]]},
   "Select4": {"ret": "bool", "args": [["Append", "bool"], ["Data", "SelectData"]]},
   "set_X": {"ret": "void", "args": [["X", "double"]]},
-  "set_Y": {"ret": "void", "args": [["Y", "double"]]}},
+  "set_Y": {"ret": "void", "args": [["Y", "double"]]}
+},
 "ISketchSegment": {
   "Select2": {"ret": "bool", "args": [["Append", "bool"], ["Mark", "int"]]},
-  "Select4": {"ret": "bool", "args": [["Append", "bool"], ["Data", "SelectData"]]}},
+  "Select4": {"ret": "bool", "args": [["Append", "bool"], ["Data", "SelectData"]]}
+},
 "IDisplayDimension": {
-  "GetDimension2": {"ret": "Dimension", "args": [["Index", "int"]]}},
+  "GetDimension2": {"ret": "Dimension", "args": [["Index", "int"]]}
+},
 "IDimension": {
   "get_SystemValue": {"ret": "double", "args": []},
   "set_SystemValue": {"ret": "void", "args": [["Retval", "double"]]},
   "get_Name": {"ret": "string", "args": []},
-  "set_Name": {"ret": "void", "args": [["Retval", "string"]]}},
+  "set_Name": {"ret": "void", "args": [["Retval", "string"]]}
+},
 "IBody2": {
   "GetMassProperties": {"ret": "object", "args": [["Density", "double"]]},
   "get_Name": {"ret": "string", "args": []},
   "set_Name": {"ret": "void", "args": [["Name", "string"]]},
   "Select2": {"ret": "bool", "args": [["Append", "bool"], ["Data", "SelectData"]]},
-  "GetFaces": {"ret": "object", "args": []}},
+  "GetFaces": {"ret": "object", "args": []}
+},
 "IFace2": {
   "GetClosestPointOn": {"ret": "object", "args": [["X", "double"], ["Y", "double"], ["Z", "double"]]},
   "GetBox": {"ret": "object", "args": []},
-  "GetSurface": {"ret": "object", "args": []}},
+  "GetSurface": {"ret": "object", "args": []}
+},
 "IMathUtility": {
-  "CreatePoint": {"ret": "object", "args": [["ArrayDataIn", "object"]]}},
+  "CreatePoint": {"ret": "object", "args": [["ArrayDataIn", "object"]]},
+  "CreateTransform": {"ret": "object", "args": [["ArrayDataIn", "object"]]}
+},
 "IMathPoint": {
   "MultiplyTransform": {"ret": "object", "args": [["TransformObjIn", "object"]]},
   "get_ArrayData": {"ret": "object", "args": []},
-  "set_ArrayData": {"ret": "void", "args": [["ArrayDataOut", "object"]]}},
+  "set_ArrayData": {"ret": "void", "args": [["ArrayDataOut", "object"]]}
+},
 "IMathTransform": {
   "get_ArrayData": {"ret": "object", "args": []},
-  "set_ArrayData": {"ret": "void", "args": [["ArrayDataOut", "object"]]}},
+  "set_ArrayData": {"ret": "void", "args": [["ArrayDataOut", "object"]]}
+},
 "IRefPlane": {
+  "get_Transform": {"ret": "MathTransform", "args": []}
 },
 "IEquationMgr": {
   "Delete": {"ret": "int", "args": [["Index", "int"]]},
   "GetCount": {"ret": "int", "args": []},
   "Add2": {"ret": "int", "args": [["Index", "int"], ["Equation", "string"], ["Solve", "bool"]]},
   "EvaluateAll": {"ret": "int", "args": []},
-  "Add3": {"ret": "int", "args": [["Index", "int"], ["Equation", "string"], ["Solve", "bool"], ["WhichConfigurations", "int"], ["ConfigNames", "object"]]}},
+  "Add3": {"ret": "int", "args": [["Index", "int"], ["Equation", "string"], ["Solve", "bool"], ["WhichConfigurations", "int"], ["ConfigNames", "object"]]}
+},
 "ICustomPropertyManager": {
   "Delete": {"ret": "int", "args": [["FieldName", "string"]]},
   "Add2": {"ret": "int", "args": [["FieldName", "string"], ["FieldType", "int"], ["FieldValue", "string"]]},
-  "Add3": {"ret": "int", "args": [["FieldName", "string"], ["FieldType", "int"], ["FieldValue", "string"], ["OverwriteExisting", "int"]]}},
+  "Add3": {"ret": "int", "args": [["FieldName", "string"], ["FieldType", "int"], ["FieldValue", "string"], ["OverwriteExisting", "int"]]}
+},
 "ISketchRelationManager": {
   "GetRelationsCount": {"ret": "int", "args": [["Filter", "int"]]},
-  "AddRelation": {"ret": "SketchRelation", "args": [["Entities", "object"], ["RelationType", "int"]]}},
-"ISketchRelation": {
+  "AddRelation": {"ret": "SketchRelation", "args": [["Entities", "object"], ["RelationType", "int"]]}
 },
+"ISketchRelation": {},
 "ISurface": {
   "GetClosestPointOn": {"ret": "object", "args": [["X", "double"], ["Y", "double"], ["Z", "double"]]},
-  "Identity": {"ret": "int", "args": []}}
+  "Identity": {"ret": "int", "args": []}
+},
+"IRefAxis": {
+  "GetRefAxisParams": {"ret": "object", "args": []}
+},
+"IAssemblyDoc": {
+  "AddComponents3": {"ret": "object", "args": [["Names", "object"], ["Transforms", "object"], ["CoordinateSystemNames", "object"]]},
+  "AddComponent5": {"ret": "Component2", "args": [["CompName", "string"], ["ConfigOption", "int"], ["NewConfigName", "string"], ["UseConfigForPartReferences", "bool"], ["ExistingConfigName", "string"], ["X", "double"], ["Y", "double"], ["Z", "double"]]},
+  "AddMate5": {"ret": "Mate2", "args": [["MateTypeFromEnum", "int"], ["AlignFromEnum", "int"], ["Flip", "bool"], ["Distance", "double"], ["DistanceAbsUpperLimit", "double"], ["DistanceAbsLowerLimit", "double"], ["GearRatioNumerator", "double"], ["GearRatioDenominator", "double"], ["Angle", "double"], ["AngleAbsUpperLimit", "double"], ["AngleAbsLowerLimit", "double"], ["ForPositioningOnly", "bool"], ["LockRotation", "bool"], ["WidthMateOption", "int"], ["ErrorStatus", "ref int"]]},
+  "FixComponent": {"ret": "void", "args": []},
+  "UnfixComponent": {"ret": "void", "args": []}
+},
+"IComponent2": {
+  "get_Transform2": {"ret": "MathTransform", "args": []},
+  "set_Transform2": {"ret": "void", "args": [["Xform", "MathTransform"]]},
+  "get_Name2": {"ret": "string", "args": []},
+  "set_Name2": {"ret": "void", "args": [["NewName", "string"]]},
+  "GetPathName": {"ret": "string", "args": []},
+  "Select2": {"ret": "bool", "args": [["Append", "bool"], ["Mark", "int"]]},
+  "IsFixed": {"ret": "bool", "args": []},
+  "FeatureByName": {"ret": "Feature", "args": [["Name", "string"]]},
+  "SetTransformAndSolve2": {"ret": "bool", "args": [["XformIn", "MathTransform"]]},
+  "SetTransformAndSolve3": {"ret": "bool", "args": [["XformIn", "MathTransform"], ["ThisConfiguration", "bool"]]},
+  "get_MaterialPropertyValues": {"ret": "object", "args": []},
+  "set_MaterialPropertyValues": {"ret": "void", "args": [["Retval", "object"]]}
+},
+"IMate2": {},
+"IImportStepData": {}
 }

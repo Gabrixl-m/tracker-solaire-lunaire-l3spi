@@ -1,6 +1,6 @@
 # Tracker solaire lunaire deux axes — maquette 3D à l'échelle 1:1
 
-**➜ [Cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md) · [Cas terrestre, à construire](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md) ·
+**➜ [Cas lunaire](Cas%20Lunaire/README.md) · [Cas terrestre, à construire](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md) ·
 [Dossier du projet L3](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Dossier%20L3/README.md) · [Liste des composants](Cas%20Terrestre%20%28d%C3%A9monstration%29/Liste-composants.md) ·
 [Modèle idéal personnel](.modele_ideal_personnel/README.md)**
 
@@ -18,7 +18,7 @@ en citant l'auteur ; **usage commercial interdit** (§ 6).
 
 | Cas lunaire (panneau à 40°) | Cas terrestre, sur un trépied |
 |---|---|
-| ![Vue d'ensemble du cas lunaire](docs%20%28extra%29/apercu_latitudemoyenne_iso.png) | ![Cas terrestre sur un trépied](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/trepied_fourche_iso.png) |
+| ![Vue d'ensemble du cas lunaire](Cas%20Lunaire/Partie%20Mati%C3%A8re/Images/apercu_latitudemoyenne_iso.png) | ![Cas terrestre sur un trépied](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/trepied_fourche_iso.png) |
 
 ## 1. Deux modèles : choisir le sien
 
@@ -27,7 +27,7 @@ contrepoids), le même panneau, le même capteur solaire et le même principe de
 ci-dessous). Le cas terrestre a cependant une **tête à fourche**, redessinée pour des moteurs
 **28BYJ-48** imposés : la tête décrite au § 2 est celle du cas lunaire, et les différences du cas
 terrestre sont dans son README. Chacun a son propre document, dans son dossier :
-`Fichiers 3D (CAO)/Cas Lunaire/` et `Cas Terrestre (démonstration)/`. Dans
+`Cas Lunaire/` et `Cas Terrestre (démonstration)/`. Dans
 tout le projet, la **« démonstration »** désigne le cas terrestre.
 
 | | 🌙 **Cas lunaire** | 🌍 **Cas terrestre** (démonstration en PETG) |
@@ -36,8 +36,8 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 | **Matériaux** | Aluminium, bronze, inox, titane ; roulements secs (MoS₂) pour le vide | PETG imprimé ; roulements et visserie du commerce |
 | **Support** | Trépied déployable du projet, axe d'élévation à 700 mm | Trépied du groupe, relevé sur photos et **élargi** (pieds à 50 cm de l'axe, sans lest) : la tête serre son manchon ; axe à 846 mm |
 | **On y trouve** | Conditions lunaires, choix de l'angle, trépied, matériaux, couples et marges, vérifications, limites | Principe de la fourche, pièces à imprimer et à acheter, banc d'essai, montage pas à pas, électronique complète, boîte étanche derrière le panneau, énergie, LoRa, effort des moteurs, pannes possibles et essais |
-| **Fichiers** | `Fichiers 3D (CAO)/Cas Lunaire/` (STEP) | `Cas Terrestre (démonstration)/` : fichiers 3D, parties Matière, Information et Energie |
-| **Documentation** | **➜ [README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)** | **➜ [README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)** |
+| **Fichiers** | `Cas Lunaire/` : fichiers 3D (STEP), parties Matière, Information et Energie | `Cas Terrestre (démonstration)/` : fichiers 3D, parties Matière, Information et Energie |
+| **Documentation** | **➜ [README du cas lunaire](Cas%20Lunaire/README.md)** | **➜ [README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)** |
 
 **Les chiffres, côte à côte :**
 
@@ -67,9 +67,9 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 
 | Tête seule | Coupe : vis et roue d'élévation |
 |---|---|
-| ![Tête seule](docs%20%28extra%29/tete_vis_sans_fin_iso.png) | ![Coupe élévation](docs%20%28extra%29/tete_vis_sans_fin_coupe_elevation.png) |
-| ![Côté moteurs](docs%20%28extra%29/tete_vis_sans_fin_cote_moteurs.png) | ![Coupe azimut](docs%20%28extra%29/tete_vis_sans_fin_coupe_azimut.png) |
-| ![Avec panneau, côté moteurs](docs%20%28extra%29/tete_vis_sans_fin_avec_panneau.png) | ![Avec panneau, côté cellules](docs%20%28extra%29/tete_vis_sans_fin_avec_panneau_face.png) |
+| ![Tête seule](Cas%20Lunaire/Partie%20Mati%C3%A8re/Images/tete_vis_sans_fin_iso.png) | ![Coupe élévation](Cas%20Lunaire/Partie%20Mati%C3%A8re/Images/tete_vis_sans_fin_coupe_elevation.png) |
+| ![Côté moteurs](Cas%20Lunaire/Partie%20Mati%C3%A8re/Images/tete_vis_sans_fin_cote_moteurs.png) | ![Coupe azimut](Cas%20Lunaire/Partie%20Mati%C3%A8re/Images/tete_vis_sans_fin_coupe_azimut.png) |
+| ![Avec panneau, côté moteurs](Cas%20Lunaire/Partie%20Mati%C3%A8re/Images/tete_vis_sans_fin_avec_panneau.png) | ![Avec panneau, côté cellules](Cas%20Lunaire/Partie%20Mati%C3%A8re/Images/tete_vis_sans_fin_avec_panneau_face.png) |
 
 ### Architecture
 
@@ -122,7 +122,7 @@ coupure de courant. Les moteurs ne sont alimentés que pendant les mouvements.
 
 Ce sont des moteurs du commerce : ils donnent la taille et le couple de référence. Pour le
 vol, il faut leur équivalent en version vide ou spatiale, de même taille
-([README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md), § 9).
+([README du cas lunaire](Cas%20Lunaire/README.md), § 9).
 
 **Cas terrestre : deux 28BYJ-48** (12 V, réducteur intégré 63,68:1, 34,3 mN·m à l'arbre, environ 30 g), un
 par axe. Ils sont imposés, et c'est pour eux que la tête est une fourche équilibrée. Au vent du cahier des
@@ -202,7 +202,7 @@ bon en juillet. Estimations à confirmer avec PVGIS et les wattmètres : détail
 
 | Le capteur sur le petit côté du cadre | Coupe par deux photodiodes |
 |---|---|
-| ![Capteur solaire](docs%20%28extra%29/explications/capteur_solaire.png) | ![Coupe du capteur solaire](docs%20%28extra%29/explications/capteur_solaire_coupe.png) |
+| ![Capteur solaire](Cas%20Lunaire/Partie%20Information/Images/capteur_solaire.png) | ![Coupe du capteur solaire](Cas%20Lunaire/Partie%20Information/Images/capteur_solaire_coupe.png) |
 
 ### Principe : 4 photodiodes et une croix d'ombre
 
@@ -272,7 +272,7 @@ puissance du panneau, et 5° seulement 0,4 %.
 
 La **stratégie de suivi** diffère d'un modèle à l'autre :
 * **sur la Lune**, les photodiodes pilotent et le calcul sert de secours
-  ([README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)) ;
+  ([README du cas lunaire](Cas%20Lunaire/README.md)) ;
 * **sur Terre**, le calcul fait le gros du pointage et les photodiodes corrigent ; la cadence
   des corrections, la fabrication et le branchement du capteur sont dans le
   [README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md).
@@ -314,9 +314,11 @@ Cas Terrestre (démonstration)/     LE MODÈLE À CONSTRUIRE (fourche, 28BYJ-48)
   Partie Information/              programmes (Heltec, ESP32-C3, banc d'essai), implantation Fritzing, brochage
   Partie Energie/                  schéma électrique (QElectroTech, PDF), section des fils, bilan sur un an
   Liste-composants.md              tout ce qu'il faut acheter
-Fichiers 3D (CAO)/
-  Cas Lunaire/                     cas lunaire : assemblages et pièces seules (STEP), et son README
-docs (extra)/                      cas lunaire et images communes : rendus, guide de la visserie, bilan de masse, optimisation des jambes
+Cas Lunaire/                       l'étude de conception pour la Lune, et son README
+  Fichiers 3D (CAO)/               assemblages et pièces seules (STEP)
+  Partie Matière/                  guide de la visserie, images, calculs (bilan de masse, angle des jambes)
+  Partie Information/              suivi du Soleil et commande ; images du capteur solaire
+  Partie Energie/                  panneau, unité au sol, consommation
 scripts/                           scripts Python qui génèrent la CAO, les contrôles et les rendus, et qui essaient les programmes
   carte_des_questions/             fabrique la page web « Carte des questions » : images, questions et 3D (bouton « Naviguer »)
   dossier_l3/                      écrit les documents de « Dossier L3/ » à partir de la CAO et des calculs
@@ -329,10 +331,10 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 
 | Fichier | Contenu |
 |---|---|
-| `docs (extra)/bilan_masse.csv` | Bilan de masse pièce par pièce (séparateur `;`, s'ouvre dans Excel) |
-| `docs (extra)/apercu_*.png`, `docs (extra)/tete_vis_sans_fin_*.png`, `Cas Terrestre (démonstration)/Partie Matière/Images/trepied_fourche_*.png` | Rendus du tracker (iso, face, profil, arrière, détails), de la tête seule (dont deux coupes) et de la démonstration sur trépied |
-| **`docs (extra)/visserie/`** | **Guide de la visserie** (`README.md`) : planche de tous les modèles à l'échelle avec leurs quantités, puis vues éclatées de la tête, du panneau, du capteur solaire et du fond de la démonstration, étape par étape (vis en orange, rondelles et écrous en vert clair) |
-| `docs (extra)/optimisation_angle_jambes.md` | Optimisation de l'angle φ des jambes : exigences, résultats angle par angle, sensibilité |
+| `Cas Lunaire/Partie Matière/Calculs/bilan_masse.csv` | Bilan de masse pièce par pièce (séparateur `;`, s'ouvre dans Excel) |
+| `Cas Lunaire/Partie Matière/Images/*.png`, `Cas Terrestre (démonstration)/Partie Matière/Images/trepied_fourche_*.png` | Rendus du tracker (iso, face, profil, arrière, détails), de la tête seule (dont deux coupes) et de la démonstration sur trépied |
+| **`Cas Lunaire/Partie Matière/Visserie/`** | **Guide de la visserie** (`README.md`) : planche de tous les modèles à l'échelle avec leurs quantités, puis vues éclatées de la tête, du panneau, du capteur solaire et du fond de la démonstration, étape par étape (vis en orange, rondelles et écrous en vert clair) |
+| `Cas Lunaire/Partie Matière/Calculs/optimisation_angle_jambes.md` | Optimisation de l'angle φ des jambes : exigences, résultats angle par angle, sensibilité |
 | `scripts/generate_tracker.py` | Script paramétrique qui génère toute la CAO, le bilan de masse et les contrôles |
 | `scripts/generate_tete_vis_sans_fin.py` | Exporte la tête seule du cas lunaire, cale les vis, calcule les couples et la tenue moteurs coupés ; écrit aussi la tête NEMA en PETG du modèle idéal personnel (`.modele_ideal_personnel/`) |
 | **`scripts/generate_fourche.py`** | **Génère le cas terrestre** (tête à fourche, 28BYJ-48) : CAO complète avec sa visserie, pièces à imprimer, éprouvette, support du banc d'essai, contrôles (interférences, garde, engrènement, butées, montage pas à pas, masses, stabilité), et la tête sur le trépied |
@@ -385,7 +387,7 @@ n'apparaissent pas, cocher l'import des couleurs dans les options d'import STEP 
 SolidWorks.
 
 1. **Fichier › Ouvrir**, type *STEP AP203/214/242 (\*.step; \*.stp)*, puis choisir
-   `Fichiers 3D (CAO)/Cas Lunaire/Tracker_Lunaire_PoleSud.step`.
+   `Cas Lunaire/Fichiers 3D (CAO)/Tracker_Lunaire_PoleSud.step`.
 2. Si SolidWorks demande un modèle de document, prendre l'assemblage et la pièce **en mm**.
 3. **Fichier › Enregistrer sous › Assemblage (\*.sldasm)**. Au premier enregistrement,
    SolidWorks crée les fichiers `.SLDPRT` de chaque pièce.
@@ -444,8 +446,8 @@ python scripts/generate_implantation_fritzing.py --apercu   # implantation de la
 xvfb-run -a python scripts/render_apercu.py           # rendus du tracker (xvfb-run seulement sans écran)
 xvfb-run -a python scripts/render_tete_vis_sans_fin.py             # rendus de la tête seule
 xvfb-run -a python scripts/render_tete_vis_sans_fin.py --plateau   # pièces à imprimer sur le plateau
-xvfb-run -a python scripts/render_explications.py                  # images annotées (docs (extra)/explications/)
-xvfb-run -a python scripts/render_visserie.py                      # visserie : planche et vues éclatées (docs (extra)/visserie/)
+xvfb-run -a python scripts/render_explications.py                  # images annotées (capteur solaire, modèle idéal personnel)
+xvfb-run -a python scripts/render_visserie.py                      # visserie : planche et vues éclatées (Cas Lunaire/Partie Matière/Visserie/)
 python scripts/carte_des_questions/refaire.py page    # carte des questions : la page seule (images et 3D : voir le README du dossier)
 ```
 
@@ -530,7 +532,7 @@ mécanisme léger, peu coûteux et sobre en énergie.
   moteurs coupés, sans contrepoids (voir § 2).
 * **Le verrou de lancement.** SSTL équilibre ses deux axes pour s'en passer. Ici, le
   panneau n'est pas équilibré : une version lunaire réelle aura besoin d'un verrou de
-  lancement ([README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md), § 9).
+  lancement ([README du cas lunaire](Cas%20Lunaire/README.md), § 9).
 * **La limite connue du schéma AE : le zénith.** Quand la cible passe près de la verticale,
   l'azimut doit tourner très vite pour la suivre.
   * Au pôle Sud lunaire, le Soleil reste à quelques degrés de l'horizon : le cas ne se

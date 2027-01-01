@@ -1,6 +1,6 @@
 # 🌙 Cas lunaire
 
-[⬅ Retour au README principal](../../README.md) · [Cas terrestre ➜](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)
+[⬅ Retour au README principal](../README.md) · [Cas terrestre ➜](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)
 
 Le tracker conçu pour la **surface de la Lune** : trépied déployable, tête rotative à vis sans
 fin en aluminium, bronze et inox, panneau de 356 × 253 mm avec son capteur solaire, faisceau de
@@ -8,7 +8,18 @@ câbles et unité de contrôle posée au sol. C'est une **maquette de conception
 pas un matériel qualifié pour le vol (§ 9).
 
 La tête, le panneau, le capteur solaire et la commande, communs aux deux modèles, sont décrits
-dans le [README principal](../../README.md). Ce document traite de ce qui est propre à la Lune.
+dans le [README principal](../README.md). Ce document traite de ce qui est propre à la Lune.
+
+> **Ce dossier est rangé par partie :**
+>
+> | Dossier | Contenu |
+> |---|---|
+> | 🔧 **[Partie Matière](Partie%20Mati%C3%A8re/README.md)** | Mécanique, guide de la visserie, images, calculs |
+> | 💻 **[Partie Information](Partie%20Information/README.md)** | Suivi du Soleil, capteur solaire, commande |
+> | 🔋 **[Partie Energie](Partie%20Energie/README.md)** | Panneau, unité au sol, consommation |
+> | 📦 **[Fichiers 3D (CAO)](Fichiers%203D%20%28CAO%29)** | Assemblages et pièces seules (STEP) |
+>
+> Ce README reste le document complet ; celui de chaque partie en est l'entrée courte.
 
 **Sommaire**
 
@@ -26,14 +37,14 @@ dans le [README principal](../../README.md). Ce document traite de ce qui est pr
 
 | Vue d'ensemble (panneau à 40°) | Tête rotative à vis sans fin |
 |---|---|
-| ![Vue d'ensemble](../../docs%20%28extra%29/apercu_latitudemoyenne_iso.png) | ![Tête à vis sans fin](../../docs%20%28extra%29/apercu_latitudemoyenne_detail_tete.png) |
-| ![Pôle Sud](../../docs%20%28extra%29/apercu_polesud_detail_tete_avant.png) | ![Pied et vis d'ancrage](../../docs%20%28extra%29/apercu_latitudemoyenne_detail_pied.png) |
+| ![Vue d'ensemble](Partie%20Mati%C3%A8re/Images/apercu_latitudemoyenne_iso.png) | ![Tête à vis sans fin](Partie%20Mati%C3%A8re/Images/apercu_latitudemoyenne_detail_tete.png) |
+| ![Pôle Sud](Partie%20Mati%C3%A8re/Images/apercu_polesud_detail_tete_avant.png) | ![Pied et vis d'ancrage](Partie%20Mati%C3%A8re/Images/apercu_latitudemoyenne_detail_pied.png) |
 
 ## 1. La tête en version lunaire
 
 | Coupe par les axes (cas lunaire) : roulements en rose (6806 dans le socle, 608 dans les bras) |
 |---|
-| ![Coupe des roulements](../../docs%20%28extra%29/tete_vis_sans_fin_coupe_roulements.png) |
+| ![Coupe des roulements](Partie%20Mati%C3%A8re/Images/tete_vis_sans_fin_coupe_roulements.png) |
 
 ### Roulements (en rose dans les fichiers 3D et les aperçus)
 
@@ -125,7 +136,7 @@ rendement des vis, les roulements et les câbles.
 * **Énergie** : alimentés, les moteurs consomment environ 5,5 W (NEMA 17 à 1,0 A) et 6 W
   (NEMA 11). Comme les vis tiennent seules, les drivers sont coupés entre deux corrections.
   Avec une correction de 0,5° toutes les 2 minutes (cadence au
-  [README du cas terrestre](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7), les moteurs sont alimentés
+  [README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7), les moteurs sont alimentés
   moins de 1 % du temps, soit quelques dizaines de mW en moyenne au lieu de 12 W.
 
 ### Tenue moteurs coupés
@@ -162,12 +173,12 @@ planter les vis d'ancrage ou lester les pieds. Au-dessus de 10 m/s, mettre le pa
 
 Pour le vol, l'ESP32 et les drivers TMC2209 doivent être remplacés par des équivalents
 résistants aux rayonnements, dans l'unité de contrôle au sol, avec la batterie. Le principe
-de la commande est au [README principal](../../README.md) (§ 5), et le câblage détaillé, celui du
-cas terrestre, dans le [README du cas terrestre](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md).
+de la commande est au [README principal](../README.md) (§ 5), et le câblage détaillé, celui du
+cas terrestre, dans le [README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md).
 
 ### Visserie en bref
 
-![Visserie du cas lunaire, à l'échelle](../../docs%20%28extra%29/visserie/nomenclature_cas_lunaire.png)
+![Visserie du cas lunaire, à l'échelle](Partie%20Mati%C3%A8re/Visserie/nomenclature_cas_lunaire.png)
 
 * Dans les fichiers 3D et les images, les **vis sont en orange**, les **rondelles et les
   écrous en vert clair**.
@@ -176,7 +187,7 @@ cas terrestre, dans le [README du cas terrestre](../../Cas%20Terrestre%20%28d%C3
   sans tête M3×4 qui bloquent les vis sans fin sur leur arbre.
 * 4 **rondelles M3** et 6 **écrous M3** (dans le cadre du panneau).
 * Le détail étape par étape, avec des vues éclatées de chaque endroit :
-  **[docs (extra)/visserie/](../../docs%20%28extra%29/visserie/README.md)**.
+  **[Partie Matière/Visserie/](Partie%20Mati%C3%A8re/Visserie/README.md)**.
 
 ## 2. Suivi du Soleil sur la Lune
 
@@ -209,7 +220,7 @@ Pour une version de vol, le capteur serait en aluminium anodisé noir (c'est dé
 matériau du cas lunaire dans la CAO), avec une **fenêtre en silice fondue** contre la poussière
 de régolithe, et des photodiodes qualifiées pour le spatial (rayonnements, −173 à +127 °C).
 La BPW34, utilisée pour la démonstration
-([README du cas terrestre](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7), est un composant du commerce.
+([README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7), est un composant du commerce.
 
 ## 3. Conditions lunaires et réponses de conception
 
@@ -268,7 +279,7 @@ l'ont fait passer à 33,0°.
 
 L'optimum dépend des exigences. Par exemple, il passe à 38° pour une pente de 20° ou une
 marge de 10°. Le détail est dans
-[`docs (extra)/optimisation_angle_jambes.md`](../../docs%20%28extra%29/optimisation_angle_jambes.md). Si la masse
+[`Partie Matière/Calculs/optimisation_angle_jambes.md`](Partie%20Mati%C3%A8re/Calculs/optimisation_angle_jambes.md). Si la masse
 de la tête ou du panneau change, relancer `python scripts/optimisation_angle.py`.
 
 ### Dimensions qui en découlent
@@ -324,7 +335,7 @@ Le trépied pèse 4,3 kg.
 | Masse du trépied | 4,3 kg |
 | Masse du tracker complet | 7,4 kg (poids lunaire ≈ 12 N) |
 
-Le détail pièce par pièce est dans `docs (extra)/bilan_masse.csv`. Les moteurs et l'unité au sol ont
+Le détail pièce par pièce est dans `Partie Matière/Calculs/bilan_masse.csv`. Les moteurs et l'unité au sol ont
 une **masse forfaitaire**, car leur intérieur n'est pas modélisé.
 
 ## 8. Vérifications effectuées par les scripts
@@ -372,8 +383,8 @@ une **masse forfaitaire**, car leur intérieur n'est pas modélisé.
 * Les moteurs NEMA du commerce ne sont pas prévus pour le vide ni pour −173 °C. Il faut
   leur équivalent en version vide ou spatiale : même taille, même couple, même pilotage.
   De même, les photodiodes BPW34 du capteur solaire sont des composants du commerce
-  ([README principal](../../README.md), § 4, et
-  [README du cas terrestre](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7).
+  ([README principal](../README.md), § 4, et
+  [README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7).
 * Les roues des vis sont modélisées à dents droites. Les vraies roues sont taillées pour
   leur vis (dents inclinées et creusées), ce qui augmente la portée et la durée de vie.
 * Sur Terre, le trépied non ancré bascule vers 16 m/s de vent : l'ancrer pour les
@@ -393,13 +404,17 @@ une **masse forfaitaire**, car leur intérieur n'est pas modélisé.
 
 | Fichier | Contenu |
 |---|---|
-| `Fichiers 3D (CAO)/Cas Lunaire/Tracker_Lunaire_PoleSud.step` | **Assemblage principal** : pose de fonctionnement au pôle Sud (site Artemis), Soleil à +1,5°, panneau quasi vertical |
-| `Fichiers 3D (CAO)/Cas Lunaire/Tracker_Lunaire_LatitudeMoyenne.step` | Même assemblage, pose « sites Apollo » : Soleil à 50°, panneau incliné à 40° |
-| `Fichiers 3D (CAO)/Cas Lunaire/Tete_Rotative_VisSansFin.step` | La tête rotative seule, avec le haut de la colonne et le panneau monté à 40° |
-| `Fichiers 3D (CAO)/Cas Lunaire/pieces/*.step` | Toutes les pièces seules (trépied, tête, panneau, unité au sol), chacune dans son repère de construction |
+| `Fichiers 3D (CAO)/Tracker_Lunaire_PoleSud.step` | **Assemblage principal** : pose de fonctionnement au pôle Sud (site Artemis), Soleil à +1,5°, panneau quasi vertical |
+| `Fichiers 3D (CAO)/Tracker_Lunaire_LatitudeMoyenne.step` | Même assemblage, pose « sites Apollo » : Soleil à 50°, panneau incliné à 40° |
+| `Fichiers 3D (CAO)/Tete_Rotative_VisSansFin.step` | La tête rotative seule, avec le haut de la colonne et le panneau monté à 40° |
+| `Fichiers 3D (CAO)/pieces/*.step` | Toutes les pièces seules (trépied, tête, panneau, unité au sol), chacune dans son repère de construction |
+| [`Partie Matière/Visserie/`](Partie%20Mati%C3%A8re/Visserie/README.md) | Guide de la visserie, avec les vues éclatées |
+| `Partie Matière/Images/` | Rendus du tracker et de la tête, coupes |
+| `Partie Matière/Calculs/` | Bilan de masse pièce par pièce, optimisation de l'angle des jambes |
+| `Partie Information/Images/` | Le capteur solaire, vue et coupe |
 
 Arborescence de l'assemblage principal dans SolidWorks (voir « Ouvrir dans SolidWorks » au
-[README principal](../../README.md)) :
+[README principal](../README.md)) :
 
 ```
 Tracker_Lunaire_PoleSud

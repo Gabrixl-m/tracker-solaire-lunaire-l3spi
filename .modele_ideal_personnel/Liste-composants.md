@@ -19,7 +19,7 @@ des arbres des vis sans fin.
 
 | Palier d'une vis sans fin | Axe d'élévation imprimé |
 |---|---|
-| ![Palier : joues, roulements, arbre, vis](../docs%20%28extra%29/explications/palier_joues_roulements.png) | ![Axe d'élévation : pivots PETG, roulements 6801](../docs%20%28extra%29/explications/axe_elevation.png) |
+| ![Palier : joues, roulements, arbre, vis](explications/palier_joues_roulements.png) | ![Axe d'élévation : pivots PETG, roulements 6801](explications/axe_elevation.png) |
 
 ---
 

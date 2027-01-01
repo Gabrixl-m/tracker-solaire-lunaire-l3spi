@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Images annotées pour le montage de la version PETG (docs (extra)/explications/) :
+Images annotées pour le montage de la version PETG (.modele_ideal_personnel/explications/) :
   - palier_joues_roulements.png : le palier d'une vis sans fin (semelle, joues, roulements,
     arbre, vis) ;
   - vis_sans_fin_moyeux.png : la vis sans fin imprimée seule (filet, moyeux, épaulements,
@@ -10,7 +10,8 @@ Images annotées pour le montage de la version PETG (docs (extra)/explications/)
   - eprouvette_ajustements.png : l'éprouvette de réglage, avec ce qu'on essaie dans chaque trou ;
   - fond_trepied.png : demi-coupe du fond vissé sur un trépied (écrou 1/4" captif).
   - capteur_solaire.png et capteur_solaire_coupe.png : le capteur solaire (4 BPW34, croix d'ombre)
-    sur son équerre, vissée sur le petit côté du cadre du panneau ; vue d'ensemble et coupe.
+    sur son équerre, vissée sur le petit côté du cadre du panneau ; vue d'ensemble et coupe
+    (Cas Lunaire/Partie Information/Images/).
 Sur serveur : xvfb-run -a python scripts/render_explications.py
 """
 
@@ -25,7 +26,7 @@ from vtkmodules.vtkRenderingCore import vtkCoordinate, vtkRenderWindow, vtkWindo
 import generate_tracker as G
 from render_apercu import build_renderer, legende
 
-OUT = os.path.join(G.RACINE, "docs (extra)", "explications")
+OUT = G.RG.EXPLICATIONS_IDEAL
 SUN = tuple(v / math.sqrt(0.5 ** 2 + 0.8 ** 2 + 0.6 ** 2) for v in (0.5, 0.8, 0.6))
 W, H = 1600, 1100
 ROUGE = (200, 0, 60)
@@ -219,7 +220,7 @@ def main():
               ("Équerre imprimée", yup((xc - 4, -16, zd - c["corps"] - 2)), (560, 980)),
               ("Petit côté du cadre\n(côté du pivot libre)", yup((xf, -45, 62)), (40, 820)),
               ("Cellules : le capteur\nne leur fait pas d'ombre", yup((xf - 40, 30, 74.5)), (40, 300)),
-          ], avec_legende=True)
+          ], dossier=G.RG.IMAGES_CAPTEUR, avec_legende=True)
 
     rendu(capteur(cq.Solid.makeBox(110, 60, 80, cq.Vector(xf - 38, yd, 30))), "capteur_solaire_coupe.png",
           (280, 120, 170), (192, 66, -yd), 30, [
@@ -231,7 +232,7 @@ def main():
                (40, 860)),
               ("Écrou M3 dans le cadre", yup((xf - 1.5, c["vis_y"] - 2.5, c["z_vis"])), (40, 640)),
               ("Croix d'ombre", yup((xc, yd, zd + 15)), (1100, 60)),
-          ], avec_legende=True)
+          ], dossier=G.RG.IMAGES_CAPTEUR, avec_legende=True)
     G.set_ajustements("reel")
 
 

@@ -2,15 +2,15 @@
 
 Guide détaillé de la visserie de la tête rotative du **cas lunaire** (tête à chape), et quantités des deux cas.
 
-> **Cas terrestre (tête à fourche, 28BYJ-48)** : tout est dans son [README](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 5, 6 bis et 8 : six **vues éclatées**
-> ([un berceau](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_berceau_eclate.png), [la base d'azimut](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_base_eclatee.png),
-> [la structure](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_structure_eclatee.png), [l'axe d'élévation en coupe](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_axe_coupe.png),
-> [le serrage sur le trépied](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_trepied_serrage.png), [la boîte de l'électronique](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_boite_eclatee.png)),
+> **Cas terrestre (tête à fourche, 28BYJ-48)** : tout est dans son [README](../../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 5, 6 bis et 8 : six **vues éclatées**
+> ([un berceau](../../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_berceau_eclate.png), [la base d'azimut](../../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_base_eclatee.png),
+> [la structure](../../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_structure_eclatee.png), [l'axe d'élévation en coupe](../../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_axe_coupe.png),
+> [le serrage sur le trépied](../../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_trepied_serrage.png), [la boîte de l'électronique](../../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/fourche_boite_eclatee.png)),
 > l'ordre de montage et les couples de serrage. **50 vis, de 7 sortes** : ce que porte chacune est calculé par `scripts/verification_visserie.py`. La feuille à cocher pour commander est
-> [`Liste-visserie.pdf`](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Liste-visserie.pdf).
+> [`Liste-visserie.pdf`](../../../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Liste-visserie.pdf).
 >
 > Les vues éclatées ci-dessous montrent la tête à chape du cas lunaire et du
-> [modèle idéal personnel](../../.modele_ideal_personnel/README.md). Le cas terrestre se monte autrement.
+> [modèle idéal personnel](../../../.modele_ideal_personnel/README.md). Le cas terrestre se monte autrement.
 
 **Code couleur**, le même que dans les fichiers STEP et les rendus : les **vis sont en
 orange**, les **rondelles et les écrous en vert clair**. Dans les vues éclatées, chaque vis est

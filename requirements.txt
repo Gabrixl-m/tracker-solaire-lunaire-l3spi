@@ -5,3 +5,4 @@ matplotlib>=3.5
 #   generate_liste_visserie.py    : reportlab
 #   dossier_l3/                   : reportlab, python-docx, LibreOffice, poppler (« pdftoppm ») ; poids_et_vent.py : gmsh et CalculiX
 #   verifier_parois.py            : scipy, pillow
+#   solidworks/essai_macro.py     : LibreOffice et son module Python (paquet python3-uno)

@@ -1,0 +1,2 @@
+# La macro SolidWorks garde ses fins de ligne Windows : sans elles, l'editeur VBA lirait tout sur une seule ligne
+*.swb -text

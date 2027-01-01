@@ -123,14 +123,21 @@ Le cahier des charges demande une étude statique dans SolidWorks, avec le poids
 2. Mettre [`Etude_Moyeu.swb`](Etude_Moyeu.swb) à côté du dossier `Pieces SolidWorks`, puis tout fermer : **Fenêtre › Fermer tout**.
 3. **Outils › Macro › Exécuter**, choisir `Etude_Moyeu.swb`, et ne toucher à rien jusqu'au message final.
 
-**Simulation n'est pas dans la liste des compléments ?** Il n'est pas installé. La licence étudiante 2026 (*Design Premium for Students*) [le comprend](https://files.solidworks.com/education/SOLIDWORKS_Student_Premium_Instructions_2026_v2.pdf), avec le même numéro de série. Pour l'ajouter ([guide officiel](https://files.solidworks.com/Supportfiles/SW_Installation_Guide/2026/French/install_guide.pdf)) :
+**Simulation n'est pas dans la liste des compléments ?** Il n'est pas installé, et toutes les licences ne le comprennent pas :
+
+| Licence étudiante 2026 | Simulation |
+|---|---|
+| *Design Standard for Students*, gratuite | [Non comprise](https://files.solidworks.com/education/SW_Student_Std_Installation_Guide_ENG%20v3.pdf) : la macro ne peut pas marcher. Il faut un autre PC, par exemple celui de l'école, avec SolidWorks 2026 ou plus récent |
+| *Design Premium for Students*, payante ou donnée par l'école | [Comprise](https://files.solidworks.com/education/SOLIDWORKS_Student_Premium_Instructions_2026_v2.pdf), avec le même numéro de série |
+
+Pour savoir laquelle on a, et pour ajouter le module ([guide officiel](https://files.solidworks.com/Supportfiles/SW_Installation_Guide/2026/French/install_guide.pdf)) :
 
 1. Fermer SolidWorks. Dans Windows : **Paramètres › Applications › Applications installées**, choisir SOLIDWORKS, puis **Modifier**.
 2. Cliquer sur **Modifier votre installation**. À l'écran **Numéro de série**, garder seulement la ligne *SOLIDWORKS Design*, déjà remplie. Ne pas y cocher *SOLIDWORKS Simulation* : l'installateur demanderait un autre numéro.
-3. À l'écran **Sélection des produits**, cocher *SOLIDWORKS Simulation* : rien ne s'ajoute tout seul.
+3. L'écran **Sélection des produits** donne le nom de la licence, au-dessus de la liste. Avec la *Design Standard*, Simulation n'y est pas : annuler. Avec la *Design Premium*, cocher *SOLIDWORKS Simulation*, qui ne s'ajoute pas tout seul.
 4. Lancer la modification, puis rouvrir SolidWorks.
 
-Elle travaille sur une copie, dans un nouveau dossier `Etude du moyeu` : la pièce avec ses deux études, le rapport, et une image de chaque résultat. La pièce d'origine ne change pas. Dans l'étude, on retrouve :
+La macro travaille sur une copie, dans un nouveau dossier `Etude du moyeu` : la pièce avec ses deux études, le rapport, et une image de chaque résultat. La pièce d'origine ne change pas. Dans l'étude, on retrouve :
 
 * **les appuis** : le tube tenu sur deux bandes de 7 mm, là où portent les roulements 6806 (lignes de séparation) ;
 * **le poids** : 52,8 N, décalé de 52 mm par la boîte électronique ; **le vent** : 1,8 N à 5 m/s, et 29 N à 20 m/s, au centre du panneau. Ce sont deux charges distantes, posées sur le dessus de la bride ;

@@ -34,7 +34,7 @@ Quatre photodiodes BPW34 sous une croix d'ombre : la différence entre elles dit
 
 | Le capteur (images communes aux deux cas) | Ses photodiodes, en coupe |
 |---|---|
-| ![Capteur solaire](../../docs%20%28extra%29/explications/capteur_solaire.png) | ![Coupe du capteur](../../docs%20%28extra%29/explications/capteur_solaire_coupe.png) |
+| ![Capteur solaire](../../Cas%20Lunaire/Partie%20Information/Images/capteur_solaire.png) | ![Coupe du capteur](../../Cas%20Lunaire/Partie%20Information/Images/capteur_solaire_coupe.png) |
 
 ## Ce que fait le programme d'une journée
 

@@ -14,7 +14,7 @@ Ce script :
   - vérifie les interférences et la garde entre la partie qui tourne et le trépied ;
   - calcule la stabilité : angle de basculement et vent de basculement, dans la pire
     orientation du panneau, sans lest et avec un lest suspendu sous le trépied ;
-  - avec --rendus : rendus PNG dans docs (extra)/ (sur serveur : xvfb-run -a python scripts/generate_demo_trepied.py --rendus).
+  - avec --rendus : rendus PNG dans .modele_ideal_personnel/apercus/ (sur serveur : xvfb-run -a python scripts/generate_demo_trepied.py --rendus).
 
 Usage : python scripts/generate_demo_trepied.py [--rendus]
 """
@@ -361,7 +361,7 @@ def garde(noms):
 def rendus(noms):
     import render_apercu as RA
     from render_apercu import build_renderer, shoot
-    pre = "demo_trepied_"
+    RA.OUT, pre = G.RG.APERCUS_IDEAL, "demo_trepied_"
     sun = tuple(v / math.sqrt(0.45 ** 2 + 0.75 ** 2 + 0.6 ** 2) for v in (0.45, 0.75, -0.6))
     assy = assemblage(0.0, 40.0, noms)
     r = build_renderer(assy, sun)

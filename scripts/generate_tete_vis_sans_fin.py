@@ -5,7 +5,7 @@ Tête rotative à vis sans fin, seule (sans le trépied) : cas réel et démonst
 La géométrie est celle de generate_tracker.py (une seule source), avec ses deux jeux
 de cotes (generate_tracker.AJUSTEMENTS). Ce script :
   - cas réel : exporte la tête seule, panneau monté à 40°,
-    Fichiers 3D (CAO)/Cas Lunaire/Tete_Rotative_VisSansFin.step ;
+    Cas Lunaire/Fichiers 3D (CAO)/Tete_Rotative_VisSansFin.step ;
   - démonstration sur Terre (impression 3D PETG) : exporte l'assemblage imprimé
     
     .modele_ideal_personnel/Tete_Rotative_PETG.step, les pièces à imprimer orientées pour
@@ -29,7 +29,7 @@ import cadquery as cq
 import generate_tracker as G
 from generate_tracker import box_span, cyl_y, cyl_z, ring_z, rot
 
-OUT_REEL = os.path.join(G.RACINE, "Fichiers 3D (CAO)", "Cas Lunaire", "Tete_Rotative_VisSansFin.step")
+OUT_REEL = os.path.join(G.OUT_CAD, "Tete_Rotative_VisSansFin.step")
 OUT_PETG = os.path.join(G.RACINE, ".modele_ideal_personnel")          # version NEMA, cachée
 OUT_IMPR = os.path.join(OUT_PETG, "a_imprimer")
 

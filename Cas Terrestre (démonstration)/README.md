@@ -1,6 +1,6 @@
 # 🌍 Cas terrestre (démonstration en PETG, tête à fourche, moteurs 28BYJ-48)
 
-[⬅ Retour au README principal](../README.md) · [Cas lunaire ➜](../Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)
+[⬅ Retour au README principal](../README.md) · [Cas lunaire ➜](../Cas%20Lunaire/README.md)
 
 Une tête à **fourche** entièrement imprimée en PETG, avec le panneau, le capteur solaire et, juste derrière lui, la boîte de l'électronique. Elle est serrée sur le trépied du groupe (§ 8) :
 

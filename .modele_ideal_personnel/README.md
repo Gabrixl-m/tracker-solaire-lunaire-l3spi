@@ -12,7 +12,7 @@
 > `apercus/` (ses images sur le trépied). Les générateurs sont toujours dans `scripts/`
 > (`generate_tete_vis_sans_fin.py`, `generate_demo_trepied.py`), et écrivent désormais ici. Les
 > schémas électriques de `.modele_ideal_personnel/Electronique/` (ce dossier) sont ceux de ce modèle (TMC2209) ; ceux du modèle actuel, à 28BYJ-48, sont dans `Cas Terrestre (démonstration)/Partie Energie/` ; les photos
-> d'explication sont dans `docs (extra)/explications/`.
+> d'explication sont dans `explications/`.
 >
 > Dans ce document, « le cas terrestre » et « la démonstration » désignent ce modèle NEMA.
 
@@ -162,7 +162,7 @@ Leur tête Ø18 de 2 mm sert d'épaulement contre le flanc du chapeau.
 
 ### Roulements de la démonstration
 
-Ce sont ceux du cas lunaire ([README du cas lunaire](../Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md), § 1), en
+Ce sont ceux du cas lunaire ([README du cas lunaire](../Cas%20Lunaire/README.md), § 1), en
 acier standard, sauf à l'élévation : les pivots imprimés
 Ø12 tournent dans des **6801** au lieu des 608.
 
@@ -218,7 +218,7 @@ font qu'environ 2,5 mm de profondeur : vis M2,5×6, pas plus longues.
 **Imprimer d'abord l'éprouvette** `Eprouvette_Ajustements.stl`, avec les mêmes réglages
 que les pièces :
 
-![Éprouvette de réglage](../docs%20%28extra%29/explications/eprouvette_ajustements.png)
+![Éprouvette de réglage](explications/eprouvette_ajustements.png)
 
 * trois logements de 6801 et trois de 685 : le jeu retenu, −0,1 mm et +0,1 mm ;
 * un alésage Ø12 en D, un Ø5, un passage M3, un **trou d'insert Ø4,0 × 3,8 mm** (poser un insert M3×3 pour régler la température du fer) et un avant-trou M3 ;
@@ -305,11 +305,11 @@ des vis et des roues exclues, elles sont minces par nature). Bilan :
 
 | Le palier d'une vis sans fin | La vis sans fin imprimée |
 |---|---|
-| ![Palier : joues, roulements, arbre](../docs%20%28extra%29/explications/palier_joues_roulements.png) | ![Vis sans fin : filet, moyeux](../docs%20%28extra%29/explications/vis_sans_fin_moyeux.png) |
+| ![Palier : joues, roulements, arbre](explications/palier_joues_roulements.png) | ![Vis sans fin : filet, moyeux](explications/vis_sans_fin_moyeux.png) |
 
 | L'axe d'élévation imprimé : pivots PETG Ø12, roulements 6801, roue |
 |---|
-| ![Axe d'élévation](../docs%20%28extra%29/explications/axe_elevation.png) |
+| ![Axe d'élévation](explications/axe_elevation.png) |
 
 * **Le palier** est la pièce en U qui porte une vis sans fin. Ses deux parois sont les
   **joues** : chacune tient un roulement 685, et l'arbre acier Ø5 les traverse. Côté
@@ -383,7 +383,7 @@ des vis et des roues exclues, elles sont minces par nature). Bilan :
   Les 6 **écrous M3** sont dans le cadre du panneau (4 pour les rails, 2 pour le capteur
   solaire). L'**écrou 1/4"** de la démonstration est prisonnier dans le fond.
 * Le détail étape par étape, avec des vues éclatées de chaque endroit :
-  **[docs (extra)/visserie/](../docs%20%28extra%29/visserie/README.md)**.
+  **[Cas Lunaire/Partie Matière/Visserie/](../Cas%20Lunaire/Partie%20Mati%C3%A8re/Visserie/README.md)**.
 
 ## 6. Commande : Heltec WiFi LoRa 32 V4
 
@@ -917,7 +917,7 @@ mouvement paraît continu à l'écran. La consommation reste de quelques dizaine
 
 ## 8. Sur un trépied
 
-![Fond sur trépied](../docs%20%28extra%29/explications/fond_trepied.png)
+![Fond sur trépied](explications/fond_trepied.png)
 
 La version PETG se visse directement sur la **vis 1/4" du plateau d'un trépied**.
 Le fond contient un écrou 1/4"-20 pris dans un logement hexagonal. Les câbles sortent
@@ -1103,13 +1103,13 @@ roulements ZZ :
 | `Eprouvette_Ajustements.stl` | Éprouvette à imprimer en premier pour régler les ajustements sur ton imprimante |
 | `Demo_Trepied.step` | La démonstration complète sur un trépied : tête PETG, panneau, capteur solaire et trépied (§ 8) |
 | **[`Electronique/Schema_Electrique.qet`](Electronique/Schema_Electrique.qet)** | **Schéma électrique** de la démonstration, projet QElectroTech (3 folios : schéma complet avec la section de chaque fil et la mesure de l'énergie ; brochage du Heltec V4, bus I²C, câbles et trame LoRa ; câblage et sections des fils) |
-| [`Electronique/Schema_Electrique.pdf`](Electronique/Schema_Electrique.pdf) | Le même schéma en PDF, à imprimer en A3 ; images dans `docs (extra)/electronique/` |
-| **[`Electronique/Implantation_Boitier.fzz`](Electronique/Implantation_Boitier.fzz)** | **Implantation du boîtier électronique**, à l'échelle, dans Fritzing (vue « Platine d'essai ») : plaque à pastilles 7 × 9 cm, modules, borniers, wattmètres, régulateur, batterie, contour du boîtier ; images dans `docs (extra)/electronique/implantation_boitier.png` et `docs (extra)/electronique/plaque_pastilles.png` |
+| [`Electronique/Schema_Electrique.pdf`](Electronique/Schema_Electrique.pdf) | Le même schéma en PDF, à imprimer en A3 ; images dans `electronique/` |
+| **[`Electronique/Implantation_Boitier.fzz`](Electronique/Implantation_Boitier.fzz)** | **Implantation du boîtier électronique**, à l'échelle, dans Fritzing (vue « Platine d'essai ») : plaque à pastilles 7 × 9 cm, modules, borniers, wattmètres, régulateur, batterie, contour du boîtier ; images dans `electronique/implantation_boitier.png` et `electronique/plaque_pastilles.png` |
 | **[`Liste-composants.md`](Liste-composants.md)** | **Liste des composants** de la démonstration sur Terre : roulements, accouplements, arbres Ø5 des vis sans fin, moteurs, électronique, visserie, consommables, avec les noms à chercher et les quantités |
-| `docs (extra)/explications/*.png` | Images annotées pour le montage : palier d'une vis sans fin (joues, roulements, arbre), vis sans fin imprimée (filet, moyeux, vis de blocage) axe d'élévation imprimé (pivots, roulements 6801, roue), éprouvette de réglage des ajustements, fond sur trépied, capteur solaire (vue et coupe) |
+| `explications/*.png` | Images annotées pour le montage : palier d'une vis sans fin (joues, roulements, arbre), vis sans fin imprimée (filet, moyeux, vis de blocage) axe d'élévation imprimé (pivots, roulements 6801, roue), éprouvette de réglage des ajustements, fond sur trépied ; celles du capteur solaire sont dans `Cas Lunaire/Partie Information/Images/` |
 
 Arborescence de l'assemblage de la tête dans SolidWorks : celle du cas lunaire
-([README du cas lunaire](../Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md), § 10), sans trépied ni unité au sol, avec des
+([README du cas lunaire](../Cas%20Lunaire/README.md), § 10), sans trépied ni unité au sol, avec des
 `Roulement_6801` à la place des `Roulement_608`.
 
 ## 11. Questions pièges et leurs réponses

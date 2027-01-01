@@ -9,7 +9,8 @@
   "NewDocument": {"ret": "object", "args": [["TemplateName", "string"], ["PaperSize", "int"], ["Width", "double"], ["Height", "double"]]},
   "GetUserPreferenceStringValue": {"ret": "string", "args": [["UserPreference", "int"]]},
   "GetCurrentMacroPathName": {"ret": "string", "args": []},
-  "GetMathUtility": {"ret": "object", "args": []}},
+  "GetMathUtility": {"ret": "object", "args": []},
+  "GetCurrentLanguage": {"ret": "string", "args": []}},
 "IModelDoc2": {
   "get_SelectionManager": {"ret": "object", "args": []},
   "set_SelectionManager": {"ret": "void", "args": [["Retval", "object"]]},
@@ -46,7 +47,8 @@
   "GetEquationMgr": {"ret": "EquationMgr", "args": []},
   "get_FeatureManager": {"ret": "FeatureManager", "args": []},
   "get_Extension": {"ret": "ModelDocExtension", "args": []},
-  "get_SketchManager": {"ret": "SketchManager", "args": []}},
+  "get_SketchManager": {"ret": "SketchManager", "args": []},
+  "EditRebuild3": {"ret": "bool", "args": []}},
 "IPartDoc": {
   "FirstFeature": {"ret": "object", "args": []},
   "FeatureExtrusion2": {"ret": "void", "args": [["Sd", "bool"], ["Flip", "bool"], ["Dir", "bool"], ["T1", "int"], ["T2", "int"], ["D1", "double"], ["D2", "double"], ["Dchk1", "bool"], ["Dchk2", "bool"], ["Ddir1", "bool"], ["Ddir2", "bool"], ["Dang1", "double"], ["Dang2", "double"], ["OffsetReverse1", "bool"], ["OffsetReverse2", "bool"], ["Merge", "bool"]]},
@@ -139,7 +141,8 @@
   "GetFaces": {"ret": "object", "args": []}},
 "IFace2": {
   "GetClosestPointOn": {"ret": "object", "args": [["X", "double"], ["Y", "double"], ["Z", "double"]]},
-  "GetBox": {"ret": "object", "args": []}},
+  "GetBox": {"ret": "object", "args": []},
+  "GetSurface": {"ret": "object", "args": []}},
 "IMathUtility": {
   "CreatePoint": {"ret": "object", "args": [["ArrayDataIn", "object"]]}},
 "IMathPoint": {
@@ -165,5 +168,8 @@
   "GetRelationsCount": {"ret": "int", "args": [["Filter", "int"]]},
   "AddRelation": {"ret": "SketchRelation", "args": [["Entities", "object"], ["RelationType", "int"]]}},
 "ISketchRelation": {
-}
+},
+"ISurface": {
+  "GetClosestPointOn": {"ret": "object", "args": [["X", "double"], ["Y", "double"], ["Z", "double"]]},
+  "Identity": {"ret": "int", "args": []}}
 }

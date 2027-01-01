@@ -158,7 +158,8 @@ def main():
     dossier = os.path.join(sortie, "Pieces SolidWorks")
     rapport = open(os.path.join(dossier, "Rapport.txt"), encoding="latin-1").read() if os.path.exists(os.path.join(dossier, "Rapport.txt")) else "(pas de rapport)"
     print(rapport)
-    erreurs += rapport.count("ECART") + rapport.count("non posees") + rapport.count("a revoir") + rapport.count("surcontrainte") + rapport.count("retirees") + rapport.count("non fusionnes")
+    erreurs += rapport.count("ECART") + rapport.count("non posees") + rapport.count("non mesures") + rapport.count("retirees")
+    erreurs += len(re.findall(r"(?m)^        (?!examen,|reglages :)", rapport)) + len(re.findall(r"(?m)^        examen.*erreur \d", rapport))      # aucune alerte
     for k in re.findall(r"(\d+) esquisses totalement contraintes sur (\d+)", rapport):
         erreurs += k[0] != k[1]
     # ce que la macro a vraiment construit, contre les fichiers du dépôt

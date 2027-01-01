@@ -511,6 +511,23 @@ class FaceCorps(Faux):
             q = np.array([k.X(), k.Y(), k.Z()])
         return tuple(float(v) for v in q / 1000) + (0.0, 0.0)
 
+    def GetSurface(self):
+        return Surface(self)
+
+
+class Surface(Faux):
+    """La surface qui porte une face ; ici, on ne la prolonge pas au-delà de la face."""
+    INTERFACES = ("ISurface",)
+
+    def __init__(self, face):
+        self.face = face
+
+    def Identity(self):
+        return {"PLANE": 4001, "CYLINDER": 4002, "CONE": 4003}.get(self.face.f.geomType(), 4006)
+
+    def GetClosestPointOn(self, x, y, z):
+        return self.face.GetClosestPointOn(x, y, z)
+
 
 class Corps(Faux):
     INTERFACES = ("IBody2",)
@@ -868,6 +885,9 @@ class Document(Faux):
     def ForceRebuild3(self, _haut):
         return True
 
+    def EditRebuild3(self):
+        return True
+
     def ShowNamedView2(self, nom, n):
         pass
 
@@ -1001,6 +1021,9 @@ class Application(Faux):
 
     def GetCurrentMacroPathName(self):
         return self.chemin
+
+    def GetCurrentLanguage(self):
+        return "french"
 
     def RevisionNumber(self):
         return "simulateur"

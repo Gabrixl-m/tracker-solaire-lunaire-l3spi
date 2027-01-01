@@ -8,17 +8,17 @@ Rien à redessiner à la main.
 
 > **Les fichiers `.SLDPRT` ne sont pas encore ici.** Seul SolidWorks sait les écrire : ils apparaissent quand on lance la macro, dans un dossier `Pieces SolidWorks` créé à côté d'elle.
 >
-> **La macro n'a pas encore tourné dans un vrai SolidWorks.** Tout son code a été essayé face à un SolidWorks simulé (voir plus bas). C'est pour cela qu'on commence par la pièce 1, la plus simple.
+> **État : version 2, à relancer.** Premier vrai essai le 1er janvier 2027, dans SolidWorks 2026 : la pièce 1 s'est dessinée et cotée sans alerte, puis la macro s'est arrêtée sur une erreur pendant son contrôle
+> final. La version 2 n'utilise plus ce qui peut bloquer, continue même si une commande est refusée, et note laquelle. Les pièces 2 à 25 ne sont encore essayées que face à un SolidWorks simulé (voir plus bas).
 
 ## Lancer la macro
 
 1. Télécharger `Construire_pieces.swb` : ouvrir le fichier sur GitHub, puis cliquer sur la flèche de téléchargement (*Download raw file*). Le mettre dans un dossier ordinaire du PC, par
-   exemple `Documents\Tracker`, pas dans un ZIP.
+   exemple `Documents\Tracker`, pas dans un ZIP. Si une ancienne version y est déjà, effacer aussi le fichier `Construire_pieces.swp` que SolidWorks a créé à côté.
 2. Ouvrir SolidWorks (2015 ou plus récent) et fermer les autres pièces.
 3. **Outils › Macro › Exécuter**, puis choisir `Construire_pieces.swb`. S'il n'apparaît pas, changer le type de fichier en bas de la fenêtre pour `*.swb`.
-4. La macro demande quelle pièce construire. Laisser **`1`** la première fois, et valider.
-5. Si elle annonce une pièce « identique à l'original », la relancer et taper **`TOUT`**. On peut aussi taper un autre numéro, ou `3-7` pour plusieurs pièces.
-6. Ne toucher à rien pendant que SolidWorks travaille. Les pièces à dents (9, 15 et 24) sont les plus longues. Le temps total est écrit à la fin du rapport.
+4. La macro demande quelle pièce construire : **`1`** pour la plus simple (une dizaine de secondes), **`TOUT`** pour les 25, ou par exemple `3-7` pour plusieurs pièces.
+5. Ne toucher à rien pendant que SolidWorks travaille. Les pièces à dents (9, 15 et 24) sont les plus longues. Le temps total est écrit à la fin du rapport.
 
 **Si SolidWorks refuse d'ouvrir le fichier `.swb`** : Outils › Macro › Nouvelle, donner un nom, tout effacer dans la fenêtre qui s'ouvre, y coller tout le contenu de `Construire_pieces.swb`
 (ouvert avec le Bloc-notes), puis appuyer sur F5. Si une liste s'affiche, choisir `main`.
@@ -61,6 +61,8 @@ rester quelques millièmes de millimètre d'écart, bien moins que ce que l'impr
 | « deuxieme essai, sans cotes ni equations », puis `OK` | La forme est exacte, mais les esquisses ne sont pas cotées | À corriger dans la macro |
 | `ECART` | La pièce n'est **pas** identique, ou SolidWorks a refusé une fonction (son nom est écrit) | **Ne pas l'utiliser** : il faut corriger la macro, avec ce rapport |
 | « fichier non enregistre » | Le plus souvent, la pièce est déjà ouverte | La fermer, puis relancer |
+| « points non mesures » | SolidWorks n'a pas voulu mesurer les points de contrôle. Le volume, la surface et le centre de gravité, eux, sont bons | À corriger dans la macro |
+| Lignes « examen », « reglages », « erreur » | Des détails pour corriger la macro à distance | Rien |
 
 Si SolidWorks demande un modèle de pièce ou des unités, prendre les **millimètres**.
 

@@ -1,0 +1,128 @@
+# 🧩 Les pièces dans SolidWorks, construites par une macro
+
+[⬅ README principal](../../README.md) · [Cas terrestre](../README.md) · [Fichiers 3D (CAO)](../Fichiers%203D%20%28CAO%29)
+
+**[`Construire_pieces.swb`](Construire_pieces.swb)** est une macro SolidWorks. Lancée dans SolidWorks, elle dessine toute seule les 25 pièces imprimées : les 23 fichiers de
+[`a_imprimer/`](../Fichiers%203D%20%28CAO%29/a_imprimer), l'éprouvette et le support du banc d'essai. Ce sont de **vraies pièces paramétrées** : arbre de création, esquisses cotées, variables globales.
+Rien à redessiner à la main.
+
+> **Les fichiers `.SLDPRT` ne sont pas encore ici.** Seul SolidWorks sait les écrire : ils apparaissent quand on lance la macro, dans un dossier `Pieces SolidWorks` créé à côté d'elle.
+>
+> **La macro n'a pas encore tourné dans un vrai SolidWorks.** Tout son code a été essayé face à un SolidWorks simulé (voir plus bas). C'est pour cela qu'on commence par la pièce 1, la plus simple.
+
+## Lancer la macro
+
+1. Télécharger `Construire_pieces.swb` : ouvrir le fichier sur GitHub, puis cliquer sur la flèche de téléchargement (*Download raw file*). Le mettre dans un dossier ordinaire du PC, par
+   exemple `Documents\Tracker`, pas dans un ZIP.
+2. Ouvrir SolidWorks (2015 ou plus récent) et fermer les autres pièces.
+3. **Outils › Macro › Exécuter**, puis choisir `Construire_pieces.swb`. S'il n'apparaît pas, changer le type de fichier en bas de la fenêtre pour `*.swb`.
+4. La macro demande quelle pièce construire. Laisser **`1`** la première fois, et valider.
+5. Si elle annonce une pièce « identique à l'original », la relancer et taper **`TOUT`**. On peut aussi taper un autre numéro, ou `3-7` pour plusieurs pièces.
+6. Ne toucher à rien pendant que SolidWorks travaille. Les pièces à dents (9, 15 et 24) sont les plus longues. Le temps total est écrit à la fin du rapport.
+
+**Si SolidWorks refuse d'ouvrir le fichier `.swb`** : Outils › Macro › Nouvelle, donner un nom, tout effacer dans la fenêtre qui s'ouvre, y coller tout le contenu de `Construire_pieces.swb`
+(ouvert avec le Bloc-notes), puis appuyer sur F5.
+
+## Ce qu'on obtient
+
+```
+Pieces SolidWorks/
+  Bague_Moyeu.SLDPRT…      un fichier par pièce, en millimètres
+  STEP/                    les mêmes pièces en STEP, pour les comparer ailleurs
+  Anciennes versions/      si on relance la macro : les fichiers d'avant, avec un numéro ; rien n'est écrasé
+  Rapport.txt              une ligne par pièce : OK ou ECART, volume, surface, nombre de cotes
+```
+
+* **Les fonctions et les cotes ont de vrais noms** (« Percages M5 », « Epaisseur »), sans accents pour que la macro marche sur tous les PC. Les esquisses sont totalement contraintes.
+* **Pour changer une cote** : double-clic dessus. Les cotes qui reviennent souvent sont des variables : Outils › Équations (liste plus bas).
+* **Chaque pièce est à sa place dans la tête**, et non couchée comme pour l'impression : la forme est la même, seule l'orientation change. Dans un assemblage, les pièces de la tête qui n'existent qu'en un
+  exemplaire tombent en place si on fait coïncider leurs origines. Font exception celles de la base (`Socle`, `Fond_Socle`, `Mors_Trepied`), à tourner autour de l'axe vertical, et celles qui ont
+  leur propre repère : les pièces en double, les ferrures, le capteur et le support de la plaque.
+* **Pour imprimer, garder les STL de `a_imprimer/`** : ils sont déjà orientés sur le plateau.
+
+## Identiques à 100 % ?
+
+**Oui, et c'est vérifié deux fois :**
+
+* **Avant**, sans SolidWorks : chaque pièce a été reconstruite avec les mêmes fonctions et les mêmes cotes que dans la macro, puis comparée au fichier STEP qu'on imprime. Plus grand écart, sur toutes les
+  pièces : 0,00002 mm.
+* **Pendant**, dans SolidWorks : après chaque fonction, la macro compare le volume et le centre de gravité à ceux de l'original. À la fin, elle compare aussi la surface totale, et un point sur chaque face (sur les
+  dents, qui se répètent, une centaine de points). Elle n'écrit **OK** que si tout correspond. Un trou décalé de 0,05 mm, ou trop grand de 0,1 mm, est repéré : essayé.
+
+**Une nuance pour les filets et les dents** (`Couronne_Azimut`, `Vis_Sans_Fin`, `Molette_Vis`, `Ferrure_Secteur`, `Eprouvette_Ajustements`) : chaque logiciel calcule les surfaces en hélice à sa façon. Il peut
+rester quelques millièmes de millimètre d'écart, bien moins que ce que l'imprimante sait faire. Au-delà de 0,01 mm, la macro le signale.
+
+## Si une ligne du rapport n'est pas parfaite
+
+| Dans `Rapport.txt` | Ce que ça veut dire | Quoi faire |
+|---|---|---|
+| `OK`, mais des cotes ou des relations « non posees » | La forme est exacte ; il manque des cotes, citées juste en dessous | Utilisable. Les ajouter à la main si besoin |
+| « deuxieme essai, sans cotes ni equations », puis `OK` | La forme est exacte, mais les esquisses ne sont pas cotées | À corriger dans la macro |
+| `ECART` | La pièce n'est **pas** identique, ou SolidWorks a refusé une fonction (son nom est écrit) | **Ne pas l'utiliser** : il faut corriger la macro, avec ce rapport |
+| « fichier non enregistre » | Le plus souvent, la pièce est déjà ouverte | La fermer, puis relancer |
+
+Si SolidWorks demande un modèle de pièce ou des unités, prendre les **millimètres**.
+
+## Les 25 pièces
+
+Le numéro est celui que la macro demande.
+
+<!-- pieces -->
+| N° | Pièce | À imprimer | Fonctions | Cotes | Variables globales (mm) |
+|---|---|---|---|---|---|
+| 1 | **`Bague_Moyeu`**<br>Bague d'arrêt du moyeu | 1 | 2 | 2 | `D_exterieur` 33 · `Epaisseur` 4,5 · `D_percage_M8` 8,4 |
+| 2 | **`Bague_Axe`**<br>Bague de l'axe d'élévation | 2 | 3 | 3 | `D_fut` 12 · `Longueur_du_fut` 4,6 · `D_collerette` 23 · `D_percage_M8` 8,3 |
+| 3 | **`Moyeu`**<br>Moyeu d'azimut | 1 | 9 | 51 | `D_tube` 29,95 · `D_bride` 95 · `Ep_bride` 11 · `D_percage_M8` 8,4 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
+| 4 | **`Eclisse`**<br>Éclisse : relie les deux pieds des bras | 1 | 6 | 53 | `Epaisseur` 9 · `D_percage_M5` 5,6 · `D_lamage_M5` 15,6 |
+| 5 | **`Potence`**<br>Coeur et potence d'azimut | 1 | 8 | 51 | `Largeur_du_tenon` 40 · `Hauteur_du_tenon` 20 · `D_percage_M8` 8,4 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
+| 6 | **`Fond_Socle`**<br>Fond du socle, serré sur le manchon du trépied | 1 | 8 | 36 | `D_exterieur` 62 · `D_percage_M5` 5,6 · `D_percage_M3` 3,5 |
+| 7 | **`Mors_Trepied`**<br>Mors : serre le manchon du trépied contre le fond | 1 | 6 | 33 | `D_percage_M5` 5,6 |
+| 8 | **`Socle`**<br>Socle, roulements d'azimut écartés | 1 | 22 | 55 | `D_exterieur` 62 · `D_interieur` 56 · `D_logement_6806` 42,15 · `D_appui_bague` 40 · `D_percage_M3` 3,5 · `Ecrou_M3_largeur` 5,7 |
+| 9 | **`Couronne_Azimut`**<br>Couronne d'azimut, 132 dents | 1 | 12 | 21 | `D_tete_des_dents` 127,551 · `D_percage_M3` 3,5 |
+| 10 | **`Berceau`**<br>Berceau : bloc d'entraînement (le même pour les deux axes) | 2 | 13 | 45 | `Largeur_du_tenon` 40,3 · `D_logement_6800` 19,15 · `D_levre` 16 · `D_percage_M3` 3,5 · `Ecrou_M3_largeur` 5,8 · `D_percage_M5` 5,6 |
+| 11 | **`Vis_Sans_Fin`**<br>Vis sans fin imprimée, un filet au pas de 3 (la même pour les deux axes) | 2 | 14 | 58 | `D_fond_de_filet` 6,5 · `D_douille` 5,4 · `D_trou_de_la_tige` 4,2 |
+| 12 | **`Molette_Vis`**<br>Molette du bout de la vis sans fin | 2 | 8 | 32 | aucune |
+| 13 | **`Palier_Axe`**<br>Palier de l'axe d'élévation (le même des deux côtés) | 2 | 15 | 61 | `D_logement_608` 22,15 · `D_levre` 13,2 · `D_percage_M5` 5,6 · `D_percage_M3` 3,5 |
+| 14 | **`Ferrure_Gauche`**<br>Ferrure gauche | 1 | 7 | 23 | `D_percage_M8` 8,3 · `Tete_M8_sur_plats` 13,3 · `D_percage_M3` 3,5 |
+| 15 | **`Ferrure_Secteur`**<br>Ferrure droite et secteur d'élévation | 1 | 17 | 80 | `Ep_secteur` 10 · `D_percage_M8` 8,3 · `Tete_M8_sur_plats` 13,3 · `D_percage_M3` 3,5 |
+| 16 | **`Bras_Droit`**<br>Bras droit, caisson en L | 1 | 10 | 88 | `Largeur_du_bras` 40 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
+| 17 | **`Bras_Gauche`**<br>Bras gauche, caisson en L | 1 | 7 | 66 | `Largeur_du_bras` 40 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
+| 18 | **`Console_Boite_Droite`**<br>Console droite de la boîte électronique | 1 | 7 | 96 | `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
+| 19 | **`Console_Boite_Gauche`**<br>Console gauche de la boîte électronique | 1 | 7 | 96 | `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
+| 20 | **`Support_Fin_Course`**<br>Support du fin de course d'élévation | 1 | 5 | 29 | `Epaisseur` 10 · `D_percage_M3` 3,5 · `D_pions` 2,2 |
+| 21 | **`Capteur_Solaire_Boitier`**<br>Capteur solaire : boîtier noir, croix d'ombre | 1 | 5 | 43 | `Cote_du_boitier` 32 · `Epaisseur_des_murs` 5 |
+| 22 | **`Capteur_Solaire_Support`**<br>Équerre du capteur solaire, vissée sur le petit côté du cadre | 1 | 4 | 30 | `D_percage_M3` 3,5 |
+| 23 | **`Support_Plaque`**<br>Support imprimé de la plaque électronique | 1 | 4 | 35 | `Largeur_des_traverses` 14 |
+| 24 | **`Eprouvette_Ajustements`**<br>Éprouvette d'ajustements, à imprimer en premier | 1 | 28 | 51 | `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
+| 25 | **`Support_Essai`**<br>Support du banc d'essai | 1 | 6 | 51 | `Largeur` 40 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
+<!-- fin -->
+
+## Ce qu'il reste à faire pour le cahier des charges
+
+Il demande les pièces paramétrées **et** l'assemblage complet avec ses mobilités.
+
+* **Les pièces** : lancer la macro, puis ajouter le dossier `Pieces SolidWorks` ici, sur GitHub (*Add file › Upload files*).
+* **L'assemblage avec ses deux rotations** : pas encore fait. En attendant, [`Tete_Rotative_Fourche.step`](../Fichiers%203D%20%28CAO%29/Tete_Rotative_Fourche.step) s'ouvre dans SolidWorks comme un
+  assemblage complet, avec les vis, les roulements et les moteurs, mais sans mouvement.
+
+À dire simplement à l'enseignant : la tête est dessinée en Python (CadQuery), et ces pièces SolidWorks sont construites par une macro, à partir des mêmes cotes.
+
+## Modifier la macro
+
+Elle est écrite par les scripts de [`scripts/solidworks/`](../../scripts/solidworks). Seuls les réglages du début se changent à la main : avec ou sans cotes, équations, fichiers STEP.
+
+| Fichier | Rôle |
+|---|---|
+| `recettes.py` | Les 25 pièces, décrites fonction par fonction comme on les dessinerait dans SolidWorks. Les cotes viennent de `scripts/generate_fourche.py` |
+| `esquisses.py` | Les contours, et le calcul automatique des relations et des cotes de chaque esquisse |
+| `verifier.py` | **Compare chaque pièce au fichier STEP imprimé**, et note dans `references.json` ce que la macro doit trouver après chaque fonction |
+| `moteur.vba`, `macro.py` | La partie fixe de la macro, et le script qui écrit `Construire_pieces.swb` et le tableau ci-dessus |
+| `essai_macro.py`, `faux_solidworks.py`, `pont_uno.py`, `api_solidworks.json` | **L'essai sans SolidWorks** : LibreOffice exécute le vrai code de la macro, face à un SolidWorks simulé qui contrôle chaque commande et construit vraiment les pièces. Passé pour les 25 pièces, deux fois : avec les conventions de la documentation, puis avec les conventions contraires |
+
+Si la CAO change, depuis la racine du dépôt :
+
+```
+python scripts/solidworks/verifier.py                     # compare les 25 pièces aux fichiers STEP (une minute)
+python scripts/solidworks/macro.py                        # réécrit la macro et le tableau
+python scripts/solidworks/essai_macro.py documentee TOUT  # l'essaie (quelques minutes ; LibreOffice et python3-uno)
+```

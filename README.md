@@ -310,6 +310,7 @@ le même principe.
 ```
 Cas Terrestre (démonstration)/     LE MODÈLE À CONSTRUIRE (fourche, 28BYJ-48), et son README
   Fichiers 3D (CAO)/               pièces à imprimer (STL + STEP), éprouvette, assemblages
+  Fichiers SolidWorks (macro)/     macro qui construit ces pièces dans SolidWorks, avec cotes et variables
   Partie Matière/                  dossier L3 (plans, note de calcul, DFAM...), visserie, images, calculs
   Partie Information/              programmes (Heltec, ESP32-C3, banc d'essai), implantation Fritzing, brochage
   Partie Energie/                  schéma électrique (QElectroTech, PDF), section des fils, bilan sur un an
@@ -322,6 +323,7 @@ Cas Lunaire/                       l'étude de conception pour la Lune, et son R
 scripts/                           scripts Python qui génèrent la CAO, les contrôles et les rendus, et qui essaient les programmes
   carte_des_questions/             fabrique la page web « Carte des questions » : images, questions et 3D (bouton « Naviguer »)
   dossier_l3/                      écrit les documents de « Dossier L3/ » à partir de la CAO et des calculs
+  solidworks/                      écrit la macro SolidWorks, et vérifie que ses pièces sont identiques à celles qu'on imprime
 tracker_solaire_composants.pdf     liste des composants à commander, telle qu'elle a été envoyée au professeur
 requirements.txt                   dépendances Python
 LICENSE                            licence CC BY-NC-SA 4.0
@@ -349,6 +351,7 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | `scripts/essai_programme_moteurs.py` | Compile et essaie sur PC le programme de l'ESP32-C3 (`Cas Terrestre (démonstration)/Partie Information/Programmes/moteurs_esp32c3/`), avec une fausse carte et deux rotors simulés |
 | **`scripts/essai_programme_heltec.py`** | **Les deux programmes ensemble, dans un monde simulé** (`scripts/essai_heltec/`) : journées entières, nuages, pannes, coupures ; image dans `Cas Terrestre (démonstration)/Partie Information/Images/` |
 | **`scripts/dossier_l3/`** | **Écrit les documents du projet L3** : plans cotés sur la CAO, schémas, étude « poids et vent » (éléments finis), textes en Word et en PDF ; mode d'emploi dans [`Dossier L3/`](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Dossier%20L3/README.md) |
+| **`scripts/solidworks/`** | **Écrit la macro SolidWorks du cas terrestre**, compare ses 25 pièces aux fichiers à imprimer, et l'essaie sans SolidWorks ; mode d'emploi dans [`Fichiers SolidWorks (macro)/`](Cas%20Terrestre%20%28d%C3%A9monstration%29/Fichiers%20SolidWorks%20%28macro%29/README.md) |
 | `scripts/generate_liste_visserie.py` | Écrit `Liste-visserie.pdf` et compare ses quantités à la CAO |
 | `scripts/render_fourche.py` | Rendus du cas terrestre (`Cas Terrestre (démonstration)/Partie Matière/Images/fourche_*.png`, `trepied_fourche_*.png`) et vues éclatées du montage, au même endroit |
 | **`scripts/generate_boite.py`** | La boîte étanche de l'électronique, derrière le panneau : cotes, contenu, plan de perçage, contrôle que tout tient dedans ; utilisé par `generate_fourche.py` |
@@ -371,6 +374,10 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 Un fichier SolidWorks natif (`.SLDASM` / `.SLDPRT`) ne peut être écrit que par SolidWorks
 lui-même. Le format STEP AP214 fourni s'ouvre directement comme un assemblage complet,
 avec les noms des pièces, les sous-assemblages et les couleurs.
+
+**Pour de vraies pièces paramétrées** (esquisses, cotes, arbre de création), le cas terrestre a une
+[macro](Cas%20Terrestre%20%28d%C3%A9monstration%29/Fichiers%20SolidWorks%20%28macro%29/README.md) : elle construit
+les 25 pièces imprimées dans SolidWorks, et vérifie qu'elles sont identiques aux originales.
 
 Code couleur de la visserie dans les assemblages (`Tracker_Lunaire_*.step`,
 `Tete_Rotative_*.step`, `Demo_Trepied.step`) :

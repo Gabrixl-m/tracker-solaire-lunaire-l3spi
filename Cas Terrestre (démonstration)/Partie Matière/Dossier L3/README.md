@@ -18,8 +18,9 @@ les plans.
 | [`Controle_et_essais.pdf`](Controle_et_essais.pdf) · [Word](Controle_et_essais.docx) | Rapport de contrôle dimensionnel, fiches d'essais | Mesurer 142 cotes, faire 12 essais |
 | [`Controle_dimensionnel.csv`](Controle_dimensionnel.csv) | Le tableau du contrôle, pour un tableur | — |
 
-**Ce que ce dossier ne contient pas** : les pièces paramétrées et l'assemblage au format SolidWorks, et la simulation SolidWorks. Seul SolidWorks peut les écrire. Les pièces et
-l'assemblage s'y ouvrent en STEP, depuis le dossier du [cas terrestre](../../README.md) (§ 10).
+**Ce que ce dossier ne contient pas** : les pièces paramétrées et l'assemblage au format SolidWorks, et la simulation SolidWorks. Seul SolidWorks peut les écrire. **Pour les pièces, une
+[macro](../../Fichiers%20SolidWorks%20%28macro%29/README.md) fait le travail** : il reste à la lancer. L'assemblage s'ouvre en STEP, sans ses mobilités, depuis le dossier du
+[cas terrestre](../../README.md) (§ 10).
 
 **Par où commencer** : montrer les 16 écarts à l'enseignant, avant de commander et d'imprimer. Le premier (un trépied à la place de l'embase lestée) peut changer la tête, et la place de la batterie.
 

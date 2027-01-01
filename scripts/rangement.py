@@ -4,6 +4,7 @@ import os
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TERRESTRE = os.path.join(RACINE, "Cas Terrestre (démonstration)")
 CAO = os.path.join(TERRESTRE, "Fichiers 3D (CAO)")
+SOLIDWORKS = os.path.join(TERRESTRE, "Fichiers SolidWorks (macro)")
 MATIERE, INFORMATION, ENERGIE = (os.path.join(TERRESTRE, "Partie " + p) for p in ("Matière", "Information", "Energie"))
 IMAGES, CALCULS, DOSSIER_L3 = (os.path.join(MATIERE, d) for d in ("Images", "Calculs", "Dossier L3"))
 PROGRAMMES = os.path.join(INFORMATION, "Programmes")

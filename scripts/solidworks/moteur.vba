@@ -22,7 +22,7 @@ Const GARDER_OUVERTES = False     ' laisse les pieces ouvertes a la fin
 Const DOSSIER_SORTIE = "Pieces SolidWorks"
 
 Const NB_PIECES = 0               ' ecrit par macro.py
-Const VERSION = 2
+Const VERSION = 3
 
 ' --- SolidWorks -----------------------------------------------------------------------------
 Dim swApp As Object               ' SolidWorks
@@ -38,6 +38,7 @@ Dim Esq As Object, EsqFeat As Object
 Dim EsqNom As String, EsqAxe As Long, EsqH As Double, IU As Long, IV As Long
 Dim EsqFermee As Boolean, EsqSoudee As Boolean
 Dim RepO(2) As Double, RepM(2, 2) As Double        ' coordonnees du modele -> de l'esquisse
+Dim TexteReperes As String
 Dim NbSeg As Long, SegAxe As Object
 Dim SegObj(400) As Object, SegGenre(400) As String
 Dim SegU1(400) As Double, SegV1(400) As Double, SegU2(400) As Double, SegV2(400) As Double
@@ -331,6 +332,7 @@ Private Sub Examiner(ByVal piece As Object)
     x = TestX(0) / 1000: y = TestY(0) / 1000: z = TestZ(0) / 1000
     v = swApp.GetCurrentLanguage()
     Dire "langue", v
+    Dire "reperes des esquisses", TexteReperes
     v = piece.ForceRebuild3(False)
     Dire "reconstruction", v
     corps = piece.GetBodies2(0, False)
@@ -459,23 +461,68 @@ Private Function Rang(ByVal axe As String) As Long
     Rang = InStr("XYZ", axe) - 1
 End Function
 
-' Passage des coordonnees du modele a celles de l'esquisse, demande a SolidWorks lui-meme.
+' Passage des coordonnees du modele a celles de l'esquisse. On le lit de deux facons : dans la matrice de SolidWorks, et en lui faisant deplacer l'origine et
+' un point de chaque axe. Un tableau doit lui etre envoye entre doubles parentheses : sans elles, il lit des zeros.
 Private Sub LireRepere(ByVal tr As Object)
-    Dim q As Object, p(2) As Double, v As Variant, i As Long, j As Long
+    Dim q As Object, a As Variant, v As Variant, p(2) As Double, o2(2) As Double, m2(2, 2) As Double
+    Dim i As Long, j As Long, s1 As Double, s2 As Double, dif As Double
     Geste = "repere de l'esquisse"
+    On Error Resume Next
+    a = tr.ArrayData                                              ' lignes : les images des axes X, Y et Z, puis celle de l'origine
+    Signaler "ArrayData"
+    For j = 0 To 2
+        RepO(j) = a(9 + j)
+        For i = 0 To 2
+            RepM(i, j) = a(3 * i + j)
+            s1 = s1 + RepM(i, j) * RepM(i, j)
+        Next
+    Next
+    If Not IsArray(a) Then s1 = 0
+    Err.Clear
     For i = 0 To 3
         For j = 0 To 2
             p(j) = 0
         Next
         If i > 0 Then p(i - 1) = 1
         v = p
-        Set q = Maths.CreatePoint(v)
+        Set q = Nothing
+        Set q = Maths.CreatePoint((v))
         Set q = q.MultiplyTransform(tr)
         v = q.ArrayData
         For j = 0 To 2
-            If i = 0 Then RepO(j) = v(j) Else RepM(i - 1, j) = v(j) - RepO(j)
+            If i = 0 Then
+                o2(j) = v(j)
+            Else
+                m2(i - 1, j) = v(j) - o2(j)
+                s2 = s2 + m2(i - 1, j) * m2(i - 1, j)
+            End If
         Next
     Next
+    Err.Clear
+    For j = 0 To 2
+        dif = dif + Abs(RepO(j) - o2(j))
+        For i = 0 To 2
+            dif = dif + Abs(RepM(i, j) - m2(i, j))
+        Next
+    Next
+    If Len(TexteReperes) < 600 Then
+        TexteReperes = TexteReperes & " ["
+        For i = 0 To 2
+            TexteReperes = TexteReperes & " " & Round(RepM(i, 0)) & "," & Round(RepM(i, 1)) & "," & Round(RepM(i, 2))
+        Next
+        TexteReperes = TexteReperes & " ; " & N3(s1) & " " & N3(s2) & " " & N3(dif) & "]"
+    End If
+    On Error GoTo 0
+    If Abs(s2 - 3) < 0.000001 And dif > 0.000001 Then             ' ils different : on croit les points
+        For j = 0 To 2
+            RepO(j) = o2(j)
+            For i = 0 To 2
+                RepM(i, j) = m2(i, j)
+            Next
+        Next
+    ElseIf Abs(s1 - 3) > 0.000001 Then
+        Err.Raise 1007, , "repere de l'esquisse illisible"
+    End If
 End Sub
 
 Private Function EX(ByVal u As Double, ByVal v As Double) As Double
@@ -524,16 +571,26 @@ Private Sub Contour(ByVal chemin As String)
 End Sub
 
 Private Sub Trait(ByVal u1 As Double, ByVal v1 As Double, ByVal u2 As Double, ByVal v2 As Double)
-    Dim s As Object
-    Set s = Doc.SketchManager.CreateLine(EX(u1, v1), EY(u1, v1), 0, EX(u2, v2), EY(u2, v2), 0)
+    Dim s As Object, k As Long
+    For k = 0 To 1
+        If k = 1 Then Doc.SketchManager.AddToDB = False           ' refuse : on le demande comme a la main
+        Set s = Doc.SketchManager.CreateLine(EX(u1, v1), EY(u1, v1), 0, EX(u2, v2), EY(u2, v2), 0)
+        If Not s Is Nothing Then Exit For
+    Next
+    Doc.SketchManager.AddToDB = True
     Retenir s, "L", u1, v1, u2, v2, 0, 0, 0
 End Sub
 
 Private Sub ArcDe(ByVal cu As Double, ByVal cv As Double, ByVal u1 As Double, ByVal v1 As Double, ByVal u2 As Double, ByVal v2 As Double, ByVal sens As Double)
-    Dim s As Object, d As Long
+    Dim s As Object, d As Long, k As Long
     d = sens
     If RepM(IU, 0) * RepM(IV, 1) - RepM(IV, 0) * RepM(IU, 1) < 0 Then d = -d      ' plan vu de l'autre cote
-    Set s = Doc.SketchManager.CreateArc(EX(cu, cv), EY(cu, cv), 0, EX(u1, v1), EY(u1, v1), 0, EX(u2, v2), EY(u2, v2), 0, d)
+    For k = 0 To 1
+        If k = 1 Then Doc.SketchManager.AddToDB = False
+        Set s = Doc.SketchManager.CreateArc(EX(cu, cv), EY(cu, cv), 0, EX(u1, v1), EY(u1, v1), 0, EX(u2, v2), EY(u2, v2), 0, d)
+        If Not s Is Nothing Then Exit For
+    Next
+    Doc.SketchManager.AddToDB = True
     Retenir s, "A", u1, v1, u2, v2, cu, cv, RacineCarree((u1 - cu) * (u1 - cu) + (v1 - cv) * (v1 - cv))
 End Sub
 
@@ -544,7 +601,9 @@ Private Sub Rond(ByVal cu As Double, ByVal cv As Double, ByVal r As Double)
 End Sub
 
 Private Sub Retenir(ByVal s As Object, ByVal genre As String, ByVal u1 As Double, ByVal v1 As Double, ByVal u2 As Double, ByVal v2 As Double, ByVal cu As Double, ByVal cv As Double, ByVal r As Double)
-    If s Is Nothing Then Err.Raise 1006, , "un trait de l'esquisse " & EsqNom & " est refuse"
+    If s Is Nothing Then
+        Err.Raise 1006, , "un trait de l'esquisse " & EsqNom & " est refuse : " & genre & NbSeg & " de (" & N3(EX(u1, v1) * 1000) & ", " & N3(EY(u1, v1) * 1000) & ") a (" & N3(EX(u2, v2) * 1000) & ", " & N3(EY(u2, v2) * 1000) & ")"
+    End If
     Set SegObj(NbSeg) = s
     SegGenre(NbSeg) = genre
     SegU1(NbSeg) = u1: SegV1(NbSeg) = v1: SegU2(NbSeg) = u2: SegV2(NbSeg) = v2
@@ -630,7 +689,7 @@ End Sub
 
 ' Deux points confondus deviennent un seul. Trois facons de le demander ; on recompte les points pour savoir si c'est fait.
 Private Function Fusionner(ByVal i As Long, ByVal j As Long) As Boolean
-    Dim k As Long, avant As Long, deux(1) As Object
+    Dim k As Long, avant As Long, deux(1) As Object, v As Variant, r As Object
     On Error Resume Next
     avant = NbPts
     For k = 0 To 2
@@ -640,7 +699,8 @@ Private Function Fusionner(ByVal i As Long, ByVal j As Long) As Boolean
         If k = 0 Then
             Set deux(0) = PtObj(i)
             Set deux(1) = PtObj(j)
-            Esq.RelationManager.AddRelation deux, 42
+            v = deux
+            Set r = Esq.RelationManager.AddRelation((v), 42)
         Else
             Doc.SketchAddConstraints IIf(k = 1, "sgMERGEPOINTS", "sgCOINCIDENT")
         End If
@@ -748,7 +808,7 @@ End Sub
 ' Pose une relation sur un ou deux reperes. SolidWorks ne dit rien quand il la refuse : on verifie que l'esquisse en compte une de plus. Sinon on essaie
 ' les autres noms de la relation, puis l'autre commande, puis une autre facon de designer l'origine.
 Private Function Relier(ByVal genre As Long, ByVal a As String, ByVal b As String) As Boolean
-    Dim noms As Variant, k As Long, tour As Long, n As Long, un(0) As Object, deux(1) As Object
+    Dim noms As Variant, v As Variant, k As Long, tour As Long, n As Long, un(0) As Object, deux(1) As Object, r As Object
     On Error Resume Next
     Select Case genre
         Case 4: noms = Array("sgHORIZONTAL2D", "sgHORIZONTAL")
@@ -768,11 +828,13 @@ Private Function Relier(ByVal genre As Long, ByVal a As String, ByVal b As Strin
                     Doc.SketchAddConstraints noms(k)
                 ElseIf b = "" Then
                     Set un(0) = Repere(a)
-                    Esq.RelationManager.AddRelation un, genre
+                    v = un
+                    Set r = Esq.RelationManager.AddRelation((v), genre)
                 Else
                     Set deux(0) = Repere(a)
                     Set deux(1) = Repere(b)
-                    Esq.RelationManager.AddRelation deux, genre
+                    v = deux
+                    Set r = Esq.RelationManager.AddRelation((v), genre)
                 End If
                 If NbRelations(Esq) > n Then
                     Relier = True
@@ -1422,9 +1484,9 @@ Private Function PoserEquations(ByRef dist As Double) As String
     g.EvaluateAll
     Reconstruire Doc
     d = EcartPoints(Doc)
-    If n = NbEq And Conforme(d) Then
+    If Conforme(d) Then                                           ' celles qui sont acceptees restent, meme s'il en manque
         dist = d
-        PoserEquations = ", " & NbEq & " equations"
+        PoserEquations = ", " & n & " equations" & IIf(n < NbEq, " sur " & NbEq, "")
         Exit Function
     End If
     Alerter "avec les equations : volume " & N3(MV) & ", ecart des points " & N5(d)
@@ -1432,7 +1494,7 @@ Private Function PoserEquations(ByRef dist As Double) As String
 Rate:
     Signaler "equations"
     Resume Retirer
-Retirer:                                                          ' une equation refusee ou fausse : on les enleve toutes, la piece garde ses cotes
+Retirer:                                                          ' elles deforment la piece : on les enleve toutes, elle garde ses cotes
     On Error Resume Next
     For i = g.GetCount() - 1 To avant Step -1
         g.Delete i

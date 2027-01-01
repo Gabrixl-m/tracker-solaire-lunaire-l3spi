@@ -29,9 +29,9 @@ HUMEURS = {
     # soude : les bouts confondus sont fusionnés d'office ; horaire : « Clockwised » donne un filet à droite ; base : angle de départ de l'hélice, en quarts de tour ;
     # axe : sens de l'axe créé par deux plans ; plan : sens d'un plan décalé ; vides : une esquisse vide est gardée ; balayage : alignement qui marche ;
     # noms : deux points s'alignent par le nom de la relation (sinon, seulement par son numéro) ; egal : deux rayons égaux sont acceptés ; origine : la façon de la
-    # désigner qui marche
-    "documentee": dict(cut=-1, decal="normale", soude=True, horaire=False, base=0, axe=1, plan=1, vides=False, balayage=0, ordre=(2, 1, 0), noms=True, egal=True, origine=0),
-    "contraire": dict(cut=1, decal="sens", soude=False, horaire=True, base=1, axe=-1, plan=-1, vides=True, balayage=10, ordre=(0, 1, 2), noms=False, egal=False, origine=2),
+    # désigner qui marche ; matrice : on peut lire la matrice d'une esquisse
+    "documentee": dict(cut=-1, decal="normale", soude=True, horaire=False, base=0, axe=1, plan=1, vides=False, balayage=0, ordre=(2, 1, 0), noms=True, egal=True, origine=0, matrice=True),
+    "contraire": dict(cut=1, decal="sens", soude=False, horaire=True, base=1, axe=-1, plan=-1, vides=True, balayage=10, ordre=(0, 1, 2), noms=False, egal=False, origine=2, matrice=False),
 }
 # noms écrits dans la documentation de SketchAddConstraints, et numéro de chaque relation (swConstraintType_e) ; les autres noms sont ignorés sans rien dire
 RELATIONS = {"sgHORIZONTAL2D": 4, "sgVERTICAL2D": 5, "sgTANGENT": 6, "sgCOINCIDENT": 9, "sgSAMELENGTH": 14, "sgFIXED": 17, "sgHORIZONTALPOINTS2D": 25, "sgVERTPOINTS2D": 26}
@@ -104,11 +104,18 @@ class Faux:
 class Transformation(Faux):
     INTERFACES = ("IMathTransform",)
 
-    def __init__(self, M, o):
-        self.M, self.o = M, o                                               # p' = M (p - o), en mètres
+    def __init__(self, M, o, lisible=True):
+        self.M, self.o, self.lisible = M, o, lisible                        # p' = M (p - o), en mètres
 
     def appliquer(self, p):
         return self.M @ (np.array(p, float) - self.o)
+
+    def lire_ArrayData(self):
+        """16 nombres : les images des axes X, Y et Z, celle de l'origine, l'échelle, et trois nombres inutiles."""
+        if not self.lisible:
+            return None
+        t = self.appliquer((0, 0, 0))
+        return tuple(float(v) for e in np.eye(3) for v in self.appliquer(e) - t) + tuple(float(v) for v in t) + (1.0, 0.0, 0.0, 0.0)
 
 
 class PointMath(Faux):
@@ -264,7 +271,7 @@ class Esquisse(Faux):
         self.doc, self.plan, self.traits, self.relations, self.cotes = doc, plan, [], [], []
 
     def lire_ModelToSketchTransform(self):
-        return Transformation(self.plan.M, self.plan.o)
+        return Transformation(self.plan.M, self.plan.o, self.doc.humeur["matrice"])
 
     def lire_RelationManager(self):
         return GestionRelations(self)
@@ -461,7 +468,8 @@ class GestionEsquisses(Faux):
 
     def CreateLine(self, x1, y1, z1, x2, y2, z2):
         e = self._esq()
-        assert z1 == z2 == 0 and math.hypot(x2 - x1, y2 - y1) > 1e-7, "trait de longueur nulle"
+        if z1 or z2 or math.hypot(x2 - x1, y2 - y1) < 1e-7:
+            return None                                                     # comme le vrai : un trait de longueur nulle est refusé sans rien dire
         a = e.point(x1, y1)
         return e.ajouter(TraitEsq(e, "L", a, e.point(x2, y2)))
 
@@ -736,6 +744,7 @@ class Equations(Faux):
         m = re.fullmatch(r'"([^"]+)" = (.+)', texte)
         assert rang == -1 and m and "'" not in texte, f"équation illisible : {texte}"      # une apostrophe commence un commentaire, même dans un nom
         nom, expr = m.groups()
+        assert nom not in ("Epaisseur", "Thickness"), f"nom réservé à la tôlerie : {nom}"
 
         def val(k):
             k = k.group(1)

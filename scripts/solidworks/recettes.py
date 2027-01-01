@@ -184,7 +184,7 @@ def moyeu():
 def bague_moyeu():
     p = Piece("Bague_Moyeu", "Bague d'arrêt du moyeu", F.p_bague_moyeu)
     z = F.Z_BAS - F.JEU_6806
-    ep = V("Epaisseur", F.EP_BAGUE)
+    ep = V("Ep_bague", F.EP_BAGUE)
     p.plus("Bague", "Z", z - F.EP_BAGUE, z, cercle(0, 0, V("D_exterieur", R6806["bi"])), ep=ep)
     p.moins("Passage du boulon M8", "Z", z - F.EP_BAGUE - 1, z + 1, cercle(0, 0, V("D_percage_M8", F.D_M8)))
     return p
@@ -209,7 +209,7 @@ def eclisse():
     p = Piece("Eclisse", "Éclisse : relie les deux pieds des bras", F.p_eclisse)
     d, z0, z1 = F.ECLISSE["demi"], Z1 - F.ECLISSE["ep"], Z1
     lam = z1 - F.ECLISSE["lamage"]
-    p.plus("Plaque", "Z", z0, z1, rect(-d, d, -20, 20, 3), ep=V("Epaisseur", F.ECLISSE["ep"]))
+    p.plus("Plaque", "Z", z0, z1, rect(-d, d, -20, 20, 3), ep=V("Ep_eclisse", F.ECLISSE["ep"]))
     p.moins("Chanfreins", "Y", -21, 21, *[polygone([(s * (d - 2.8), z0 - 0.5), (s * (d + 0.5), z0 + 2.8), (s * (d + 0.5), z0 - 0.5)]) for s in (-1, 1)])
     p.moins("Rainures en V", "Y", -60, 60, *rainures(F.CRETES["haut"] + F.CRETES["potence"], z0, 1))
     p.moins("Percages M5", "Z", z0 - 5, z0 + 15, *quatre(F.TROUS_PIED, M5()))
@@ -473,7 +473,7 @@ def support_fdc():
     x0, xv, zv, y0 = F.XD - 10.0, F.XD - 5.0, F.ZT + F.Z_VIS_FDC, -25.25
     q = lambda x, y: (lambda w: (w.y, w.z))(pl.toWorldCoords((x, s * y)))
     pts = [(y0, zv + 12), (y0, zv - 12), (y0 - 7.0, zv - 12), (y0 - 7.0, zv + 4), q(-11.5, 11.6), q(11.5, 11.6), q(11.5, 2.5), q(2.0, 2.5)]
-    p.plus("Bras plat", "X", x0, x0 + 10, polygone(pts), ep=V("Epaisseur", 10.0))
+    p.plus("Bras plat", "X", x0, x0 + 10, polygone(pts), ep=V("Ep_du_bras", 10.0))
     p.moins("Coupe du haut", "X", x0 - 1, x0 + 11, rect(-120, 0, F.Z_HAUT, F.ZT + 80))
     p.moins("Lumiere de reglage M3", "Y", -60, -20, chapelet(xv, zv, M3(), 0.5, 7))
     p.moins("Place de la tete M3", "Y", -90, y0 - 7.0, rect(xv - 3.2, xv + 3.2, zv - 4.8, zv + 4.8))
@@ -582,7 +582,7 @@ def support_essai():
     p = Piece("Support_Essai", "Support du banc d'essai", F.support_essai)
     x0, x1, z0 = F.XD - 10.0, F.XD + 10.0, F.Z_BANC
     p.plus("Montant et semelle", "Y", -20, 20, polygone([(x0, z0), (x1 + 55, z0), (x1 + 55, z0 + 7), (x1 + 12, z0 + 7), (x1 + 2, z0 + 10), (x1, z0 + 12), (x1, F.H_PROF), (x0, F.H_PROF)]),
-           ep=V("Largeur", 40))
+           ep=V("Largeur_du_montant", 40))
     tenon(p, x0, 1, True)
     p.moins("Trous de vis a bois", "Z", z0 - 5, z0 + 15, *[cercle(x1 + x, 0, 5.0) for x in (22.0, 45.0)])
     return p

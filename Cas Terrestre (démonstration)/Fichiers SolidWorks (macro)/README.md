@@ -8,8 +8,8 @@ Rien à redessiner à la main.
 
 > **Les fichiers `.SLDPRT` ne sont pas encore ici.** Seul SolidWorks sait les écrire : ils apparaissent quand on lance la macro, dans un dossier `Pieces SolidWorks` créé à côté d'elle.
 >
-> **État : version 2, à relancer.** Premier vrai essai le 1er janvier 2027, dans SolidWorks 2026 : la pièce 1 s'est dessinée et cotée sans alerte, puis la macro s'est arrêtée sur une erreur pendant son contrôle
-> final. La version 2 n'utilise plus ce qui peut bloquer, continue même si une commande est refusée, et note laquelle. Les pièces 2 à 25 ne sont encore essayées que face à un SolidWorks simulé (voir plus bas).
+> **État : version 3, à relancer.** Essais du 1er janvier 2027 dans SolidWorks 2026 : les pièces 1 et 2 sont sorties **identiques à l'original**. Les 23 autres se sont arrêtées au premier trait, parce que la
+> macro lisait mal l'orientation des esquisses. La version 3 le corrige ; ces 23 pièces ne sont encore essayées que face à un SolidWorks simulé (voir plus bas).
 
 ## Lancer la macro
 
@@ -61,6 +61,7 @@ rester quelques millièmes de millimètre d'écart, bien moins que ce que l'impr
 | « deuxieme essai, sans cotes ni equations », puis `OK` | La forme est exacte, mais les esquisses ne sont pas cotées | À corriger dans la macro |
 | `ECART` | La pièce n'est **pas** identique, ou SolidWorks a refusé une fonction (son nom est écrit) | **Ne pas l'utiliser** : il faut corriger la macro, avec ce rapport |
 | « fichier non enregistre » | Le plus souvent, la pièce est déjà ouverte | La fermer, puis relancer |
+| « equation refusee » | La forme et les cotes sont exactes ; il manque une variable ou un lien entre deux cotes | Utilisable |
 | « points non mesures » | SolidWorks n'a pas voulu mesurer les points de contrôle. Le volume, la surface et le centre de gravité, eux, sont bons | À corriger dans la macro |
 | Lignes « examen », « reglages », « erreur » | Des détails pour corriger la macro à distance | Rien |
 
@@ -73,10 +74,10 @@ Le numéro est celui que la macro demande.
 <!-- pieces -->
 | N° | Pièce | À imprimer | Fonctions | Cotes | Variables globales (mm) |
 |---|---|---|---|---|---|
-| 1 | **`Bague_Moyeu`**<br>Bague d'arrêt du moyeu | 1 | 2 | 2 | `D_exterieur` 33 · `Epaisseur` 4,5 · `D_percage_M8` 8,4 |
+| 1 | **`Bague_Moyeu`**<br>Bague d'arrêt du moyeu | 1 | 2 | 2 | `D_exterieur` 33 · `Ep_bague` 4,5 · `D_percage_M8` 8,4 |
 | 2 | **`Bague_Axe`**<br>Bague de l'axe d'élévation | 2 | 3 | 3 | `D_fut` 12 · `Longueur_du_fut` 4,6 · `D_collerette` 23 · `D_percage_M8` 8,3 |
 | 3 | **`Moyeu`**<br>Moyeu d'azimut | 1 | 9 | 51 | `D_tube` 29,95 · `D_bride` 95 · `Ep_bride` 11 · `D_percage_M8` 8,4 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
-| 4 | **`Eclisse`**<br>Éclisse : relie les deux pieds des bras | 1 | 6 | 53 | `Epaisseur` 9 · `D_percage_M5` 5,6 · `D_lamage_M5` 15,6 |
+| 4 | **`Eclisse`**<br>Éclisse : relie les deux pieds des bras | 1 | 6 | 53 | `Ep_eclisse` 9 · `D_percage_M5` 5,6 · `D_lamage_M5` 15,6 |
 | 5 | **`Potence`**<br>Coeur et potence d'azimut | 1 | 8 | 51 | `Largeur_du_tenon` 40 · `Hauteur_du_tenon` 20 · `D_percage_M8` 8,4 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
 | 6 | **`Fond_Socle`**<br>Fond du socle, serré sur le manchon du trépied | 1 | 8 | 36 | `D_exterieur` 62 · `D_percage_M5` 5,6 · `D_percage_M3` 3,5 |
 | 7 | **`Mors_Trepied`**<br>Mors : serre le manchon du trépied contre le fond | 1 | 6 | 33 | `D_percage_M5` 5,6 |
@@ -92,12 +93,12 @@ Le numéro est celui que la macro demande.
 | 17 | **`Bras_Gauche`**<br>Bras gauche, caisson en L | 1 | 7 | 66 | `Largeur_du_bras` 40 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
 | 18 | **`Console_Boite_Droite`**<br>Console droite de la boîte électronique | 1 | 7 | 96 | `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
 | 19 | **`Console_Boite_Gauche`**<br>Console gauche de la boîte électronique | 1 | 7 | 96 | `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
-| 20 | **`Support_Fin_Course`**<br>Support du fin de course d'élévation | 1 | 5 | 29 | `Epaisseur` 10 · `D_percage_M3` 3,5 · `D_pions` 2,2 |
+| 20 | **`Support_Fin_Course`**<br>Support du fin de course d'élévation | 1 | 5 | 29 | `Ep_du_bras` 10 · `D_percage_M3` 3,5 · `D_pions` 2,2 |
 | 21 | **`Capteur_Solaire_Boitier`**<br>Capteur solaire : boîtier noir, croix d'ombre | 1 | 5 | 43 | `Cote_du_boitier` 32 · `Epaisseur_des_murs` 5 |
 | 22 | **`Capteur_Solaire_Support`**<br>Équerre du capteur solaire, vissée sur le petit côté du cadre | 1 | 4 | 30 | `D_percage_M3` 3,5 |
 | 23 | **`Support_Plaque`**<br>Support imprimé de la plaque électronique | 1 | 4 | 35 | `Largeur_des_traverses` 14 |
 | 24 | **`Eprouvette_Ajustements`**<br>Éprouvette d'ajustements, à imprimer en premier | 1 | 28 | 51 | `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
-| 25 | **`Support_Essai`**<br>Support du banc d'essai | 1 | 6 | 51 | `Largeur` 40 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
+| 25 | **`Support_Essai`**<br>Support du banc d'essai | 1 | 6 | 51 | `Largeur_du_montant` 40 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
 <!-- fin -->
 
 ## Ce qu'il reste à faire pour le cahier des charges

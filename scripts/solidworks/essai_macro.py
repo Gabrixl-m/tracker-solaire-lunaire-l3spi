@@ -34,6 +34,9 @@ def adapter(code):
     pièces sont répartis dans d'autres modules, et « Private » devient « Public » pour qu'ils se voient."""
     entree = re.findall(r"(?m)^(?:Private |Public )?(?:Sub|Function) (\w+)\(\)", code)
     assert entree == ["main"], f"SolidWorks lancerait {entree[-1]}, le dernier sous-programme sans argument"
+    for m in re.findall(r"\.(?:CreatePoint|AddRelation)[ (].*", code):
+        assert re.search(r"\(\(\w+\)", m), f"un tableau doit être envoyé entre doubles parenthèses, sinon SolidWorks lit des zéros : {m}"
+
     def remplace(a, b, n=None):
         nonlocal code
         assert code.count(a) and (n is None or code.count(a) == n), (a, code.count(a))

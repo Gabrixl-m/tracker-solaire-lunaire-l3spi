@@ -22,7 +22,7 @@ Const GARDER_OUVERTES = False     ' laisse les pieces ouvertes a la fin
 Const DOSSIER_SORTIE = "Pieces SolidWorks"
 
 Const NB_PIECES = 25
-Const VERSION = 2
+Const VERSION = 3
 
 ' --- SolidWorks -----------------------------------------------------------------------------
 Dim swApp As Object               ' SolidWorks
@@ -38,6 +38,7 @@ Dim Esq As Object, EsqFeat As Object
 Dim EsqNom As String, EsqAxe As Long, EsqH As Double, IU As Long, IV As Long
 Dim EsqFermee As Boolean, EsqSoudee As Boolean
 Dim RepO(2) As Double, RepM(2, 2) As Double        ' coordonnees du modele -> de l'esquisse
+Dim TexteReperes As String
 Dim NbSeg As Long, SegAxe As Object
 Dim SegObj(400) As Object, SegGenre(400) As String
 Dim SegU1(400) As Double, SegV1(400) As Double, SegU2(400) As Double, SegV2(400) As Double
@@ -331,6 +332,7 @@ Private Sub Examiner(ByVal piece As Object)
     x = TestX(0) / 1000: y = TestY(0) / 1000: z = TestZ(0) / 1000
     v = swApp.GetCurrentLanguage()
     Dire "langue", v
+    Dire "reperes des esquisses", TexteReperes
     v = piece.ForceRebuild3(False)
     Dire "reconstruction", v
     corps = piece.GetBodies2(0, False)
@@ -459,23 +461,68 @@ Private Function Rang(ByVal axe As String) As Long
     Rang = InStr("XYZ", axe) - 1
 End Function
 
-' Passage des coordonnees du modele a celles de l'esquisse, demande a SolidWorks lui-meme.
+' Passage des coordonnees du modele a celles de l'esquisse. On le lit de deux facons : dans la matrice de SolidWorks, et en lui faisant deplacer l'origine et
+' un point de chaque axe. Un tableau doit lui etre envoye entre doubles parentheses : sans elles, il lit des zeros.
 Private Sub LireRepere(ByVal tr As Object)
-    Dim q As Object, p(2) As Double, v As Variant, i As Long, j As Long
+    Dim q As Object, a As Variant, v As Variant, p(2) As Double, o2(2) As Double, m2(2, 2) As Double
+    Dim i As Long, j As Long, s1 As Double, s2 As Double, dif As Double
     Geste = "repere de l'esquisse"
+    On Error Resume Next
+    a = tr.ArrayData                                              ' lignes : les images des axes X, Y et Z, puis celle de l'origine
+    Signaler "ArrayData"
+    For j = 0 To 2
+        RepO(j) = a(9 + j)
+        For i = 0 To 2
+            RepM(i, j) = a(3 * i + j)
+            s1 = s1 + RepM(i, j) * RepM(i, j)
+        Next
+    Next
+    If Not IsArray(a) Then s1 = 0
+    Err.Clear
     For i = 0 To 3
         For j = 0 To 2
             p(j) = 0
         Next
         If i > 0 Then p(i - 1) = 1
         v = p
-        Set q = Maths.CreatePoint(v)
+        Set q = Nothing
+        Set q = Maths.CreatePoint((v))
         Set q = q.MultiplyTransform(tr)
         v = q.ArrayData
         For j = 0 To 2
-            If i = 0 Then RepO(j) = v(j) Else RepM(i - 1, j) = v(j) - RepO(j)
+            If i = 0 Then
+                o2(j) = v(j)
+            Else
+                m2(i - 1, j) = v(j) - o2(j)
+                s2 = s2 + m2(i - 1, j) * m2(i - 1, j)
+            End If
         Next
     Next
+    Err.Clear
+    For j = 0 To 2
+        dif = dif + Abs(RepO(j) - o2(j))
+        For i = 0 To 2
+            dif = dif + Abs(RepM(i, j) - m2(i, j))
+        Next
+    Next
+    If Len(TexteReperes) < 600 Then
+        TexteReperes = TexteReperes & " ["
+        For i = 0 To 2
+            TexteReperes = TexteReperes & " " & Round(RepM(i, 0)) & "," & Round(RepM(i, 1)) & "," & Round(RepM(i, 2))
+        Next
+        TexteReperes = TexteReperes & " ; " & N3(s1) & " " & N3(s2) & " " & N3(dif) & "]"
+    End If
+    On Error GoTo 0
+    If Abs(s2 - 3) < 0.000001 And dif > 0.000001 Then             ' ils different : on croit les points
+        For j = 0 To 2
+            RepO(j) = o2(j)
+            For i = 0 To 2
+                RepM(i, j) = m2(i, j)
+            Next
+        Next
+    ElseIf Abs(s1 - 3) > 0.000001 Then
+        Err.Raise 1007, , "repere de l'esquisse illisible"
+    End If
 End Sub
 
 Private Function EX(ByVal u As Double, ByVal v As Double) As Double
@@ -524,16 +571,26 @@ Private Sub Contour(ByVal chemin As String)
 End Sub
 
 Private Sub Trait(ByVal u1 As Double, ByVal v1 As Double, ByVal u2 As Double, ByVal v2 As Double)
-    Dim s As Object
-    Set s = Doc.SketchManager.CreateLine(EX(u1, v1), EY(u1, v1), 0, EX(u2, v2), EY(u2, v2), 0)
+    Dim s As Object, k As Long
+    For k = 0 To 1
+        If k = 1 Then Doc.SketchManager.AddToDB = False           ' refuse : on le demande comme a la main
+        Set s = Doc.SketchManager.CreateLine(EX(u1, v1), EY(u1, v1), 0, EX(u2, v2), EY(u2, v2), 0)
+        If Not s Is Nothing Then Exit For
+    Next
+    Doc.SketchManager.AddToDB = True
     Retenir s, "L", u1, v1, u2, v2, 0, 0, 0
 End Sub
 
 Private Sub ArcDe(ByVal cu As Double, ByVal cv As Double, ByVal u1 As Double, ByVal v1 As Double, ByVal u2 As Double, ByVal v2 As Double, ByVal sens As Double)
-    Dim s As Object, d As Long
+    Dim s As Object, d As Long, k As Long
     d = sens
     If RepM(IU, 0) * RepM(IV, 1) - RepM(IV, 0) * RepM(IU, 1) < 0 Then d = -d      ' plan vu de l'autre cote
-    Set s = Doc.SketchManager.CreateArc(EX(cu, cv), EY(cu, cv), 0, EX(u1, v1), EY(u1, v1), 0, EX(u2, v2), EY(u2, v2), 0, d)
+    For k = 0 To 1
+        If k = 1 Then Doc.SketchManager.AddToDB = False
+        Set s = Doc.SketchManager.CreateArc(EX(cu, cv), EY(cu, cv), 0, EX(u1, v1), EY(u1, v1), 0, EX(u2, v2), EY(u2, v2), 0, d)
+        If Not s Is Nothing Then Exit For
+    Next
+    Doc.SketchManager.AddToDB = True
     Retenir s, "A", u1, v1, u2, v2, cu, cv, RacineCarree((u1 - cu) * (u1 - cu) + (v1 - cv) * (v1 - cv))
 End Sub
 
@@ -544,7 +601,9 @@ Private Sub Rond(ByVal cu As Double, ByVal cv As Double, ByVal r As Double)
 End Sub
 
 Private Sub Retenir(ByVal s As Object, ByVal genre As String, ByVal u1 As Double, ByVal v1 As Double, ByVal u2 As Double, ByVal v2 As Double, ByVal cu As Double, ByVal cv As Double, ByVal r As Double)
-    If s Is Nothing Then Err.Raise 1006, , "un trait de l'esquisse " & EsqNom & " est refuse"
+    If s Is Nothing Then
+        Err.Raise 1006, , "un trait de l'esquisse " & EsqNom & " est refuse : " & genre & NbSeg & " de (" & N3(EX(u1, v1) * 1000) & ", " & N3(EY(u1, v1) * 1000) & ") a (" & N3(EX(u2, v2) * 1000) & ", " & N3(EY(u2, v2) * 1000) & ")"
+    End If
     Set SegObj(NbSeg) = s
     SegGenre(NbSeg) = genre
     SegU1(NbSeg) = u1: SegV1(NbSeg) = v1: SegU2(NbSeg) = u2: SegV2(NbSeg) = v2
@@ -630,7 +689,7 @@ End Sub
 
 ' Deux points confondus deviennent un seul. Trois facons de le demander ; on recompte les points pour savoir si c'est fait.
 Private Function Fusionner(ByVal i As Long, ByVal j As Long) As Boolean
-    Dim k As Long, avant As Long, deux(1) As Object
+    Dim k As Long, avant As Long, deux(1) As Object, v As Variant, r As Object
     On Error Resume Next
     avant = NbPts
     For k = 0 To 2
@@ -640,7 +699,8 @@ Private Function Fusionner(ByVal i As Long, ByVal j As Long) As Boolean
         If k = 0 Then
             Set deux(0) = PtObj(i)
             Set deux(1) = PtObj(j)
-            Esq.RelationManager.AddRelation deux, 42
+            v = deux
+            Set r = Esq.RelationManager.AddRelation((v), 42)
         Else
             Doc.SketchAddConstraints IIf(k = 1, "sgMERGEPOINTS", "sgCOINCIDENT")
         End If
@@ -748,7 +808,7 @@ End Sub
 ' Pose une relation sur un ou deux reperes. SolidWorks ne dit rien quand il la refuse : on verifie que l'esquisse en compte une de plus. Sinon on essaie
 ' les autres noms de la relation, puis l'autre commande, puis une autre facon de designer l'origine.
 Private Function Relier(ByVal genre As Long, ByVal a As String, ByVal b As String) As Boolean
-    Dim noms As Variant, k As Long, tour As Long, n As Long, un(0) As Object, deux(1) As Object
+    Dim noms As Variant, v As Variant, k As Long, tour As Long, n As Long, un(0) As Object, deux(1) As Object, r As Object
     On Error Resume Next
     Select Case genre
         Case 4: noms = Array("sgHORIZONTAL2D", "sgHORIZONTAL")
@@ -768,11 +828,13 @@ Private Function Relier(ByVal genre As Long, ByVal a As String, ByVal b As Strin
                     Doc.SketchAddConstraints noms(k)
                 ElseIf b = "" Then
                     Set un(0) = Repere(a)
-                    Esq.RelationManager.AddRelation un, genre
+                    v = un
+                    Set r = Esq.RelationManager.AddRelation((v), genre)
                 Else
                     Set deux(0) = Repere(a)
                     Set deux(1) = Repere(b)
-                    Esq.RelationManager.AddRelation deux, genre
+                    v = deux
+                    Set r = Esq.RelationManager.AddRelation((v), genre)
                 End If
                 If NbRelations(Esq) > n Then
                     Relier = True
@@ -1422,9 +1484,9 @@ Private Function PoserEquations(ByRef dist As Double) As String
     g.EvaluateAll
     Reconstruire Doc
     d = EcartPoints(Doc)
-    If n = NbEq And Conforme(d) Then
+    If Conforme(d) Then                                           ' celles qui sont acceptees restent, meme s'il en manque
         dist = d
-        PoserEquations = ", " & NbEq & " equations"
+        PoserEquations = ", " & n & " equations" & IIf(n < NbEq, " sur " & NbEq, "")
         Exit Function
     End If
     Alerter "avec les equations : volume " & N3(MV) & ", ecart des points " & N5(d)
@@ -1432,7 +1494,7 @@ Private Function PoserEquations(ByRef dist As Double) As String
 Rate:
     Signaler "equations"
     Resume Retirer
-Retirer:                                                          ' une equation refusee ou fausse : on les enleve toutes, la piece garde ses cotes
+Retirer:                                                          ' elles deforment la piece : on les enleve toutes, elle garde ses cotes
     On Error Resume Next
     For i = g.GetCount() - 1 To avant Step -1
         g.Delete i
@@ -1572,10 +1634,10 @@ Private Sub P01_Bague_Moyeu(ByVal numero As Long)
     Bilan 3599.464075, 0, 0, 23.35, 2185.040522
     Points "16.479523 -0.821775 24.1, 12.322933 -1.028392 21.1, 12.322933 -1.028392 25.6, 4.194788 0.209179 22.6"
     Variable "D_exterieur", 33
-    Variable "Epaisseur", 4.5
+    Variable "Ep_bague", 4.5
     Variable "D_percage_M8", 8.4
     Lier "Diametre@Esq Bague", """D_exterieur"""
-    Lier "Longueur@Bague", """Epaisseur"""
+    Lier "Longueur@Bague", """Ep_bague"""
     Lier "Diametre@Esq Passage du boulon M8", """D_percage_M8"""
     Fin 2
 End Sub
@@ -1781,10 +1843,10 @@ Private Sub P04_Eclisse(ByVal numero As Long)
     Bilan 30162.34999, 0.00000003, 0, 106.40833078, 10845.565544
     Points "-45.221112 -19.99184 108, -48 5.666667 106.533333, -45.940603 19.848731 105.188801, -5.333333 20 108.666667, 45.940603 19.848731 105.188801, 48 -5.666667 106.533333, 45.221112 -19.99184 108, 46.466667 5.666667 102.766667, 40.8 17 110.1, 40.761208 10.223049 109.2, 32.930252 17.930724 108.3, 35.796525 11.139453 104.1, 25.2 17 110.1, -25.2 17 110.1, -25.238792 10.223049 109.2, -33.069748 17.930724 108.3, -30.203475 11.139453 104.1, -40.8 17 110.1, -43.833333 -6.666667 102.666667, -41.833333 -6.666667 103.333333, -38.891868 -3.391562 102, -30.203475 -10.860547 104.1, -33.069748 -17.930724 108.3, -40.761208 -10.223049 110.1, -25.2 -17 109.2, -40.8 -14 109.2, -25.166667 6.666667 103.333333, -23.833333 -6.666667 103.333333, -21 -6.666667 102, -17.333333 -6.666667 102.666667, -14.666667 6.666667 102.666667, -4.666667 -6.666667 102, 14.666667 -6.666667 102.666667"
     Points "16.666667 -6.666667 103.333333, 19.5 -6.666667 102, 23.166667 -6.666667 102.666667, 25.166667 -6.666667 103.333333, 38.891868 -3.391562 102, 35.796525 -10.860547 104.1, 33.069748 -17.930724 108.3, 25.238792 -10.223049 110.1, 40.8 -17 109.2, 25.2 -14 109.2, 41.166667 -6.666667 102.666667, 43.166667 6.666667 103.333333, 44.9 -6.639063 102, 8.515511 -2.900303 111, 5.333333 -20 108.666667, -44.9 -6.639063 102, -46.466667 5.666667 102.766667"
-    Variable "Epaisseur", 9
+    Variable "Ep_eclisse", 9
     Variable "D_percage_M5", 5.6
     Variable "D_lamage_M5", 15.6
-    Lier "Longueur@Plaque", """Epaisseur"""
+    Lier "Longueur@Plaque", """Ep_eclisse"""
     Lier "Demi_X1@Esq Chanfreins", """X1@Esq Chanfreins"" / 2"
     Lier "Demi_X3@Esq Chanfreins", """X3@Esq Chanfreins"" / 2"
     Lier "Demi_X1@Esq Rainures en V", """X1@Esq Rainures en V"" / 2"
@@ -3348,10 +3410,10 @@ Private Sub P20_Support_Fin_Course(ByVal numero As Long)
     Bilan 10803.53717, 155.45024356, -47.17080446, 303.46664671, 4456.869162
     Points "155.456566 -25.25 278.081714, 153.833333 -46.060318 313.929796, 150.5 -40.549736 293.339921, 160.5 -50.819713 311.322255, 157.166667 -27.583333 257, 153.750222 -27.583333 267.972109, 153.750222 -27.583333 268.472109, 153.750222 -27.583333 268.972109, 153.750222 -27.583333 269.472109, 153.750222 -27.583333 269.972109, 153.751689 -29.916667 270.423137, 157.249778 -27.583333 270.027891, 157.249778 -27.583333 269.527891, 157.249778 -27.583333 269.027891, 157.249778 -27.583333 268.527891, 157.249778 -27.583333 268.027891, 157.248311 -29.916667 267.576863, 153.833333 -53.560696 336.022603, 157.166667 -56.06518 340.878852, 157.166667 -59.859722 341.9, 155.456566 -32.25 259.918286, 153.833333 -67.418366 329.014714, 156.566667 -58.119513 306.314714, 145.233333 -61.248146 335.954566, 145.233333 -65.605317 327.512702, 158.7 -32.457072 273.533333, 156.566667 -32.664144 273.8"
     Points "152.3 -32.457072 273.533333, 142.6 -60.355979 335.709284, 142.6 -64.71315 327.267421"
-    Variable "Epaisseur", 10
+    Variable "Ep_du_bras", 10
     Variable "D_percage_M3", 3.5
     Variable "D_pions", 2.2
-    Lier "Longueur@Bras plat", """Epaisseur"""
+    Lier "Longueur@Bras plat", """Ep_du_bras"""
     Lier "Rayon@Esq Lumiere de reglage M3", """D_percage_M3"" / 2"
     Lier "Diametre@Esq Pions du micro rupteur", """D_pions"""
     Fin 5
@@ -3845,10 +3907,10 @@ Private Sub P25_Support_Essai(ByVal numero As Long)
     Bilan 85491.173307, 167.33111878, 0, 226.99199936, 19118.175899
     Points "163.666667 0 190, 150.5 -3.333333 198.287168, 157.166667 -20 224.1, 157.166667 20 224.1, 225.5 -6.666667 192.333333, 191.703685 -2.369785 192.333333, 214.703685 -2.369785 192.333333, 163.833333 -6.666667 280.3, 152.5 12.75 262.175426, 152.5 14.125 258.206143, 152.5 8.625 262.969283, 152.5 11.375 255.030717, 152.5 5.875 259.793857, 152.5 7.25 255.824574, 152.5 12.75 240.800069, 152.5 14.125 236.830786, 152.5 11.375 233.655359, 152.5 7.25 234.449216, 152.5 5.875 238.418499, 152.5 8.625 241.593926, 152.5 -7.25 275.675426, 152.5 -5.875 271.706143, 152.5 -11.375 276.469283, 152.5 -8.625 268.530717, 152.5 -14.125 273.293857, 152.5 -12.75 269.324574, 152.5 -7.25 222.800069, 152.5 -5.875 218.830786, 152.5 -8.625 215.655359, 152.5 -12.75 216.449216, 152.5 -14.125 220.418499, 152.5 -11.375 223.593926, 207.416667 -14.055021 197, 179.166667 -6.666667 198"
     Points "171.833333 -6.666667 200.666667, 170.5 -4.480361 243.590747, 156.5 8.220042 262.222474, 156.5 11.900765 240.777369, 156.5 -11.779958 269.277526, 156.5 -8.099235 222.777369, 165.833333 7.447736 236.473144, 161.166667 12.273359 257.365424, 165.833333 -12.491588 220.902136, 161.166667 -12.273359 274.134576"
-    Variable "Largeur", 40
+    Variable "Largeur_du_montant", 40
     Variable "D_percage_M5", 5.6
     Variable "Ecrou_M5_sur_plats", 8.25
-    Lier "Longueur@Montant et semelle", """Largeur"""
+    Lier "Longueur@Montant et semelle", """Largeur_du_montant"""
     Lier "Diametre@Esq Percages M5 du palier", """D_percage_M5"""
     Lier "Demi_Y2@Esq Percages M5 du palier", """Y2@Esq Percages M5 du palier"" / 2"
     Lier "Sur_plats@Esq Logements des ecrous du palier", """Ecrou_M5_sur_plats"""

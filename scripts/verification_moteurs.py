@@ -17,7 +17,7 @@ La tenue des pièces en PETG quand un moteur force est calculée par scripts/ver
 Tout est calculé : rien n'a été mesuré sur une vraie maquette. Le § 9 du README du cas terrestre dit ce qui vient de fiches
 techniques, ce qui est une hypothèse, et quoi mesurer.
 
-Écrit « docs (extra)/verification_moteurs/ » : effort.png, vent.png et marges.csv.
+Écrit « Cas Terrestre (démonstration)/Partie Matière/Calculs/ » : effort.png, vent.png et marges.csv.
 Utilisation : python scripts/verification_moteurs.py [--rien-ecrire]      (environ 2 minutes, dont la construction de la CAO)
 """
 import csv
@@ -28,9 +28,10 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import rangement as RG
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SORTIE = os.path.join(RACINE, "docs (extra)", "verification_moteurs")
+SORTIE = RG.CALCULS
 PESANTEUR = 9.81
 
 # --- la transmission (cotes de generate_fourche.py) ---------------------------------------------------------------

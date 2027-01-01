@@ -13,7 +13,7 @@ Défauts supposés, pris grands exprès (rien n'est mesuré) :
   - roue ovale de 0,15 mm au plus, vis sans fin qui tourne avec 0,18 mm de faux-rond au plus ; dents plus ou moins épaisses (0,03 mm) ;
   - le berceau bouge de 0,04 mm quand on le serre ; la roue est jusqu'à 25 °C plus chaude que son support.
 
-Écrit « docs (extra)/verification_moteurs/ » : jeu.csv et jeu.png.      Utilisation : python scripts/verification_jeu.py [--rien-ecrire]   (quelques secondes)
+Écrit « Cas Terrestre (démonstration)/Partie Matière/Calculs/ » : jeu.csv et jeu.png.      Utilisation : python scripts/verification_jeu.py [--rien-ecrire]   (quelques secondes)
 """
 import csv
 import math

@@ -19,7 +19,7 @@ hasard. Le vent, le dévers et les câbles poussent toujours contre le moteur. O
 
 Rien n'est mesuré sur une vraie tête. Ce qui est supposé est écrit dans le § 9 du README du cas terrestre.
 
-Écrit « docs (extra)/verification_moteurs/ » : simulation.png et simulation.csv.
+Écrit « Cas Terrestre (démonstration)/Partie Matière/Calculs/ » : simulation.png et simulation.csv.
 Utilisation : python scripts/simulation_moteurs.py [--long] [--rien-ecrire]      (il faut g++ ; 2 minutes sur 4 cœurs, 12 avec --long)
 """
 import csv
@@ -31,10 +31,11 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from essai_programme_moteurs import CARTE, PROGRAMME, regler      # noqa: E402
+import rangement as RG
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICI = os.path.join(RACINE, "scripts", "simulation_moteurs")
-SORTIE = os.path.join(RACINE, "docs (extra)", "verification_moteurs")
+SORTIE = RG.CALCULS
 COEURS = max(1, min(8, os.cpu_count() or 1))
 
 TRI = 24.5                                   # mN·m : essai 1 du README, 250 g pendus à la molette de Ø20 (ou 25 g au bout de 100 mm)

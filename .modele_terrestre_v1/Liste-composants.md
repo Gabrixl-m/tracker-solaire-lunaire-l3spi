@@ -1,7 +1,7 @@
 # Liste des composants — cas terrestre (démonstration : tête à fourche imprimée en PETG, moteurs 28BYJ-48)
 
 > **Archivé en décembre 2026** : liste de la **première tête à fourche**. La liste à jour est à la racine du dépôt :
-> [`Liste-composants.md`](../Liste-composants.md).
+> [`Liste-composants.md`](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Liste-composants.md).
 
 La liste des composants à commander, telle qu'elle a été envoyée au professeur (15 références
 Gotronic), est dans [`tracker_solaire_composants.pdf`](../tracker_solaire_composants.pdf) : elle
@@ -135,7 +135,7 @@ de 31 × 35 mm, sont remplacées sur la plaque par des puces ULN2003A) :
 | Câble IPEX (U.FL) vers **traversée SMA femelle étanche** (avec joint), et antenne 868 MHz articulée à connecteur SMA | Environ 10 cm | 1 + 1 | `IPEX to SMA female bulkhead waterproof`, `868MHz SMA antenna` | Sort l'antenne du boîtier fermé (elle porte plus loin) | 6 € |
 
 Le câblage complet est sur le **schéma électrique**
-([`Electronique/Schema_Electrique.pdf`](../Electronique/Schema_Electrique.pdf), projet QElectroTech
+([`Electronique/Schema_Electrique.pdf`](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Schema_Electrique.pdf), projet QElectroTech
 `Electronique/Schema_Electrique.qet`) : 28BYJ-48 de 12 V, ULN2003 et ESP32-C3, sans TMC2209 ni MCP23017. Le brochage du Heltec V4, les 28BYJ-48 avec l'ESP32-C3 et les
 bibliothèques sont décrits dans le [README du cas terrestre](README.md), § 6. Le branchement du
 capteur solaire est au § 7.

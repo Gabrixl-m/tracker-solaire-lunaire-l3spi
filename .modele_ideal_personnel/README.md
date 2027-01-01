@@ -4,7 +4,7 @@
 > l'ancien **cas terrestre** du projet, conservé tel quel : la tête à chape imprimée en PETG,
 > avec un **NEMA 17** en élévation et un **NEMA 11** en azimut, des drivers **TMC2209**, des
 > pivots imprimés Ø12 sur roulements 6801. Il n'est plus le modèle qu'on construit : le **modèle réel du cas terrestre est
-> désormais la tête à fourche à moteurs 28BYJ-48** ([README du cas terrestre](../Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)),
+> désormais la tête à fourche à moteurs 28BYJ-48** ([README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)),
 > imposée par le choix des moteurs.
 >
 > Ce dossier contient tout ce qu'il fallait pour le construire : `a_imprimer/`, `Tete_Rotative_PETG.step`,

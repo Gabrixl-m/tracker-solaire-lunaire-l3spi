@@ -1,24 +1,36 @@
 # 🌍 Cas terrestre (démonstration en PETG, tête à fourche, moteurs 28BYJ-48)
 
-[⬅ Retour au README principal](../../README.md) · [Cas lunaire ➜](../Cas%20Lunaire/README.md)
+[⬅ Retour au README principal](../README.md) · [Cas lunaire ➜](../Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)
 
 Une tête à **fourche** entièrement imprimée en PETG, avec le panneau, le capteur solaire et, juste derrière lui, la boîte de l'électronique. Elle est serrée sur le trépied du groupe (§ 8) :
 
 | Vue d'ensemble, panneau à 40° | Côté moteurs |
 |---|---|
-| ![Sur un trépied](../../docs%20%28extra%29/trepied_fourche_iso.png) | ![Côté moteurs](../../docs%20%28extra%29/trepied_fourche_arriere.png) |
-| ![De profil](../../docs%20%28extra%29/trepied_fourche_profil.png) | ![La tête serrée sur le trépied](../../docs%20%28extra%29/trepied_fourche_detail.png) |
+| ![Sur un trépied](Partie%20Mati%C3%A8re/Images/trepied_fourche_iso.png) | ![Côté moteurs](Partie%20Mati%C3%A8re/Images/trepied_fourche_arriere.png) |
+| ![De profil](Partie%20Mati%C3%A8re/Images/trepied_fourche_profil.png) | ![La tête serrée sur le trépied](Partie%20Mati%C3%A8re/Images/trepied_fourche_detail.png) |
 
 C'est **le modèle qu'on construit** : ce document donne tout ce qu'il faut pour le fabriquer, de l'impression à la boîte de
 l'électronique. Le panneau, le capteur solaire et le principe de la commande, communs aux deux cas, sont décrits dans le
-[README principal](../../README.md).
+[README principal](../README.md).
+
+> **Ce dossier est rangé par partie :**
+>
+> | Dossier | Contenu |
+> |---|---|
+> | 🔧 **[Partie Matière](Partie%20Mati%C3%A8re/README.md)** | Dossier L3 (plans, note de calcul…), visserie, images, calculs |
+> | 💻 **[Partie Information](Partie%20Information/README.md)** | Programmes, implantation des cartes, brochage |
+> | 🔋 **[Partie Energie](Partie%20Energie/README.md)** | Schéma électrique, section des fils, bilan sur un an |
+> | 📦 **[Fichiers 3D (CAO)](Fichiers%203D%20%28CAO%29)** | Pièces à imprimer et assemblages |
+> | 🛒 **[Liste-composants.md](Liste-composants.md)** | Tout ce qu'il faut acheter, pour les trois parties |
+>
+> Ce README reste le document complet ; celui de chaque partie en est l'entrée courte.
 
 > **Cahier des charges L3 : la tête tient dans 350 × 350 × 350 mm** (le panneau, lui, peut déborder). La CAO mesure
 > **348 × 202 × 349 mm** hors panneau, boîte de l'électronique comprise, et aucune pièce imprimée ne dépasse 200 mm. Le trépied n'y est pas compté : avec lui, on
 > monte à 889 mm. C'est l'un des 16 écarts à faire valider (§ 9).
 >
 > **Le dossier du projet est prêt** : plans, analyse fonctionnelle, note de calcul, justification DFAM, fiches d'interface, contrôle et essais, dans
-> **[`Dossier L3/`](../../Dossier%20L3/README.md)**. Il reste à y mettre les noms, les signatures, les mesures et les essais.
+> **[`Dossier L3/`](Partie%20Mati%C3%A8re/Dossier%20L3/README.md)**. Il reste à y mettre les noms, les signatures, les mesures et les essais.
 >
 > **Moteurs imposés : deux 28BYJ-48** de 12 V, un pour l'azimut et un pour l'élévation. Ils sont 15 à 20 fois moins forts que les
 > NEMA du cas lunaire : toute la tête est dessinée pour qu'ils forcent le moins possible (§ 1 et § 9).
@@ -28,9 +40,9 @@ l'électronique. Le panneau, le capteur solaire et le principe de la commande, c
 >
 > **Nouvelle tête (décembre 2026).** Elle remplace la première tête à fourche, dont la base était en aluminium et le panneau décentré : à l'élévation,
 > le moteur force **deux fois moins**, poussée de côté, la structure plie **cinq fois moins**, et un moteur bloqué ne
-> casse rien (§ 9). La première tête est archivée, avec ses fichiers, dans [`.modele_terrestre_v1/`](../../.modele_terrestre_v1/README.md).
-> Les modèles plus anciens sont dans le [modèle idéal personnel](../../.modele_ideal_personnel/README.md) (NEMA) et la
-> [variante à contrepoids](../../.variante_28BYJ-48/README.md).
+> casse rien (§ 9). La première tête est archivée, avec ses fichiers, dans [`.modele_terrestre_v1/`](../.modele_terrestre_v1/README.md).
+> Les modèles plus anciens sont dans le [modèle idéal personnel](../.modele_ideal_personnel/README.md) (NEMA) et la
+> [variante à contrepoids](../.variante_28BYJ-48/README.md).
 >
 > **Dernière version : tout s'imprime, même les vis sans fin, et il ne reste que 50 vis** (95 avant), aussi solides et aussi rigides (§ 5 et § 9). Elle demande
 > 102 heures d'impression : un petit **banc d'essai** (16 h) montre d'abord, avec un vrai moteur et une bouteille d'eau, que la transmission marche (§ 4 bis).
@@ -64,7 +76,7 @@ Le 28BYJ-48 (12 V, réducteur intégré 63,68:1) donne au moins **34,3 mN·m** �
 porter un panneau dont le poids est loin de l'axe. Il faut donc **équilibrer** le panneau, **démultiplier** beaucoup, et **perdre peu**
 en frottement. La tête fait les trois :
 
-![Tête à fourche, panneau à 40°](../../docs%20%28extra%29/fourche_iso.png)
+![Tête à fourche, panneau à 40°](Partie%20Mati%C3%A8re/Images/fourche_iso.png)
 
 ### Les six idées de cette tête
 
@@ -88,7 +100,7 @@ en frottement. La tête fait les trois :
 
 | Azimut : la couronne, sa vis sans fin, son moteur | Élévation : le secteur, sa vis sans fin, son moteur |
 |---|---|
-| ![Couronne à dents hélicoïdales](../../docs%20%28extra%29/explications/fourche_roue_azimut.png) | ![Secteur à dents hélicoïdales](../../docs%20%28extra%29/explications/fourche_roue_elevation.png) |
+| ![Couronne à dents hélicoïdales](Partie%20Mati%C3%A8re/Images/fourche_roue_azimut.png) | ![Secteur à dents hélicoïdales](Partie%20Mati%C3%A8re/Images/fourche_roue_elevation.png) |
 
 | Axe | Roue | Rapport | Couple disponible à la roue | 90° en | Résolution |
 |---|---|---|---|---|---|
@@ -170,7 +182,7 @@ Le cas lunaire, lui, **n'est pas modifié**.
 **28 pièces, en 23 fichiers** : ceux qui finissent par `_x2` s'impriment deux fois. Tous sont déjà orientés et posés sur le
 plateau (z = 0). **Aucun support n'est nécessaire** : il n'y a que de petits ponts. Le trancheur les signale sur les ferrures, les paliers et la potence : c'est normal, il y a de la place dessous.
 
-![Pièces à imprimer](../../docs%20%28extra%29/fourche_pieces_a_imprimer.png)
+![Pièces à imprimer](Partie%20Mati%C3%A8re/Images/fourche_pieces_a_imprimer.png)
 
 | Pièce | Qté | Temps, matière | Remarque |
 |---|---|---|---|
@@ -200,7 +212,7 @@ plateau (z = 0). **Aucun support n'est nécessaire** : il n'y a que de petits po
 **102 heures et 1430 g au total** (PrusaSlicer, avec les réglages ci-dessous, sur une imprimante courante ; une machine rapide
 divise ce temps par deux ou trois). Prendre **deux bobines de 1 kg** : une pièce ratée arrive. La plus grande pièce fait 200 mm : elle tient sur un plateau de 210 × 210 mm, mais sans bordure à ses deux bouts.
 
-À part, hors de `a_imprimer/` : l'éprouvette (§ 4), et `Support_Essai`, pour le banc d'essai (§ 4 bis). Pour ce support, 3 périmètres et 15 % suffisent : 2 h 55, 41 g.
+À part, hors de `Fichiers 3D (CAO)/a_imprimer/` : l'éprouvette (§ 4), et `Support_Essai`, pour le banc d'essai (§ 4 bis). Pour ce support, 3 périmètres et 15 % suffisent : 2 h 55, 41 g.
 
 **Réglages** :
 * PETG, buse de 0,4 mm, couches de 0,2 mm (**0,12 mm pour les vis sans fin**), **4 périmètres**, 5 couches pleines dessus et 4 dessous ;
@@ -222,8 +234,8 @@ le trépied (§ 8). Ensuite, le socle, la couronne et le moyeu ; puis **l'éclis
 ## 3. Pièces à acheter
 
 La liste complète, avec les noms à chercher, les quantités, les prix indicatifs et l'électronique, est dans
-**[`Liste-composants.md`](../../Liste-composants.md)**, et la feuille à cocher pour commander dans
-[`Liste-visserie.pdf`](../../Liste-visserie.pdf). En résumé, pour la mécanique :
+**[`Liste-composants.md`](Liste-composants.md)**, et la feuille à cocher pour commander dans
+[`Liste-visserie.pdf`](Partie%20Mati%C3%A8re/Liste-visserie.pdf). En résumé, pour la mécanique :
 
 | Article | Qté |
 |---|---|
@@ -332,14 +344,14 @@ tourner. C'est plus solide qu'un insert (il faudrait 970 N pour qu'il traverse l
 par exemple) : les parois font **1,6 mm au moins**, soit 4 périmètres, sauf à deux endroits qui ne portent aucun effort : le boîtier du capteur solaire (1,0 mm au
 plancher, 1,2 mm entre les photodiodes) et le toit du fond, au-dessus du manchon (1,2 mm). La couronne, le secteur et la vis sans fin ne sont pas contrôlés ainsi : le sommet des dents
 fait 0,8 mm, celui du filet 0,6 mm, et il reste 1,1 mm de plastique entre le fond du filet et la tige. Leur tenue est calculée au § 9. **On les garde telles quelles** : le trancheur les
-remplit, avec deux cordons côte à côte au sommet des dents, et 5 couches pleines ou plus ailleurs (détail dans la [justification DFAM](../../Dossier%20L3/Justification_DFAM.pdf), § 4).
+remplit, avec deux cordons côte à côte au sommet des dents, et 5 couches pleines ou plus ailleurs (détail dans la [justification DFAM](Partie%20Mati%C3%A8re/Dossier%20L3/Justification_DFAM.pdf), § 4).
 
 ## 4 bis. Le banc d'essai, avant d'imprimer le reste
 
 **La plus grande peur, c'est de tout imprimer, de tout monter, et que le moteur ne tourne pas.** Ce banc répond à cette question en premier : **16 heures d'impression au lieu de 102**, un seul moteur, et une
 bouteille d'eau.
 
-![Le banc d'essai : le moteur lève une bouteille d'eau](../../docs%20%28extra%29/explications/fourche_banc_essai.png)
+![Le banc d'essai : le moteur lève une bouteille d'eau](Partie%20Mati%C3%A8re/Images/fourche_banc_essai.png)
 
 Ce sont les **vraies pièces** de l'axe d'élévation : elles se remontent ensuite sur la tête. Une seule pièce est en plus, le support.
 
@@ -358,7 +370,7 @@ Ce sont les **vraies pièces** de l'axe d'élévation : elles se remontent ensui
 4. Régler le jeu des dents avec deux feuilles de papier, graisser et faire le test à la ficelle (§ 5, « Réglage du jeu »). Monter le moteur en dernier.
 5. Serrer le support **au bord d'une table**, le secteur au-dessus du vide. Pendre la bouteille pleine au petit trou du secteur, **2 cm plus bas que l'axe**.
 6. Faire un trait de feutre sur la molette, et un autre en face sur le berceau.
-7. Envoyer le programme [`Electronique/essai_moteur/essai_moteur.ino`](../../Electronique/essai_moteur/essai_moteur.ino) à l'ESP32-C3 (le câblage est écrit en haut du fichier), et appuyer sur son bouton BOOT. **La bouteille
+7. Envoyer le programme [`Partie Information/Programmes/essai_moteur/essai_moteur.ino`](Partie%20Information/Programmes/essai_moteur/essai_moteur.ino) à l'ESP32-C3 (le câblage est écrit en haut du fichier), et appuyer sur son bouton BOOT. **La bouteille
    doit monter** ; si elle descend, appuyer pour arrêter, puis encore une fois : le moteur repart dans l'autre sens. Il fait dix tours dans un sens, en 4 minutes, revient, et recommence.
 8. Le laisser faire **quatre allers-retours**, une bonne demi-heure. À chaque retour, **les deux traits doivent se retrouver face à face** : sinon, le moteur a perdu des pas.
 
@@ -388,7 +400,7 @@ se tasser une nuit avant de resserrer.
 
 ### Les deux berceaux (identiques)
 
-![Un berceau, éclaté](../../docs%20%28extra%29/explications/fourche_berceau_eclate.png)
+![Un berceau, éclaté](Partie%20Mati%C3%A8re/Images/fourche_berceau_eclate.png)
 
 1. Enfiler un **6800 à chaque bout de la vis sans fin**, jusqu'à l'épaulement, en poussant sur la bague intérieure. D'un côté, il passe par-dessus le filet du bout. Ce sont ces deux roulements qui retiennent toute la poussée du panneau.
 2. Scier la **tige en métal de 4 mm** à **62 mm** environ (de 55 à 64, ça va), arrondir ses bouts à la lime, et la glisser dans la vis sans fin, jusqu'au fond. Elle entre à la main, sans forcer ; sinon, repasser le trou avec
@@ -396,7 +408,7 @@ se tasser une nuit avant de resserrer.
 3. Graisser le filet et **poser la vis dans les deux creux du berceau**, le trou du moteur du côté des deux petits trous d'oreilles. Elle doit **tourner d'une pichenette**. Elle garde 0,4 mm de jeu en
    long : c'est voulu, on doit le sentir en la poussant. Sinon, gratter un peu les lèvres du berceau. La roue, une fois en face, l'empêchera d'en sortir.
 
-![La vis sans fin, d'un seul morceau, dessinée ouverte pour montrer sa tige et sa molette](../../docs%20%28extra%29/explications/fourche_vis_coupe.png)
+![La vis sans fin, d'un seul morceau, dessinée ouverte pour montrer sa tige et sa molette](Partie%20Mati%C3%A8re/Images/fourche_vis_coupe.png)
 
 *La vis sans fin est **d'un seul morceau** : elle n'est dessinée ouverte que pour montrer l'intérieur. La tige : un rond lisse de 4 mm, de préférence, ou une tige filetée M4 ordinaire, vendus en 1 m dans les magasins de bricolage (1 à 6 €). **La mesurer : de 3,8 à 4,1 mm.** Un fer laminé à chaud et verni convient, mais il est moins précis : trop gros, on le ponce. À défaut, un clou de 4 × 90 mm, tête et pointe coupées ;
 pas un clou de 100 mm, qui fait souvent 4,2 mm : il n'entrerait pas. Elle n'est ni collée, ni vissée.*
@@ -405,7 +417,7 @@ Le moteur se monte plus tard, une fois le jeu des dents réglé.
 
 ### La base d'azimut
 
-![La base d'azimut, éclatée](../../docs%20%28extra%29/explications/fourche_base_eclatee.png)
+![La base d'azimut, éclatée](Partie%20Mati%C3%A8re/Images/fourche_base_eclatee.png)
 
 4. Presser le **6806 bas** par-dessous, jusqu'à l'épaulement, puis le **6806 haut** par-dessus : il dépasse du socle de 1 mm, c'est voulu.
    Pousser sur la bague extérieure.
@@ -421,7 +433,7 @@ Le moteur se monte plus tard, une fois le jeu des dents réglé.
 
 ### La structure
 
-![La structure, éclatée](../../docs%20%28extra%29/explications/fourche_structure_eclatee.png)
+![La structure, éclatée](Partie%20Mati%C3%A8re/Images/fourche_structure_eclatee.png)
 
 9. Poser un **bras** de chaque côté de la potence, crêtes dans les rainures du moyeu, puis l'**éclisse** par-dessus. Mettre les 4 vis **M5 × 40** et leurs rondelles : elles traversent tout, jusqu'aux écrous
    du moyeu. Serrer en croix, à **0,7 N·m**, en deux fois. Les crêtes doivent disparaître : s'il reste un espace entre les pièces, ébavurer, ne pas forcer avec les vis.
@@ -434,7 +446,7 @@ Le moteur se monte plus tard, une fois le jeu des dents réglé.
 
 ### Le panneau
 
-![Coupe par l'axe d'élévation](../../docs%20%28extra%29/explications/fourche_axe_coupe.png)
+![Coupe par l'axe d'élévation](Partie%20Mati%C3%A8re/Images/fourche_axe_coupe.png)
 
 13. Mettre la **vis M8 × 40 dans la ferrure du secteur** et la **M8 × 30 dans l'autre**, têtes noyées côté cadre. **Un seul sachet de M8 × 80 suffit** (filetées jusqu'à
     la tête) : en scier une à 40 mm et une à 30, à 2 mm près. Visser un écrou dessus avant de scier : en le dévissant, il répare le filet. Limer le bout en biseau. **Vérifier avant d'acheter que ces vis sont bien filetées jusqu'à la tête**
@@ -477,7 +489,7 @@ soleil, vérifier qu'il reste au moins 1,5 mm de battement.**
 
 | Le moteur seul : il doit **lever 250 g** | La tête sans moteur : **125 g** doivent la faire tourner |
 |---|---|
-| ![Moteur au bord d'une table, plaquette de beurre pendue à la molette](../../docs%20%28extra%29/explications/fourche_ficelle_moteur.png) | ![Bloc d'azimut sans moteur, pot de yaourt pendu à la molette](../../docs%20%28extra%29/explications/fourche_ficelle_tete.png) |
+| ![Moteur au bord d'une table, plaquette de beurre pendue à la molette](Partie%20Mati%C3%A8re/Images/fourche_ficelle_moteur.png) | ![Bloc d'azimut sans moteur, pot de yaourt pendu à la molette](Partie%20Mati%C3%A8re/Images/fourche_ficelle_tete.png) |
 
 La roue n'a pas besoin d'être exactement en face de la vis : jusqu'à 2 mm de décalage dans la largeur des dents, rien ne change.
 
@@ -537,7 +549,7 @@ Dans la CAO, l'arbre du moteur et la vis ont exactement le même axe, parce qu'i
 | **M3 × 12** | 17 | Moteurs (4), ferrures (3 du côté du secteur, 2 de l'autre), couronne (3), fond du socle (3), capteur solaire (1), fin de course (1) | 17 écrous | **0,3 N·m** | ×2,8 au moins |
 
 **Tout vient de sachets de magasin** : vis en acier zingué à tête ronde cruciforme, avec leurs écrous ordinaires et leurs rondelles moyennes (12 mm pour M5, 18 mm pour M8). Ce qu'il faut prendre est dans
-[`Liste-visserie.pdf`](../../Liste-visserie.pdf). L'acier zingué suffit largement, mais dehors il rouille plus vite que l'inox.
+[`Liste-visserie.pdf`](Partie%20Mati%C3%A8re/Liste-visserie.pdf). L'acier zingué suffit largement, mais dehors il rouille plus vite que l'inox.
 
 **Serrer sans clé dynamométrique** : visser jusqu'à ce que la rondelle ne bouge plus, puis encore **un huitième de tour** pour une M5 (un douzième pour les deux du trépied) et **un huitième** pour la M8 du centre. C'est ce que donne
 le calcul de l'écrasement des pièces. **Les M3 se serrent du bout des doigts**, sans prendre le manche à pleine main : plus fort, la tête s'enfonce dans le plastique. **Les molettes se vissent à la main**, sans outil.
@@ -557,7 +569,7 @@ ajouter alors 0,3 N·m en M5 et 1 N·m en M8.
 **Longueurs** : jamais plus longues que prévu pour les M8 × 80, M5 × 40, M5 × 25 et M3 × 12, leur bout toucherait une autre pièce. Les M5 × 12 peuvent aller jusqu'à 20 mm. Avec une M8 de 40 mm à gauche, la tête ferait 351 mm de
 large, pour 350 permis. Les têtes rondes sont un peu plus hautes que les bombées de la CAO : décaler la batterie de 1 mm dans sa mousse, et garder des têtes M5 de 3,6 mm de haut au plus, pour les mêmes 350 mm.
 
-![De 248 petites pièces à 134](../../docs%20%28extra%29/verification_moteurs/visserie.png)
+![De 248 petites pièces à 134](Partie%20Mati%C3%A8re/Calculs/visserie.png)
 
 **Pourquoi moins de vis, sans rien perdre ?** Avant, les boulons empêchaient les pièces de glisser en les pinçant. Maintenant, c'est leur forme qui les bloque (crêtes en V, crochets, rails, tenons), et chaque vis ne fait plus que les garder
 emboîtées. Le détail de chaque groupe est dans `scripts/verification_visserie.py`, et la comparaison de rigidité avec l'ancienne version au § 9.
@@ -578,14 +590,14 @@ capteur solaire et les origines, mesure l'énergie produite par le panneau et co
 tracker, et envoie toutes ces données en LoRa.
 
 Le **schéma électrique complet** est un projet QElectroTech :
-[`Electronique/Schema_Electrique.qet`](../../Electronique/Schema_Electrique.qet), avec son export
-[`Electronique/Schema_Electrique.pdf`](../../Electronique/Schema_Electrique.pdf) (3 folios, à
+[`Partie Energie/Schema_Electrique.qet`](Partie%20Energie/Schema_Electrique.qet), avec son export
+[`Partie Energie/Schema_Electrique.pdf`](Partie%20Energie/Schema_Electrique.pdf) (3 folios, à
 imprimer en A3). Il est généré par `scripts/generate_schema_electrique.py`. Chaque fil y porte
 sa section (AWG), et l'épaisseur du trait suit cette section.
 
 | Folio 1 : schéma complet | Folio 2 : brochage et liaisons | Folio 3 : section des fils |
 |---|---|---|
-| ![Schéma électrique](../../docs%20%28extra%29/electronique/schema_electrique.png) | ![Brochage du Heltec V4](../../docs%20%28extra%29/electronique/brochage_heltec.png) | ![Section des fils](../../docs%20%28extra%29/electronique/cablage_sections.png) |
+| ![Schéma électrique](Partie%20Energie/Images/schema_electrique.png) | ![Brochage du Heltec V4](Partie%20Information/Images/brochage_heltec.png) | ![Section des fils](Partie%20Energie/Images/cablage_sections.png) |
 
 > **Schéma et implantation à jour pour les 28BYJ-48 de 12 V.** `Electronique/` contient le schéma (QElectroTech) et l'implantation (Fritzing) de ce modèle : un ESP32-C3 et deux ULN2003 à la place des TMC2209, moteurs alimentés en 12 V, mini abaisseur U1 réservé au Heltec, à l'ESP32-C3 et au capteur Hall. Ceux de l'ancien modèle à NEMA et TMC2209 sont dans `.modele_ideal_personnel/Electronique/`. Les images et le PDF sont exportés par `scripts/exporter_schema.py` (le schéma est redessiné à partir du fichier .qet, sans QElectroTech) : l'export de QElectroTech lui-même est un peu différent (polices), mais le contenu est le même.
 
@@ -613,7 +625,7 @@ USB-C) reçoit les ordres du Heltec par une **liaison série** et écrit elle-m�
   (certaines cartes, comme la XIAO ESP32-C3, n'ont pas les GPIO 0 et 1). Choisir alors 8 autres GPIO libres hors 2, 8, 9,
   18 et 19, et le noter dans le programme. Le dessin de l'implantation est celui de la SuperMini.
 
-Le programme du C3 est dans [`Electronique/moteurs_esp32c3/moteurs_esp32c3.ino`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino).
+Le programme du C3 est dans [`Partie Information/Programmes/moteurs_esp32c3/moteurs_esp32c3.ino`](Partie%20Information/Programmes/moteurs_esp32c3/moteurs_esp32c3.ino).
 Il a été **compilé pour la vraie carte et simulé sur PC** (`scripts/essai_programme_moteurs.py` : fausse carte et deux rotors simulés, une
 journée de suivi, ordres faux, coupures), **pas encore essayé en vrai**. Ces essais ont montré des défauts des premières versions, corrigés :
 * **chaque moteur a maintenant son propre numéro de phase.** Avant, les deux moteurs partageaient le même : à chaque passage
@@ -756,19 +768,19 @@ l'aimant : la monter à peu près au milieu de sa course.
 
 ### Le programme du Heltec
 
-Il est dans [`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/tracker_heltec.ino) : un fichier par sujet, tous commentés.
+Il est dans [`Partie Information/Programmes/tracker_heltec/`](Partie%20Information/Programmes/tracker_heltec/tracker_heltec.ino) : un fichier par sujet, tous commentés.
 
 | Fichier | Ce qu'il fait |
 |---|---|
-| [`reglages.h`](../../Electronique/tracker_heltec/reglages.h) | **Le seul à modifier** : le lieu, les seuils, le WiFi, les broches |
-| [`tracker_heltec.ino`](../../Electronique/tracker_heltec/tracker_heltec.ino) | Démarrage, états, commandes, bouton, sommeil |
-| [`soleil.h`](../../Electronique/tracker_heltec/soleil.h) | Où est le Soleil. Comparé à l'algorithme de référence du NREL, de 2026 à 2050 : 0,02° d'écart au pire |
-| [`suivi.h`](../../Electronique/tracker_heltec/suivi.h) | Le suivi : calcul et photodiodes ensemble (§ 7), et la soirée |
-| [`origines.h`](../../Electronique/tracker_heltec/origines.h) | Trouver le fin de course et l'aimant, et les revérifier chaque soir |
-| [`moteurs.h`](../../Electronique/tracker_heltec/moteurs.h) | Les ordres à l'ESP32-C3, et la surveillance du courant |
-| [`capteurs.h`](../../Electronique/tracker_heltec/capteurs.h) | Photodiodes, wattmètres, S2 et capteur Hall |
-| [`horloge.h`](../../Electronique/tracker_heltec/horloge.h) | L'heure (GNSS, WiFi ou à la main) et les mises à jour par le WiFi |
-| [`radio_lora.h`](../../Electronique/tracker_heltec/radio_lora.h), [`ecran.h`](../../Electronique/tracker_heltec/ecran.h), [`etats.h`](../../Electronique/tracker_heltec/etats.h) | La trame LoRa ; le petit écran ; les états et les alarmes |
+| [`reglages.h`](Partie%20Information/Programmes/tracker_heltec/reglages.h) | **Le seul à modifier** : le lieu, les seuils, le WiFi, les broches |
+| [`tracker_heltec.ino`](Partie%20Information/Programmes/tracker_heltec/tracker_heltec.ino) | Démarrage, états, commandes, bouton, sommeil |
+| [`soleil.h`](Partie%20Information/Programmes/tracker_heltec/soleil.h) | Où est le Soleil. Comparé à l'algorithme de référence du NREL, de 2026 à 2050 : 0,02° d'écart au pire |
+| [`suivi.h`](Partie%20Information/Programmes/tracker_heltec/suivi.h) | Le suivi : calcul et photodiodes ensemble (§ 7), et la soirée |
+| [`origines.h`](Partie%20Information/Programmes/tracker_heltec/origines.h) | Trouver le fin de course et l'aimant, et les revérifier chaque soir |
+| [`moteurs.h`](Partie%20Information/Programmes/tracker_heltec/moteurs.h) | Les ordres à l'ESP32-C3, et la surveillance du courant |
+| [`capteurs.h`](Partie%20Information/Programmes/tracker_heltec/capteurs.h) | Photodiodes, wattmètres, S2 et capteur Hall |
+| [`horloge.h`](Partie%20Information/Programmes/tracker_heltec/horloge.h) | L'heure (GNSS, WiFi ou à la main) et les mises à jour par le WiFi |
+| [`radio_lora.h`](Partie%20Information/Programmes/tracker_heltec/radio_lora.h), [`ecran.h`](Partie%20Information/Programmes/tracker_heltec/ecran.h), [`etats.h`](Partie%20Information/Programmes/tracker_heltec/etats.h) | La trame LoRa ; le petit écran ; les états et les alarmes |
 
 **L'installer.**
 1. Dans l'Arduino IDE, installer le cœur **« esp32 » d'Espressif** (3.3.13 ou 4.0) et deux bibliothèques : **RadioLib** (7.8 ou 8) et **U8g2**. Rien d'autre :
@@ -800,7 +812,7 @@ Il est dans [`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/t
   **revérifiées chaque soir**, sans trajet en plus.
 * **Une trame LoRa par minute**, jour et nuit, même pendant un mouvement.
 
-![Deux journées simulées](../../docs%20%28extra%29/programme_heltec/journees_simulees.png)
+![Deux journées simulées](Partie%20Information/Images/journees_simulees.png)
 
 **Les commandes** (USB, une lettre puis Entrée) :
 
@@ -1014,15 +1026,15 @@ L'électronique tient sur une **plaque à pastilles de 7 × 10 cm** (24 × 34 tr
 plaque d'essais ECS1/2 en époxy, coupée à 28 × 38 trous, voir la liste des composants), tassée au
 plus près. La même boîte reçoit aussi les deux wattmètres, la batterie, les fusibles et le régulateur de charge. L'implantation est
 dessinée à l'échelle dans Fritzing :
-[`Electronique/Implantation_Boitier.fzz`](../../Electronique/Implantation_Boitier.fzz), à ouvrir dans
+[`Partie Information/Implantation_Boitier.fzz`](Partie%20Information/Implantation_Boitier.fzz), à ouvrir dans
 Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
 `scripts/generate_implantation_fritzing.py`.
 
-![Implantation de la boîte de l'électronique](../../docs%20%28extra%29/electronique/implantation_boitier.png)
+![Implantation de la boîte de l'électronique](Partie%20Information/Images/implantation_boitier.png)
 
 | La plaque à pastilles, de plus près |
 |---|
-| ![Plaque à pastilles 7 × 10 cm](../../docs%20%28extra%29/electronique/plaque_pastilles.png) |
+| ![Plaque à pastilles 7 × 10 cm](Partie%20Information/Images/plaque_pastilles.png) |
 
 * **Organisation de la plaque** : chaque pièce est à côté de ce qu'elle dessert, ce qui
   raccourcit les fils.
@@ -1099,7 +1111,7 @@ Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
 
 | Ce qui la tient | Couvercle enlevé, vue de derrière |
 |---|---|
-| ![La boîte et ses consoles, vue éclatée](../../docs%20%28extra%29/explications/fourche_boite_eclatee.png) | ![La boîte ouverte et son contenu](../../docs%20%28extra%29/explications/fourche_boite_ouverte.png) |
+| ![La boîte et ses consoles, vue éclatée](Partie%20Mati%C3%A8re/Images/fourche_boite_eclatee.png) | ![La boîte ouverte et son contenu](Partie%20Mati%C3%A8re/Images/fourche_boite_ouverte.png) |
 
 C'est une boîte de dérivation étanche du commerce : **IP55, 220 × 170 × 90 mm**. Elle est **debout juste derrière le panneau, couvercle vers
 l'arrière**, sur deux **consoles** imprimées, accrochées aux pieds des bras. Elle tourne avec la tête :
@@ -1114,7 +1126,7 @@ mousse de 10 mm et de l'adhésif double face d'extérieur (type VHB).
 
 ### Perçage de la boîte
 
-![Plan de perçage de la boîte](../../docs%20%28extra%29/explications/boite_percage.png)
+![Plan de perçage de la boîte](Partie%20Mati%C3%A8re/Images/boite_percage.png)
 
 * **Les câbles de la tête entrent par le dessous, à droite**, à l'abri de la pluie. À gauche, le berceau d'azimut est à 9 mm sous la boîte : un presse-étoupe n'y tient pas.
 * **Ceux du panneau et du capteur solaire entrent en haut à gauche**, du côté où il n'y a pas d'engrenage. Leur faire faire une boucle plus basse que le trou, pour que l'eau goutte.
@@ -1162,7 +1174,7 @@ boucle souple autour du socle : le boulon central prend maintenant la place du p
 
 ## 7. Capteur solaire de la démonstration
 
-Le capteur est celui du [README principal](../../README.md) (§ 4) : même boîtier, même croix,
+Le capteur est celui du [README principal](../README.md) (§ 4) : même boîtier, même croix,
 mêmes photodiodes BPW34. Pour la
 démonstration, le boîtier et son équerre sont imprimés. **Il est fixé sur le petit côté haut
 du cadre** (le côté de 253 mm qui monte quand le panneau s'incline) : les grands côtés portent les ferrures.
@@ -1275,7 +1287,7 @@ mouvement paraît continu à l'écran. La consommation reste de quelques dizaine
 
 | Ce qui se serre | En coupe, par l'axe des vis |
 |---|---|
-| ![La tête descend sur le manchon du trépied](../../docs%20%28extra%29/explications/fourche_trepied_serrage.png) | ![La base serrée, en coupe](../../docs%20%28extra%29/explications/fourche_trepied_coupe.png) |
+| ![La tête descend sur le manchon du trépied](Partie%20Mati%C3%A8re/Images/fourche_trepied_serrage.png) | ![La base serrée, en coupe](Partie%20Mati%C3%A8re/Images/fourche_trepied_coupe.png) |
 
 La base est dessinée pour le **trépied du groupe**, sans sa rotule, et **élargi** : ses pieds sont à 50 cm de l'axe. En haut de sa colonne, il a un **manchon** lisse (Ø21, 16 mm de haut) posé sur une
 **collerette** (Ø39). La tête s'y tient ainsi :
@@ -1292,7 +1304,7 @@ Le cas lunaire garde sa colonne Ø50.
 
 | Une barre rallongée, vue éclatée | Le trépied élargi |
 |---|---|
-| ![Une barre du trépied et sa rallonge](../../docs%20%28extra%29/explications/fourche_trepied_rallonge.png) | ![Le trépied élargi, avec ses cotes](../../docs%20%28extra%29/explications/fourche_trepied_elargi.png) |
+| ![Une barre du trépied et sa rallonge](Partie%20Mati%C3%A8re/Images/fourche_trepied_rallonge.png) | ![Le trépied élargi, avec ses cotes](Partie%20Mati%C3%A8re/Images/fourche_trepied_elargi.png) |
 
 Tel qu'il est vendu, le trépied a les pieds à 23 cm de l'axe : avec la tête dessus, il bascule sur une pente de 6°, ou dans un vent de 23 km/h. On l'élargit **sans rien
 démonter ni ajouter autour** :
@@ -1310,7 +1322,7 @@ démonter ni ajouter autour** :
 
 **Il faut** : 1 m de plat en aluminium de 15 × 2 mm (trois morceaux de 255 mm ; un 12 × 3 va aussi), 12 vis M5 × 12 avec leurs rondelles et leurs écrous, 3 m de cordelette, une scie à métaux, une lime, un foret de
 5,5 mm (le même que pour la boîte), un embout cruciforme PH2 et une douille de 8 mm. **Mesurer d'abord l'intérieur du U** au pied à coulisse : 14 mm d'après les photos. Le plat doit y entrer juste :
-s'il est trop large, limer ses deux bords sur les 62 mm qui entrent dans chaque barre. Toutes les cotes sont sur la feuille **TS-09** des [plans](../../Dossier%20L3/Plans_et_nomenclature.pdf).
+s'il est trop large, limer ses deux bords sur les 62 mm qui entrent dans chaque barre. Toutes les cotes sont sur la feuille **TS-09** des [plans](Partie%20Mati%C3%A8re/Dossier%20L3/Plans_et_nomenclature.pdf).
 
 1. **Desserrer la bague orange** du moyeu : il doit coulisser le long de la colonne. Sortir de 15 cm le dernier tube de chaque jambe et refermer les verrous.
 2. **Scier une seule barre**, au milieu. Coucher le trépied et ouvrir cette jambe à la main, jusqu'à ce que son pied soit à 50 cm de l'axe de la colonne. **L'articulation du haut doit s'ouvrir deux fois plus
@@ -1392,7 +1404,7 @@ Imprimer ensuite `Fond_Socle` et `Mors_Trepied` en premier (3 h 25, 50 g) et les
 
 Les images de la tête montée sur ce trépied sont en haut de ce document.
 
-L'assemblage complet est dans **`Fichiers 3D (CAO)/Cas Terrestre (démonstration)/Demo_Trepied.step`** : tête
+L'assemblage complet est dans **`Fichiers 3D (CAO)/Demo_Trepied.step`** : tête
 PETG, panneau, capteur solaire et trépied élargi, posé sur le sol en y = 0. Le trépied est
 généré par `scripts/generate_trepied.py`, la tête par `scripts/generate_fourche.py`, qui
 assemble le tout et fait les contrôles.
@@ -1423,7 +1435,7 @@ Le tableau donne chaque fois **la pire de toutes les positions** :
 | 23 cm (d'origine) | 6,3° de pente | ×2,0 / ×1,6 | ×1,0 / **×0,8** | 25 / 23 km/h | 36 / 30 km/h |
 | **50 cm (élargi)** | **17,3°** | **×5,5 / ×4,5** | **×4,6 / ×3,7** | **42 / 38 km/h** | **60 / 48 km/h** |
 
-![Stabilité dans toutes les positions](../../docs%20%28extra%29/verification_moteurs/stabilite_positions.png)
+![Stabilité dans toutes les positions](Partie%20Mati%C3%A8re/Calculs/stabilite_positions.png)
 
 * **Aucune position n'est instable** par le vent de démonstration du cahier des charges, 5 m/s (18 km/h) : ce qui retient vaut au moins 4,5 fois ce qui renverse. À 8 m/s (29 km/h), il reste
   ×1,7. **Ce n'est donc pas juste suffisant** : à 18 km/h, il y a plus de quatre fois la marge.
@@ -1463,7 +1475,7 @@ Rafales annoncées par Météo-France ; le suivi s'arrête à 8 m/s (§ 9) :
 Ce paragraphe compare, **mois par mois**, ce que le panneau produit et ce que l'électronique consomme, pour
 le tracker posé sur le toit d'un bâtiment du **campus du Moufia de l'Université de La Réunion** (Saint-Denis,
 20,9° S, 55,48° E). Le calcul est dans `scripts/bilan_energie_reunion.py`, qui écrit les graphiques et
-`docs (extra)/energie_reunion/bilan_mensuel.csv`.
+`Partie Energie/Bilan sur un an/bilan_mensuel.csv`.
 
 > **Ce sont des estimations, pas des mesures.** Le rayonnement vient des moyennes mensuelles pour
 > Saint-Denis publiées par [Weather Spark](https://fr.weatherspark.com/y/105452/Météo-moyenne-à-Saint-Denis-La-Réunion-tout-au-long-de-l'année)
@@ -1484,7 +1496,7 @@ le tracker posé sur le toit d'un bâtiment du **campus du Moufia de l'Universit
 
 ### 1. Ce que consomme le tracker
 
-![Consommation par poste](../../docs%20%28extra%29/energie_reunion/1_consommation_par_poste.png)
+![Consommation par poste](Partie%20Energie/Bilan%20sur%20un%20an/1_consommation_par_poste.png)
 
 | Poste | Puissance moyenne | Énergie par jour |
 |---|---|---|
@@ -1504,7 +1516,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 
 ### 2. Ce que produit le panneau, sur l'année
 
-![Production et consommation](../../docs%20%28extra%29/energie_reunion/2_production_et_consommation.png)
+![Production et consommation](Partie%20Energie/Bilan%20sur%20un%20an/2_production_et_consommation.png)
 
 * **Meilleure production : novembre (≈ 70 Wh/jour)**, puis décembre (65), octobre (64), janvier (61).
 * **Plus faible : juin et juillet (≈ 43 Wh/jour)**, l'hiver austral (soleil plus bas, jours de 11 heures,
@@ -1514,11 +1526,11 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 * C'est plus que les « 30 Wh par jour de beau temps » avancés au § 6 : ce chiffre supposait 4 heures de
   plein soleil, alors que La Réunion donne l'équivalent de **5,5 à 9 heures** par jour sur le plan suiveur.
 
-![Journées types](../../docs%20%28extra%29/energie_reunion/4_journees_types.png)
+![Journées types](Partie%20Energie/Bilan%20sur%20un%20an/4_journees_types.png)
 
 ### 3. Rapport production / consommation
 
-![Rapport production / consommation](../../docs%20%28extra%29/energie_reunion/3_rapport_production_consommation.png)
+![Rapport production / consommation](Partie%20Energie/Bilan%20sur%20un%20an/3_rapport_production_consommation.png)
 
 | | Mode 1 (Heltec toujours éveillé) | Mode 2 (WiFi coupé, écran éteint) | Mode 3 (sommeil léger) |
 |---|---|---|---|
@@ -1534,7 +1546,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 
 ### 4. Et par mauvais temps ?
 
-![Autonomie](../../docs%20%28extra%29/energie_reunion/5_autonomie.png)
+![Autonomie](Partie%20Energie/Bilan%20sur%20un%20an/5_autonomie.png)
 
 * **Sans aucun soleil**, les 30 Wh utiles de la batterie (la moitié de 60 Wh, pour ne pas l'abîmer) tiennent
   **0,9 jour** (mode 1), **1,7 jour** (mode 2) ou **2,3 jours** (mode 3).
@@ -1546,7 +1558,7 @@ réveil par la liaison série) : 1 Wh par jour de moins environ, à étudier une
 
 ### 5. Le suivi deux axes vaut-il le coup ici ?
 
-![Gain du suivi et écart de pointage](../../docs%20%28extra%29/energie_reunion/6_gain_du_suivi_et_ecart.png)
+![Gain du suivi et écart de pointage](Partie%20Energie/Bilan%20sur%20un%20an/6_gain_du_suivi_et_ecart.png)
 
 * Le suivi rapporte **≈ 4 kWh par an** de plus qu'un panneau fixe. Ce qui est propre au suivi consomme
   **≈ 2,4 kWh par an** : 1,2 pour l'ESP32-C3, 0,93 pour les moteurs, 0,26 pour le capteur Hall. Le **gain net est d'environ
@@ -1612,7 +1624,7 @@ moins fort que prévu. « Cas courant » est le milieu du lot, « 1 sur 100 » l
 
 ### L'effort demandé aux moteurs
 
-![Effort demandé au moteur, première et nouvelle tête](../../docs%20%28extra%29/verification_moteurs/effort.png)
+![Effort demandé au moteur, première et nouvelle tête](Partie%20Mati%C3%A8re/Calculs/effort.png)
 
 | Part du couple garanti par la fiche : cas courant (1 sur 100) | Sans vent | **5 m/s** | 8 m/s | 10 m/s |
 |---|---|---|---|---|
@@ -1637,9 +1649,9 @@ l'axe, il doit les remonter dès que le trépied penche. Moins un moteur force, 
 | *Sans graisse, 5 m/s* | ×2,5 | ×1,1 | 0,5 % | ×1,3 | ×0,6 | **24 %** |
 | *Sans graisse, 8 m/s* | ×1,2 | ×0,6 | **25 %** | ×0,8 | ×0,3 | **81 %** |
 
-(×6,4 : le moteur peut donner 6,4 fois le couple nécessaire. Sous ×1, il décroche. Détail : `docs (extra)/verification_moteurs/marges.csv`.)
+(×6,4 : le moteur peut donner 6,4 fois le couple nécessaire. Sous ×1, il décroche. Détail : `Partie Matière/Calculs/marges.csv`.)
 
-![Couple nécessaire et disponible selon le vent](../../docs%20%28extra%29/verification_moteurs/vent.png)
+![Couple nécessaire et disponible selon le vent](Partie%20Mati%C3%A8re/Calculs/vent.png)
 
 * **Suivi jusqu'à 8 m/s (29 km/h).** Au-delà, garer le panneau à plat : ce n'est plus le moteur qui limite, c'est le trépied (§ 8).
 * **Équilibré** : le centre de gravité de ce qui bascule est sur l'axe. Même décalé de 3 mm par l'impression, il ne demanderait que 0,04 N·m, pour
@@ -1668,7 +1680,7 @@ poussent **toujours contre** le moteur.
 Perdre des pas, ce n'est pas bloquer : la tête tourne un peu moins que demandé (0,3° au pire à 18 km/h, 0,4° à 29), et le programme retrouve ses origines le soir. Sur
 80 journées entières, 27 640 mouvements avec 18 km/h de vent toujours contre : **une seule tête a perdu des pas**, 24 demi-pas, soit 0,02°.
 
-![Marge de chaque tête simulée, et effet du jeu des dents](../../docs%20%28extra%29/verification_moteurs/simulation.png)
+![Marge de chaque tête simulée, et effet du jeu des dents](Partie%20Mati%C3%A8re/Calculs/simulation.png)
 
 La simulation retrouve, par un autre chemin, les marges du calcul : ×3,5 en azimut (au lieu de ×3,3) et ×7,0 en élévation (au lieu de ×6,4), à 18 km/h.
 
@@ -1691,7 +1703,7 @@ n'importe comment, 3757 le réussissent, et **aucune de celles-là n'est restée
 de plus que son support. Réglées à un seul endroit, 4 têtes sur 100 finiraient par se bloquer, avec des défauts d'impression pris grands exprès. Réglées **au plus serré de six endroits, avec deux feuilles de papier** (§ 5) :
 aucune (`scripts/verification_jeu.py`).
 
-![Jeu des dents qui reste au soleil, selon le réglage](../../docs%20%28extra%29/verification_moteurs/jeu.png)
+![Jeu des dents qui reste au soleil, selon le réglage](Partie%20Mati%C3%A8re/Calculs/jeu.png)
 
 **La simulation a aussi corrigé le programme.** Avec le demi-pas régulier de la fiche, trois fois plus de têtes perdent des pas à 29 km/h, et 5 sur 2000 restent bloquées. D'où
 la nouvelle commande des bobines (§ 6). Et si l'on achète **trois moteurs pour monter les deux plus forts**, 6 têtes sur 1000 perdent des pas en azimut à 29 km/h, au lieu de 35.
@@ -1741,7 +1753,7 @@ Une demi-heure de banc d'essai vaut donc mieux que tous ces calculs : elle rempl
 **Moteur bloqué : ce que chaque pièce encaisse.** Calcul par éléments finis (`scripts/verification_casse.py`), pour un moteur courant, puis pour le
 plus fort qu'on puisse imaginer (45 mN·m au lieu de 34, batterie à 14,4 V, les deux bobines alimentées, graisse parfaite) :
 
-![Contrainte dans chaque pièce, moteur bloqué](../../docs%20%28extra%29/verification_moteurs/casse.png)
+![Contrainte dans chaque pièce, moteur bloqué](Partie%20Mati%C3%A8re/Calculs/casse.png)
 
 | Moteur bloqué | Couple à la roue | Dent la plus chargée | Vis sans fin, avec sa tige | Autre pièce la plus chargée |
 |---|---|---|---|---|
@@ -1839,10 +1851,10 @@ Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est ce
 | Étanche à la pluie, régulateur accessible | ⚠️ La boîte est étanche, mais **les deux moteurs sont nus** : rentrer la tête s'il pleut. Le régulateur est derrière la plaque, qui glisse sans outil |
 | Panneau non percé, moteurs en 5 V | ⚠️ Six petits trous dans le cadre (pas dans le panneau) ; moteurs en 12 V |
 | Interfaces : aimants AS5600, 4 LDR, batterie dans l'embase | ❌ Non faites : micro-rupteur et capteur Hall, photodiodes BPW34, batterie dans une boîte étanche sur la tête, derrière le panneau |
-| Livrables : dossier de conception, note de calcul, DFAM, plans ISO 128 / 1101, fiches d'interface, contrôle | ✅ Écrits, dans [`Dossier L3/`](../../Dossier%20L3/README.md). Restent les noms, les signatures, les mesures et les essais |
-| Livrables : fichiers et simulation SolidWorks, maquette testée | ❌ À faire. L'étude SolidWorks est préparée : données et résultats attendus dans la [note de calcul](../../Dossier%20L3/Note_de_calcul.pdf), § 6.2 |
+| Livrables : dossier de conception, note de calcul, DFAM, plans ISO 128 / 1101, fiches d'interface, contrôle | ✅ Écrits, dans [`Dossier L3/`](Partie%20Mati%C3%A8re/Dossier%20L3/README.md). Restent les noms, les signatures, les mesures et les essais |
+| Livrables : fichiers et simulation SolidWorks, maquette testée | ❌ À faire. L'étude SolidWorks est préparée : données et résultats attendus dans la [note de calcul](Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2 |
 
-**Les 16 écarts, avec leur raison et ce qu'il faudrait changer en cas de refus**, sont dans le [dossier de conception](../../Dossier%20L3/Dossier_de_conception.pdf), § 6 : à montrer à
+**Les 16 écarts, avec leur raison et ce qu'il faudrait changer en cas de refus**, sont dans le [dossier de conception](Partie%20Mati%C3%A8re/Dossier%20L3/Dossier_de_conception.pdf), § 6 : à montrer à
 l'enseignant **avant de commander, d'imprimer et de scier le trépied**, et à faire signer.
 
 ## 9 bis. Contrôle général avant d'acheter et d'imprimer
@@ -1939,11 +1951,11 @@ d'un moteur bloqué longtemps. Chacun de ces points a son essai dans le tableau 
 
 | Fichier | Contenu |
 |---|---|
-| `a_imprimer/*.stl` (et `.step`) | Les 23 fichiers des 28 pièces à imprimer, déjà orientées ; `_x2` : à imprimer deux fois |
-| `Eprouvette_Ajustements.stl` | L'éprouvette à imprimer en premier, avec une vis sans fin et une molette (§ 4) |
-| `Support_Essai.stl` | Le support du **banc d'essai** (§ 4 bis) |
-| `Tete_Rotative_Fourche.step` | L'assemblage de la tête, avec les roulements, les moteurs, la boîte de l'électronique et toute la visserie |
-| `Demo_Trepied.step` | La tête sur le trépied du groupe élargi, avec le panneau et le capteur solaire (§ 8) |
+| `Fichiers 3D (CAO)/a_imprimer/*.stl` (et `.step`) | Les 23 fichiers des 28 pièces à imprimer, déjà orientées ; `_x2` : à imprimer deux fois |
+| `Fichiers 3D (CAO)/Eprouvette_Ajustements.stl` | L'éprouvette à imprimer en premier, avec une vis sans fin et une molette (§ 4) |
+| `Fichiers 3D (CAO)/Support_Essai.stl` | Le support du **banc d'essai** (§ 4 bis) |
+| `Fichiers 3D (CAO)/Tete_Rotative_Fourche.step` | L'assemblage de la tête, avec les roulements, les moteurs, la boîte de l'électronique et toute la visserie |
+| `Fichiers 3D (CAO)/Demo_Trepied.step` | La tête sur le trépied du groupe élargi, avec le panneau et le capteur solaire (§ 8) |
 | `scripts/generate_fourche.py` | **Génère tout ce qui précède** et fait les contrôles : interférences, garde, engrènement, butées, montage, masses, stabilité |
 | `scripts/generate_boite.py` | La boîte de l'électronique : cotes, contenu, perçages. Contrôle que tout tient dedans, et dessine le plan de perçage (§ 6 bis) |
 | `scripts/generate_trepied.py` | Le trépied du groupe, relevé sur photos, et ses barres rallongées ; ses cotes à mesurer sont en haut du fichier (§ 8) |
@@ -1957,17 +1969,17 @@ d'un moteur bloqué longtemps. Chacun de ces points a son essai dans le tableau 
 | `scripts/verification_positions.py` | **Le tracker tient-il debout dans toutes les positions ?** 11 591 positions, vent de tous les côtés, sol en pente, collisions sur toute la course (§ 8) |
 | `scripts/verification_trepied.py` | **Le trépied élargi est-il assez solide ?** Effort dans les barres, les jambes et les verrous (§ 8) |
 | `scripts/dossier_l3/poids_et_vent.py` | L'étude statique du cahier des charges : poids et vent sur la structure, puis sur le moyeu seul |
-| `docs (extra)/verification_moteurs/` | Les graphiques et les tableaux de ces calculs |
-| **[`Dossier L3/`](../../Dossier%20L3/README.md)** et `scripts/dossier_l3/` | **Les documents du projet** : 34 feuilles de plans avec la nomenclature, dossier de conception, note de calcul, justification DFAM, fiches d'interface, contrôle et essais |
-| [`Electronique/moteurs_esp32c3/`](../../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
-| **[`Electronique/essai_moteur/`](../../Electronique/essai_moteur/essai_moteur.ino)** | **Le programme du banc d'essai** : un ESP32-C3 seul, un moteur, un bouton (§ 4 bis) |
-| **[`Electronique/tracker_heltec/`](../../Electronique/tracker_heltec/tracker_heltec.ino)** | **Le programme du Heltec** : origines, suivi du Soleil, pannes, énergie, LoRa, écran (§ 6) |
+| `Partie Matière/Calculs/` | Les graphiques et les tableaux de ces calculs |
+| **[`Dossier L3/`](Partie%20Mati%C3%A8re/Dossier%20L3/README.md)** et `scripts/dossier_l3/` | **Les documents du projet** : 34 feuilles de plans avec la nomenclature, dossier de conception, note de calcul, justification DFAM, fiches d'interface, contrôle et essais |
+| [`Partie Information/Programmes/moteurs_esp32c3/`](Partie%20Information/Programmes/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
+| **[`Partie Information/Programmes/essai_moteur/`](Partie%20Information/Programmes/essai_moteur/essai_moteur.ino)** | **Le programme du banc d'essai** : un ESP32-C3 seul, un moteur, un bouton (§ 4 bis) |
+| **[`Partie Information/Programmes/tracker_heltec/`](Partie%20Information/Programmes/tracker_heltec/tracker_heltec.ino)** | **Le programme du Heltec** : origines, suivi du Soleil, pannes, énergie, LoRa, écran (§ 6) |
 | `scripts/essai_programme_heltec.py`, `scripts/essai_heltec/` | Les deux programmes ensemble, dans un monde simulé : journées entières, pannes, coupures |
-| `scripts/render_fourche.py` | Les images de ce document : `docs (extra)/fourche_*.png`, `trepied_fourche_*.png` et `explications/fourche_*.png` |
-| **[`Electronique/Schema_Electrique.qet`](../../Electronique/Schema_Electrique.qet)** et [`.pdf`](../../Electronique/Schema_Electrique.pdf) | Schéma électrique (QElectroTech), et le même en PDF à imprimer en A3 |
-| **[`Electronique/Implantation_Boitier.fzz`](../../Electronique/Implantation_Boitier.fzz)** | Implantation de la boîte de l'électronique dans Fritzing (§ 6) |
-| **[`Liste-composants.md`](../../Liste-composants.md)**, [`Liste-visserie.pdf`](../../Liste-visserie.pdf) | Ce qu'il faut acheter ; la seconde est une feuille à cocher, vérifiée sur la CAO par `scripts/generate_liste_visserie.py` |
-| [`.modele_terrestre_v1/`](../../.modele_terrestre_v1/README.md) | La première tête à fourche, archivée : fichiers, listes, scripts |
+| `scripts/render_fourche.py` | Les images de ce document : `Partie Matière/Images/fourche_*.png`, `trepied_fourche_*.png` |
+| **[`Partie Energie/Schema_Electrique.qet`](Partie%20Energie/Schema_Electrique.qet)** et [`.pdf`](Partie%20Energie/Schema_Electrique.pdf) | Schéma électrique (QElectroTech), et le même en PDF à imprimer en A3 |
+| **[`Partie Information/Implantation_Boitier.fzz`](Partie%20Information/Implantation_Boitier.fzz)** | Implantation de la boîte de l'électronique dans Fritzing (§ 6) |
+| **[`Liste-composants.md`](Liste-composants.md)**, [`Liste-visserie.pdf`](Partie%20Mati%C3%A8re/Liste-visserie.pdf) | Ce qu'il faut acheter ; la seconde est une feuille à cocher, vérifiée sur la CAO par `scripts/generate_liste_visserie.py` |
+| [`.modele_terrestre_v1/`](../.modele_terrestre_v1/README.md) | La première tête à fourche, archivée : fichiers, listes, scripts |
 
 Dans SolidWorks, `Tete_Rotative_Fourche.step` s'ouvre en sous-ensembles : `SA_Tete_Fixe` (socle et couronne), `SA_Tete_Orientable` (tout ce qui tourne),
 `SA_Bloc_Azimut` et `SA_Bloc_Elevation` (les deux berceaux garnis), `SA_Boite` (la boîte de l'électronique et ses consoles) et `SA_Panneau` (ce qui bascule autour de l'axe

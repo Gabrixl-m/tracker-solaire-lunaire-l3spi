@@ -15,7 +15,7 @@ Deux trépieds, sans lest : élargi (pieds à 50 cm de l'axe, barres rallongées
 verification_trepied.py.
 
 Tout est calculé, rien n'est mesuré. La masse et la hauteur du trépied sont estimées : le dernier cas les prend toutes dans le mauvais sens.
-Écrit « docs (extra)/verification_moteurs/ » : stabilite_positions.csv et stabilite_positions.png.
+Écrit « Cas Terrestre (démonstration)/Partie Matière/Calculs/ » : stabilite_positions.csv et stabilite_positions.png.
 Utilisation : python scripts/verification_positions.py            (deux minutes sur 4 cœurs)
               python scripts/verification_positions.py gardes     (collisions sur toute la course ; 8 minutes de plus sur 4 cœurs)
 """

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Essai sur PC du programme de l'ESP32-C3 (Electronique/moteurs_esp32c3/moteurs_esp32c3.ino), sans carte.
+Essai sur PC du programme de l'ESP32-C3 (Cas Terrestre (démonstration)/Partie Information/Programmes/moteurs_esp32c3/moteurs_esp32c3.ino), sans carte.
 
 Le programme est compilé tel quel avec g++ et une fausse carte Arduino : l'heure est simulée, et deux rotors simulés
 suivent les sorties (un rotor rejoint la position la plus proche de la phase allumée ; à 4 demi-pas d'écart, il n'a
@@ -22,9 +22,10 @@ import re
 import subprocess
 import sys
 import tempfile
+import rangement as RG
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PROGRAMME = os.path.join(RACINE, "Electronique", "moteurs_esp32c3", "moteurs_esp32c3.ino")
+PROGRAMME = os.path.join(RG.PROGRAMMES, "moteurs_esp32c3", "moteurs_esp32c3.ino")
 
 CARTE = r"""
 #pragma once

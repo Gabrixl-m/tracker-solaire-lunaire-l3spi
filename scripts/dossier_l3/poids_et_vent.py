@@ -7,7 +7,7 @@
      deux logiciels.
 
 Matière et limites de scripts/verification_casse.py. Tout est calculé, rien n'est mesuré.
-Écrit « docs (extra)/verification_moteurs/ » : poids_et_vent.csv et poids_et_vent.png.
+Écrit « Cas Terrestre (démonstration)/Partie Matière/Calculs/ » : poids_et_vent.csv et poids_et_vent.png.
 Utilisation : python scripts/dossier_l3/poids_et_vent.py      (environ 3 minutes, dont la construction de la CAO)"""
 import csv
 import math

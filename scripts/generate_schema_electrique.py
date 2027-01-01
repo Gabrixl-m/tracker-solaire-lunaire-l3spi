@@ -1,6 +1,6 @@
 """Schéma électrique du tracker (démonstration sur Terre), au format QElectroTech.
 
-Écrit Electronique/Schema_Electrique.qet : un projet QElectroTech 0.9 (s'ouvre aussi dans les
+Écrit Cas Terrestre (démonstration)/Partie Energie/Schema_Electrique.qet : un projet QElectroTech 0.9 (s'ouvre aussi dans les
 versions suivantes) avec trois folios :
   1. le schéma complet : alimentation 12 V / 5 V, Heltec WiFi LoRa 32 V4, ESP32-C3, 2 cartes ULN2003
      et leurs moteurs 28BYJ-48 de 12 V (avec --nema : 2 drivers TMC2209 et leurs NEMA), capteur solaire (4 BPW34 + ADS1115), fin de course et capteur à effet Hall,
@@ -23,13 +23,14 @@ import os
 import sys
 import uuid
 from xml.sax.saxutils import escape, quoteattr
+import rangement as RG
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Par défaut : le cas terrestre, avec deux 28BYJ-48 de 12 V (cartes ULN2003 et ESP32-C3). Avec --nema :
 # l'ancien modèle idéal personnel (NEMA 17 et NEMA 11, deux TMC2209), rangé dans .modele_ideal_personnel/.
 NEMA = "--nema" in sys.argv
 SORTIE = (os.path.join(RACINE, ".modele_ideal_personnel", "Electronique", "Schema_Electrique.qet") if NEMA
-          else os.path.join(RACINE, "Electronique", "Schema_Electrique.qet"))
+          else os.path.join(RG.ENERGIE, "Schema_Electrique.qet"))
 
 # uuid stables d'une génération à l'autre (diff git lisible)
 _NS = uuid.UUID("6b3c1f2e-8d1a-4c55-9a4e-2f1f6c7d9e01")

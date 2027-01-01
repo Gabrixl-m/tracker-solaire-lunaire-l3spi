@@ -2,7 +2,7 @@
 
 > **Document caché, archivé en décembre 2026.** Il décrit la **première tête à fourche** : vis sans fin et roues de module 0,8 imprimées,
 > plateau d'aluminium, tiges Ø8. **Elle n'est plus celle qu'on construit** : elle est remplacée par une tête entièrement imprimée, à
-> vis sans fin en acier et roues de 132 dents ([README du cas terrestre](../Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)).
+> vis sans fin en acier et roues de 132 dents ([README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)).
 >
 > **Pourquoi elle a été remplacée** : à 10 m/s de vent, le moteur d'élévation décrochait dans 24 cas sur 100 ; tout le couple du panneau
 > passait par une vis de pression de 3 mm ; un bras poussé de côté avec 5 kg pliait de 35 mm ; il n'y avait pas de butées.
@@ -532,14 +532,14 @@ capteur solaire et les origines, mesure l'énergie produite par le panneau et co
 tracker, et envoie toutes ces données en LoRa.
 
 Le **schéma électrique complet** est un projet QElectroTech :
-[`Electronique/Schema_Electrique.qet`](../Electronique/Schema_Electrique.qet), avec son export
-[`Electronique/Schema_Electrique.pdf`](../Electronique/Schema_Electrique.pdf) (3 folios, à
+[`Electronique/Schema_Electrique.qet`](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Schema_Electrique.qet), avec son export
+[`Electronique/Schema_Electrique.pdf`](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Schema_Electrique.pdf) (3 folios, à
 imprimer en A3). Il est généré par `scripts/generate_schema_electrique.py`. Chaque fil y porte
 sa section (AWG), et l'épaisseur du trait suit cette section.
 
 | Folio 1 : schéma complet | Folio 2 : brochage et liaisons | Folio 3 : section des fils |
 |---|---|---|
-| ![Schéma électrique](../docs%20%28extra%29/electronique/schema_electrique.png) | ![Brochage du Heltec V4](../docs%20%28extra%29/electronique/brochage_heltec.png) | ![Section des fils](../docs%20%28extra%29/electronique/cablage_sections.png) |
+| ![Schéma électrique](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Images/schema_electrique.png) | ![Brochage du Heltec V4](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Information/Images/brochage_heltec.png) | ![Section des fils](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Images/cablage_sections.png) |
 
 > **Schéma et implantation à jour pour les 28BYJ-48 de 12 V.** `Electronique/` contient le schéma (QElectroTech) et l'implantation (Fritzing) de ce modèle : un ESP32-C3 et deux ULN2003 à la place des TMC2209, moteurs alimentés en 12 V, mini abaisseur U1 réservé au Heltec, à l'ESP32-C3 et au capteur Hall. Ceux de l'ancien modèle à NEMA et TMC2209 sont dans `.modele_ideal_personnel/Electronique/`. Les images et le PDF sont exportés par `scripts/exporter_schema.py` (le schéma est redessiné à partir du fichier .qet, sans QElectroTech) : l'export de QElectroTech lui-même est un peu différent (polices), mais le contenu est le même.
 
@@ -567,7 +567,7 @@ USB-C) reçoit les ordres du Heltec par une **liaison série** et écrit elle-m�
   (certaines cartes, comme la XIAO ESP32-C3, n'ont pas les GPIO 0 et 1). Choisir alors 8 autres GPIO libres hors 2, 8, 9,
   18 et 19, et le noter dans le programme. Le dessin de l'implantation est celui de la SuperMini.
 
-Le programme du C3 est dans [`Electronique/moteurs_esp32c3/moteurs_esp32c3.ino`](../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino).
+Le programme du C3 est dans [`Electronique/moteurs_esp32c3/moteurs_esp32c3.ino`](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Information/Programmes/moteurs_esp32c3/moteurs_esp32c3.ino).
 Il a été **compilé et simulé sur PC** (`scripts/essai_programme_moteurs.py` : fausse carte et deux rotors simulés, une journée de
 suivi), **pas encore essayé sur la vraie carte**. Cet essai a montré un défaut de la première version, corrigé :
 * **chaque moteur a maintenant son propre numéro de phase.** Avant, les deux moteurs partageaient le même : à chaque passage
@@ -868,15 +868,15 @@ plaque d'essais ECS1/2 en époxy, coupée à 28 × 38 trous, voir la liste des c
 plus près. Le même boîtier étanche reçoit aussi les deux wattmètres, la batterie, les
 fusibles et le régulateur de charge, vissé sous la porte. L'implantation est dessinée à
 l'échelle dans Fritzing :
-[`Electronique/Implantation_Boitier.fzz`](../Electronique/Implantation_Boitier.fzz), à ouvrir dans
+[`Electronique/Implantation_Boitier.fzz`](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Information/Implantation_Boitier.fzz), à ouvrir dans
 Fritzing (gratuit), vue « Platine d'essai ». Le fichier est généré par
 `scripts/generate_implantation_fritzing.py`.
 
-![Implantation du boîtier électronique](../docs%20%28extra%29/electronique/implantation_boitier.png)
+![Implantation du boîtier électronique](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Information/Images/implantation_boitier.png)
 
 | La plaque à pastilles, de plus près |
 |---|
-| ![Plaque à pastilles 7 × 10 cm](../docs%20%28extra%29/electronique/plaque_pastilles.png) |
+| ![Plaque à pastilles 7 × 10 cm](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Information/Images/plaque_pastilles.png) |
 
 * **Organisation de la plaque** : chaque pièce est à côté de ce qu'elle dessert, ce qui
   raccourcit les fils.
@@ -1232,7 +1232,7 @@ le tracker posé sur le toit d'un bâtiment du **campus du Moufia de l'Universit
 
 ### 1. Ce que consomme le tracker
 
-![Consommation par poste](../docs%20%28extra%29/energie_reunion/1_consommation_par_poste.png)
+![Consommation par poste](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Bilan%20sur%20un%20an/1_consommation_par_poste.png)
 
 | Poste | Puissance moyenne | Énergie par jour |
 |---|---|---|
@@ -1252,7 +1252,7 @@ retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne r
 
 ### 2. Ce que produit le panneau, sur l'année
 
-![Production et consommation](../docs%20%28extra%29/energie_reunion/2_production_et_consommation.png)
+![Production et consommation](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Bilan%20sur%20un%20an/2_production_et_consommation.png)
 
 * **Meilleure production : novembre (≈ 70 Wh/jour)**, puis décembre (65), octobre (64), janvier (61).
 * **Plus faible : juin et juillet (≈ 43 Wh/jour)**, l'hiver austral (soleil plus bas, jours de 11 heures,
@@ -1262,11 +1262,11 @@ retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne r
 * C'est plus que les « 30 Wh par jour de beau temps » avancés au § 6 : ce chiffre supposait 4 heures de
   plein soleil, alors que La Réunion donne l'équivalent de **5,5 à 9 heures** par jour sur le plan suiveur.
 
-![Journées types](../docs%20%28extra%29/energie_reunion/4_journees_types.png)
+![Journées types](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Bilan%20sur%20un%20an/4_journees_types.png)
 
 ### 3. Rapport production / consommation
 
-![Rapport production / consommation](../docs%20%28extra%29/energie_reunion/3_rapport_production_consommation.png)
+![Rapport production / consommation](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Bilan%20sur%20un%20an/3_rapport_production_consommation.png)
 
 | | Mode 1 (Heltec toujours éveillé) | Mode 2 (WiFi coupé, écran éteint) | Mode 3 (sommeil léger) |
 |---|---|---|---|
@@ -1282,7 +1282,7 @@ retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne r
 
 ### 4. Et par mauvais temps ?
 
-![Autonomie](../docs%20%28extra%29/energie_reunion/5_autonomie.png)
+![Autonomie](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Bilan%20sur%20un%20an/5_autonomie.png)
 
 * **Sans aucun soleil**, les 30 Wh utiles de la batterie (la moitié de 60 Wh, pour ne pas l'abîmer) tiennent
   **1 jour** (mode 1), **1,7 jour** (mode 2) ou **2,3 jours** (mode 3).
@@ -1295,7 +1295,7 @@ retour à l'est : c'est plus que le « 1 % » annoncé plus haut, mais cela ne r
 
 ### 5. Le suivi deux axes vaut-il le coup ici ?
 
-![Gain du suivi et écart de pointage](../docs%20%28extra%29/energie_reunion/6_gain_du_suivi_et_ecart.png)
+![Gain du suivi et écart de pointage](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Bilan%20sur%20un%20an/6_gain_du_suivi_et_ecart.png)
 
 * Le suivi rapporte **≈ 4 kWh par an** de plus qu'un panneau fixe. Ce qui est propre au suivi (moteurs,
   ESP32-C3, capteur Hall, photodiodes) consomme **≈ 1 kWh par an** : le **gain net est d'environ 3 kWh
@@ -1495,11 +1495,11 @@ les mêmes hypothèses, trouve 0,70 et 0,84 N·m (elle compte aussi la pente du 
 | `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/Demo_Trepied.step` | La démonstration complète sur un trépied : tête PETG, panneau, capteur solaire, trépied et lest (§ 8) |
 | `scripts/generate_fourche.py` | **Génère tout ce qui précède** (CAO, STEP, STL, DXF) et fait les contrôles : interférences, prise des vis, garde, couples et marges, stabilité |
 | `scripts/verification_moteurs.py` | **Vérifie que les moteurs portent la tête** : poids, couple réel des moteurs, marges, engrènement, tenue de chaque maillon ; écrit `docs (extra)/verification_moteurs/` (§ 9) |
-| [`Electronique/moteurs_esp32c3/`](../Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
+| [`Electronique/moteurs_esp32c3/`](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Information/Programmes/moteurs_esp32c3/moteurs_esp32c3.ino) et `scripts/essai_programme_moteurs.py` | Le programme de l'ESP32-C3 et son essai sur PC, sans carte (§ 6) |
 | `scripts/render_fourche.py` | Les images de ce document (`docs (extra)/fourche_*.png` et `trepied_fourche_*.png`) |
-| **[`Electronique/Schema_Electrique.qet`](../Electronique/Schema_Electrique.qet)** | Schéma électrique, projet QElectroTech, **28BYJ-48 de 12 V, ULN2003 et ESP32-C3** (§ 6) |
-| [`Electronique/Schema_Electrique.pdf`](../Electronique/Schema_Electrique.pdf) | Le même schéma en PDF, à imprimer en A3 ; images dans `docs (extra)/electronique/` (générés par `scripts/exporter_schema.py`) |
-| **[`Electronique/Implantation_Boitier.fzz`](../Electronique/Implantation_Boitier.fzz)** | Implantation du boîtier électronique dans Fritzing, **version 28BYJ-48** (§ 6) ; l'ancienne version NEMA / TMC2209 est dans `.modele_ideal_personnel/Electronique/` |
+| **[`Electronique/Schema_Electrique.qet`](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Schema_Electrique.qet)** | Schéma électrique, projet QElectroTech, **28BYJ-48 de 12 V, ULN2003 et ESP32-C3** (§ 6) |
+| [`Electronique/Schema_Electrique.pdf`](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Schema_Electrique.pdf) | Le même schéma en PDF, à imprimer en A3 ; images dans `docs (extra)/electronique/` (générés par `scripts/exporter_schema.py`) |
+| **[`Electronique/Implantation_Boitier.fzz`](../Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Information/Implantation_Boitier.fzz)** | Implantation du boîtier électronique dans Fritzing, **version 28BYJ-48** (§ 6) ; l'ancienne version NEMA / TMC2209 est dans `.modele_ideal_personnel/Electronique/` |
 | **[`Liste-composants.md`](Liste-composants.md)** | **Liste des composants** de la démonstration sur Terre : roulements, accouplements, tiges, moteurs, électronique, visserie, consommables, avec les noms à chercher et les quantités |
 | `docs (extra)/explications/*.png` | Images annotées pour le montage : palier d'une vis sans fin, vis sans fin imprimée, fond sur trépied, capteur solaire (vue et coupe) |
 

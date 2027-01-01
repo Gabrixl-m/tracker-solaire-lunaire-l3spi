@@ -15,7 +15,7 @@ le couloir de câblage, le long de la paroi droite ; wattmètres et fusibles au-
 et du capteur solaire, en haut à gauche.
 
 Utilisation : python scripts/generate_boite.py        contrôle que tout tient dedans, et affiche les masses (les fichiers 3D sont écrits par generate_fourche.py)
-              python scripts/generate_boite.py plan   dessine aussi le plan de perçage : docs (extra)/explications/boite_percage.png
+              python scripts/generate_boite.py plan   dessine aussi le plan de perçage : Cas Terrestre (démonstration)/Partie Matière/Images/boite_percage.png
 """
 import math
 import os
@@ -25,6 +25,7 @@ import cadquery as cq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate_tracker as G
+import rangement as RG
 from generate_tracker import box_span, cyl_y, cyl_z
 
 # --- la boîte (mm) ---------------------------------------------------------------------------------------------------------
@@ -323,4 +324,4 @@ def plan(chemin):
 if __name__ == "__main__":
     controler()
     if "plan" in sys.argv[1:]:
-        plan(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs (extra)", "explications", "boite_percage.png"))
+        plan(os.path.join(RG.IMAGES, "boite_percage.png"))

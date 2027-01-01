@@ -1,14 +1,14 @@
 # Liste des composants — cas terrestre (tête à fourche imprimée en PETG, moteurs 28BYJ-48)
 
 Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire**, en plus des pièces imprimées de
-`Fichiers 3D (CAO)/Cas Terrestre (démonstration)/a_imprimer/` ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 2).
+`Fichiers 3D (CAO)/a_imprimer/` ([README du cas terrestre](README.md), § 2).
 
 > **Dernière version (décembre 2026) : tout s'imprime, même les vis sans fin, et il ne reste que 50 vis** (95 avant). Plus de tige trapézoïdale, ni
 > d'accouplement, de bague d'arrêt, de cale ou d'entretoise à acheter. Si tu avais déjà commandé pour une version précédente, le § 0 dit ce qui sert encore.
-> **Commencer par le [banc d'essai](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#4-bis-le-banc-dessai-avant-dimprimer-le-reste)** : un moteur, une vis sans fin et une bouteille d'eau, avant
+> **Commencer par le [banc d'essai](README.md#4-bis-le-banc-dessai-avant-dimprimer-le-reste)** : un moteur, une vis sans fin et une bouteille d'eau, avant
 > d'imprimer et d'acheter le reste.
-> La liste de la première tête est archivée dans [`.modele_terrestre_v1/`](.modele_terrestre_v1/Liste-composants.md), et la liste
-> envoyée au professeur (ancien modèle à moteurs NEMA) reste dans [`tracker_solaire_composants.pdf`](tracker_solaire_composants.pdf).
+> La liste de la première tête est archivée dans [`.modele_terrestre_v1/`](../.modele_terrestre_v1/Liste-composants.md), et la liste
+> envoyée au professeur (ancien modèle à moteurs NEMA) reste dans [`tracker_solaire_composants.pdf`](../tracker_solaire_composants.pdf).
 
 * La colonne « À chercher » donne le nom à taper sur les sites marchands (AliExpress, Amazon, etc.), où ces pièces sont presque
   toujours vendues sous leur nom anglais.
@@ -17,7 +17,7 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 
 | Un berceau : la vis sans fin, ses deux roulements et le moteur | La tête, sans le panneau |
 |---|---|
-| ![Berceau éclaté](docs%20%28extra%29/explications/fourche_berceau_eclate.png) | ![Structure](docs%20%28extra%29/fourche_structure.png) |
+| ![Berceau éclaté](Partie%20Mati%C3%A8re/Images/fourche_berceau_eclate.png) | ![Structure](Partie%20Mati%C3%A8re/Images/fourche_structure.png) |
 
 ---
 
@@ -49,7 +49,7 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 | Article | Caractéristiques | Qté | À chercher | Rôle | ≈ Prix |
 |---|---|---|---|---|---|
 | **Moteur 28BYJ-48, 12 V**, avec sa carte **ULN2003** (kit courant) | **12 V**, unipolaire, 5 fils, bobines de 200 Ω (60 mA), réducteur intégré 63,68:1, **34,3 mN·m** à l'arbre, 28 mm de diamètre, 2 oreilles à 35 mm, arbre Ø5 à méplats court et décentré de 8 mm, 30 g | **3** (2 montés, 1 de rechange) | `28BYJ-48 12V stepper motor ULN2003 driver board` | Élévation et azimut. **Essayer les 3 au banc d'essai et monter les 2 plus forts, le meilleur en azimut** : ils sont très dispersés, et leur réducteur est en plastique (README du cas terrestre, § 4 bis et § 9) | 3–5 € pièce |
-| **Carte ESP32-C3** (type « SuperMini » : 22,5 × 18 mm, USB-C ; **déjà en ta possession**) | ESP32-C3, 3,3 V, USB-C, 2 × 8 broches au pas de 2,54 mm (5V, GND, 3V3, GPIO 0 à 10, 20, 21). Autre carte ESP32-C3 : mêmes GPIO, mais brochage physique à vérifier (la XIAO n'a pas les GPIO 0 et 1) | 1 | `ESP32-C3 SuperMini` | U4 : pilote les 2 moteurs en demi-pas sur les ordres du Heltec (liaison série, GPIO 47 et 48) ; remplace l'extension MCP23017. Programme : `Electronique/moteurs_esp32c3/` (simulé sur PC, pas encore essayé sur la carte) | 2–4 € |
+| **Carte ESP32-C3** (type « SuperMini » : 22,5 × 18 mm, USB-C ; **déjà en ta possession**) | ESP32-C3, 3,3 V, USB-C, 2 × 8 broches au pas de 2,54 mm (5V, GND, 3V3, GPIO 0 à 10, 20, 21). Autre carte ESP32-C3 : mêmes GPIO, mais brochage physique à vérifier (la XIAO n'a pas les GPIO 0 et 1) | 1 | `ESP32-C3 SuperMini` | U4 : pilote les 2 moteurs en demi-pas sur les ordres du Heltec (liaison série, GPIO 47 et 48) ; remplace l'extension MCP23017. Programme : `Partie Information/Programmes/moteurs_esp32c3/` (simulé sur PC, pas encore essayé sur la carte) | 2–4 € |
 | **Puce ULN2003A** (DIP-16) et son **support DIP-16** | 7 Darlington, 500 mA par sortie, diodes de roue libre (broche COM au +12 V) | 2 | `ULN2003A DIP16`, `DIP-16 IC socket` | Remplace sur la plaque la carte ULN2003 du kit (31 × 35 mm, qui ne tient pas) : une par moteur. Les cartes du kit restent en secours | 1 € |
 | **Réseau de résistances 10 kΩ SIP-9** (8 résistances à borne commune) | Boîtier SIP-9, pas de 2,54 mm. À défaut : 8 résistances 10 kΩ 1/4 W séparées | 1 | `10k ohm resistor network SIP9 bussed` | RN1 : tirage vers la masse des 8 sorties de l'ESP32-C3 ; évite qu'une bobine s'allume à la mise sous tension (sorties en haute impédance) | 0,5 € |
 | **Heltec WiFi LoRa 32 V4**, version 863–870 MHz | ESP32-S3R2 + radio LoRa SX1262, écran OLED, USB-C, antenne LoRa 868 MHz fournie (IPEX). Prendre le V4 standard, **pas la variante V4-R8** (brochage différent) | 1 | `Heltec WiFi LoRa 32 V4 868MHz` | Commande des moteurs, lecture des capteurs, envoi des données en LoRa | 20–30 € |
@@ -84,8 +84,8 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 | **Câble souple blindé 6 conducteurs AWG 26** | Multibrin, avec blindage (tresse ou feuillard) relié au 0 V côté boîte seulement. À défaut : câble réseau blindé F/UTP multibrin | 1 m | `6 core 26AWG shielded cable` | Du capteur solaire au bornier X6 : 3,3 V et les 4 signaux | 3 € |
 | Gaine thermorétractable fine | Ø1,5 à 2,5 mm | quelques cm | `heat shrink tube 2mm` | Isole les soudures des pattes des photodiodes | 1 € |
 
-**La boîte de l'électronique**, derrière le panneau (voir le [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6 et 6 bis ;
-l'implantation `Electronique/Implantation_Boitier.fzz` est celle du modèle à 28BYJ-48 : les cartes ULN2003 du kit,
+**La boîte de l'électronique**, derrière le panneau (voir le [README du cas terrestre](README.md), § 6 et 6 bis ;
+l'implantation `Partie Information/Implantation_Boitier.fzz` est celle du modèle à 28BYJ-48 : les cartes ULN2003 du kit,
 de 31 × 35 mm, sont remplacées sur la plaque par des puces ULN2003A) :
 
 | Article | Caractéristiques | Qté | À chercher | Rôle | ≈ Prix |
@@ -104,15 +104,15 @@ de 31 × 35 mm, sont remplacées sur la plaque par des puces ULN2003A) :
 | Câble IPEX (U.FL) vers **traversée SMA femelle étanche** (avec joint), et antenne 868 MHz articulée à connecteur SMA | Environ 10 cm | 1 + 1 | `IPEX to SMA female bulkhead waterproof`, `868MHz SMA antenna` | Sort l'antenne de la boîte fermée (elle porte plus loin) ; à droite, rabattue vers le bas | 6 € |
 
 Le câblage complet est sur le **schéma électrique**
-([`Electronique/Schema_Electrique.pdf`](Electronique/Schema_Electrique.pdf), projet QElectroTech
-`Electronique/Schema_Electrique.qet`) : 28BYJ-48 de 12 V, ULN2003 et ESP32-C3, sans TMC2209 ni MCP23017. Le brochage du Heltec V4, les 28BYJ-48 avec l'ESP32-C3 et les
-bibliothèques sont décrits dans le [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6. Le branchement du
+([`Partie Energie/Schema_Electrique.pdf`](Partie%20Energie/Schema_Electrique.pdf), projet QElectroTech
+`Partie Energie/Schema_Electrique.qet`) : 28BYJ-48 de 12 V, ULN2003 et ESP32-C3, sans TMC2209 ni MCP23017. Le brochage du Heltec V4, les 28BYJ-48 avec l'ESP32-C3 et les
+bibliothèques sont décrits dans le [README du cas terrestre](README.md), § 6. Le branchement du
 capteur solaire est au § 7.
 
 ## 3. Visserie
 
 Tout est **métrique à pas standard**. **Des sachets de vis de magasin suffisent** : acier zingué, tête ronde cruciforme, avec les écrous et les rondelles dedans. L'inox A2 rouille moins dehors. La longueur d'une vis se
-mesure sous la tête. Les quantités sont celles de la CAO, sans rechange. La même liste, à cocher, avec les noms des sachets : [`Liste-visserie.pdf`](Liste-visserie.pdf).
+mesure sous la tête. Les quantités sont celles de la CAO, sans rechange. La même liste, à cocher, avec les noms des sachets : [`Liste-visserie.pdf`](Partie%20Mati%C3%A8re/Liste-visserie.pdf).
 
 **50 vis, et chacune fait un travail utile** : `scripts/verification_visserie.py` compare chaque groupe à l'effort le plus dur qu'il puisse recevoir. Le plus juste le tient encore 2,8 fois. **Ce sont les
 formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails) ; les vis les gardent seulement serrées.
@@ -135,7 +135,7 @@ formes des pièces qui se bloquent entre elles** (crêtes en V, crochets, rails)
 | **Rondelle moyenne M8** (type M) | 8,4 × 18 mm | 2 | Boulon central |
 | **Rondelle moyenne M5** (type M) | 5,3 × 12 mm | 32 | Sous chaque tête de vis M5 × 25 (12) et M5 × 40 (6) ; sous les 2 écrous du mors ; barres du trépied, sous les écrous (12) |
 
-![De 248 petites pièces à 134](docs%20%28extra%29/verification_moteurs/visserie.png)
+![De 248 petites pièces à 134](Partie%20Mati%C3%A8re/Calculs/visserie.png)
 
 **Serrage** (écrous ordinaires)
 * **M5 : 0,7 N·m**, en deux fois, en croix pour l'éclisse : la rondelle ne bouge plus, puis encore un huitième de tour. L'écrou est pris dans son logement : il ne tourne pas. Plus fort, le plastique s'écraserait.

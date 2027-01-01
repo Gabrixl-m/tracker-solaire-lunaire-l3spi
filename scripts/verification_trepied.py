@@ -8,7 +8,7 @@ Charges : le poids de la tête, décalé par la boîte de l'électronique, dans 
 s'appuie sur la tête. La stabilité est dans verification_positions.py.
 
 Tout est calculé, rien n'est mesuré. Supposé : des tubes et des barres de 1 mm d'épaisseur, en aluminium courant (110 MPa).
-Écrit « docs (extra)/verification_moteurs/trepied.csv ». Utilisation : python scripts/verification_trepied.py            (quelques secondes)
+Écrit « Cas Terrestre (démonstration)/Partie Matière/Calculs/trepied.csv ». Utilisation : python scripts/verification_trepied.py            (quelques secondes)
 """
 import csv
 import math

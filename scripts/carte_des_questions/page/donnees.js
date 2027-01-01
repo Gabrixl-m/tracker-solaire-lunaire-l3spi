@@ -83,7 +83,7 @@ const DATA = [
    ["Pourquoi une fourche", "Pourquoi une fourche et pas l'ancienne chape ?",
     "Un 28BYJ-48 est dix fois moins fort qu'un NEMA 17 : il ne peut pas porter un panneau dont le poids est loin de l'axe. Dans l'ancienne chape, le centre de gravité était à 62 mm de l'axe.\nDans la fourche, l'axe passe par le centre de gravité de tout ce qui bascule, à 0,2 mm près sur la CAO : le moteur ne porte presque plus de poids.", "README terrestre § 1"],
    ["Pourquoi pas de contrepoids", "Pourquoi pas un contrepoids ?",
-    "Il ajoute 0,9 kg pour équilibrer un panneau décentré. La fourche équilibre le panneau par sa géométrie, sans masse en plus. La variante à contrepoids est conservée dans un dossier caché du dépôt.", "README terrestre § 11 ; variante 28BYJ-48"],
+    "Il ajoute 0,9 kg pour équilibrer un panneau décentré. La fourche équilibre le panneau par sa géométrie, sans masse en plus.", "README terrestre § 11"],
    ["Panneau tourné de 90°", "Pourquoi le panneau est-il monté dans le sens de sa largeur ?",
     "Le cahier des charges limite la structure à 350 × 350 × 350 mm (le panneau peut déborder). En faisant pivoter le panneau autour de son côté de 253 mm, les bras n'encadrent que ce côté-là : la structure mesure 348 × 202 × 349 mm, boîte de l'électronique comprise.", "README terrestre § 1"],
    ["Tout est imprimé ?", "Qu'est-ce qui n'est pas imprimé ?",
@@ -93,7 +93,7 @@ const DATA = [
    ["50 vis seulement ?", "Moitié moins de vis qu'avant : est-ce moins solide ?",
     "Non, d'après le calcul. Des crêtes en V et des crochets empêchent les pièces de glisser ; les vis les gardent emboîtées. Avec 50 vis au lieu de 95, le centre de la tête plie même un peu moins : 3,9 mm au lieu de 5,3 sous la même poussée.\nChaque groupe de vis tient au moins 2,6 fois l'effort le plus dur qu'il puisse recevoir.", "README terrestre § 5 et § 9"],
    ["C'est rigide, du plastique ?", "Des bras en plastique ne vont-ils pas plier ?",
-    "Les bras sont des caissons de 40 mm d'épaisseur, imprimés couchés. Avec 5 kg poussés sur le haut d'un bras, il plie de 7 mm (35 mm dans la première version). Avec un vent de 20 m/s, l'axe bouge de 4 mm.", "README terrestre § 9"]
+    "Les bras sont des caissons de 40 mm d'épaisseur, imprimés couchés. Avec 5 kg poussés sur le haut d'un bras, il plie de 7 mm. Avec un vent de 20 m/s, l'axe bouge de 4 mm.", "README terrestre § 9"]
   ]],
   ["Moteurs 28BYJ-48", [
    ["Pourquoi si faibles ?", "Pourquoi des 28BYJ-48, si faibles ?",
@@ -244,8 +244,6 @@ const DATA = [
     "Les 24° autour du sud que l'azimut ne peut pas viser. De fin novembre à mi-janvier, le Soleil de midi passe là : la tête fait le tour par le nord, et l'écart monte à 11°. On l'accepte pour la V1.\nLa V2 demande deux changements ensemble : donner à l'azimut un peu plus d'un tour (385° au lieu de 336°), et partir un peu avant midi. C'est devenu simple : plus aucun câble ne traverse l'axe. En simulation, l'écart ne dépasserait plus 2° de toute l'année.", "README terrestre § 12"],
    ["Réel ou supposé ?", "Vos calculs reposent-ils sur des données réelles ?",
     "En partie. Réel : la fiche du moteur, le panneau pesé, les cotes des roulements et des vis, le haut du trépied relevé sur photos, la résistance du PETG publiée, les volumes de la CAO.\nSupposé : le frottement de la graisse, l'effort du vent, le couple d'un moteur bloqué, les défauts d'impression : ces valeurs sont prises larges exprès, et tirées au hasard toutes ensemble. La hauteur et la masse du trépied, et la masse de la boîte garnie, sont estimées : à mesurer. Reste à essayer aussi que ses jambes s'ouvrent jusqu'à 50 cm.", "README terrestre § 9"],
-   ["Pourquoi l'avoir redessinée ?", "Pourquoi avoir redessiné la première tête à fourche ?",
-    "Parce qu'elle était juste : à 10 m/s, le moteur d'élévation décrochait dans 40 cas sur 100, un bras poussé avec 5 kg pliait de 35 mm, et tout l'effort passait par une vis de 3 mm. Avec la nouvelle, le moteur force deux fois moins, et un moteur bloqué ne casse rien.", "README terrestre § 1 et § 9"],
    ["Testé en vrai ?", "Est-ce validé par un essai réel ?",
     "Non. Rien n'a été fabriqué : tout repose sur la CAO et sur des calculs. À faire : le couple de chaque moteur, la vis sans fin sur l'éprouvette, le banc d'essai avec une bouteille d'eau, le trépied élargi chargé de 9 kg, la base serrée dessus, puis l'axe monté avec une masse à 100 mm (150 g imitent un vent de 5 m/s, 300 g un vent de 8 m/s), et un essai de blocage.", "README terrestre § 9"],
    ["Coût", "Combien coûte la réalisation ?",

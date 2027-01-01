@@ -65,8 +65,6 @@ def analyser(nom, Tmm):
     return sorted(out, key=lambda t: (round(t[0], 1), -t[1]))
 if __name__ == "__main__":
     G.set_ajustements("petg")
-    if os.environ.get("VARIANTE_28BYJ") == "1":      # variante 28BYJ-48 avec contrepoids
-        G.set_variante("28byj")
     if os.environ.get("FOURCHE") == "1":             # cas terrestre : tête à fourche (generate_fourche.py)
         import generate_fourche as F
         F.construire()

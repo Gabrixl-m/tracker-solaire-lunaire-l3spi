@@ -634,7 +634,7 @@ MOT_EL = dict(c=42.3, L=34.0, pilot=22.0, holes=31.0, hole_d=3.0, prof=4.5, shaf
 MOT_AZ = dict(c=28.2, L=45.0, pilot=22.0, holes=23.0, hole_d=2.5, prof=2.5, shaft=20.0, hold=0.095,
               detent=0.005, amp=0.67, ohm=6.8, masse=0.18, conn=None,
               nom="NEMA 11 28 x 28 x 45 mm (11HS18-0674S, 0,10 N·m, 0,67 A)")
-# Moteur 28BYJ-48 du cas terrestre (12 V, réducteur 1/64 intégré) ; variante à contrepoids : .variante_28BYJ-48/README.md.
+# Moteur 28BYJ-48 du cas terrestre (12 V, réducteur 1/64 intégré).
 # Repère du moteur : origine sur l'axe de l'arbre, sur la face avant ; arbre vers +Z, corps vers -Z ; oreilles
 # selon X ; le corps est décentré de `decal` vers -Y (l'arbre est excentré de 8 mm). Cotes de fiches techniques
 # courantes, à vérifier au pied à coulisse sur les moteurs reçus.

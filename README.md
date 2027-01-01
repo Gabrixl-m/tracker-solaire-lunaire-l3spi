@@ -2,9 +2,7 @@
 
 **➜ [Cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md) · [Cas terrestre, à construire](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md) ·
 [Dossier du projet L3](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Dossier%20L3/README.md) · [Liste des composants](Cas%20Terrestre%20%28d%C3%A9monstration%29/Liste-composants.md) ·
-[Modèle idéal personnel](.modele_ideal_personnel/README.md) ·
-[Variante 28BYJ-48](.variante_28BYJ-48/README.md) ·
-[Première tête à fourche](.modele_terrestre_v1/README.md)**
+[Modèle idéal personnel](.modele_ideal_personnel/README.md)**
 
 Un **tracker solaire à deux axes** : une tête rotative oriente un panneau photovoltaïque vers le
 Soleil, en azimut et en élévation, grâce à deux petits moteurs pas à pas et à un **capteur
@@ -322,7 +320,6 @@ docs (extra)/                      cas lunaire et images communes : rendus, guid
 scripts/                           scripts Python qui génèrent la CAO, les contrôles et les rendus, et qui essaient les programmes
   carte_des_questions/             fabrique la page web « Carte des questions » : images, questions et 3D (bouton « Naviguer »)
   dossier_l3/                      écrit les documents de « Dossier L3/ » à partir de la CAO et des calculs
-.modele_terrestre_v1/              première tête à fourche du cas terrestre, archivée (fichiers, listes, scripts)
 tracker_solaire_composants.pdf     liste des composants à commander, telle qu'elle a été envoyée au professeur
 requirements.txt                   dépendances Python
 LICENSE                            licence CC BY-NC-SA 4.0

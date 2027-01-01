@@ -30,10 +30,7 @@ import generate_tete_vis_sans_fin as T
 import generate_tracker as G
 from generate_tracker import box_span, cyl_dir, cyl_z, rot, trans
 
-# variante 28BYJ-48 avec contrepoids (.variante_28BYJ-48/README.md) : VARIANTE_28BYJ=1 python scripts/generate_demo_trepied.py
-VARIANTE = os.environ.get("VARIANTE_28BYJ") == "1"
-OUT_STEP = (os.path.join(G.RACINE, ".variante_28BYJ-48", "Demo_Trepied_28BYJ.step") if VARIANTE else
-            os.path.join(G.RACINE, ".modele_ideal_personnel", "Demo_Trepied.step"))
+OUT_STEP = os.path.join(G.RACINE, ".modele_ideal_personnel", "Demo_Trepied.step")
 
 # Trépied (repère Z-up, origine au sol sur l'axe ; jambes vers 90°, 210° et 330°)
 TREPIED_DEMO = dict(
@@ -365,9 +362,6 @@ def rendus(noms):
     import render_apercu as RA
     from render_apercu import build_renderer, shoot
     pre = "demo_trepied_"
-    if VARIANTE:
-        RA.OUT, pre = os.path.join(G.RACINE, ".variante_28BYJ-48", "apercus"), "variante_trepied_"
-        os.makedirs(RA.OUT, exist_ok=True)
     sun = tuple(v / math.sqrt(0.45 ** 2 + 0.75 ** 2 + 0.6 ** 2) for v in (0.45, 0.75, -0.6))
     assy = assemblage(0.0, 40.0, noms)
     r = build_renderer(assy, sun)
@@ -384,8 +378,6 @@ def rendus(noms):
 
 def main():
     G.set_ajustements("petg")
-    if VARIANTE:
-        G.set_variante("28byj")
     T.build_parts()
     noms = enregistrer_trepied()
     enregistrer_lest()
@@ -419,7 +411,6 @@ def main():
         print(f"  lest {lest:.0f} kg : pire cas : basculement sans vent à {ang:.1f}° de pente (az={az}°, "
               f"él={el:g}°), vent de basculement {v:.1f} m/s = {v * 3.6:.0f} km/h (vent {sens}, az={azv}°, "
               f"él={elv:g}°) ; panneau tourné vers une jambe : {ang_f:.1f}°, {v_f:.1f} m/s = {v_f * 3.6:.0f} km/h")
-    G.set_variante(None)
     G.set_ajustements("reel")
 
 

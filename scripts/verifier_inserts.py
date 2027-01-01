@@ -9,8 +9,6 @@ import cadquery as cq
 from cadquery import Vector
 import generate_tracker as G, generate_tete_vis_sans_fin as T
 G.set_ajustements("petg")
-if os.environ.get("VARIANTE_28BYJ") == "1":      # variante 28BYJ-48 avec contrepoids
-    G.set_variante("28byj")
 T.build_parts()
 res = []
 for rep, piece, genre, pt, d in G.table_inserts():

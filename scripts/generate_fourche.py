@@ -18,7 +18,6 @@ Cas terrestre : tête à fourche entièrement imprimée en PETG, deux moteurs 28
 
 Ce que porte chaque vis : verification_visserie.py.
 
-La première tête (plateau d'aluminium, roues de module 0,8) est archivée dans .modele_terrestre_v1/.
 Repère de la tête : celui de generate_tracker.py (Z vertical, axe d'azimut = Z, élévation = axe X à z = ZT) ; panneau vers +Y à l'azimut 0.
 
 Écrit dans « Cas Terrestre (démonstration)/Fichiers 3D (CAO)/ » :

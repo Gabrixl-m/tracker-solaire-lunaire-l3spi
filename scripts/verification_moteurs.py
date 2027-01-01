@@ -7,7 +7,7 @@ Cas terrestre : les deux 28BYJ-48 de 12 V peuvent-ils lever, faire tourner et te
   3. couple du moteur selon la batterie, la chute dans l'ULN2003, l'échauffement et la dispersion des moteurs ;
   4. rendement de la vis sans fin imprimée sur la roue, PETG sur PETG, selon le frottement ;
   5. marges : tirage aléatoire de toutes les incertitudes à la fois ;
-  6. effort demandé à l'arbre du moteur, en part de son couple garanti ; comparaison avec la première tête (.modele_terrestre_v1/) ;
+  6. effort demandé à l'arbre du moteur, en part de son couple garanti ;
   7. engrènement vis / roue : jeu, défauts d'impression et de montage ;
   8. moteur bloqué, moteur coupé, et masses à accrocher pour l'essai réel ;
   9. usure de la vis imprimée, en un an ;
@@ -72,10 +72,6 @@ USURE = {"graissée": 1e-4, "à sec": 5e-4}     # mm³ par N et par m : PETG imp
 BANC, BRAS_BANC = (0.5, 0.75, 1.0), 0.056      # kg pendus au bout du secteur, et leur distance à l'axe (m) : generate_fourche.py, FICELLE
 COURSE_AN = {"azimut": 122000, "élévation": 108000}      # degrés par an, à La Réunion : suivi du soleil au-dessus de 5°, retour, et panneau à plat la nuit
 
-# --- la première tête, pour comparer : vis sans fin imprimées module 0,8, roues de 100 et 120 dents, centre de gravité à 9 mm de l'axe
-ANCIENNE = dict(dents={"élévation": 100, "azimut": 120}, vent={"élévation": 0.35, "azimut": 0.50}, perte=(0.2, 2.0),
-                cao=dict(m_bascule=1.315, y=-4.67, z=8.03, m_tourne=2.453))
-
 
 # ---------------------------------------------------------------------------
 # 1 et 2. CE QU'IL FAUT PORTER
@@ -138,10 +134,6 @@ def rendement(mu, avance=PAS / (2 * math.pi), r=R_VIS, flanc=FLANC):
     return avance * (n - mu * avance / s) / (avance * n + mu * r ** 2 / s)
 
 
-def rendement_ancien(mu):
-    return rendement(mu, avance=0.4, r=6.0, flanc=math.radians(20.0))
-
-
 def couple_moteur(batterie, chute=0.9, d_resistance=0.0, echauffement=15.0, fiche=COUPLE_FICHE, interne=FROTTEMENT_INTERNE):
     """mN·m à l'arbre. Le couple du rotor suit le courant ; une part fixe est perdue dans le réducteur."""
     v = (batterie - chute) / 12.0 / ((1 + d_resistance) * (1 + 0.00393 * echauffement))
@@ -152,8 +144,7 @@ def couple_moteur(batterie, chute=0.9, d_resistance=0.0, echauffement=15.0, fich
 # 5 et 6. TIRAGE ALÉATOIRE
 
 def modeles(cao):
-    return {"nouvelle": dict(dents={a: DENTS for a in VENT_10}, vent=VENT_10, perte=PERTE_VIS, cao=cao, rendement=rendement),
-            "première": dict(ANCIENNE, rendement=rendement_ancien)}
+    return dict(dents={a: DENTS for a in VENT_10}, vent=VENT_10, perte=PERTE_VIS, cao=cao, rendement=rendement)
 
 
 def besoin_roue(m, axe, vent, h, n):
@@ -276,18 +267,13 @@ def graphiques(mod):
     virgule = FuncFormatter(lambda v, _p: f"{v:g}".replace(".", ","))
     vents = np.linspace(0, 10, 21)
 
-    # 1. effort demandé au moteur, les deux têtes
+    # 1. effort demandé au moteur
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.8), sharey=True)
     for ax, axe in zip(axes, ("élévation", "azimut")):
-        fins = {}
-        for nom, coul in (("première", ORANGE), ("nouvelle", BLEU)):
-            q = np.array([np.percentile(tirer(mod[nom], axe, w, n=40000)[2], [50, 99]) for w in vents]) / COUPLE_FICHE * 100
-            ax.plot(vents, q[:, 0], color=coul, lw=2, solid_capstyle="round", label=f"{nom} tête, cas courant")
-            ax.plot(vents, q[:, 1], color=coul, lw=1.4, ls=(0, (4, 3)), label=f"{nom} tête, le pire cas sur 100")
-            fins[nom] = q[-1, 0]
-        serre = 6 * (abs(fins["première"] - fins["nouvelle"]) < 7)                   # deux courbes qui finissent ensemble : on écarte leurs étiquettes
-        for v in fins.values():
-            ax.annotate(f"{v:.0f} %", (10, v), xytext=(5, -4 + (serre if v == max(fins.values()) else -serre)), textcoords="offset points", color=ENCRE)
+        q = np.array([np.percentile(tirer(mod, axe, w, n=40000)[2], [50, 99]) for w in vents]) / COUPLE_FICHE * 100
+        for i, nom in enumerate(("cas courant", "le pire cas sur 100")):
+            ax.plot(vents, q[:, i], color=BLEU, lw=(2, 1.4)[i], ls=("-", (0, (4, 3)))[i], label=nom)
+            ax.annotate(f"{q[-1, i]:.0f} %", (10, q[-1, i]), xytext=(5, -4), textcoords="offset points", color=ENCRE)
         ax.axhline(100, color=ENCRE2, lw=1.2)
         ax.annotate("couple garanti par la fiche du moteur (34,3 mN·m)", (0.1, 100), xytext=(0, 5), textcoords="offset points",
                     color=ENCRE2, fontsize=8.5)
@@ -306,7 +292,7 @@ def graphiques(mod):
     vents = np.linspace(0, 15, 31)
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.8), sharey=True)
     for ax, axe in zip(axes, ("élévation", "azimut")):
-        q = np.array([[np.percentile(v, [1, 50, 99]) for v in tirer(mod["nouvelle"], axe, w, n=40000)[:2]] for w in vents])
+        q = np.array([[np.percentile(v, [1, 50, 99]) for v in tirer(mod, axe, w, n=40000)[:2]] for w in vents])
         for i, (coul, nom) in enumerate(((BLEU, "Disponible (moteur)"), (ORANGE, "Nécessaire (poids, câbles, vent)"))):
             ax.fill_between(vents, q[:, i, 0], np.minimum(q[:, i, 2], 2.0), color=coul, alpha=0.14, lw=0)
             ax.plot(vents, q[:, i, 1], color=coul, lw=2, solid_capstyle="round", label=nom)
@@ -335,11 +321,10 @@ def main():
     el = np.arange(5, 92.5, 0.5)
     pire = np.abs(couple_poids(m, y, z, el)).max()
     print("1. CE QU'IL FAUT PORTER (volumes de la CAO, pièces imprimées supposées pleines)")
-    print(f"   élévation : {m:.2f} kg basculent, centre de gravité à {math.hypot(y, z):.1f} mm de l'axe (première tête : 9,3 mm)")
+    print(f"   élévation : {m:.2f} kg basculent, centre de gravité à {math.hypot(y, z):.1f} mm de l'axe")
     print(f"   azimut : {cao['m_tourne']:.2f} kg tournent avec la boîte, portés par les deux 6806, centre de gravité à {cao['excentre']:.0f} mm de l'axe ; tête complète {cao['m_tete']:.2f} kg")
     print("2. COUPLE DU POIDS À L'AXE D'ÉLÉVATION")
-    print(f"   {pire:.3f} N·m au plus sur la CAO ; {m * PESANTEUR * 3 / 1000:.3f} N·m si le centre de gravité réel est à 3 mm de l'axe "
-          f"(première tête : 0,098 N·m)")
+    print(f"   {pire:.3f} N·m au plus sur la CAO ; {m * PESANTEUR * 3 / 1000:.3f} N·m si le centre de gravité réel est à 3 mm de l'axe")
 
     print("3. LE MOTEUR (mN·m à l'arbre, fiche : > 34,3 à 120 Hz)")
     cas = (("batterie 12,6 V, bobine à 40 °C", (12.6,)), ("batterie 12,0 V, bobine à 45 °C", (12.0, 0.9, 0, 20)),
@@ -352,30 +337,28 @@ def main():
     inertie = (m * 0.356 ** 2 / 12) / DENTS ** 2 + 6.5e-7          # panneau, vis
     print(f"   inertie ramenée au rotor : {inertie / 63.68 ** 2 * 1e10:.1f}e-10 kg·m² (moins de 5 % de celle d'un petit rotor) : "
           "le moteur démarre sans rampe (essayé dans simulation_moteurs.py)")
-    print("4. RENDEMENT DE LA VIS SUR LA ROUE (entre parenthèses, celle de la première tête)")
-    print("   " + ", ".join(f"µ {fr(k)} : {fr(float(rendement(k)))} ({fr(float(rendement_ancien(k)))})" for k in (0.12, 0.22, 0.40, 0.72)))
+    print("4. RENDEMENT DE LA VIS SUR LA ROUE")
+    print("   " + ", ".join(f"µ {fr(k)} : {fr(float(rendement(k)))}" for k in (0.12, 0.22, 0.40, 0.72)))
 
     print("5. MARGES (couple disponible / couple nécessaire) : cas courant (cas le plus faible sur 100 ; part des cas où le moteur décrocherait)")
     lignes = []
-    for tete in ("nouvelle", "première"):
-        for axe in ("élévation", "azimut"):
-            for nom, mu in (("graissée", FROTTEMENT), ("SANS graisse", FROTTEMENT_SEC)):
-                for v in VENTS:
-                    d, b, e = tirer(mod[tete], axe, v, mu)
-                    k = d / b
-                    lignes.append(dict(tete=tete, axe=axe, cas=nom, vent_m_s=v, disponible_median=round(float(np.median(d)), 3),
-                                       necessaire_median=round(float(np.median(b)), 3), marge_mediane=round(float(np.median(k)), 2),
-                                       marge_1_sur_100=round(float(np.percentile(k, 1)), 2), decrochage_pour_cent=round(100 * float(np.mean(k < 1)), 2),
-                                       effort_moteur_median_mNm=round(float(np.median(e)), 1), effort_moteur_99_mNm=round(float(np.percentile(e, 99)), 1)))
-                print(f"   {tete} tête, {axe}, {nom} : " + ", ".join(
-                    f"{x['vent_m_s']} m/s ×{x['marge_mediane']:.1f} (×{x['marge_1_sur_100']:.1f} ; {x['decrochage_pour_cent']:.1f} %)" for x in lignes[-len(VENTS):]))
+    for axe in ("élévation", "azimut"):
+        for nom, mu in (("graissée", FROTTEMENT), ("SANS graisse", FROTTEMENT_SEC)):
+            for v in VENTS:
+                d, b, e = tirer(mod, axe, v, mu)
+                k = d / b
+                lignes.append(dict(axe=axe, cas=nom, vent_m_s=v, disponible_median=round(float(np.median(d)), 3),
+                                   necessaire_median=round(float(np.median(b)), 3), marge_mediane=round(float(np.median(k)), 2),
+                                   marge_1_sur_100=round(float(np.percentile(k, 1)), 2), decrochage_pour_cent=round(100 * float(np.mean(k < 1)), 2),
+                                   effort_moteur_median_mNm=round(float(np.median(e)), 1), effort_moteur_99_mNm=round(float(np.percentile(e, 99)), 1)))
+            print(f"   {axe}, {nom} : " + ", ".join(
+                f"{x['vent_m_s']} m/s ×{x['marge_mediane']:.1f} (×{x['marge_1_sur_100']:.1f} ; {x['decrochage_pour_cent']:.1f} %)" for x in lignes[-len(VENTS):]))
 
     print("6. EFFORT DEMANDÉ AU MOTEUR, graissé (mN·m à l'arbre, et part des 34,3 mN·m garantis) : cas courant ; le pire cas sur 100")
     for axe in ("élévation", "azimut"):
-        for tete in ("première", "nouvelle"):
-            q = [x for x in lignes if (x["tete"], x["axe"], x["cas"]) == (tete, axe, "graissée")]
-            print(f"   {axe}, {tete} tête : " + ", ".join(
-                f"{x['vent_m_s']} m/s {x['effort_moteur_median_mNm']:.1f} ({100 * x['effort_moteur_median_mNm'] / COUPLE_FICHE:.0f} % ; {100 * x['effort_moteur_99_mNm'] / COUPLE_FICHE:.0f} %)" for x in q))
+        q = [x for x in lignes if (x["axe"], x["cas"]) == (axe, "graissée")]
+        print(f"   {axe} : " + ", ".join(
+            f"{x['vent_m_s']} m/s {x['effort_moteur_median_mNm']:.1f} ({100 * x['effort_moteur_median_mNm'] / COUPLE_FICHE:.0f} % ; {100 * x['effort_moteur_99_mNm'] / COUPLE_FICHE:.0f} %)" for x in q))
 
     print("7. ENGRÈNEMENT VIS / ROUE, SUR UN PAS COMPLET")
     a, b, ecarts = jeu_denture(detail=True)
@@ -401,13 +384,13 @@ def main():
           + ", ".join(f"{v} m/s → {besoin(v) / (PESANTEUR * 0.1) * 1000:.0f} g" for v in VENTS))
     print("9. USURE DE LA VIS IMPRIMÉE EN UN AN (vent de 5 m/s tous les jours, une seule dent qui porte ; coefficients d'essais publiés, pas de cette vis)")
     for axe in COURSE_AN:
-        km, perdu = usure(mod["nouvelle"], axe)
+        km, perdu = usure(mod, axe)
         print(f"   {axe} : {km:.1f} km de glissement ; " + ", ".join(f"{k} {v:.3f} mm" for k, v in perdu.items()))
     print("10. LE BANC D'ESSAI : part des têtes qui tournent, sans essai, puis quand le moteur a levé le poids au banc (entre parenthèses, ceux qui y arrivent)")
     for flou in (False, True):
         for axe in ("azimut", "élévation"):
             for v in (5, 8):
-                l = banc(mod["nouvelle"], axe, v, flou)
+                l = banc(mod, axe, v, flou)
                 print(f"   {'moteur et frottement presque inconnus' if flou else 'fourchettes ci-dessus'}, {axe}, {v} m/s : sans essai {100 * l[0][2]:.2f} %, " + ", ".join(
                     f"{kg:g} kg {100 * p:.3f} % ({100 * a:.0f} %)" for kg, a, p in l[1:]))
     if "--rien-ecrire" not in sys.argv:

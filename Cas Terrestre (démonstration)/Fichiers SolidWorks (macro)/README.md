@@ -123,6 +123,13 @@ Le cahier des charges demande une étude statique dans SolidWorks, avec le poids
 2. Mettre [`Etude_Moyeu.swb`](Etude_Moyeu.swb) à côté du dossier `Pieces SolidWorks`, puis tout fermer : **Fenêtre › Fermer tout**.
 3. **Outils › Macro › Exécuter**, choisir `Etude_Moyeu.swb`, et ne toucher à rien jusqu'au message final.
 
+**Simulation n'est pas dans la liste des compléments ?** Il n'est pas installé. La licence étudiante 2026 (*Design Premium for Students*) [le comprend](https://files.solidworks.com/education/SOLIDWORKS_Student_Premium_Instructions_2026_v2.pdf), avec le même numéro de série. Pour l'ajouter ([guide officiel](https://files.solidworks.com/Supportfiles/SW_Installation_Guide/2026/French/install_guide.pdf)) :
+
+1. Fermer SolidWorks. Dans Windows : **Paramètres › Applications › Applications installées**, choisir SOLIDWORKS, puis **Modifier**.
+2. Cliquer sur **Modifier votre installation**. Garder le numéro de série affiché, sans remplir la ligne Simulation.
+3. À l'écran **Sélection des produits**, cocher *SOLIDWORKS Simulation* : rien ne s'ajoute tout seul.
+4. Lancer la modification, puis rouvrir SolidWorks.
+
 Elle travaille sur une copie, dans un nouveau dossier `Etude du moyeu` : la pièce avec ses deux études, le rapport, et une image de chaque résultat. La pièce d'origine ne change pas. Dans l'étude, on retrouve :
 
 * **les appuis** : le tube tenu sur deux bandes de 7 mm, là où portent les roulements 6806 (lignes de séparation) ;

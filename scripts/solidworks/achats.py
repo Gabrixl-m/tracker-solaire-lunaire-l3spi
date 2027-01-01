@@ -28,10 +28,11 @@ ACIER, INOX, PLASTIQUE = "Acier", "Acier inoxydable", "Plastique"
 NOIR, GRIS, METAL, ALU = (0.13, 0.13, 0.14), (0.86, 0.87, 0.88), (0.66, 0.67, 0.69), (0.80, 0.81, 0.82)
 
 
-def piece(nom, titre, forme, matiere, couleur, vers=None, tolerance=0.0):
-    """tolerance : matière en trop et en moins acceptée (mm3) pour un objet du commerce dessiné un peu plus simplement."""
+def piece(nom, titre, forme, matiere, couleur, vers=None, tolerance=0.0, mesure=(0.0, 0.0)):
+    """tolerance : matière en trop et en moins acceptée (mm3) pour un objet du commerce dessiné un peu plus simplement. mesure : erreur de SolidWorks sur les volumes de
+    cette pièce, à chaque fonction (mm3) et à la fin (fraction) ; vue dans SolidWorks 2026, où tous les points de contrôle tombaient pourtant sur la pièce."""
     p = Piece(nom, titre, forme, vers)
-    p.matiere, p.couleur, p.tolerance = matiere, couleur, tolerance
+    p.matiere, p.couleur, p.tolerance, p.mesure = matiere, couleur, tolerance, mesure
     return p
 
 
@@ -187,7 +188,7 @@ def photodiode():
 
 def boite_corps():
     (lx, lz), e, h, a = BO.FOND, BO.PAROI, BO.P_CORPS, BO.DEPOUILLE
-    p = piece("Boite_Corps", "Boîte de dérivation étanche 220 x 170 x 90 : corps", BO.corps, PLASTIQUE, GRIS, tolerance=25.0)
+    p = piece("Boite_Corps", "Boîte de dérivation étanche 220 x 170 x 90 : corps", BO.corps, PLASTIQUE, GRIS, tolerance=25.0, mesure=(25.0, 0.0004))
     p.plus("Corps", "Y", -h, 0, rect(-lx / 2, lx / 2, -lz / 2, lz / 2, 7), evase=a)
     p.moins("Interieur", "Y", -h, -e, rect(-lx / 2 + e, lx / 2 - e, -lz / 2 + e, lz / 2 - e, 5), evase=a)
     p.moins("Trous du fond", "Y", -e, 0, *[cercle(x, z, BO.D_FOND) for x, z in BO.TROUS_FOND])
@@ -262,7 +263,7 @@ def presse_etoupe():
 
 def interrupteur():
     i = -BO.PAROI
-    p = piece("Interrupteur_S1", "Interrupteur étanche S1, sous son capuchon", BO.interrupteur, PLASTIQUE, (0.75, 0.10, 0.10))
+    p = piece("Interrupteur_S1", "Interrupteur étanche S1, sous son capuchon", BO.interrupteur, PLASTIQUE, (0.75, 0.10, 0.10), mesure=(0.5, 0.0))
     p.tour_plus("Corps et capuchon", "Z", polygone([(-9, 0), (-9, 5.9), (i - 3.1, 5.9), (i - 3.1, 8.5), (i - 0.1, 8.5), (i - 0.1, 5.9), (0, 5.9), (0, 8.5), (3, 8.5), (3, 6), (17, 6), (17, 0)], {10: 4}))
     p.plus("Bloc de contacts", "Z", -23, -9, rect(-6.5, 6.5, -6.5, 6.5))
     return p

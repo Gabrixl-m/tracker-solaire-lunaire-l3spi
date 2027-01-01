@@ -19,6 +19,8 @@ HUMEURS = {
     # leur nom complet ; proche : l'alignement « le plus proche » est accepté ; engrenage : l'angle de chaque roue se compte par rapport à l'autre, ou par rapport au sol ;
     # dents : le rapport se donne comme des nombres de dents, ou à l'envers ; sens : sens de rotation par défaut ; incline : la façon de demander un plan incliné qui marche
     "documentee": dict(insertion="bonne", deplacer=(2, 3), nommer=True, proche=True, engrenage="relatif", dents=True, sens=1, incline=0, titre=".SLDASM"),
+    # vu dans le vrai SolidWorks 2026 : SetTransformAndSolve ramène d'où il vient un composant tenu lui-même par une butée ou un engrenage
+    "reelle": dict(insertion="bonne", deplacer=(2, 3), nommer=True, proche=True, engrenage="relatif", dents=True, sens=1, incline=0, titre=".SLDASM", rappel=True),
     "contraire": dict(insertion="origine", deplacer=(2,), nommer=False, proche=False, engrenage="absolu", dents=False, sens=-1, incline=3, titre=""),
 }
 
@@ -47,7 +49,7 @@ class MathsAsm(FS.Maths):
     def CreateTransform(self, a):
         assert len(a) == 16 and a[12] == 1 and a[13:] == (0, 0, 0), f"place illisible : {a}"
         R = np.array(a[:9], float).reshape(3, 3).T
-        assert np.abs(R.T @ R - np.eye(3)).max() < 1e-9 and np.linalg.det(R) > 0, "ce n'est pas une rotation"
+        assert np.abs(R.T @ R - np.eye(3)).max() < 1e-9 and np.linalg.det(R) > 0, f"ce n'est pas une rotation : {a}"
         return Transfo(R, a[9:12])
 
 
@@ -176,6 +178,8 @@ class Composant(Faux):
     def _deplacer(self, x, version):
         if version not in self.asm.app.h["deplacer"]:
             raise FS.Absente(f"cette version de SolidWorks n'a pas SetTransformAndSolve{version}")
+        if self.asm.app.h.get("rappel") and any(self in (c.a.c, c.b.c) and (c.sorte == 10 or c.sorte == 6 and self is c.a.c) for c in self.asm.contraintes):
+            return False
         return not self.fixe and self.asm.resoudre(self, x)
 
     def SetTransformAndSolve2(self, x):
@@ -338,6 +342,9 @@ class Assemblage(Faux):
             return None                                                     # le fichier doit être ouvert
         return Composant(self, chemin, np.eye(3), (x + 0.001, y, z))
 
+    def GetDragOperator(self):
+        return Glisseur(self)
+
     def _fixer(self, v):
         c = [o for o, _m in self.selection]
         assert c and all(isinstance(x, Composant) for x in c), "aucun composant choisi"
@@ -363,7 +370,9 @@ class Assemblage(Faux):
             s = math.copysign(1, a.monde()[0] @ b.monde()[0]) if al == 2 else 1 - 2 * al
             c = Contrainte(self, 0, a, b, s=s, plan=plans[0])
         elif genre == 6:
-            assert all(plans) and 0 < amin < amax < math.pi
+            assert all(plans) and 0 < amin <= angle <= amax < math.pi
+            if amin == amax and not h.get("provisoire", True) and any(c.sorte in (6, 10) for c in self.contraintes):
+                return None                                                 # « surcontraint »
             s = 1 if al == 2 else 1 - 2 * al
             c = Contrainte(self, 6, a, b, s=s, maxi=amax, mini=amin)
         elif genre == 10:
@@ -454,13 +463,50 @@ class Assemblage(Faux):
         return False
 
 
+class Glisseur(Faux):
+    """Le glisser de la souris : le mouvement demandé part de la place actuelle, et toutes les contraintes sont respectées."""
+    INTERFACES = ("IDragOperator",)
+
+    def __init__(self, asm):
+        self.asm, self.c, self.ouvert, self.reglages = asm, None, False, {}
+
+    def AddComponent(self, c, ajoute):
+        assert isinstance(c, Composant) and not ajoute
+        self.c = c
+        return True
+
+    def ecrire_CollisionDetectionEnabled(self, v):
+        assert not v
+
+    ecrire_DynamicClearanceEnabled = ecrire_CollisionDetectionEnabled
+
+    def ecrire_TransformType(self, v):
+        assert v == 1
+
+    def ecrire_DragMode(self, v):
+        assert v in (0, 1, 2)
+
+    def BeginDrag(self):
+        self.ouvert = self.c is not None and not self.c.fixe
+        return self.ouvert
+
+    def Drag(self, x):
+        assert self.ouvert, "Drag sans BeginDrag"
+        c = self.c
+        return self.asm.app.h.get("glisser", True) and self.asm.resoudre(c, Transfo(x.R @ c.R, x.R @ c.t + x.t))
+
+    def EndDrag(self):
+        self.ouvert = False
+        return True
+
+
 class DonneesStep(Faux):
     INTERFACES = ("IImportStepData",)
 
 
 class ApplicationAsm(FS.Application):
     def __init__(self, humeur, chemin):
-        super().__init__(humeur, chemin)
+        super().__init__("documentee" if humeur == "reelle" else humeur, chemin)
         self.h, self.fichiers, self.ouverts, self.nb_asm, self.entiers = dict(HUMEURS[humeur]), {}, {}, 0, {}
 
     def GetMathUtility(self):

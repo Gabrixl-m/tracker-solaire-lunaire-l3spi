@@ -216,6 +216,7 @@
   "GetRefAxisParams": {"ret": "object", "args": []}
 },
 "IAssemblyDoc": {
+  "GetDragOperator": {"ret": "object", "args": []},
   "AddComponents3": {"ret": "object", "args": [["Names", "object"], ["Transforms", "object"], ["CoordinateSystemNames", "object"]]},
   "AddComponent5": {"ret": "Component2", "args": [["CompName", "string"], ["ConfigOption", "int"], ["NewConfigName", "string"], ["UseConfigForPartReferences", "bool"], ["ExistingConfigName", "string"], ["X", "double"], ["Y", "double"], ["Z", "double"]]},
   "AddMate5": {"ret": "Mate2", "args": [["MateTypeFromEnum", "int"], ["AlignFromEnum", "int"], ["Flip", "bool"], ["Distance", "double"], ["DistanceAbsUpperLimit", "double"], ["DistanceAbsLowerLimit", "double"], ["GearRatioNumerator", "double"], ["GearRatioDenominator", "double"], ["Angle", "double"], ["AngleAbsUpperLimit", "double"], ["AngleAbsLowerLimit", "double"], ["ForPositioningOnly", "bool"], ["LockRotation", "bool"], ["WidthMateOption", "int"], ["ErrorStatus", "ref int"]]},
@@ -237,5 +238,19 @@
   "set_MaterialPropertyValues": {"ret": "void", "args": [["Retval", "object"]]}
 },
 "IMate2": {},
-"IImportStepData": {}
+"IImportStepData": {},
+"IDragOperator": {
+  "AddComponent": {"ret": "bool", "args": [["PDisp", "object"], ["AppendFlag", "bool"]]},
+  "BeginDrag": {"ret": "bool", "args": []},
+  "Drag": {"ret": "bool", "args": [["PXform", "object"]]},
+  "EndDrag": {"ret": "bool", "args": []},
+  "get_CollisionDetectionEnabled": {"ret": "bool", "args": []},
+  "set_CollisionDetectionEnabled": {"ret": "void", "args": [["Result", "bool"]]},
+  "get_DynamicClearanceEnabled": {"ret": "bool", "args": []},
+  "set_DynamicClearanceEnabled": {"ret": "void", "args": [["Result", "bool"]]},
+  "get_TransformType": {"ret": "short", "args": []},
+  "set_TransformType": {"ret": "void", "args": [["Type", "short"]]},
+  "get_DragMode": {"ret": "short", "args": []},
+  "set_DragMode": {"ret": "void", "args": [["Mode", "short"]]}
+}
 }

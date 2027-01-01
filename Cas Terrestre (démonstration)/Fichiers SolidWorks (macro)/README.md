@@ -68,12 +68,14 @@ du secteur coupe la dernière dent en biais. La pièce Python est exactement par
 
 ## L'assemblage complet, avec ses deux rotations
 
-> **Pas encore essayé dans un vrai SolidWorks.** Essayé avec un SolidWorks simulé : les 154 composants sont à la place du modèle Python, à 0,000002 mm près, et les deux axes tournent.
+> **✅ Essayé dans un vrai SolidWorks 2026** (version 1) : les 154 composants sont à leur place exacte (écart 0,00000 mm), et les deux axes tournent, en 5,5 minutes. Il manquait les butées et l'engrenage
+> d'élévation, et le contrôle d'une pièce était trop sévère. La version 2 corrige ces trois points ; elle reste à essayer.
 
 1. Télécharger `Construire_assemblage.swb` et [`Trepied.step`](Trepied.step). Les mettre **dans le même dossier que `Construire_pieces.swb`**, à côté du dossier `Pieces SolidWorks`, où les 25 pièces
    doivent déjà être.
 2. Dans SolidWorks, tout fermer : **Fenêtre › Fermer tout**.
-3. **Outils › Macro › Exécuter**, puis choisir `Construire_assemblage.swb`. Elle ne pose aucune question. Ne toucher à rien jusqu'au message final : quelques minutes.
+3. **Outils › Macro › Exécuter**, puis choisir `Construire_assemblage.swb`. Elle ne pose aucune question. Ne toucher à rien jusqu'au message final : 5 à 6
+   minutes la première fois, beaucoup moins ensuite, car les pièces achetées sont gardées.
 
 La macro dessine les 33 pièces achetées (vis, écrous, roulements, moteurs, panneau, boîte électronique), importe le trépied, puis pose chaque pièce à sa place exacte dans cinq sous-ensembles :
 
@@ -109,6 +111,7 @@ Dans l'arbre, le dossier *Contraintes* se lit comme le schéma cinématique :
 | « points non mesures » | SolidWorks n'a pas voulu mesurer les points de contrôle. Le volume, la surface et le centre de gravité, eux, sont bons | À corriger dans la macro |
 | Lignes « examen », « reglages », « erreur » | Des détails pour corriger la macro à distance | Rien |
 
+| « inclinaison du panneau : oui, facon… » | La façon de bouger le panneau qui a marché pendant les essais | Rien |
 | Assemblage : « repris un par un » | SolidWorks n'a pas pris toutes les places d'un coup ; la macro les a corrigées | Rien |
 | Assemblage : « Engrenage… non pose », ou « butees… non posees » | Les deux axes tournent, mais la vis ne suit pas, ou le panneau n'a pas de limite | Utilisable. À corriger dans la macro |
 | Assemblage : « absents », « Pivot… essais » ou « non atteint » | Il manque une pièce, ou un axe ne tourne pas comme il faut | À corriger dans la macro, avec `Rapport_Assemblage.txt` |

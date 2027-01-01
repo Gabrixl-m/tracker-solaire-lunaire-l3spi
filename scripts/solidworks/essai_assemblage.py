@@ -5,7 +5,7 @@ Essai de la macro d'assemblage sans SolidWorks, comme essai_macro.py : LibreOffi
 
 À la fin, la place de chacun des composants de l'assemblage est comparée à celle du modèle Python (places.json), sans se servir de ce que dit la macro.
 
-Utilisation : python scripts/solidworks/essai_assemblage.py [documentee|contraire] [dossier de sortie]
+Utilisation : python scripts/solidworks/essai_assemblage.py [documentee|reelle|contraire] [dossier de sortie]
 Le dossier de sortie garde les pièces achetées d'une fois sur l'autre. Ce que cet essai ne prouve pas : le comportement du vrai SolidWorks.
 """
 import glob

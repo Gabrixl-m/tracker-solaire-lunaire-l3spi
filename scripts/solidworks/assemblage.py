@@ -30,7 +30,7 @@ from recettes import F, G, PIECES, TR
 DOSSIER = F.RG.SOLIDWORKS
 SORTIE, TREPIED = os.path.join(DOSSIER, "Construire_assemblage.swb"), os.path.join(DOSSIER, "Trepied.step")
 PLACES = os.path.join(ICI, "places.json")     # ce que calcule calculer() : les places, les couleurs, les masses volumiques, le volume du trépied
-VERSION = 1
+VERSION = 2
 DEPART = (0.0, 40.0)                          # azimut et élévation de l'assemblage, comme Tete_Rotative_Fourche.step
 BUTEES = (-4.4, 94.4)                         # élévation : les deux butées de la tête, contrôlées dans generate_fourche.py
 GROUPES = ["Sous_ensemble_Base", "Sous_ensemble_Tete", "Sous_ensemble_Panneau", "Sous_ensemble_Vis_Azimut", "Sous_ensemble_Vis_Elevation"]
@@ -133,7 +133,8 @@ class EcrivainAchat(Ecrivain):
         t, p = super().texte(), self.p
         ligne = f"    Debut numero, {q(p.nom)}, {q(sans_accent(p.titre))}, {self.combien}"
         assert t.count(ligne) == 1
-        return t.replace(ligne, ligne + f"\n    Apparence {q(sans_accent(p.matiere))}, {n(p.densite, 1)}, {q(' '.join(n(c, 3) for c in p.couleur))}")
+        suite = f"\n    Apparence {q(sans_accent(p.matiere))}, {n(p.densite, 1)}, {q(' '.join(n(c, 3) for c in p.couleur))}"
+        return t.replace(ligne, ligne + suite + (f"\n    Souplesse {n(p.mesure[0])}, {n(p.mesure[1])}" if any(p.mesure) else ""))
 
 
 def densite(cle):
@@ -190,7 +191,7 @@ def donnees(d, comp):
 
 DECLARATIONS = """
 ' --- Pieces achetees --------------------------------------------------------------------------
-Dim MatierePiece As String
+Dim MatierePiece As String, JeuEtape As Double, JeuFinal As Double
 
 ' --- Assemblage -------------------------------------------------------------------------------
 Dim NomAsm As String              ' l'assemblage en cours
@@ -201,6 +202,7 @@ Dim Lue(11) As Double             ' derniere place lue dans SolidWorks
 Dim Azimut As Double, Elevation As Double, Derive As Double
 Dim Posee As Object               ' la derniere contrainte creee
 Dim SensButees As Long, MemoPlacer As Long, MemoViser As Long, NoteDeplacer As String
+Dim MemoIncliner As Long, NoteIncliner As String, AngleVis As Double
 Dim PrefsAsm(3) As Boolean, PrefImport As Long
 """
 ENTETE = """' ===========================================================================================
@@ -237,7 +239,7 @@ def macro(d):
         moteur = moteur.replace(a, b)
     moteur = ENTETE + moteur[moteur.index("Option Explicit"):moteur.index("'@PIECES@")]
     imprimees = sorted({k for _g, k, _nom, _m in comp if k in F.IMPRIMEES})
-    remplace("Const EXPORTER_STEP = True        ' ecrit aussi chaque piece en STEP, pour la comparer ailleurs\n", "Const EXPORTER_STEP = False\nConst REFAIRE_ACHATS = False      ' True : redessine les pieces achetees, meme si leurs fichiers sont deja la\n")
+    remplace("Const EXPORTER_STEP = True        ' ecrit aussi chaque piece en STEP, pour la comparer ailleurs\n", "Const EXPORTER_STEP = False\nConst REFAIRE_ACHATS = False      ' True : redessine les pieces achetees, meme si leurs fichiers sont deja la\nConst A_REFAIRE = \" Boite_Corps \"      ' redessinee chaque fois : la version 1 l'avait laissee sans cotes\n")
     remplace("Const NB_PIECES = 0               ' ecrit par macro.py\nConst VERSION = 3\n", f"""Const NB_PIECES = {nb_pieces}
 Const VERSION = {VERSION}
 
@@ -252,6 +254,9 @@ Const IMPRIMEES = {q(" ".join(imprimees))}
     remplace("Dim Prefs(5) As Boolean\n", "Dim Prefs(5) As Boolean\n" + DECLARATIONS)
     remplace("Rapport.txt", "Rapport_Assemblage.txt", 2)
     remplace('"Matiere", 30, "PETG", 1', '"Matiere", 30, MatierePiece, 1')
+    remplace("    If e <= tol Then Exit Sub\n    NbEcarts", "    If e <= tol + JeuEtape Then Exit Sub\n    NbEcarts")
+    remplace("    TolFine = 0.01 + 0.000002 * v\n", "    TolFine = 0.01 + 0.000002 * v + JeuEtape\n")
+    remplace("    tol = 0.05 + 0.0001 * BV\n", "    tol = 0.05 + (0.0001 + JeuFinal) * BV\n")
     for mot in ("Diametre", "Rayon"):                              # un nom que les cotes de l'esquisse n'ont pas déjà pris
         remplace(f'"{mot}_" & n', f'"{mot}_du_trait_" & n')
     avant, principal = suite.split("'@DONNEES@\n")

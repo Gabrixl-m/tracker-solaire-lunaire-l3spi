@@ -24,11 +24,12 @@ Const AVEC_COTES = True           ' relations et cotes dans toutes les esquisses
 Const AVEC_EQUATIONS = True       ' variables globales, et cotes liees entre elles
 Const EXPORTER_STEP = False
 Const REFAIRE_ACHATS = False      ' True : redessine les pieces achetees, meme si leurs fichiers sont deja la
+Const A_REFAIRE = " Boite_Corps "      ' redessinee chaque fois : la version 1 l'avait laissee sans cotes
 Const GARDER_OUVERTES = False     ' laisse les pieces ouvertes a la fin
 Const DOSSIER_SORTIE = "Pieces SolidWorks"
 
 Const NB_PIECES = 33
-Const VERSION = 1
+Const VERSION = 2
 
 ' --- Mecanisme --------------------------------------------------------------------------------
 Const RAPPORT = 132                 ' une roue de 132 dents, une vis a un filet
@@ -91,7 +92,7 @@ Dim Ecrite As String, NbNonEcrites As Long         ' fichier de la piece en cour
 Dim Prefs(5) As Boolean
 
 ' --- Pieces achetees --------------------------------------------------------------------------
-Dim MatierePiece As String
+Dim MatierePiece As String, JeuEtape As Double, JeuFinal As Double
 
 ' --- Assemblage -------------------------------------------------------------------------------
 Dim NomAsm As String              ' l'assemblage en cours
@@ -102,6 +103,7 @@ Dim Lue(11) As Double             ' derniere place lue dans SolidWorks
 Dim Azimut As Double, Elevation As Double, Derive As Double
 Dim Posee As Object               ' la derniere contrainte creee
 Dim SensButees As Long, MemoPlacer As Long, MemoViser As Long, NoteDeplacer As String
+Dim MemoIncliner As Long, NoteIncliner As String, AngleVis As Double
 Dim PrefsAsm(3) As Boolean, PrefImport As Long
 
 ' ===========================================================================================
@@ -379,7 +381,7 @@ Private Function Conforme(ByVal dist As Double) As Boolean
     Dim tol As Double
     Mesurer Doc
     If MV <= 0 Then Exit Function
-    tol = 0.05 + 0.0001 * BV
+    tol = 0.05 + (0.0001 + JeuFinal) * BV
     Conforme = Abs(MV - BV) < tol And Abs(MA - BA) < 0.1 + 0.0002 * BA And dist < 0.01
     If Abs(MX / MV - BX) + Abs(MY / MV - BYY) + Abs(MZ / MV - BZ) > 0.01 Then Conforme = False
 End Function
@@ -1343,11 +1345,11 @@ Private Function Ecart(ByVal piece As Object) As Double
 End Function
 
 Private Function TolFine(ByVal v As Double) As Double
-    TolFine = 0.01 + 0.000002 * v
+    TolFine = 0.01 + 0.000002 * v + JeuEtape
 End Function
 
 Private Sub Juger(ByVal e As Double, ByVal tol As Double)
-    If e <= tol Then Exit Sub
+    If e <= tol + JeuEtape Then Exit Sub
     NbEcarts = NbEcarts + 1
     Alerter "fonction a revoir : " & EsqNom & " (volume " & N3(MV) & ", attendu " & N3(AV) & ", essais" & Essais & ")"
 End Sub
@@ -1535,11 +1537,18 @@ End Function
 Private Sub Apparence(ByVal matiere As String, ByVal densite As Double, ByVal teinte As String)
     Dim v As Variant
     MatierePiece = matiere
+    JeuEtape = 0: JeuFinal = 0
     v = Couleur(teinte)
     On Error Resume Next
     Doc.Extension.SetUserPreferenceDouble 7, 0, densite
     Doc.MaterialPropertyValues = v
     Err.Clear
+End Sub
+
+' SolidWorks mesure mal le volume de certaines pieces : sur une paroi inclinee percee de ronds, il se trompe chaque fois un peu sur la surface. etape : ce qu'on
+' accepte alors a chaque fonction (mm3), fin : sur la piece finie, en fraction du volume. Les points de controle, eux, restent exacts a 0,01 mm pres.
+Private Sub Souplesse(ByVal etape As Double, ByVal fin As Double)
+    JeuEtape = etape: JeuFinal = fin
 End Sub
 
 ' "rouge vert bleu" -> les neuf nombres d'une couleur de SolidWorks.
@@ -2264,9 +2273,124 @@ Private Sub Photo(ByVal nom As String)
     Err.Clear
 End Sub
 
+' Fait glisser un sous-ensemble jusqu'a sa place voulue, comme a la souris. Le mouvement demande part de la place actuelle.
+Private Sub Glisser(ByVal k As Long)
+    Dim o As Object, m(15) As Double, v As Variant, x As Object, i As Long, j As Long, n As Long, s As Double, r As Boolean
+    If Not LirePlace(CompObj(k)) Then Exit Sub
+    For i = 0 To 2
+        For j = 0 To 2
+            s = 0
+            For n = 0 To 2
+                s = s + Lue(3 * n + i) * Voulue(k, 3 * n + j)
+            Next
+            m(3 * i + j) = s
+        Next
+    Next
+    s = RacineCarree(m(0) * m(0) + m(1) * m(1) + m(2) * m(2))     ' on la redresse : sinon, l'erreur d'arrondi double a chaque pas
+    For j = 0 To 2
+        m(j) = m(j) / s
+    Next
+    s = m(0) * m(3) + m(1) * m(4) + m(2) * m(5)
+    For j = 0 To 2
+        m(3 + j) = m(3 + j) - s * m(j)
+    Next
+    s = RacineCarree(m(3) * m(3) + m(4) * m(4) + m(5) * m(5))
+    For j = 0 To 2
+        m(3 + j) = m(3 + j) / s
+    Next
+    m(6) = m(1) * m(5) - m(2) * m(4)
+    m(7) = m(2) * m(3) - m(0) * m(5)
+    m(8) = m(0) * m(4) - m(1) * m(3)
+    For j = 0 To 2
+        m(9 + j) = (Voulue(k, 9 + j) - Lue(9) * m(j) - Lue(10) * m(3 + j) - Lue(11) * m(6 + j)) / 1000
+    Next
+    m(12) = 1
+    v = m
+    Set x = Maths.CreateTransform((v))
+    On Error Resume Next
+    Doc.ClearSelection2 True
+    Set o = Doc.GetDragOperator()
+    r = o.AddComponent(CompObj(k), False)
+    o.CollisionDetectionEnabled = False
+    o.DynamicClearanceEnabled = False
+    o.TransformType = 1                                           ' rotation
+    o.DragMode = 2                                                ' comme dans l'exemple de la documentation
+    r = o.BeginDrag()
+    r = o.Drag(x)
+    r = o.EndDrag()
+    Signaler "DragOperator"
+    Doc.EditRebuild3
+    Err.Clear
+End Sub
+
+' Amene le panneau a une elevation, en laissant SolidWorks deplacer tout ce qui lui est lie. Avec SetTransformAndSolve, il ramene le panneau ou il etait des qu'une
+' butee ou un engrenage le tient (vu dans SolidWorks 2026). Deux autres moyens : une contrainte d'angle provisoire, retiree ensuite (facons 0 a 5 : trois
+' alignements, a l'endroit puis retournes), et le glisser de la souris (facon 6). Rend True s'il y arrive sans erreur ; AngleVis est alors l'angle de la vis
+' d'elevation. tenace : essayer toutes les facons, et pas seulement les deux plus sures.
+Private Function Incliner(ByVal az As Double, ByVal el As Double, ByVal tenace As Boolean) As Boolean
+    Dim essai As Long, k As Long, i As Long, n As Long, e0 As Double, ok As Boolean
+    NoteIncliner = ""
+    If SensButees = 0 Then Exit Function
+    e0 = Elevation
+    For essai = 0 To IIf(tenace, 7, 1)
+        k = essai - 2
+        If essai = 0 Then k = MemoIncliner
+        If essai = 1 Then k = 6
+        If essai = 0 Or k <> MemoIncliner Then
+            If k = 6 Then
+                n = Int(Abs(el - e0) / 5) + 1
+                For i = 1 To n
+                    Viseur az, e0 + (el - e0) * i / n
+                    Glisser 2
+                Next
+                AngleVis = AngleLu(4)
+                ok = (EcartPlace(2, True) < 0.01)
+                NoteIncliner = NoteIncliner & " 6:" & N3(EcartPlace(2, True))
+            Else
+                Viseur az, el
+                ok = InclinerPar(k, IIf(SensButees > 0, 45 + el, 135 - el) * DEGRE)
+            End If
+            If ok Then
+                MemoIncliner = k
+                Incliner = True
+                Exit Function
+            End If
+            Viseur az, e0                                         ' rate : on revient d'ou on vient
+            Amener 2
+        End If
+    Next
+End Function
+
+Private Function InclinerPar(ByVal k As Long, ByVal a As Double) As Boolean
+    Dim m As Object, f As Object, e As Long, panne As Long, d As Double, vus As Boolean
+    Doc.ClearSelection2 True
+    vus = Viser("Plan XY", 2, False)
+    If vus Then vus = Viser("Plan des butees", 1, True)
+    If Not vus Then Exit Function
+    d = 9999: panne = 0: e = -1
+    On Error Resume Next
+    Set m = Doc.AddMate5(6, 2 - (k Mod 3), (k > 2), 0, 0, 0, 1, 1, a, a, a, False, False, 0, e)
+    Signaler "AddMate5, angle provisoire"
+    Doc.ClearSelection2 True
+    If Not m Is Nothing Then
+        Set f = DerniereContrainte(0)
+        Doc.EditRebuild3
+        If Not f Is Nothing Then panne = f.GetErrorCode()
+        Signaler "GetErrorCode"
+        d = EcartPlace(2, True)
+        AngleVis = AngleLu(4)
+        If Not f Is Nothing Then Supprimer f
+        Doc.EditRebuild3
+    End If
+    Err.Clear
+    On Error GoTo 0
+    NoteIncliner = NoteIncliner & " " & k & ":" & IIf(m Is Nothing, "refus", N3(d)) & IIf(panne <> 0, "/panne " & panne, "") & IIf(e > 1, "/" & e, "")
+    InclinerPar = (d < 0.01 And panne = 0)
+End Function
+
 ' Butees d'elevation : l'angle entre le panneau et le plan incline reste entre deux valeurs. Gardees seulement si le panneau bouge entre elles, et pas au-dela.
 Private Sub Buter(ByVal az As Double, ByVal el As Double, ByVal sens As Long)
-    Dim a As Double, t As String, e As Double, k As Long
+    Dim a As Double, t As String, k As Long, dedans As Boolean, dehors As Boolean, butee As Object
     If sens = 0 Then
         Journal "        butees d'elevation : non posees, SolidWorks refuse le plan incline"
         Exit Sub
@@ -2274,25 +2398,22 @@ Private Sub Buter(ByVal az As Double, ByVal el As Double, ByVal sens As Long)
     a = IIf(sens > 0, 45 + el, 135 - el)
     For k = 0 To 1
         If Contraindre("Butees elevation", 6, "Plan XY", 2, "Plan des butees", 1, (k = 1), 1, 1, a * DEGRE, (45 + BUTEE_HAUTE) * DEGRE, (45 + BUTEE_BASSE) * DEGRE) Then
-            Aller az, 85, 15
-            e = EcartPlace(2, True)
-            Aller az, 5, 15
-            If EcartPlace(2, True) > e Then e = EcartPlace(2, True)
-            t = t & " " & k & ":" & N5(e)
-            If e < 0.01 Then
-                Viseur az, BUTEE_BASSE - 6                        ' au-dela de la butee : le panneau doit etre retenu
-                Amener 2
-                Doc.EditRebuild3
-                e = Ramene(AngleLu(2) + 90 - BUTEE_BASSE)
-                t = t & " retenu a " & N3(e)
-                If e > -0.01 And Derive < 0.01 Then
-                    Azimut = az: Elevation = 5
-                    RetourDepart az, el
-                    Journal "OK      butees d'elevation : de " & BUTEE_BASSE & " a " & BUTEE_HAUTE & " degres"
-                    Exit Sub
-                End If
+            Set butee = Posee
+            dedans = Incliner(az, 85, True)
+            t = t & " " & k & ": a 85" & NoteIncliner
+            If dedans Then
+                dedans = Incliner(az, 5, True)
+                t = t & ", a 5" & NoteIncliner
             End If
-            If Not Posee Is Nothing Then Supprimer Posee
+            If dedans Then
+                dehors = Incliner(az, BUTEE_BASSE - 6, False)     ' au-dela de la butee : il ne doit pas y arriver
+                t = t & ", dehors" & NoteIncliner
+            End If
+            If Incliner(az, el, True) And dedans And Not dehors Then
+                Journal "OK      butees d'elevation : de " & BUTEE_BASSE & " a " & BUTEE_HAUTE & " degres"
+                Exit Sub
+            End If
+            If Not butee Is Nothing Then Supprimer butee
             RetourDepart az, el
         Else
             t = t & " " & k & ":" & Essais
@@ -2302,30 +2423,42 @@ Private Sub Buter(ByVal az As Double, ByVal el As Double, ByVal sens As Long)
 End Sub
 
 ' Engrenage vis sans fin et roue : 132 tours de vis pour un tour. On bouge un peu la tete (mobile = 1) ou le panneau (mobile = 2), et la vis doit tourner du bon
-' angle dans le bon sens. Quatre facons de donner le rapport, avec la roue (la couronne fixe, ou le secteur du panneau), puis avec la tete elle-meme : selon la
-' facon dont SolidWorks compte les angles, c'est l'une ou l'autre. Si rien ne convient, la contrainte est retiree et la vis tourne seule.
+' angle dans le bon sens. Quatre facons de donner le rapport, avec la roue (la couronne fixe, ou le secteur du panneau) ; puis quatre autres, avec la tete elle-meme
+' pour l'azimut, et d'un angle plus petit pour l'elevation. Si rien ne convient, la contrainte est retiree et la vis tourne seule.
 Private Sub Engrener(ByVal nom As String, ByVal vis As Long, ByVal axeRoue As String, ByVal roue As Long, ByVal roue2 As Long, ByVal mobile As Long, ByVal az As Double, ByVal el As Double)
-    Dim k As Long, a0 As Double, a1 As Double, voulu As Double, t As String, n As Double, d As Double
-    Const PETIT = 0.5
-    For k = 0 To IIf(roue2 = roue, 3, 7)
+    Dim k As Long, a0 As Double, a1 As Double, voulu As Double, t As String, n As Double, d As Double, petit As Double, ok As Boolean, lien As Object
+    For k = 0 To 7
         n = IIf((k And 2) = 0, 1, RAPPORT)
         d = IIf((k And 2) = 0, RAPPORT, 1)
+        petit = IIf(mobile = 2 And k > 3, 0.1, 0.5)
+        voulu = IIf(mobile = 1, 1, -1) * RAPPORT * petit
         If Contraindre(nom, 10, "Axe vis", vis, axeRoue, IIf(k < 4, roue, roue2), ((k And 1) = 1), n, d, 0, 0, 0) Then
+            Set lien = Posee
             a0 = AngleLu(vis)
-            Viseur az + IIf(mobile = 1, PETIT, 0), el + IIf(mobile = 2, PETIT, 0)
-            voulu = IIf(mobile = 1, 1, -1) * RAPPORT * PETIT
-            Amener mobile
-            Doc.EditRebuild3
-            a1 = AngleLu(vis)
-            t = t & " " & k & ":" & N3(Ramene(a1 - a0))
-            If Abs(Ramene(a1 - a0 - voulu)) < 0.1 And EcartPlace(mobile, True) < 0.01 Then
-                Viseur az, el
+            If mobile = 2 And MemoIncliner >= 0 Then
+                ok = Incliner(az, el + petit, False)
+                a1 = AngleVis
+                t = t & " " & k & ":" & N3(Ramene(a1 - a0)) & NoteIncliner
+            Else
+                Viseur az + IIf(mobile = 1, petit, 0), el + IIf(mobile = 2, petit, 0)
                 Amener mobile
+                Doc.EditRebuild3
+                a1 = AngleLu(vis)
+                ok = (EcartPlace(mobile, True) < 0.01)
+                t = t & " " & k & ":" & N3(Ramene(a1 - a0)) & IIf(ok, "", " sans bouger")
+            End If
+            If ok And Abs(Ramene(a1 - a0 - voulu)) < 0.1 Then
+                If mobile = 2 And MemoIncliner >= 0 Then
+                    ok = Incliner(az, el, True)
+                Else
+                    Viseur az, el
+                    Amener mobile
+                End If
                 If EcartGroupes(4) > 0.02 Then RetourDepart az, el
-                Journal "OK      " & nom & " : la vis tourne de " & N3(Ramene(a1 - a0)) & " degres pour " & PETIT & " degre de la tete (attendu " & N3(voulu) & ")"
+                Journal "OK      " & nom & " : la vis tourne de " & N3(Ramene(a1 - a0)) & " degres pour " & petit & " degre de la tete (attendu " & N3(voulu) & ")"
                 Exit Sub
             End If
-            If Not Posee Is Nothing Then Supprimer Posee
+            If Not lien Is Nothing Then Supprimer lien
             RetourDepart az, el
         Else
             t = t & " " & k & ":" & Essais
@@ -2335,7 +2468,7 @@ Private Sub Engrener(ByVal nom As String, ByVal vis As Long, ByVal axeRoue As St
 End Sub
 
 Private Function AssemblerTout(ByVal nom As String) As Boolean
-    Dim k As Long, j As Long, ok As Boolean, e As Double, e1 As Long, e2 As Long, bouge As Boolean
+    Dim k As Long, j As Long, ok As Boolean, e As Double, e1 As Long, e2 As Long, bouge As Boolean, bougeA As Boolean
     On Error GoTo Souci
     Alertes = "": NbAlertes = 0: NbErreurs = 0
     EsqNom = nom
@@ -2369,11 +2502,19 @@ Private Function AssemblerTout(ByVal nom As String) As Boolean
         ok = EssayerPosition(-120, 80) And ok
         ok = EssayerPosition(AZ_DEPART, EL_DEPART) And ok
         RetourDepart AZ_DEPART, EL_DEPART
-        Buter AZ_DEPART, EL_DEPART, SensButees
         Engrener "Engrenage azimut", 3, "Axe azimut", 0, 1, 1, AZ_DEPART, EL_DEPART
+        If Incliner(AZ_DEPART, 60, True) Then bougeA = Incliner(AZ_DEPART, EL_DEPART, True)
+        Journal "        inclinaison du panneau : " & IIf(bougeA, "oui, facon " & MemoIncliner, "non (essais" & NoteIncliner & ")")
+        If Not bougeA Then
+            MemoIncliner = -1                                     ' les essais d'elevation se feront avec l'autre commande
+            RetourDepart AZ_DEPART, EL_DEPART
+        Else
+            Buter AZ_DEPART, EL_DEPART, SensButees
+        End If
         Engrener "Engrenage elevation", 4, "Axe elevation", 2, 2, 2, AZ_DEPART, EL_DEPART
     End If
-    RetourDepart AZ_DEPART, EL_DEPART
+    If EcartGroupes(4) > 0.02 Then RetourDepart AZ_DEPART, EL_DEPART
+    Viseur AZ_DEPART, EL_DEPART
     Doc.ForceRebuild3 True                                        ' l'assemblage seulement : les pieces sont deja verifiees
     e = EcartGroupes(4)
     ok = ok And bouge And e < 0.02
@@ -3306,6 +3447,7 @@ End Sub
 Private Sub P24_Boite_Corps(ByVal numero As Long)
     Debut numero, "Boite_Corps", "Boite de derivation etanche 220 x 170 x 90 : corps", 1
     Apparence "Plastique", 1298.1, "0.86 0.87 0.88"
+    Souplesse 25, 0.0004
 
     Esquisse "Corps", "Y"
     Contour "M -103 -72 A -96 -72 -96 -79 1 L 96 -79 A 96 -72 103 -72 1 L 103 72 A 96 72 96 79 1 L -96 79 A -96 72 -103 72 1 L -103 -72"
@@ -3596,6 +3738,7 @@ End Sub
 Private Sub P31_Interrupteur_S1(ByVal numero As Long)
     Debut numero, "Interrupteur_S1", "Interrupteur etanche S1, sous son capuchon", 1
     Apparence "Plastique", 2048.8, "0.75 0.1 0.1"
+    Souplesse 0.5, 0
 
     Esquisse "Corps et capuchon", "Y"
     Contour "M 0 -9 L 5.9 -9 L 5.9 -5.6 L 8.5 -5.6 L 8.5 -2.6 L 5.9 -2.6 L 5.9 0 L 8.5 0 L 8.5 3 L 6 3 L 6 13 A 2 13 2 17 1 L 0 17 L 0 -9"
@@ -3898,7 +4041,7 @@ Sub main()
     Journal "=== " & Format(Now, "dd/mm/yyyy hh:mm") & " - SolidWorks " & swApp.RevisionNumber() & " - assemblage, macro version " & VERSION & " ==="
     t = Timer
     For i = 1 To NB_PIECES
-        If Dir(Dossier & "\" & NomDePiece(i) & ".SLDPRT") <> "" And Not REFAIRE_ACHATS Then
+        If Dir(Dossier & "\" & NomDePiece(i) & ".SLDPRT") <> "" And Not REFAIRE_ACHATS And InStr(A_REFAIRE, " " & NomDePiece(i) & " ") = 0 Then
             deja = deja + 1
         ElseIf ConstruirePiece(i) Then
             bons = bons + 1

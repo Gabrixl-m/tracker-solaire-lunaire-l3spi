@@ -18,9 +18,9 @@ les plans.
 | [`Controle_et_essais.pdf`](Controle_et_essais.pdf) · [Word](Controle_et_essais.docx) | Rapport de contrôle dimensionnel, fiches d'essais | Mesurer 142 cotes, faire 12 essais |
 | [`Controle_dimensionnel.csv`](Controle_dimensionnel.csv) | Le tableau du contrôle, pour un tableur | — |
 
-**Ce que ce dossier ne contient pas** : les pièces paramétrées et l'assemblage au format SolidWorks, et la simulation SolidWorks. Seul SolidWorks peut les écrire. **Pour les pièces, une
-[macro](../../Fichiers%20SolidWorks%20%28macro%29/README.md) fait le travail** : essayée dans SolidWorks 2026, 25 pièces sur 25 identiques aux fichiers à imprimer. L'assemblage s'ouvre en STEP, sans ses mobilités, depuis le dossier du
-[cas terrestre](../../README.md) (§ 10).
+**Ce que ce dossier ne contient pas** : les fichiers SolidWorks, que seul SolidWorks peut écrire. **Pour les pièces paramétrées et l'assemblage avec ses mobilités, deux
+[macros](../../Fichiers%20SolidWorks%20%28macro%29/README.md) font le travail** : essayées dans SolidWorks 2026, elles donnent 25 pièces sur 25 identiques aux fichiers à imprimer, et un tracker complet qui tourne sur ses deux
+axes. Il reste la simulation : l'étude du moyeu (note de calcul, § 6.2).
 
 **Par où commencer** : montrer les 16 écarts à l'enseignant, avant de commander et d'imprimer. Le premier (un trépied à la place de l'embase lestée) peut changer la tête, et la place de la batterie.
 

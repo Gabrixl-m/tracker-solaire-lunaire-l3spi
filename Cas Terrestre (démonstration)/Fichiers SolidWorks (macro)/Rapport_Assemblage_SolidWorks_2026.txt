@@ -1,0 +1,67 @@
+Extrait de Rapport_Assemblage.txt, ecrit par la macro dans SolidWorks 2026. Aucune ligne n'est modifiee.
+Le premier passage (version 1) a construit 32 pieces achetees et le trepied, gardes ensuite tels quels : leurs lignes sont la.
+Le dernier passage (version 3) a refait tout le reste : il est la en entier.
+Retires : la fin du premier passage et le deuxieme (version 2), qui s'etaient termines par "assemblage a revoir".
+Ce qui n'allait pas, et que la version 3 a corrige : la mesure du volume de Boite_Corps, les butees et l'engrenage d'elevation.
+
+=== 01/01/2027 12:20 - SolidWorks 34.3.2 - assemblage, macro version 1 ===
+OK      1 Vis_CHC_M3x12 : volume 125,562 mm3 (original 125,562), surface 189,831 mm2 (189,831), ecart maxi sur 5 faces 0,00000 mm ; 2 fonctions, 2 cotes, 2 esquisses totalement contraintes sur 2
+OK      2 Ecrou_M3 : volume 50,131 mm3 (original 50,131), surface 107,106 mm2 (107,106), ecart maxi sur 9 faces 0,00000 mm ; 1 fonctions, 7 cotes, 1 esquisses totalement contraintes sur 1, 3 equations
+OK      3 Vis_M5x25 : volume 623,735 mm3 (original 623,735), surface 678,815 mm2 (678,815), ecart maxi sur 14 faces 0,00000 mm ; 4 fonctions, 9 cotes, 4 esquisses totalement contraintes sur 4, 3 equations
+OK      4 Vis_M5x40 : volume 732,309 mm3 (original 732,309), surface 767,801 mm2 (767,801), ecart maxi sur 12 faces 0,00000 mm ; 3 fonctions, 8 cotes, 3 esquisses totalement contraintes sur 3, 3 equations
+OK      5 Rondelle_M5 : volume 91,036 mm3 (original 91,036), surface 236,421 mm2 (236,421), ecart maxi sur 4 faces 0,00000 mm ; 1 fonctions, 2 cotes, 1 esquisses totalement contraintes sur 1
+OK      6 Ecrou_M5 : volume 193,825 mm3 (original 193,825), surface 275,482 mm2 (275,482), ecart maxi sur 9 faces 0,00000 mm ; 1 fonctions, 7 cotes, 1 esquisses totalement contraintes sur 1, 3 equations
+OK      7 Vis_H_M8x80 : volume 4796,938 mm3 (original 4796,938), surface 2542,012 mm2 (2542,012), ecart maxi sur 10 faces 0,00000 mm ; 2 fonctions, 7 cotes, 2 esquisses totalement contraintes sur 2, 3 equations
+OK      8 Vis_H_M8x40 : volume 2786,318 mm3 (original 2786,318), surface 1536,703 mm2 (1536,703), ecart maxi sur 10 faces 0,00000 mm ; 2 fonctions, 7 cotes, 2 esquisses totalement contraintes sur 2, 3 equations
+OK      9 Vis_H_M8x30 : volume 2283,663 mm3 (original 2283,663), surface 1285,375 mm2 (1285,375), ecart maxi sur 10 faces 0,00000 mm ; 2 fonctions, 7 cotes, 2 esquisses totalement contraintes sur 2, 3 equations
+OK      10 Rondelle_M8 : volume 298,577 mm3 (original 298,577), surface 522,510 mm2 (522,510), ecart maxi sur 4 faces 0,00000 mm ; 1 fonctions, 2 cotes, 1 esquisses totalement contraintes sur 1
+OK      11 Ecrou_M8 : volume 649,145 mm3 (original 649,145), surface 669,122 mm2 (669,122), ecart maxi sur 9 faces 0,00000 mm ; 1 fonctions, 7 cotes, 1 esquisses totalement contraintes sur 1, 3 equations
+OK      12 Tige_Coeur : volume 779,115 mm3 (original 779,115), surface 804,248 mm2 (804,248), ecart maxi sur 3 faces 0,00000 mm ; 1 fonctions, 1 cotes, 1 esquisses totalement contraintes sur 1
+OK      13 Roulement_6806 : volume 4597,579 mm3 (original 4597,579), surface 3027,679 mm2 (3027,679), ecart maxi sur 12 faces 0,00000 mm ; 1 fonctions, 7 cotes, 1 esquisses totalement contraintes sur 1
+OK      14 Roulement_608 : volume 2231,536 mm3 (original 2231,536), surface 1356,835 mm2 (1356,835), ecart maxi sur 12 faces 0,00000 mm ; 1 fonctions, 7 cotes, 1 esquisses totalement contraintes sur 1
+OK      15 Roulement_6800 : volume 978,785 mm3 (original 978,785), surface 889,322 mm2 (889,322), ecart maxi sur 14 faces 0,00000 mm ; 1 fonctions, 10 cotes, 1 esquisses totalement contraintes sur 1
+OK      16 Moteur_28BYJ48 : volume 12648,677 mm3 (original 12648,677), surface 3425,907 mm2 (3425,907), ecart maxi sur 19 faces 0,00000 mm ; 5 fonctions, 15 cotes, 5 esquisses totalement contraintes sur 5, 3 equations
+OK      17 Arbre_28BYJ48 : volume 133,350 mm3 (original 133,350), surface 165,150 mm2 (165,150), ecart maxi sur 8 faces 0,00000 mm ; 2 fonctions, 3 cotes, 2 esquisses totalement contraintes sur 2
+OK      18 Micro_Rupteur : volume 1263,643 mm3 (original 1263,643), surface 993,929 mm2 (993,929), ecart maxi sur 15 faces 0,00000 mm ; 3 fonctions, 14 cotes, 3 esquisses totalement contraintes sur 3, 2 equations
+OK      19 Cadre_Panneau : volume 91124,287 mm3 (original 91124,287), surface 124979,182 mm2 (124979,182), ecart maxi sur 26 faces 0,00000 mm ; 5 fonctions, 23 cotes, 5 esquisses totalement contraintes sur 5, 8 equations
+OK      20 Lamine_PV : volume 280473,600 mm3 (original 280473,600), surface 179142,400 mm2 (179142,400), ecart maxi sur 6 faces 0,00000 mm ; 1 fonctions, 4 cotes, 1 esquisses totalement contraintes sur 1, 2 equations
+OK      21 Cellules_PV : volume 9256,800 mm3 (original 9256,800), surface 124701,700 mm2 (124701,700), ecart maxi sur 144 faces 0,00000 mm ; 9 fonctions, 225 cotes, 9 esquisses totalement contraintes sur 9, 37 equations
+OK      22 Boite_Jonction : volume 38738,690 mm3 (original 38738,690), surface 8593,380 mm2 (8593,380), ecart maxi sur 12 faces 0,00000 mm ; 2 fonctions, 7 cotes, 2 esquisses totalement contraintes sur 2
+OK      23 Photodiode_BPW34 : volume 78,231 mm3 (original 78,231), surface 139,936 mm2 (139,936), ecart maxi sur 10 faces 0,00000 mm ; 2 fonctions, 7 cotes, 2 esquisses totalement contraintes sur 2, 3 equations
+OK      25 Boite_Couvercle : volume 125410,115 mm3 (original 125410,115), surface 103856,329 mm2 (103856,329), ecart maxi sur 36 faces 0,00000 mm ; 4 fonctions, 30 cotes, 4 esquisses totalement contraintes sur 4, 2 equations
+OK      26 Batterie_12V : volume 615531,250 mm3 (original 615531,250), surface 43401,927 mm2 (43401,927), ecart maxi sur 28 faces 0,00000 mm ; 4 fonctions, 31 cotes, 4 esquisses totalement contraintes sur 4
+OK      27 Regulateur_Charge : volume 219656,637 mm3 (original 219656,637), surface 26900,849 mm2 (26900,849), ecart maxi sur 10 faces 0,00000 mm ; 1 fonctions, 4 cotes, 1 esquisses totalement contraintes sur 1
+OK      28 Plaque_Electronique : volume 96296,000 mm3 (original 96296,000), surface 18833,200 mm2 (18833,200), ecart maxi sur 11 faces 0,00000 mm ; 2 fonctions, 8 cotes, 2 esquisses totalement contraintes sur 2
+OK      29 Wattmetres : volume 6502,320 mm3 (original 6502,320), surface 3442,480 mm2 (3442,480), ecart maxi sur 12 faces 0,00000 mm ; 1 fonctions, 8 cotes, 1 esquisses totalement contraintes sur 1
+OK      30 Presse_Etoupe_PG7 : volume 6505,383 mm3 (original 6505,383), surface 2659,423 mm2 (2659,423), ecart maxi sur 16 faces 0,00000 mm ; 1 fonctions, 13 cotes, 1 esquisses totalement contraintes sur 1
+OK      31 Interrupteur_S1 : volume 5857,227 mm3 (original 5857,232), surface 2535,300 mm2 (2535,300), ecart maxi sur 17 faces 0,00000 mm ; 2 fonctions, 13 cotes, 2 esquisses totalement contraintes sur 2, 2 equations ; 1 fonction(s) a revoir
+        fonction a revoir : Corps et capuchon (volume 3491,227, attendu 3491,236, essais)
+OK      32 Aerateur_M12 : volume 3563,458 mm3 (original 3563,458), surface 1558,295 mm2 (1558,295), ecart maxi sur 10 faces 0,00000 mm ; 1 fonctions, 7 cotes, 1 esquisses totalement contraintes sur 1
+OK      33 Antenne_LoRa : volume 8808,969 mm3 (original 8808,962), surface 4124,221 mm2 (4124,224), ecart maxi sur 13 faces 0,00000 mm ; 2 fonctions, 11 cotes, 2 esquisses totalement contraintes sur 2
+OK      Trepied : importe, volume 547188,115 mm3 (original 547178,100)
+(...)
+
+=== 01/01/2027 13:04 - SolidWorks 34.3.2 - assemblage, macro version 3 ===
+OK      24 Boite_Corps : volume 208050,794 mm3 (original 207997,004), surface 170236,355 mm2 (170233,364), ecart maxi sur 123 faces 0,00000 mm ; 14 fonctions, 71 cotes, 14 esquisses totalement contraintes sur 14, 9 equations
+=== pieces achetees : 1 construite(s) a l'identique, 32 deja la, sur 33, en 0,3 min ===
+OK      Trepied : deja la
+OK      Sous_ensemble_Base : 27 composants sur 27, ecart de place maxi 0,00000 mm
+OK      Sous_ensemble_Tete : 89 composants sur 89, ecart de place maxi 0,00000 mm
+OK      Sous_ensemble_Panneau : 30 composants sur 30, ecart de place maxi 0,00000 mm
+OK      Sous_ensemble_Vis_Azimut : 4 composants sur 4, ecart de place maxi 0,00000 mm
+OK      Sous_ensemble_Vis_Elevation : 4 composants sur 4, ecart de place maxi 0,00000 mm
+OK      Tracker_Complet : 5 composants sur 5, ecart de place maxi 0,00000 mm
+OK      Pivot azimut : axe et plan poses
+OK      Pivot elevation : axe et plan poses
+OK      Pivot vis azimut : axe et plan poses
+OK      Pivot vis elevation : axe et plan poses
+OK      mouvement : azimut 60, elevation 20 : atteint, ecart 0,00000 mm, pivots des vis 0,00000 mm
+OK      mouvement : azimut -120, elevation 80 : atteint, ecart 0,00000 mm, pivots des vis 0,00000 mm
+OK      mouvement : azimut 0, elevation 40 : atteint, ecart 0,00000 mm, pivots des vis 0,00000 mm
+OK      Engrenage azimut : la vis tourne de 66,000 degres pour 0,5 degre de la tete (attendu 66,000)
+        inclinaison du panneau : oui, facon 0
+OK      butees d'elevation : de -4,4 a 94,4 degres
+OK      Engrenage elevation : la vis tourne de -66,000 degres pour 0,5 degre de la tete (attendu -66,000)
+OK      position finale : azimut 0, elevation 40, ecart 0,00000 mm
+        reglages : placer 0, viser 0, extrusions 00000023000000030000002300000000
+=== assemblage complet, tout est a sa place et les deux axes tournent, en 1,0 min ===

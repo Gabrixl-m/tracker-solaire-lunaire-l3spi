@@ -6,7 +6,7 @@
 [`a_imprimer/`](../Fichiers%203D%20%28CAO%29/a_imprimer), l'éprouvette et le support du banc d'essai. Ce sont de **vraies pièces paramétrées** : arbre de création, esquisses cotées, variables globales.
 Rien à redessiner à la main.
 
-> **Les fichiers `.SLDPRT` ne sont pas encore ici.** Seul SolidWorks sait les écrire : ils apparaissent quand on lance la macro, dans un dossier `Pieces SolidWorks` créé à côté d'elle.
+> **Les fichiers `.SLDPRT` et `.SLDASM` ne sont pas ici.** Seul SolidWorks sait les écrire : ils apparaissent quand on lance les macros, dans un dossier `Pieces SolidWorks` créé à côté d'elles.
 >
 > **✅ Essayée dans un vrai SolidWorks 2026 : les 25 pièces sont sorties identiques à l'original, en 7,6 minutes** ([rapport](Rapport_SolidWorks_2026.txt)). Les 259 esquisses sont totalement contraintes, avec
 > 1 189 cotes et 314 équations.
@@ -68,8 +68,8 @@ du secteur coupe la dernière dent en biais. La pièce Python est exactement par
 
 ## L'assemblage complet, avec ses deux rotations
 
-> **✅ Essayé dans un vrai SolidWorks 2026** (version 2) : les 154 composants sont à leur place exacte (écart 0,00000 mm), les deux axes tournent, le panneau s'arrête à ses butées, et la vis d'azimut suit la
-> tête. Il reste un point : l'engrenage d'élévation tournait à l'envers. La version 3 le corrige ; elle reste à essayer.
+> **✅ Essayé dans un vrai SolidWorks 2026 (version 3) : tout est bon** ([rapport](Rapport_Assemblage_SolidWorks_2026.txt)). Les 154 composants sont à leur place exacte (écart 0,00000 mm), les deux axes
+> tournent, le panneau s'arrête à ses butées, et chaque vis sans fin suit son axe : 66° de vis pour 0,5° de tête ou de panneau.
 
 ![Le tracker complet dans SolidWorks 2026, dans les trois positions que la macro essaie : azimut 0° et élévation 40°, 60° et 20°, −120° et 80°](Tracker_Complet_SolidWorks_2026.jpg)
 
@@ -112,7 +112,6 @@ Dans l'arbre, le dossier *Contraintes* se lit comme le schéma cinématique :
 | « equation refusee » | La forme et les cotes sont exactes ; il manque une variable ou un lien entre deux cotes | Utilisable |
 | « points non mesures » | SolidWorks n'a pas voulu mesurer les points de contrôle. Le volume, la surface et le centre de gravité, eux, sont bons | À corriger dans la macro |
 | Lignes « examen », « reglages », « erreur » | Des détails pour corriger la macro à distance | Rien |
-
 | « inclinaison du panneau : oui, facon… » | La façon de bouger le panneau qui a marché pendant les essais | Rien |
 | Assemblage : « repris un par un » | SolidWorks n'a pas pris toutes les places d'un coup ; la macro les a corrigées | Rien |
 | Assemblage : « Engrenage… non pose », ou « butees… non posees » | Les deux axes tournent, mais la vis ne suit pas, ou le panneau n'a pas de limite | Utilisable. À corriger dans la macro |
@@ -154,15 +153,20 @@ Le numéro est celui que la macro demande.
 | 25 | **`Support_Essai`**<br>Support du banc d'essai | 1 | 6 | 51 | `Largeur_du_montant` 40 · `D_percage_M5` 5,6 · `Ecrou_M5_sur_plats` 8,25 |
 <!-- fin -->
 
-## Ce qu'il reste à faire pour le cahier des charges
+## Rendre les fichiers SolidWorks
 
-Il demande les pièces paramétrées **et** l'assemblage complet avec ses mobilités.
+Le cahier des charges demande les pièces paramétrées **et** l'assemblage complet avec ses mobilités : **les deux sont faits**, et vérifiés dans SolidWorks 2026.
 
-* **Les pièces** : elles sortent bien. Il reste à déposer les 25 fichiers `.SLDPRT` ici, sur GitHub (*Add file › Upload files*). À savoir avant : ce dépôt est public, et SolidWorks écrit dans chaque
-  `.SLDPRT` le nom de la session Windows et le dossier du PC. Les fichiers STEP, eux, n'en contiennent pas.
-* **L'assemblage avec ses deux rotations** : la macro est prête, il reste à la lancer dans SolidWorks, puis à déposer les fichiers. En attendant,
-  [`Tete_Rotative_Fourche.step`](../Fichiers%203D%20%28CAO%29/Tete_Rotative_Fourche.step) s'ouvre dans SolidWorks comme un assemblage complet, avec les vis, les roulements et les moteurs, mais sans
-  mouvement.
+* **À rendre : le dossier `Pieces SolidWorks` entier**, en ZIP (clic droit › *Compresser dans un fichier ZIP*). Il contient `Tracker_Complet.SLDASM`, ses cinq sous-ensembles, les 25 pièces imprimées, les 33
+  pièces achetées et le trépied. Ne pas séparer les fichiers : un assemblage ne contient pas ses pièces, il les cherche dans son dossier. Seul `Anciennes versions` peut être effacé.
+* **Pour l'ouvrir** : extraire d'abord tout le ZIP, puis ouvrir `Tracker_Complet.SLDASM` avec SolidWorks 2026 ou plus récent. Une version plus ancienne refuse ces fichiers : y relancer plutôt les deux macros,
+  qui refont tout (essayées seulement avec la version 2026).
+* **Les mettre aussi sur GitHub ?** C'est possible (*Add file › Upload files*), mais ce dépôt est public, et SolidWorks écrit dans chaque fichier le nom de la session Windows et le dossier du PC. Les fichiers
+  STEP, eux, n'en contiennent pas.
+* **Il reste une étude à faire dans SolidWorks** : celle du moyeu, sous le poids et le vent. Ouvrir `Moyeu.SLDPRT` et suivre la [note de calcul](../Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2 :
+  tous les réglages et les résultats attendus y sont.
+
+Sans lancer les macros, [`Tete_Rotative_Fourche.step`](../Fichiers%203D%20%28CAO%29/Tete_Rotative_Fourche.step) s'ouvre aussi dans SolidWorks comme un assemblage complet, mais sans cotes ni mouvement.
 
 À dire simplement à l'enseignant : la tête est dessinée en Python (CadQuery), et ces fichiers SolidWorks sont construits par des macros, à partir des mêmes cotes.
 

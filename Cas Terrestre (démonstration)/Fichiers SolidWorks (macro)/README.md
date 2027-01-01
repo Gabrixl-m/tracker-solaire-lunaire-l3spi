@@ -126,7 +126,7 @@ Le cahier des charges demande une étude statique dans SolidWorks, avec le poids
 **Simulation n'est pas dans la liste des compléments ?** Il n'est pas installé. La licence étudiante 2026 (*Design Premium for Students*) [le comprend](https://files.solidworks.com/education/SOLIDWORKS_Student_Premium_Instructions_2026_v2.pdf), avec le même numéro de série. Pour l'ajouter ([guide officiel](https://files.solidworks.com/Supportfiles/SW_Installation_Guide/2026/French/install_guide.pdf)) :
 
 1. Fermer SolidWorks. Dans Windows : **Paramètres › Applications › Applications installées**, choisir SOLIDWORKS, puis **Modifier**.
-2. Cliquer sur **Modifier votre installation**. Garder le numéro de série affiché, sans remplir la ligne Simulation.
+2. Cliquer sur **Modifier votre installation**. À l'écran **Numéro de série**, garder seulement la ligne *SOLIDWORKS Design*, déjà remplie. Ne pas y cocher *SOLIDWORKS Simulation* : l'installateur demanderait un autre numéro.
 3. À l'écran **Sélection des produits**, cocher *SOLIDWORKS Simulation* : rien ne s'ajoute tout seul.
 4. Lancer la modification, puis rouvrir SolidWorks.
 

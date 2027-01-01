@@ -8,8 +8,8 @@ Rien à redessiner à la main.
 
 > **Les fichiers `.SLDPRT` ne sont pas encore ici.** Seul SolidWorks sait les écrire : ils apparaissent quand on lance la macro, dans un dossier `Pieces SolidWorks` créé à côté d'elle.
 >
-> **État : version 3, à relancer.** Essais du 1er janvier 2027 dans SolidWorks 2026 : les pièces 1 et 2 sont sorties **identiques à l'original**. Les 23 autres se sont arrêtées au premier trait, parce que la
-> macro lisait mal l'orientation des esquisses. La version 3 le corrige ; ces 23 pièces ne sont encore essayées que face à un SolidWorks simulé (voir plus bas).
+> **✅ Essayée dans un vrai SolidWorks 2026 : les 25 pièces sont sorties identiques à l'original, en 7,6 minutes** ([rapport](Rapport_SolidWorks_2026.txt)). Les 259 esquisses sont totalement contraintes, avec
+> 1 189 cotes et 314 équations.
 
 ## Lancer la macro
 
@@ -43,15 +43,21 @@ Pieces SolidWorks/
 
 ## Identiques à 100 % ?
 
-**Oui, et c'est vérifié deux fois :**
+**Oui, et c'est vérifié deux fois** : sans SolidWorks, puis dans SolidWorks 2026.
 
 * **Avant**, sans SolidWorks : chaque pièce a été reconstruite avec les mêmes fonctions et les mêmes cotes que dans la macro, puis comparée au fichier STEP qu'on imprime. Plus grand écart, sur toutes les
   pièces : 0,00002 mm.
 * **Pendant**, dans SolidWorks : après chaque fonction, la macro compare le volume et le centre de gravité à ceux de l'original. À la fin, elle compare aussi la surface totale, et un point sur chaque face (sur les
   dents, qui se répètent, une centaine de points). Elle n'écrit **OK** que si tout correspond. Un trou décalé de 0,05 mm, ou trop grand de 0,1 mm, est repéré : essayé.
 
-**Une nuance pour les filets et les dents** (`Couronne_Azimut`, `Vis_Sans_Fin`, `Molette_Vis`, `Ferrure_Secteur`, `Eprouvette_Ajustements`) : chaque logiciel calcule les surfaces en hélice à sa façon. Il peut
-rester quelques millièmes de millimètre d'écart, bien moins que ce que l'imprimante sait faire. Au-delà de 0,01 mm, la macro le signale.
+**Ce que SolidWorks 2026 a donné**, sur 1 622 points de contrôle :
+
+| Pièces | Plus grand écart avec l'original |
+|---|---|
+| Les 20 pièces sans filet ni dents | **0,00000 mm** |
+| Les 5 pièces à filet ou à dents (`Couronne_Azimut`, `Vis_Sans_Fin`, `Molette_Vis`, `Ferrure_Secteur`, `Eprouvette_Ajustements`) | **moins de 0,0005 mm** |
+
+Chaque logiciel calcule les surfaces en hélice à sa façon : d'où ces quelques dix-millièmes de millimètre, des centaines de fois moins que ce que l'imprimante sait faire. Au-delà de 0,01 mm, la macro le signale.
 
 ## Si une ligne du rapport n'est pas parfaite
 
@@ -61,6 +67,7 @@ rester quelques millièmes de millimètre d'écart, bien moins que ce que l'impr
 | « deuxieme essai, sans cotes ni equations », puis `OK` | La forme est exacte, mais les esquisses ne sont pas cotées | À corriger dans la macro |
 | `ECART` | La pièce n'est **pas** identique, ou SolidWorks a refusé une fonction (son nom est écrit) | **Ne pas l'utiliser** : il faut corriger la macro, avec ce rapport |
 | « fichier non enregistre » | Le plus souvent, la pièce est déjà ouverte | La fermer, puis relancer |
+| « fonction a revoir », sur une ligne `OK` | Un petit écart de volume en cours de route. C'est le cas de la vis sans fin, à cause de son filet : la pièce finie, elle, est bonne | Rien |
 | « equation refusee » | La forme et les cotes sont exactes ; il manque une variable ou un lien entre deux cotes | Utilisable |
 | « points non mesures » | SolidWorks n'a pas voulu mesurer les points de contrôle. Le volume, la surface et le centre de gravité, eux, sont bons | À corriger dans la macro |
 | Lignes « examen », « reglages », « erreur » | Des détails pour corriger la macro à distance | Rien |
@@ -105,7 +112,7 @@ Le numéro est celui que la macro demande.
 
 Il demande les pièces paramétrées **et** l'assemblage complet avec ses mobilités.
 
-* **Les pièces** : lancer la macro, puis ajouter le dossier `Pieces SolidWorks` ici, sur GitHub (*Add file › Upload files*).
+* **Les pièces** : elles sortent bien. Il reste à déposer les 25 fichiers `.SLDPRT` ici, sur GitHub (*Add file › Upload files*).
 * **L'assemblage avec ses deux rotations** : pas encore fait. En attendant, [`Tete_Rotative_Fourche.step`](../Fichiers%203D%20%28CAO%29/Tete_Rotative_Fourche.step) s'ouvre dans SolidWorks comme un
   assemblage complet, avec les vis, les roulements et les moteurs, mais sans mouvement.
 

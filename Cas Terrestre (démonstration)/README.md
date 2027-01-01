@@ -1824,7 +1824,7 @@ Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est ce
 | Panneau non percé, moteurs en 5 V | ⚠️ Six petits trous dans le cadre (pas dans le panneau) ; moteurs en 12 V |
 | Interfaces : aimants AS5600, 4 LDR, batterie dans l'embase | ❌ Non faites : micro-rupteur et capteur Hall, photodiodes BPW34, batterie dans une boîte étanche sur la tête, derrière le panneau |
 | Livrables : dossier de conception, note de calcul, DFAM, plans ISO 128 / 1101, fiches d'interface, contrôle | ✅ Écrits, dans [`Dossier L3/`](Partie%20Mati%C3%A8re/Dossier%20L3/README.md). Restent les noms, les signatures, les mesures et les essais |
-| Livrables : fichiers et simulation SolidWorks, maquette testée | ⚠️ Pièces paramétrées : une [macro](Fichiers%20SolidWorks%20%28macro%29/README.md) les construit dans SolidWorks ; il reste à la lancer. ❌ À faire : l'assemblage avec ses deux rotations, la simulation (données et résultats attendus dans la [note de calcul](Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2) et la maquette |
+| Livrables : fichiers et simulation SolidWorks, maquette testée | ✅ Pièces paramétrées : une [macro](Fichiers%20SolidWorks%20%28macro%29/README.md) les construit dans SolidWorks 2026, 25 sur 25 identiques aux fichiers à imprimer. ❌ À faire : l'assemblage avec ses deux rotations, la simulation (données et résultats attendus dans la [note de calcul](Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2) et la maquette |
 
 **Les 16 écarts, avec leur raison et ce qu'il faudrait changer en cas de refus**, sont dans le [dossier de conception](Partie%20Mati%C3%A8re/Dossier%20L3/Dossier_de_conception.pdf), § 6 : à montrer à
 l'enseignant **avant de commander, d'imprimer et de scier le trépied**, et à faire signer.

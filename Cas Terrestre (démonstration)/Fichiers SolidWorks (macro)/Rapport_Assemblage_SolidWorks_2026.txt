@@ -1,4 +1,4 @@
-Extrait de Rapport_Assemblage.txt, ecrit par la macro dans SolidWorks 2026. Aucune ligne n'est modifiee.
+Extrait de "Pieces SolidWorks/Rapport_Assemblage.txt", ecrit par la macro dans SolidWorks 2026. Aucune ligne n'est modifiee.
 Le premier passage (version 1) a construit 32 pieces achetees et le trepied, gardes ensuite tels quels : leurs lignes sont la.
 Le dernier passage (version 3) a refait tout le reste : il est la en entier.
 Retires : la fin du premier passage et le deuxieme (version 2), qui s'etaient termines par "assemblage a revoir".

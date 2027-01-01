@@ -310,7 +310,7 @@ le même principe.
 ```
 Cas Terrestre (démonstration)/     LE MODÈLE À CONSTRUIRE (fourche, 28BYJ-48), et son README
   Fichiers 3D (CAO)/               pièces à imprimer (STL + STEP), éprouvette, assemblages
-  Fichiers SolidWorks (macro)/     macros qui construisent dans SolidWorks ces pièces, avec leurs cotes, et l'assemblage qui tourne
+  Fichiers SolidWorks (macro)/     fichiers SolidWorks (pièces avec leurs cotes, assemblage qui tourne), et les macros qui les construisent
   Partie Matière/                  dossier L3 (plans, note de calcul, DFAM...), visserie, images, calculs
   Partie Information/              programmes (Heltec, ESP32-C3, banc d'essai), implantation Fritzing, brochage
   Partie Energie/                  schéma électrique (QElectroTech, PDF), section des fils, bilan sur un an
@@ -375,10 +375,11 @@ Un fichier SolidWorks natif (`.SLDASM` / `.SLDPRT`) ne peut être écrit que par
 lui-même. Le format STEP AP214 fourni s'ouvre directement comme un assemblage complet,
 avec les noms des pièces, les sous-assemblages et les couleurs.
 
-**Pour de vraies pièces paramétrées** (esquisses, cotes, arbre de création) **et un assemblage qui tourne**, le cas
-terrestre a deux [macros](Cas%20Terrestre%20%28d%C3%A9monstration%29/Fichiers%20SolidWorks%20%28macro%29/README.md). La
-première construit les 25 pièces imprimées dans SolidWorks, et vérifie qu'elles sont identiques aux originales. La
-seconde monte le tracker complet, avec ses deux rotations. Les deux ont été essayées dans SolidWorks 2026 : tout est bon.
+**Le cas terrestre a aussi ses vrais fichiers SolidWorks** : des pièces paramétrées (esquisses, cotes, arbre de
+création) et un assemblage qui tourne sur ses deux axes. Le fichier à ouvrir, avec SolidWorks 2026 ou plus récent :
+[`Tracker_Complet.SLDASM`](Cas%20Terrestre%20%28d%C3%A9monstration%29/Fichiers%20SolidWorks%20%28macro%29/Pieces%20SolidWorks/Tracker_Complet.SLDASM),
+en gardant tout son dossier. Deux [macros](Cas%20Terrestre%20%28d%C3%A9monstration%29/Fichiers%20SolidWorks%20%28macro%29/README.md)
+les ont construits, et les 25 pièces imprimées sont identiques aux originales.
 
 Code couleur de la visserie dans les assemblages (`Tracker_Lunaire_*.step`,
 `Tete_Rotative_*.step`, `Demo_Trepied.step`) :

@@ -1,19 +1,27 @@
-# 🧩 Les pièces et l'assemblage dans SolidWorks, construits par deux macros
+# 🧩 Les pièces et l'assemblage SolidWorks
 
 [⬅ README principal](../../README.md) · [Cas terrestre](../README.md) · [Fichiers 3D (CAO)](../Fichiers%203D%20%28CAO%29)
 
-**[`Construire_pieces.swb`](Construire_pieces.swb)** est une macro SolidWorks. Lancée dans SolidWorks, elle dessine toute seule les 25 pièces imprimées : les 23 fichiers de
-[`a_imprimer/`](../Fichiers%203D%20%28CAO%29/a_imprimer), l'éprouvette et le support du banc d'essai. Ce sont de **vraies pièces paramétrées** : arbre de création, esquisses cotées, variables globales.
-Rien à redessiner à la main.
+**Les fichiers SolidWorks sont dans [`Pieces SolidWorks/`](Pieces%20SolidWorks)** :
 
-> **Les fichiers `.SLDPRT` et `.SLDASM` ne sont pas ici.** Seul SolidWorks sait les écrire : ils apparaissent quand on lance les macros, dans un dossier `Pieces SolidWorks` créé à côté d'elles.
->
-> **✅ Essayée dans un vrai SolidWorks 2026 : les 25 pièces sont sorties identiques à l'original, en 7,6 minutes** ([rapport](Rapport_SolidWorks_2026.txt)). Les 259 esquisses sont totalement contraintes, avec
-> 1 189 cotes et 314 équations.
+* **[`Tracker_Complet.SLDASM`](Pieces%20SolidWorks/Tracker_Complet.SLDASM), le fichier à ouvrir** : le tracker complet, qui tourne sur ses deux axes ([plus bas](#lassemblage-complet-avec-ses-deux-rotations)) ;
+* **les 25 pièces imprimées** : les 23 fichiers de [`a_imprimer/`](../Fichiers%203D%20%28CAO%29/a_imprimer), l'éprouvette et le support du banc d'essai. Ce sont de **vraies pièces paramétrées** : arbre de création,
+  esquisses cotées, variables globales ;
+* les 33 pièces achetées (vis, roulements, moteurs, panneau, boîte électronique) et le trépied.
 
-Une deuxième macro, [`Construire_assemblage.swb`](Construire_assemblage.swb), monte ensuite le tracker complet avec ses deux rotations : [plus bas](#lassemblage-complet-avec-ses-deux-rotations).
+> **Pour les ouvrir, il faut le dossier entier** : un assemblage ne contient pas ses pièces, il les cherche à côté de lui. Sur la page d'accueil du dépôt, bouton vert **Code** › **Download ZIP**, tout extraire, puis
+> ouvrir `Tracker_Complet.SLDASM` avec SolidWorks 2026 ou plus récent. Une version plus ancienne refuse ces fichiers : y lancer plutôt les deux macros, qui refont tout (essayées seulement avec la version 2026).
+
+**Rien n'a été redessiné à la main** : deux macros SolidWorks ont construit ces fichiers, avec les mêmes cotes que les pièces à imprimer. Il n'y a besoin de les relancer que si la CAO change.
+
+| Macro | Ce qu'elle fait | Dans un vrai SolidWorks 2026 |
+|---|---|---|
+| **[`Construire_pieces.swb`](Construire_pieces.swb)** | Dessine les 25 pièces imprimées | ✅ **25 sur 25 identiques à l'original**, en 7,6 minutes ([rapport](Rapport_SolidWorks_2026.txt)). 259 esquisses totalement contraintes, 1 189 cotes, 314 équations |
+| **[`Construire_assemblage.swb`](Construire_assemblage.swb)** | Dessine les pièces achetées, importe le trépied, et monte le tracker avec ses deux rotations | ✅ **154 composants sur 154 à leur place** ([rapport](Rapport_Assemblage_SolidWorks_2026.txt)) |
 
 ## Lancer la macro
+
+Pour refaire les pièces. Ce n'est pas nécessaire pour ouvrir les fichiers ci-dessus.
 
 1. Télécharger `Construire_pieces.swb` : ouvrir le fichier sur GitHub, puis cliquer sur la flèche de téléchargement (*Download raw file*). Le mettre dans un dossier ordinaire du PC, par
    exemple `Documents\Tracker`, pas dans un ZIP. Si une ancienne version y est déjà, effacer aussi le fichier `Construire_pieces.swp` que SolidWorks a créé à côté.
@@ -53,6 +61,9 @@ Pieces SolidWorks/
   dents, qui se répètent, une centaine de points). Elle n'écrit **OK** que si tout correspond. Un trou décalé de 0,05 mm, ou trop grand de 0,1 mm, est repéré : essayé.
 * **Après**, sur les fichiers de SolidWorks : les 25 STEP qu'il a écrits ont été comparés aux pièces que les scripts Python dessinent, avec 34 306 points pris sur toutes les faces, dans les deux sens
   ([`comparer.py`](../../scripts/solidworks/comparer.py)). Ce contrôle ne se sert pas des mesures de la macro.
+* **L'assemblage et les pièces achetées aussi** ont été relus dans les fichiers de SolidWorks ([`relire.py`](../../scripts/solidworks/relire.py)) : les 154 composants sont à la place que donne le modèle Python (écart
+  0,000000 mm), et chaque coin et chaque cercle des 33 pièces achetées s'y trouve. Une seule différence : la boîte électronique du commerce a des parois penchées de 1,3°, et ses trous sont percés bien à l'horizontale
+  dans SolidWorks, perpendiculaires à la paroi en Python. Sur l'épaisseur de la paroi, cela fait 0,06 mm.
 
 **Ce que SolidWorks 2026 a donné** (plus grand écart avec l'original) :
 
@@ -158,15 +169,11 @@ Le numéro est celui que la macro demande.
 Le cahier des charges demande les pièces paramétrées **et** l'assemblage complet avec ses mobilités : **les deux sont faits**, et vérifiés dans SolidWorks 2026.
 
 * **À rendre : le dossier `Pieces SolidWorks` entier**, en ZIP (clic droit › *Compresser dans un fichier ZIP*). Il contient `Tracker_Complet.SLDASM`, ses cinq sous-ensembles, les 25 pièces imprimées, les 33
-  pièces achetées et le trépied. Ne pas séparer les fichiers : un assemblage ne contient pas ses pièces, il les cherche dans son dossier. Seul `Anciennes versions` peut être effacé.
-* **Pour l'ouvrir** : extraire d'abord tout le ZIP, puis ouvrir `Tracker_Complet.SLDASM` avec SolidWorks 2026 ou plus récent. Une version plus ancienne refuse ces fichiers : y relancer plutôt les deux macros,
-  qui refont tout (essayées seulement avec la version 2026).
-* **Les mettre aussi sur GitHub ?** C'est possible (*Add file › Upload files*), mais ce dépôt est public, et SolidWorks écrit dans chaque fichier le nom de la session Windows et le dossier du PC. Les fichiers
-  STEP, eux, n'en contiennent pas.
-* **Il reste une étude à faire dans SolidWorks** : celle du moyeu, sous le poids et le vent. Ouvrir `Moyeu.SLDPRT` et suivre la [note de calcul](../Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2 :
+  pièces achetées et le trépied. Ne pas séparer les fichiers. Seul `Anciennes versions`, qui apparaît quand on relance une macro, peut être effacé.
+* **Il reste une étude à faire dans SolidWorks** : celle du moyeu, sous le poids et le vent. Ouvrir [`Moyeu.SLDPRT`](Pieces%20SolidWorks/Moyeu.SLDPRT) et suivre la [note de calcul](../Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2 :
   tous les réglages et les résultats attendus y sont.
 
-Sans lancer les macros, [`Tete_Rotative_Fourche.step`](../Fichiers%203D%20%28CAO%29/Tete_Rotative_Fourche.step) s'ouvre aussi dans SolidWorks comme un assemblage complet, mais sans cotes ni mouvement.
+Avec un autre logiciel, ouvrir [`Tete_Rotative_Fourche.step`](../Fichiers%203D%20%28CAO%29/Tete_Rotative_Fourche.step) : la tête complète, mais sans cotes ni mouvement.
 
 À dire simplement à l'enseignant : la tête est dessinée en Python (CadQuery), et ces fichiers SolidWorks sont construits par des macros, à partir des mêmes cotes.
 
@@ -180,6 +187,7 @@ Elles sont écrites par les scripts de [`scripts/solidworks/`](../../scripts/sol
 | `esquisses.py` | Les contours, et le calcul automatique des relations et des cotes de chaque esquisse |
 | `verifier.py` | **Compare chaque pièce au fichier STEP imprimé**, et note dans `references.json` ce que la macro doit trouver après chaque fonction |
 | `comparer.py` | **Compare les fichiers sortis du vrai SolidWorks aux pièces que les scripts Python dessinent** |
+| `relire.py` | **Relit l'assemblage et les pièces achetées dans les fichiers SolidWorks** : places, contraintes, formes |
 | `moteur.vba`, `macro.py` | La partie fixe de la macro, et le script qui écrit `Construire_pieces.swb` et le tableau ci-dessus |
 | `essai_macro.py`, `faux_solidworks.py`, `pont_uno.py`, `api_solidworks.json` | **L'essai sans SolidWorks** : LibreOffice exécute le vrai code de la macro, face à un SolidWorks simulé, réglé sur la documentation officielle, qui contrôle chaque commande et construit vraiment les pièces. Réussi pour les 25 pièces, deux fois : avec les conventions de la documentation, puis avec les conventions contraires |
 | `achats.py`, `references_achats.json` | Les 33 pièces achetées, décrites de la même façon et comparées au modèle Python |
@@ -193,7 +201,8 @@ Si la CAO change, depuis la racine du dépôt :
 python scripts/solidworks/verifier.py                     # compare les 25 pièces aux fichiers STEP (une minute)
 python scripts/solidworks/macro.py                        # réécrit la macro et le tableau
 python scripts/solidworks/essai_macro.py documentee TOUT  # l'essaie (quelques minutes ; LibreOffice et python3-uno)
-python scripts/solidworks/comparer.py "Pieces SolidWorks" # après SolidWorks : compare ses STEP aux pièces Python (deux minutes)
+python scripts/solidworks/comparer.py                     # après SolidWorks : compare ses STEP aux pièces Python (deux minutes)
+python scripts/solidworks/relire.py                       # après SolidWorks : relit l'assemblage et les pièces achetées (une minute)
 python scripts/solidworks/achats.py                       # compare les pièces achetées
 python scripts/solidworks/assemblage.py --trepied         # réécrit la macro d'assemblage et le trépied (une minute)
 python scripts/solidworks/essai_assemblage.py documentee  # l'essaie

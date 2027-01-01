@@ -103,7 +103,7 @@ ECARTS = [
     ("Pas de collage irréversible", "L'aimant, le capteur Hall et les photodiodes sont collés ; dans la boîte, le régulateur, le support de la plaque et les wattmètres tiennent par de l'adhésif double face", "Ils ne portent rien, et la boîte n'a pas un trou de plus", "Colle chaude, qui se décolle, au lieu de l'époxy ; des vis à travers la boîte pour le régulateur"),
     ("Erreur de pointage de 5° au plus", "0,3° le plus souvent ; jusqu'à 11° autour de midi, 29 minutes au plus, du 26 novembre au 16 janvier", "Le Soleil passe au sud du zénith, derrière les butées (note de calcul, § 8). Accepté pour la V1, à résoudre dans la V2 (§ 7)", "Commencer le demi-tour avant midi, par le programme seul : 3,4° au pire sur l'année"),
     ("Composants pris dans le kit du FabLab", "Roulements 6800 et 6806, visserie en sachets de magasin, tige de 4 mm et boîte étanche", "Pièces courantes, sans rien de spécial : la vis sans fin est imprimée, il n'y a plus ni tige trapézoïdale ni accouplement", "Vérifier ce que contient le kit"),
-    ("Conception, pièces et simulation dans SolidWorks", "CAO paramétrée écrite en Python (CadQuery), exportée en STEP ; calculs avec CalculiX", "Une cote changée refait d'un coup les pièces, les contrôles et les plans", "Les pièces paramétrées et l'assemblage mobile existent : deux macros les ont construits dans SolidWorks (« Fichiers SolidWorks (macro) »). Refaire l'étude du moyeu (note de calcul, § 6.2)"),
+    ("Conception, pièces et simulation dans SolidWorks", "CAO paramétrée écrite en Python (CadQuery), puis pièces et assemblage construits dans SolidWorks ; étude statique du moyeu faite avec CalculiX, un logiciel libre d'éléments finis", "Une cote changée refait d'un coup les pièces, les contrôles et les plans. La licence étudiante gratuite de SolidWorks ne comprend pas le module Simulation", "Refaire l'étude du moyeu sur un PC qui a SolidWorks Simulation : tous les réglages sont donnés (note de calcul, § 6.2)"),
     ("Résister à l'humidité et à la pluie", "PETG et boîte étanche, mais les deux moteurs et les roulements sont à l'air libre ; vis en acier zingué", "Démonstration par temps sec ; un capot garderait la chaleur des moteurs", "Imprimer un capot par moteur ; prendre des vis en inox"),
     ("Régulateur accessible", "Dans la boîte, derrière la plaque électronique, qui glisse sans outil ; ses voyants sont cachés", "Tout tient dans une seule boîte ; ses mesures arrivent par radio", "Prendre une boîte plus large, ou coller le régulateur sous le couvercle"),
 ]
@@ -198,7 +198,7 @@ def conception(c):
     d.tableau(["Livrable demandé", "Où il est", "Ce qu'il reste à faire"], [
         ("Dossier de conception", "Ce document", "Noms du groupe, décisions du § 6"),
         ("Note de calcul", "Note_de_calcul", "La reprendre avec les moteurs mesurés (essai 1)"),
-        ("Simulation SolidWorks", "Note de calcul, § 6.2 : toutes les données et les résultats attendus", "Faire l'étude du moyeu dans SolidWorks et comparer"),
+        ("Simulation SolidWorks", "Remplacée par une étude CalculiX : note de calcul, § 6.2", "La faire accepter : écart 14 du § 6"),
         ("Justification DFAM", "Justification_DFAM", "Imprimer l'éprouvette et remplir la fiche des coupons"),
         ("Fichiers SolidWorks", "Pièces paramétrées, et assemblage avec ses deux rotations (Tracker_Complet.SLDASM), dans « Cas Terrestre (démonstration)/Fichiers SolidWorks (macro)/Pieces SolidWorks »", "Rendre ce dossier entier, sans séparer les fichiers"),
         ("Plans et nomenclature", "Plans_et_nomenclature.pdf (34 feuilles A3)", "Noms et visas dans les cartouches"),
@@ -312,20 +312,22 @@ def calcul(c):
     d.p(f"**Vérification à la main.** Au ras de la bride, le tube du moyeu (Ø29,95, percé d'un trou de Ø8,4) a un moment quadratique de {fr(c.i_tube / 1000, 1)} × 10³ mm⁴ et reçoit {fr(c.tube[5][0], 2)} N·m à 5 m/s : {fr(c.tube[5][1], 1)} MPa de traction. "
         f"Les éléments finis trouvent {fr(mp5['en_travers_des_couches_MPa'], 1)} MPa au coin, où la contrainte se concentre : les deux calculs vont ensemble.")
     d.image(img("Calculs", "poids_et_vent.png"), 134, "Contraintes sous le poids et un vent de 5 m/s (éléments finis, CalculiX). La pièce la plus chargée est le moyeu, là où le tube rejoint la bride.")
-    d.h2("6.2. L'étude à refaire dans SolidWorks : le moyeu")
-    d.p("Le cahier des charges demande une étude statique SolidWorks (poids et vent) d'une pièce critique. Le moyeu convient : c'est la plus chargée, et tout le poids et tout le vent passent par son tube. Voici de quoi la faire, et ce qu'elle doit donner.")
+    d.h2("6.2. L'étude statique de la pièce critique : le moyeu")
+    d.p("Le cahier des charges demande une étude statique SolidWorks (poids et vent) d'une pièce critique. Le moyeu convient : c'est la plus chargée, et tout le poids et tout le vent passent par son tube. "
+        "L'étude est faite avec **CalculiX**, un logiciel libre d'éléments finis, car la licence étudiante gratuite de SolidWorks ne comprend pas le module Simulation (écart 14 du dossier de conception). Voici ses réglages et ses résultats.")
     d.tableau(["Étape", "Réglage"], [
-        ("Pièce", "« Moyeu.SLDPRT », construite par la macro, ou « a_imprimer/Moyeu.step » : c'est la même (plan TS-12). L'ergot de butée sert de repère"),
-        ("Matériau", "Personnalisé, élastique linéaire isotrope : module 1900 MPa, Poisson 0,38, masse volumique 1270 kg/m³, limite de traction 45 MPa. Comparer aussi la contrainte le long du tube à 16 MPa, car les couches sont en travers"),
-        ("Fixations", "Géométrie fixe sur deux bandes du tube, larges de 7 mm, à la place des roulements 6806 : la première au bout du tube, la seconde de 32 à 39 mm du bout (outil « Ligne de séparation »)"),
+        ("Pièce", "« a_imprimer/Moyeu.step », plan TS-12 ; « Moyeu.SLDPRT », construite dans SolidWorks, est la même. L'ergot de butée sert de repère"),
+        ("Matériau", "PETG imprimé, élastique linéaire isotrope : module 1900 MPa, Poisson 0,38. Deux limites : 45 MPa dans le plan des couches, et 16 MPa pour la traction le long du tube, car les couches y sont en travers"),
+        ("Appuis", "Deux bandes du tube bloquées, larges de 7 mm, à la place des roulements 6806 : la première au bout du tube, la seconde de 32 à 39 mm du bout"),
         ("Poids", f"Charge distante sur la face plate de la bride (Ø95) : {fr(c.poids_moyeu, 1)} N, vers le tube, appliquée à 51,9 mm de l'axe du côté opposé à l'ergot, et à 8,2 mm sur le côté. C'est la boîte qui le décale ainsi"),
         ("Vent", "Charge distante sur la même face : 1,82 N à 5 m/s (29,1 N à 20 m/s), parallèle à la face, dirigée à l'opposé de l'ergot, à 217 mm au-dessus d'elle"),
-        ("Maillage", "Éléments de 3 mm, basés sur la courbure"),
-        ("Résultat attendu à 5 m/s", f"von Mises maximal {fr(mp5['von_mises_MPa'], 1)} MPa ; traction le long du tube {fr(mp5['en_travers_des_couches_MPa'], 1)} MPa ; déplacement de la bride {fr(mp5['deplacement_mm'], 3)} mm. Coefficients : {fr(mp5['securite'], 1)} et {fr(mp5['securite_en_travers'], 1)}"),
-        ("Résultat attendu à 20 m/s", f"{fr(mp20['von_mises_MPa'], 1)} MPa ; {fr(mp20['en_travers_des_couches_MPa'], 1)} MPa ; {fr(mp20['deplacement_mm'], 3)} mm. Coefficients : {fr(mp20['securite'], 1)} et {fr(mp20['securite_en_travers'], 1)}"),
-        ("Hypothèse FDM à écrire", "SolidWorks calcule une pièce pleine : c'est le cas du moyeu, imprimé à 100 %. Le boulon central M8 × 80, qui comprime les couches du tube, n'est pas compté : c'est prudent"),
+        ("Maillage", "Tétraèdres à 10 nœuds, de 3 mm au plus"),
+        ("Résultat à 5 m/s", f"von Mises maximal {fr(mp5['von_mises_MPa'], 1)} MPa ; traction le long du tube {fr(mp5['en_travers_des_couches_MPa'], 1)} MPa ; déplacement de la bride {fr(mp5['deplacement_mm'], 3)} mm. Coefficients : {fr(mp5['securite'], 1)} et {fr(mp5['securite_en_travers'], 1)}"),
+        ("Résultat à 20 m/s", f"{fr(mp20['von_mises_MPa'], 1)} MPa ; {fr(mp20['en_travers_des_couches_MPa'], 1)} MPa ; {fr(mp20['deplacement_mm'], 3)} mm. Coefficients : {fr(mp20['securite'], 1)} et {fr(mp20['securite_en_travers'], 1)}"),
+        ("Hypothèses FDM", "Pièce calculée pleine : le moyeu est imprimé à 100 %. Le boulon central M8 × 80, qui comprime les couches du tube, n'est pas compté : c'est prudent"),
     ], [40, 130])
-    d.p("Le maximum est dans un angle vif : il monte un peu quand on affine le maillage. Un écart de 15 % entre les deux logiciels est normal ; au-delà, revoir les fixations.")
+    d.p(f"**Le coefficient demandé est de 2.** Le plus faible vaut {fr(mp5['securite_en_travers'], 1)} à 5 m/s, et encore {fr(mp20['securite_en_travers'], 1)} à 20 m/s. Avec des éléments de 2 mm, les contraintes maximales baissent de 4 à 10 % : ceux de 3 mm sont prudents.",
+        "Ces réglages suffisent pour refaire l'étude dans SolidWorks. Un écart de 15 % entre les deux logiciels serait normal ; au-delà, revoir les appuis.")
     d.h2("6.3. Moteur bloqué, et arrivée sur une butée")
     d.p("Un moteur qui cale pousse bien plus que le vent. Chaque pièce a donc aussi été calculée avec un moteur bloqué à fond : un moteur courant (2,4 N·m à la roue ; jusqu'à 3,3 avec ses deux bobines alimentées, entre les deux colonnes), puis le plus fort imaginable (5,7 N·m : 45 mN·m, batterie à 14,4 V, deux bobines alimentées, graisse parfaite).")
     def bloque(l):

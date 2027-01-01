@@ -18,7 +18,6 @@
 |---|---|---|
 | **[`Construire_pieces.swb`](Construire_pieces.swb)** | Dessine les 25 pièces imprimées | ✅ **25 sur 25 identiques à l'original**, en 7,6 minutes ([rapport](Rapport_SolidWorks_2026.txt)). 259 esquisses totalement contraintes, 1 189 cotes, 314 équations |
 | **[`Construire_assemblage.swb`](Construire_assemblage.swb)** | Dessine les pièces achetées, importe le trépied, et monte le tracker avec ses deux rotations | ✅ **154 composants sur 154 à leur place** ([rapport](Rapport_Assemblage_SolidWorks_2026.txt)) |
-| **[`Etude_Moyeu.swb`](Etude_Moyeu.swb)** | Fait l'étude de résistance du moyeu dans SolidWorks Simulation ([plus bas](#létude-du-moyeu)) | Pas encore essayée |
 
 ## Lancer la macro
 
@@ -112,48 +111,6 @@ Dans l'arbre, le dossier *Contraintes* se lit comme le schéma cinématique :
 
 À la fin, la macro fait tourner les deux axes jusqu'à trois positions, vérifie que tout arrive à la bonne place, et enregistre une image de chacune. Tout est écrit dans `Rapport_Assemblage.txt`.
 
-## L'étude du moyeu
-
-Le cahier des charges demande une étude statique dans SolidWorks, avec le poids et le vent, sur au moins une pièce. Cette macro la fait sur le moyeu, la pièce la plus chargée, avec les réglages de la
-[note de calcul](../Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2. Il faut le module **Simulation** de SolidWorks.
-
-> **Pas encore essayée dans un vrai SolidWorks.** Elle l'a été face à un faux module Simulation, qui calcule vraiment avec CalculiX : douze essais réussis, pannes comprises.
-
-1. Dans SolidWorks : **Outils › Compléments**, cocher *SOLIDWORKS Simulation* (case de gauche), puis OK.
-2. Mettre [`Etude_Moyeu.swb`](Etude_Moyeu.swb) à côté du dossier `Pieces SolidWorks`, puis tout fermer : **Fenêtre › Fermer tout**.
-3. **Outils › Macro › Exécuter**, choisir `Etude_Moyeu.swb`, et ne toucher à rien jusqu'au message final.
-
-**Simulation n'est pas dans la liste des compléments ?** Il n'est pas installé, et toutes les licences ne le comprennent pas :
-
-| Licence étudiante 2026 | Simulation |
-|---|---|
-| *Design Standard for Students*, gratuite | [Non comprise](https://files.solidworks.com/education/SW_Student_Std_Installation_Guide_ENG%20v3.pdf) : la macro ne peut pas marcher. Il faut un autre PC, par exemple celui de l'école, avec SolidWorks 2026 ou plus récent |
-| *Design Premium for Students*, payante ou donnée par l'école | [Comprise](https://files.solidworks.com/education/SOLIDWORKS_Student_Premium_Instructions_2026_v2.pdf), avec le même numéro de série |
-
-Pour savoir laquelle on a, et pour ajouter le module ([guide officiel](https://files.solidworks.com/Supportfiles/SW_Installation_Guide/2026/French/install_guide.pdf)) :
-
-1. Fermer SolidWorks. Dans Windows : **Paramètres › Applications › Applications installées**, choisir SOLIDWORKS, puis **Modifier**.
-2. Cliquer sur **Modifier votre installation**. À l'écran **Numéro de série**, garder seulement la ligne *SOLIDWORKS Design*, déjà remplie. Ne pas y cocher *SOLIDWORKS Simulation* : l'installateur demanderait un autre numéro.
-3. L'écran **Sélection des produits** donne le nom de la licence, au-dessus de la liste. Avec la *Design Standard*, Simulation n'y est pas : annuler. Avec la *Design Premium*, cocher *SOLIDWORKS Simulation*, qui ne s'ajoute pas tout seul.
-4. Lancer la modification, puis rouvrir SolidWorks.
-
-La macro travaille sur une copie, dans un nouveau dossier `Etude du moyeu` : la pièce avec ses deux études, le rapport, et une image de chaque résultat. La pièce d'origine ne change pas. Dans l'étude, on retrouve :
-
-* **les appuis** : le tube tenu sur deux bandes de 7 mm, là où portent les roulements 6806 (lignes de séparation) ;
-* **le poids** : 52,8 N, décalé de 52 mm par la boîte électronique ; **le vent** : 1,8 N à 5 m/s, et 29 N à 20 m/s, au centre du panneau. Ce sont deux charges distantes, posées sur le dessus de la bride ;
-* **la matière** : PETG imprimé, module 1900 MPa ; un maillage de 3 mm.
-
-La macro vérifie que les appuis reprennent bien la charge posée, puis compare le résultat à celui de CalculiX :
-
-| À retrouver dans SolidWorks | Vent de 5 m/s | Vent de 20 m/s |
-|---|---|---|
-| Contrainte de von Mises, hors appuis | 2,1 MPa | 6,0 MPa |
-| Traction en travers des couches, hors appuis | 1,8 MPa | 6,1 MPa |
-| Déplacement maximal | 0,08 mm | 0,23 mm |
-| Coefficients de sécurité, dans les couches et en travers (demandé : 2) | 22 et 8,7 | 7,5 et 2,6 |
-
-Ces chiffres dépassent un peu ceux de la note de calcul (2,1 MPa au lieu de 1,9) : ici, les deux bandes d'appui ont des bords nets, comme dans SolidWorks.
-
 ## Si une ligne du rapport n'est pas parfaite
 
 | Dans `Rapport.txt` | Ce que ça veut dire | Quoi faire |
@@ -213,8 +170,8 @@ Le cahier des charges demande les pièces paramétrées **et** l'assemblage comp
 
 * **À rendre : le dossier `Pieces SolidWorks` entier**, en ZIP (clic droit › *Compresser dans un fichier ZIP*). Il contient `Tracker_Complet.SLDASM`, ses cinq sous-ensembles, les 25 pièces imprimées, les 33
   pièces achetées et le trépied. Ne pas séparer les fichiers. Seul `Anciennes versions`, qui apparaît quand on relance une macro, peut être effacé.
-* **Il reste une étude à faire dans SolidWorks** : celle du moyeu, sous le poids et le vent. Une [macro](#létude-du-moyeu) la fait ; à la main, ouvrir [`Moyeu.SLDPRT`](Pieces%20SolidWorks/Moyeu.SLDPRT) et suivre la
-  [note de calcul](../Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2.
+* **L'étude de résistance n'est pas faite dans SolidWorks** : la licence étudiante gratuite n'a pas le module Simulation. Celle du moyeu, sous le poids et le vent, est faite avec CalculiX : réglages et résultats sont dans la
+  [note de calcul](../Partie%20Mati%C3%A8re/Dossier%20L3/Note_de_calcul.pdf), § 6.2. C'est l'un des 16 écarts à faire accepter par l'enseignant.
 
 Avec un autre logiciel, ouvrir [`Tete_Rotative_Fourche.step`](../Fichiers%203D%20%28CAO%29/Tete_Rotative_Fourche.step) : la tête complète, mais sans cotes ni mouvement.
 
@@ -237,8 +194,6 @@ Elles sont écrites par les scripts de [`scripts/solidworks/`](../../scripts/sol
 | `assemblage.py`, `places.json` | Calcule la place exacte de chaque composant, vérifie que les sous-ensembles ne se déforment pas quand la tête tourne, et écrit `Construire_assemblage.swb` |
 | `moteur_assemblage.vba` | La partie fixe de la macro d'assemblage : composants, contraintes, essais de mouvement |
 | `essai_assemblage.py`, `faux_assemblage.py` | L'essai de l'assemblage sans SolidWorks, avec un vrai calcul des contraintes |
-| `etude_moyeu.py`, `reference_moyeu.json`, `moteur_etude.vba` | Calcule l'étude du moyeu avec CalculiX, et écrit `Etude_Moyeu.swb` |
-| `essai_etude.py`, `faux_simulation.py` | L'essai de l'étude sans SolidWorks : un faux module Simulation, mais un vrai calcul |
 
 Si la CAO change, depuis la racine du dépôt :
 
@@ -251,6 +206,4 @@ python scripts/solidworks/relire.py                       # après SolidWorks : 
 python scripts/solidworks/achats.py                       # compare les pièces achetées
 python scripts/solidworks/assemblage.py --trepied         # réécrit la macro d'assemblage et le trépied (une minute)
 python scripts/solidworks/essai_assemblage.py documentee  # l'essaie
-python scripts/solidworks/etude_moyeu.py                  # calcule l'étude du moyeu et réécrit sa macro (deux à trois minutes ; gmsh et CalculiX)
-python scripts/solidworks/essai_etude.py documentee       # l'essaie
 ```

@@ -3,8 +3,8 @@
 
   1. toute la structure, collée là où elle est boulonnée : poids de tout ce qui tourne, boîte de l'électronique comprise, et vent de face sur le
      panneau vertical : sans vent, à 5 m/s (cahier des charges) et à 20 m/s ; la boîte est derrière le panneau, elle ne prend pas ce vent-là ;
-  2. le moyeu seul, la pièce la plus chargée : imprimé plein, d'une seule matière, c'est l'étude à refaire dans SolidWorks pour comparer les
-     deux logiciels.
+  2. le moyeu seul, la pièce la plus chargée : imprimé plein, d'une seule matière, c'est l'étude demandée par le cahier des charges (note de
+     calcul, § 6.2), faite ici sans SolidWorks.
 
 Matière et limites de scripts/verification_casse.py. Tout est calculé, rien n'est mesuré.
 Écrit « Cas Terrestre (démonstration)/Partie Matière/Calculs/ » : poids_et_vent.csv et poids_et_vent.png.
@@ -27,7 +27,7 @@ RHO_AIR, CX = 1.2, 1.2                          # comme generate_demo_trepied.py
 S_PANNEAU = 0.356 * 0.253                       # m²
 S_TETE = 0.012 * 1.1                            # m² x Cx : prise au vent des bras et des blocs moteurs
 VENTS = (5, 20)
-MAILLE_MOYEU = 3.0                              # mm ; avec 2 mm, les contraintes maximales baissent de 2 à 14 % et le calcul dure cinq fois plus longtemps
+MAILLE_MOYEU = 3.0                              # mm ; avec 2 mm, les contraintes maximales baissent de 4 à 10 % et le calcul dure cinq fois plus longtemps
 g = VM.PESANTEUR
 PLASTIQUE = {"Bras_Droit": 1, "Bras_Gauche": 1, "Potence": 1, "Eclisse": 1, "Moyeu": 1, "Palier_Axe": 2}      # les pièces de la structure ; ses vis, écrous et roulements sont comptés en les alourdissant
 

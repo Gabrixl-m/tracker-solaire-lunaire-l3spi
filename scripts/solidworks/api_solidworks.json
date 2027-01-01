@@ -1,8 +1,5 @@
 {
 "ISldWorks": {
-  "GetAddInObject": {"ret": "object", "args": [["Clsid", "string"]]},
-  "LoadAddIn": {"ret": "int", "args": [["FileName", "string"]]},
-  "GetExecutablePath": {"ret": "string", "args": []},
   "SetUserPreferenceIntegerValue": {"ret": "bool", "args": [["UserPreferenceValue", "int"], ["Value", "int"]]},
   "GetUserPreferenceIntegerValue": {"ret": "int", "args": [["UserPreferenceValue", "int"]]},
   "CloseDoc": {"ret": "void", "args": [["Name", "string"]]},
@@ -24,8 +21,6 @@
   "GetOpenDocumentByName": {"ret": "object", "args": [["DocumentName", "string"]]}
 },
 "IModelDoc2": {
-  "InsertSplitLineProject": {"ret": "void", "args": [["IsDirectional", "bool"], ["FlipDir", "bool"]]},
-  "GetPathName": {"ret": "string", "args": []},
   "get_SelectionManager": {"ret": "object", "args": []},
   "set_SelectionManager": {"ret": "void", "args": [["Retval", "object"]]},
   "CreateLine": {"ret": "bool", "args": [["P1", "object"], ["P2", "object"]]},
@@ -176,7 +171,6 @@
   "GetFaces": {"ret": "object", "args": []}
 },
 "IFace2": {
-  "GetArea": {"ret": "double", "args": []},
   "GetClosestPointOn": {"ret": "object", "args": [["X", "double"], ["Y", "double"], ["Z", "double"]]},
   "GetBox": {"ret": "object", "args": []},
   "GetSurface": {"ret": "object", "args": []}
@@ -258,8 +252,5 @@
   "set_TransformType": {"ret": "void", "args": [["Type", "short"]]},
   "get_DragMode": {"ret": "short", "args": []},
   "set_DragMode": {"ret": "void", "args": [["Mode", "short"]]}
-},
-"IEntity": {
-  "Select4": {"ret": "bool", "args": [["Append", "bool"], ["Data", "SelectData"]]}
 }
 }

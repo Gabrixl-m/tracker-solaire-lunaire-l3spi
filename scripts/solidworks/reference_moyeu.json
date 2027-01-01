@@ -1,0 +1,50 @@
+{
+ "charges": {
+  "poids": 52.812,
+  "x": -8.23353,
+  "y": -51.912,
+  "dessus": 82.0,
+  "vents": {
+   "5": 1.81922,
+   "20": 29.1076
+  },
+  "hauteur_vent": 299.0,
+  "rayon": 14.975,
+  "bas": 25.6
+ },
+ "maille": 3.0,
+ "noeuds": 43190,
+ "elements": 25204,
+ "reference": {
+  "5": {
+   "von_mises": 2.07161,
+   "couches": 1.82911,
+   "deplacement": 0.075925,
+   "von_mises_partout": 2.61469,
+   "dessus": 0.0144727
+  },
+  "20": {
+   "von_mises": 5.9986,
+   "couches": 6.10521,
+   "deplacement": 0.23129,
+   "von_mises_partout": 7.03818,
+   "dessus": 0.0418505
+  }
+ },
+ "rigide": {
+  "5": {
+   "von_mises": 1.77134,
+   "couches": 1.70724,
+   "deplacement": 0.029776,
+   "von_mises_partout": 2.26594,
+   "dessus": 0.00747281
+  },
+  "20": {
+   "von_mises": 5.01008,
+   "couches": 5.3632,
+   "deplacement": 0.0898833,
+   "von_mises_partout": 6.46347,
+   "dessus": 0.0229603
+  }
+ }
+}

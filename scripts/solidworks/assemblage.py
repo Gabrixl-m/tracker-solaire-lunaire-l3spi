@@ -30,7 +30,7 @@ from recettes import F, G, PIECES, TR
 DOSSIER = F.RG.SOLIDWORKS
 SORTIE, TREPIED = os.path.join(DOSSIER, "Construire_assemblage.swb"), os.path.join(DOSSIER, "Trepied.step")
 PLACES = os.path.join(ICI, "places.json")     # ce que calcule calculer() : les places, les couleurs, les masses volumiques, le volume du trépied
-VERSION = 2
+VERSION = 3
 DEPART = (0.0, 40.0)                          # azimut et élévation de l'assemblage, comme Tete_Rotative_Fourche.step
 BUTEES = (-4.4, 94.4)                         # élévation : les deux butées de la tête, contrôlées dans generate_fourche.py
 GROUPES = ["Sous_ensemble_Base", "Sous_ensemble_Tete", "Sous_ensemble_Panneau", "Sous_ensemble_Vis_Azimut", "Sous_ensemble_Vis_Elevation"]

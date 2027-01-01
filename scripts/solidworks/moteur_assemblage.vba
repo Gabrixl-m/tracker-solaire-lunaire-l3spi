@@ -589,12 +589,18 @@ Private Sub Aller(ByVal az As Double, ByVal el As Double, ByVal pas As Double)
     Next
 End Sub
 
-' Remet tout a la position de depart, vis comprises.
+' Remet tout a la position de depart, vis comprises. Une butee ou un engrenage peut retenir le panneau : on l'incline alors autrement.
 Private Sub RetourDepart(ByVal az As Double, ByVal el As Double)
-    Dim k As Long
+    Dim k As Long, ok As Boolean
     Viseur az, el
     For k = 1 To 4
         If EcartPlace(k, True) > 0.00001 Then Amener k
+        If k = 2 And SensButees <> 0 And MemoIncliner >= 0 Then
+            If EcartPlace(2, True) > 0.001 Then
+                ok = Incliner(az, el, True)
+                Viseur az, el
+            End If
+        End If
     Next
 End Sub
 

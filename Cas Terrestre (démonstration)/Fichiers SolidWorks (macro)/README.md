@@ -68,14 +68,16 @@ du secteur coupe la dernière dent en biais. La pièce Python est exactement par
 
 ## L'assemblage complet, avec ses deux rotations
 
-> **✅ Essayé dans un vrai SolidWorks 2026** (version 1) : les 154 composants sont à leur place exacte (écart 0,00000 mm), et les deux axes tournent, en 5,5 minutes. Il manquait les butées et l'engrenage
-> d'élévation, et le contrôle d'une pièce était trop sévère. La version 2 corrige ces trois points ; elle reste à essayer.
+> **✅ Essayé dans un vrai SolidWorks 2026** (version 2) : les 154 composants sont à leur place exacte (écart 0,00000 mm), les deux axes tournent, le panneau s'arrête à ses butées, et la vis d'azimut suit la
+> tête. Il reste un point : l'engrenage d'élévation tournait à l'envers. La version 3 le corrige ; elle reste à essayer.
+
+![Le tracker complet dans SolidWorks 2026, dans les trois positions que la macro essaie : azimut 0° et élévation 40°, 60° et 20°, −120° et 80°](Tracker_Complet_SolidWorks_2026.jpg)
 
 1. Télécharger `Construire_assemblage.swb` et [`Trepied.step`](Trepied.step). Les mettre **dans le même dossier que `Construire_pieces.swb`**, à côté du dossier `Pieces SolidWorks`, où les 25 pièces
    doivent déjà être.
 2. Dans SolidWorks, tout fermer : **Fenêtre › Fermer tout**.
 3. **Outils › Macro › Exécuter**, puis choisir `Construire_assemblage.swb`. Elle ne pose aucune question. Ne toucher à rien jusqu'au message final : 5 à 6
-   minutes la première fois, beaucoup moins ensuite, car les pièces achetées sont gardées.
+   minutes la première fois, puis à peu près 1 minute, car les pièces achetées sont gardées.
 
 La macro dessine les 33 pièces achetées (vis, écrous, roulements, moteurs, panneau, boîte électronique), importe le trépied, puis pose chaque pièce à sa place exacte dans cinq sous-ensembles :
 

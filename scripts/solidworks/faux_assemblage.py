@@ -19,8 +19,9 @@ HUMEURS = {
     # leur nom complet ; proche : l'alignement « le plus proche » est accepté ; engrenage : l'angle de chaque roue se compte par rapport à l'autre, ou par rapport au sol ;
     # dents : le rapport se donne comme des nombres de dents, ou à l'envers ; sens : sens de rotation par défaut ; incline : la façon de demander un plan incliné qui marche
     "documentee": dict(insertion="bonne", deplacer=(2, 3), nommer=True, proche=True, engrenage="relatif", dents=True, sens=1, incline=0, titre=".SLDASM"),
-    # vu dans le vrai SolidWorks 2026 : SetTransformAndSolve ramène d'où il vient un composant tenu lui-même par une butée ou un engrenage
-    "reelle": dict(insertion="bonne", deplacer=(2, 3), nommer=True, proche=True, engrenage="relatif", dents=True, sens=1, incline=0, titre=".SLDASM", rappel=True),
+    # vu dans le vrai SolidWorks 2026 : SetTransformAndSolve ramène d'où il vient un composant tenu lui-même par une butée ou un engrenage, et l'engrenage d'élévation
+    # doit être inversé, pas celui d'azimut
+    "reelle": dict(insertion="bonne", deplacer=(2, 3), nommer=True, proche=True, engrenage="relatif", dents=True, sens=1, incline=0, titre=".SLDASM", rappel=True, sens_elevation=-1),
     "contraire": dict(insertion="origine", deplacer=(2,), nommer=False, proche=False, engrenage="absolu", dents=False, sens=-1, incline=3, titre=""),
 }
 
@@ -378,6 +379,7 @@ class Assemblage(Faux):
         elif genre == 10:
             assert not any(plans) and num > 0 and den > 0
             n1, n2 = (num, den) if h["dents"] else (den, num)
+            n2 *= h.get("sens_elevation", 1) if "elevation" in b.f.nom else 1
             c = Contrainte(self, 10, a, b, n1=n1, n2=n2 * h["sens"] * (-1 if inverse else 1), zero=None, memoire=[(x.c.R.copy(), x.monde()[0]) for x in (a, b)])
             c.zero = self.angles(c)
         else:

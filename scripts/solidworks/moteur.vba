@@ -8,6 +8,9 @@
 '
 '  Ce fichier est ecrit par scripts/solidworks/macro.py : ne pas le modifier a la main,
 '  sauf les reglages ci-dessous. Il n'y a aucun accent, pour que SolidWorks le lise partout.
+'
+'  SolidWorks lance le dernier sous-programme sans argument : ce doit etre main, a la fin du
+'  fichier. Tous les autres ont donc au moins un argument.
 ' ===========================================================================================
 Option Explicit
 
@@ -27,6 +30,7 @@ Dim Doc As Object                 ' la piece en cours
 Dim PlanBase(2) As Object         ' plans de base normaux a X, a Y et a Z
 Dim AxeRef(2) As Object           ' axes de reference X, Y et Z, crees au besoin
 Dim Origine As Object             ' point d'origine
+Dim NomOrigine As String, MemoOrigine As Long      ' la facon de le designer qui a marche
 
 ' --- Esquisse en cours ----------------------------------------------------------------------
 Dim Esq As Object, EsqFeat As Object
@@ -60,57 +64,21 @@ Dim BV As Double, BX As Double, BYY As Double, BZ As Double, BA As Double     ' 
 Dim NbEq As Long, EqTexte(400) As String
 
 ' --- Rapport --------------------------------------------------------------------------------
-Dim Dossier As String, NomPiece As String, TitrePiece As String, QuantitePiece As Long
+Dim Dossier As String, NomPiece As String, TitrePiece As String, QuantitePiece As Long, NumeroPiece As Long
 Dim ModeCotes As Boolean, ModeEquations As Boolean
-Dim NbCotesOk As Long, NbCotesKo As Long, NbRelOk As Long, NbRelKo As Long
+Dim NbCotesOk As Long, NbCotesKo As Long, NbRelKo As Long, RelRatees As Long
 Dim NbEsq As Long, NbEsqFixes As Long, NbEcarts As Long
 Dim Reussie As Boolean, Constat As String, Alertes As String
 Dim Ecrite As String, NbNonEcrites As Long         ' fichier de la piece en cours, s'il vient d'etre ecrit ; fichiers impossibles a ecrire
 Dim Prefs(5) As Boolean
 
 ' ===========================================================================================
-'  PROGRAMME PRINCIPAL
+'  CONDUITE
 ' ===========================================================================================
-Sub main()
-    Dim rep As String, i As Long, prem As Long, der As Long, bons As Long, k As Long, t As Double
-    Set swApp = Application.SldWorks
-    rep = Trim(InputBox(Menu(), "Pieces du tracker solaire", "1"))
-    If rep = "" Then Exit Sub
-    If UCase(Left(rep, 1)) = "T" Then
-        prem = 1: der = NB_PIECES
-    ElseIf InStr(rep, "-") > 1 Then
-        k = InStr(rep, "-")
-        prem = Val(Left(rep, k - 1)): der = Val(Mid(rep, k + 1))
-    Else
-        prem = Val(rep): der = prem
-    End If
-    If prem < 1 Or der > NB_PIECES Or der < prem Then
-        MsgBox "Reponse non comprise : " & rep & Chr(13) & "Tape un numero de 1 a " & NB_PIECES & ", ou TOUT."
-        Exit Sub
-    End If
-    Set Maths = swApp.GetMathUtility()
-    PreparerDossier
-    Preferences True
-    Journal "=== " & Format(Now, "dd/mm/yyyy hh:mm") & " - SolidWorks " & swApp.RevisionNumber() & " - pieces " & prem & " a " & der & " ==="
-    t = Timer
-    For i = prem To der
-        If ConstruirePiece(i) Then bons = bons + 1
-    Next
-    Preferences False
-    Journal "=== " & bons & " piece(s) identique(s) sur " & (der - prem + 1) & ", en " & Format((Timer - t) / 60, "0.0") & " min ==="
-    Journal ""
-    If NbNonEcrites > 0 Then MsgBox NbNonEcrites & " fichier(s) impossible(s) a enregistrer : ferme les pieces deja ouvertes, puis recommence."
-    If bons = der - prem + 1 Then
-        MsgBox bons & " piece(s) construite(s), toutes identiques a l'original." & Chr(13) & Chr(13) & "Elles sont dans :" & Chr(13) & Dossier
-    Else
-        MsgBox bons & " piece(s) identique(s) sur " & (der - prem + 1) & "." & Chr(13) & "Le detail est dans Rapport.txt :" & Chr(13) & Dossier
-    End If
-End Sub
-
-Private Function Menu() As String
+Private Function Menu(ByVal nb As Long) As String
     Dim i As Long, s As String
     s = "Quelle piece construire ? Un numero, ou TOUT (ou 3-7 pour plusieurs)." & Chr(13) & "Commence par la 1, c'est la plus simple." & Chr(13) & Chr(13)
-    For i = 1 To NB_PIECES
+    For i = 1 To nb
         s = s & i & " " & NomDePiece(i) & IIf(i Mod 2 = 0, Chr(13), "   ")
     Next
     Menu = s
@@ -144,7 +112,7 @@ Souci:
 Suite:
     On Error Resume Next
     Reussie = False
-    Journal "ECART   " & NomPiece & " : " & Constat & Alertes
+    Journal "ECART   " & NumeroPiece & " " & NomPiece & " : " & Constat & Alertes
     If Not Doc Is Nothing Then
         If Not GARDER_OUVERTES Then swApp.CloseDoc Doc.GetTitle()
     End If
@@ -154,27 +122,27 @@ End Sub
 ' ===========================================================================================
 '  DOSSIER, RAPPORT ET PREFERENCES
 ' ===========================================================================================
-Private Sub PreparerDossier()
+Private Sub PreparerDossier(ByVal nom As String)
     Dim racine As String, k As Long
     On Error Resume Next
     racine = swApp.GetCurrentMacroPathName()
     k = InStrRev(racine, "\")
     If k > 0 Then racine = Left(racine, k - 1) Else racine = ""
     If racine = "" Then racine = Environ("USERPROFILE") & "\Documents"
-    Dossier = racine & "\" & DOSSIER_SORTIE
-    If Not DossierPret() Then
-        Dossier = Environ("USERPROFILE") & "\Documents\" & DOSSIER_SORTIE      ' dossier protege : on ecrit dans Documents
-        DossierPret
+    Dossier = racine & "\" & nom
+    If Not DossierPret(Dossier) Then
+        Dossier = Environ("USERPROFILE") & "\Documents\" & nom     ' dossier protege : on ecrit dans Documents
+        DossierPret Dossier
     End If
 End Sub
 
-Private Function DossierPret() As Boolean
+Private Function DossierPret(ByVal chemin As String) As Boolean
     Dim n As Long
     On Error Resume Next
-    If Dir(Dossier, 16) = "" Then MkDir Dossier
+    If Dir(chemin, 16) = "" Then MkDir chemin
     Err.Clear
     n = FreeFile
-    Open Dossier & "\Rapport.txt" For Append As #n
+    Open chemin & "\Rapport.txt" For Append As #n
     DossierPret = (Err.Number = 0)
     Close #n
 End Function
@@ -207,11 +175,11 @@ End Sub
 ' ===========================================================================================
 '  DEBUT ET FIN D'UNE PIECE
 ' ===========================================================================================
-Private Sub Debut(ByVal nom As String, ByVal titre As String, ByVal quantite As Long)
+Private Sub Debut(ByVal numero As Long, ByVal nom As String, ByVal titre As String, ByVal quantite As Long)
     Dim f As Object, modele As String, n As Long, v As Variant
-    NomPiece = nom: TitrePiece = titre: QuantitePiece = quantite
+    NomPiece = nom: TitrePiece = titre: QuantitePiece = quantite: NumeroPiece = numero
     EsqNom = "debut": NbFon = 0: NbTest = 0: NbEq = 0: NbSections = 0
-    NbCotesOk = 0: NbCotesKo = 0: NbRelOk = 0: NbRelKo = 0: NbEsq = 0: NbEsqFixes = 0: NbEcarts = 0
+    NbCotesOk = 0: NbCotesKo = 0: NbRelKo = 0: NbEsq = 0: NbEsqFixes = 0: NbEcarts = 0
     PV = 0: PX = 0: PY = 0: PZ = 0: QV = 0: QX = 0: QY = 0: QZ = 0
     Set Doc = Nothing
     modele = swApp.GetUserPreferenceStringValue(8)                ' modele de piece par defaut
@@ -231,39 +199,42 @@ Private Sub Debut(ByVal nom As String, ByVal titre As String, ByVal quantite As 
             Set PlanBase(2 - n) = f
             n = n + 1
         ElseIf f.GetTypeName2() = "OriginProfileFeature" Then
+            NomOrigine = f.Name
+            On Error Resume Next                                  ' sinon, elle se designera autrement : voir Choisir
             v = f.GetSpecificFeature2().GetSketchPoints2()
             Set Origine = v(0)
+            On Error GoTo 0
         End If
         Set f = f.GetNextFeature()
     Loop
     If n < 3 Then Err.Raise 1002, , "plans de base introuvables"
-    VerifierPlans
+    VerifierPlans 3
 End Sub
 
 ' Les trois plans sont-ils bien normaux a Z, Y et X ? Sinon on les reclasse.
-Private Sub VerifierPlans()
+Private Sub VerifierPlans(ByVal nb As Long)
     Dim p(2) As Object, i As Long, k As Long
-    For i = 0 To 2
+    For i = 0 To nb - 1
         Set p(i) = PlanBase(i)
     Next
-    For i = 0 To 2
+    For i = 0 To nb - 1
         Doc.ClearSelection2 True
         p(i).Select2 False, 0
         Doc.SketchManager.InsertSketch True
         Set Esq = Doc.SketchManager.ActiveSketch
-        LireRepere
+        LireRepere Esq.ModelToSketchTransform
         For k = 0 To 2
             If Abs(RepM(k, 2)) > 0.9 Then Set PlanBase(k) = p(i)
         Next
-        FermerVide
+        FermerVide Doc.SketchManager
     Next
 End Sub
 
 ' Une esquisse vide disparait en se fermant ; si SolidWorks la garde, on la supprime.
-Private Sub FermerVide()
+Private Sub FermerVide(ByVal gestion As Object)
     Dim f As Object
     Doc.ClearSelection2 True
-    Doc.SketchManager.InsertSketch True
+    gestion.InsertSketch True
     Set f = Doc.FeatureByPositionReverse(0)
     If f.GetTypeName2() = "ProfileFeature" Then
         If Not IsArray(f.GetSpecificFeature2().GetSketchSegments()) Then Supprimer f
@@ -286,18 +257,19 @@ Private Sub Points(ByVal liste As String)
     Next
 End Sub
 
-Private Sub Fin()
+' attendues : le nombre de fonctions que la piece doit avoir.
+Private Sub Fin(ByVal attendues As Long)
     Dim chemin As String, e As Long, w As Long, dist As Double, eqOk As String, msg As String, ok As Boolean
     EsqNom = "fin"
     Doc.ClearSelection2 True
     Doc.ForceRebuild3 False
-    dist = EcartPoints()
-    ok = Conforme(dist)
-    Habiller
+    dist = EcartPoints(Doc)
+    ok = Conforme(dist) And NbFon = attendues
+    Habiller TitrePiece, QuantitePiece
     eqOk = ""
     If ok And ModeEquations And NbEq > 0 Then eqOk = PoserEquations(dist)
-    Mesurer
-    msg = NomPiece & " : volume " & N3(MV) & " mm3 (original " & N3(BV) & "), surface " & N3(MA) & " mm2 (" & N3(BA) & "), ecart maxi sur " & NbTest & " faces " & N5(dist) & " mm"
+    Mesurer Doc
+    msg = NumeroPiece & " " & NomPiece & " : volume " & N3(MV) & " mm3 (original " & N3(BV) & "), surface " & N3(MA) & " mm2 (" & N3(BA) & "), ecart maxi sur " & NbTest & " faces " & N5(dist) & " mm"
     msg = msg & " ; " & NbFon & " fonctions, " & NbCotesOk & " cotes, " & NbEsqFixes & " esquisses totalement contraintes sur " & NbEsq & eqOk
     If NbCotesKo + NbRelKo > 0 Then msg = msg & " ; " & NbCotesKo & " cotes et " & NbRelKo & " relations non posees"
     If NbEcarts > 0 Then msg = msg & " ; " & NbEcarts & " fonction(s) a revoir"
@@ -346,18 +318,18 @@ End Sub
 ' La piece finie est-elle l'original ? Volume, centre de gravite, surface, et un point sur chaque face.
 Private Function Conforme(ByVal dist As Double) As Boolean
     Dim tol As Double
-    Mesurer
+    Mesurer Doc
     If MV <= 0 Then Exit Function
     tol = 0.05 + 0.0001 * BV
     Conforme = Abs(MV - BV) < tol And Abs(MA - BA) < 0.1 + 0.0002 * BA And dist < 0.01
     If Abs(MX / MV - BX) + Abs(MY / MV - BYY) + Abs(MZ / MV - BZ) > 0.01 Then Conforme = False
 End Function
 
-Private Sub Habiller()
+Private Sub Habiller(ByVal titre As String, ByVal quantite As Long)
     On Error Resume Next
-    Doc.Extension.CustomPropertyManager("").Add3 "Designation", 30, TitrePiece, 1
+    Doc.Extension.CustomPropertyManager("").Add3 "Designation", 30, titre, 1
     Doc.Extension.CustomPropertyManager("").Add3 "Matiere", 30, "PETG", 1
-    Doc.Extension.CustomPropertyManager("").Add3 "Quantite", 30, CStr(QuantitePiece), 1
+    Doc.Extension.CustomPropertyManager("").Add3 "Quantite", 30, CStr(quantite), 1
 End Sub
 
 ' ===========================================================================================
@@ -379,7 +351,7 @@ Private Sub EsquisseDecalee(ByVal nom As String, ByVal axe As String, ByVal h As
         p.Name = "Plan " & nom
         OuvrirEsquisse nom, Rang(axe), h, p
         If Abs(RepO(2) + RepM(Rang(axe), 2) * h / 1000) < 0.0000001 Then Exit Sub
-        FermerVide
+        FermerVide Doc.SketchManager
         Supprimer p
     Next
     Err.Raise 1003, , "plan decale introuvable : " & nom
@@ -389,7 +361,7 @@ Private Sub OuvrirEsquisse(ByVal nom As String, ByVal axe As Long, ByVal h As Do
     EsqNom = nom: EsqAxe = axe: EsqH = h
     IU = IIf(axe = 0, 1, 0)
     IV = IIf(axe = 2, 1, 2)
-    NbSeg = 0: NbCotesU = 0: NbCotesV = 0
+    NbSeg = 0: NbCotesU = 0: NbCotesV = 0: RelRatees = 0
     BordU0 = 1E+30: BordU1 = -1E+30: BordV0 = 1E+30: BordV1 = -1E+30
     EsqFermee = False: EsqSoudee = False
     Doc.ClearSelection2 True
@@ -397,7 +369,7 @@ Private Sub OuvrirEsquisse(ByVal nom As String, ByVal axe As Long, ByVal h As Do
     Doc.SketchManager.InsertSketch True
     Set Esq = Doc.SketchManager.ActiveSketch
     If Esq Is Nothing Then Err.Raise 1004, , "l'esquisse " & nom & " ne s'ouvre pas"
-    LireRepere
+    LireRepere Esq.ModelToSketchTransform
 End Sub
 
 Private Function Rang(ByVal axe As String) As Long
@@ -405,9 +377,8 @@ Private Function Rang(ByVal axe As String) As Long
 End Function
 
 ' Passage des coordonnees du modele a celles de l'esquisse, demande a SolidWorks lui-meme.
-Private Sub LireRepere()
-    Dim tr As Object, q As Object, p(2) As Double, v As Variant, i As Long, j As Long
-    Set tr = Esq.ModelToSketchTransform
+Private Sub LireRepere(ByVal tr As Object)
+    Dim q As Object, p(2) As Double, v As Variant, i As Long, j As Long
     For i = 0 To 3
         For j = 0 To 2
             p(j) = 0
@@ -431,9 +402,9 @@ Private Function EY(ByVal u As Double, ByVal v As Double) As Double
     EY = RepO(1) + (RepM(IU, 1) * u + RepM(IV, 1) * v + RepM(EsqAxe, 1) * EsqH) / 1000
 End Function
 
-' L'axe u du plan est-il horizontal dans l'esquisse ?
-Private Function UHorizontal() As Boolean
-    UHorizontal = (Abs(RepM(IU, 0)) > 0.5)
+' Cet axe du modele est-il horizontal dans l'esquisse ?
+Private Function Horizontal(ByVal axe As Long) As Boolean
+    Horizontal = (Abs(RepM(axe, 0)) > 0.5)
 End Function
 
 ' Contours : "M u v" aller a ; "L u v" ligne jusqu'a ; "A cu cv u v s" arc de centre (cu, cv) jusqu'a (u, v) ; "C u v d" cercle.
@@ -518,7 +489,7 @@ Private Sub AxeDeRevolution(ByVal sensAxe As String)
     Doc.SketchManager.AddToDB = False
     If s Is Nothing Then Err.Raise 1006, , "axe de revolution refuse : " & EsqNom
     Set SegAxe = s
-    Souder
+    Souder Esq
     On Error Resume Next
     Doc.ClearSelection2 True
     If sensAxe = "u" Then
@@ -532,10 +503,10 @@ Private Sub AxeDeRevolution(ByVal sensAxe As String)
     Doc.ClearSelection2 True
 End Sub
 
-Private Sub LirePoints()
+Private Sub LirePoints(ByVal s As Object)
     Dim v As Variant, i As Long
     NbPts = 0
-    v = Esq.GetSketchPoints2()
+    v = s.GetSketchPoints2()
     If Not IsArray(v) Then Exit Sub
     NbPts = UBound(v) + 1
     ReDim PtObj(NbPts)
@@ -549,22 +520,19 @@ Private Sub LirePoints()
 End Sub
 
 ' Les traits qui se suivent partagent-ils bien leurs bouts ? Sinon on fusionne les points confondus.
-Private Sub Souder()
-    Dim i As Long, j As Long, avant As Long, fini As Boolean
-    LirePoints
+Private Sub Souder(ByVal s As Object)
+    Dim i As Long, j As Long, fini As Boolean
+    LirePoints s
     Do
         fini = True
         For i = 0 To NbPts - 2
             For j = i + 1 To NbPts - 1
                 If Abs(PtX(i) - PtX(j)) < 0.00000001 And Abs(PtY(i) - PtY(j)) < 0.00000001 Then
-                    avant = NbPts
-                    Doc.ClearSelection2 True
-                    PtObj(i).Select4 False, Nothing
-                    PtObj(j).Select4 True, Nothing
-                    Doc.SketchAddConstraints "sgMERGEPOINTS"
-                    LirePoints
-                    fini = (NbPts >= avant)
-                    If fini Then Alerter "points non fusionnes dans " & EsqNom
+                    If Fusionner(i, j) Then
+                        fini = False
+                    Else
+                        Alerter "points non fusionnes dans " & EsqNom
+                    End If
                     Exit For
                 End If
             Next
@@ -573,6 +541,30 @@ Private Sub Souder()
     Loop Until fini
     EsqSoudee = True
 End Sub
+
+' Deux points confondus deviennent un seul. Trois facons de le demander ; on recompte les points pour savoir si c'est fait.
+Private Function Fusionner(ByVal i As Long, ByVal j As Long) As Boolean
+    Dim k As Long, avant As Long, deux(1) As Object
+    On Error Resume Next
+    avant = NbPts
+    For k = 0 To 2
+        Doc.ClearSelection2 True
+        PtObj(i).Select4 False, Nothing
+        PtObj(j).Select4 True, Nothing
+        If k = 0 Then
+            Set deux(0) = PtObj(i)
+            Set deux(1) = PtObj(j)
+            Esq.RelationManager.AddRelation deux, 42
+        Else
+            Doc.SketchAddConstraints IIf(k = 1, "sgMERGEPOINTS", "sgCOINCIDENT")
+        End If
+        LirePoints Esq
+        If NbPts < avant Then
+            Fusionner = True
+            Exit Function
+        End If
+    Next
+End Function
 
 Private Function PointEn(ByVal u As Double, ByVal v As Double) As Long
     Dim i As Long, x As Double, y As Double, d As Double, mieux As Double
@@ -588,30 +580,38 @@ Private Function PointEn(ByVal u As Double, ByVal v As Double) As Long
     Next
 End Function
 
-' Selectionne un repere : "O" l'origine ; "3s", "3e", "3c" : debut, fin ou centre du trait 3 ; "3" : le trait.
-Private Function Choisir(ByVal rep As String, ByVal ajoute As Boolean) As Boolean
-    Dim n As Long, k As Long, c As String
+' Un repere designe un point ou un trait : "O" l'origine ; "3s", "3e", "3c" : debut, fin ou centre du trait 3 ; "3" : le trait.
+Private Function Repere(ByVal rep As String) As Object
+    Dim n As Long, k As Long
+    Set Repere = Nothing
     If rep = "O" Then
-        If Not Origine Is Nothing Then Choisir = Origine.Select4(ajoute, Nothing)
-        If Not Choisir Then Choisir = Doc.Extension.SelectByID2("", "EXTSKETCHPOINT", 0, 0, 0, ajoute, 0, Nothing, 0)
+        Set Repere = Origine
         Exit Function
     End If
     n = Val(rep)
-    c = Right(rep, 1)
-    If c = "s" Then
-        k = PointEn(SegU1(n), SegV1(n))
-    ElseIf c = "e" Then
-        k = PointEn(SegU2(n), SegV2(n))
-    ElseIf c = "c" Then
-        k = PointEn(SegCU(n), SegCV(n))
-    Else
-        Choisir = SegObj(n).Select4(ajoute, Nothing)
+    k = -1
+    Select Case Right(rep, 1)
+        Case "s": k = PointEn(SegU1(n), SegV1(n))
+        Case "e": k = PointEn(SegU2(n), SegV2(n))
+        Case "c": k = PointEn(SegCU(n), SegCV(n))
+        Case Else: Set Repere = SegObj(n)
+    End Select
+    If k >= 0 Then Set Repere = PtObj(k)
+End Function
+
+' Selectionne un repere. L'origine peut se designer de trois facons ; MemoOrigine retient celle qui marche.
+Private Function Choisir(ByVal rep As String, ByVal ajoute As Boolean) As Boolean
+    Dim o As Object
+    If rep = "O" And MemoOrigine > 0 Then
+        Choisir = Doc.Extension.SelectByID2(IIf(MemoOrigine = 1, "Point1@" & NomOrigine, ""), "EXTSKETCHPOINT", 0, 0, 0, ajoute, 0, Nothing, 0)
         Exit Function
     End If
-    If k >= 0 Then Choisir = PtObj(k).Select4(ajoute, Nothing)
+    Set o = Repere(rep)
+    If Not o Is Nothing Then Choisir = o.Select4(ajoute, Nothing)
 End Function
 
 Private Function ChoisirDeux(ByVal a As String, ByVal b As String) As Boolean
+    Doc.ClearSelection2 True
     If Not Choisir(a, False) Then Exit Function
     If b <> "" Then
         If Not Choisir(b, True) Then Exit Function
@@ -620,58 +620,90 @@ Private Function ChoisirDeux(ByVal a As String, ByVal b As String) As Boolean
 End Function
 
 ' Relations : H horizontal (le long de u), V vertical (le long de v), T tangents, E rayons egaux, O sur l'origine, HO / VO aligne avec l'origine,
-' HP / VP deux points alignes.
+' HP / VP deux points alignes. Les numeros sont ceux de swConstraintType_e.
 Private Sub Relations(ByVal liste As String)
-    Dim t As Variant, g As Variant, r As Variant, i As Long, mot As String, ok As Boolean, autre As String
-    If Not EsqSoudee Then Souder
+    Dim t As Variant, g As Variant, r As Variant, i As Long, n As Long, genre As Long, autre As String, droit As Boolean, ok As Boolean
+    If Not EsqSoudee Then Souder Esq
     If Not ModeCotes Then Exit Sub
-    On Error Resume Next
+    droit = Horizontal(IU)
     t = Split(Trim(liste), " ")
     For i = 0 To UBound(t)
         g = Split(t(i), ":")
         r = Split(g(1), ",")
-        Doc.ClearSelection2 True
         autre = ""
         If UBound(r) > 0 Then autre = r(1)
         If g(0) = "O" Or g(0) = "HO" Or g(0) = "VO" Then autre = "O"
-        ok = False
-        ok = ChoisirDeux(r(0), autre)
-        mot = ""
         Select Case g(0)
-            Case "H": mot = IIf(UHorizontal(), "sgHORIZONTAL2D", "sgVERTICAL2D")
-            Case "V": mot = IIf(UHorizontal(), "sgVERTICAL2D", "sgHORIZONTAL2D")
-            Case "T": mot = "sgTANGENT"
-            Case "E": mot = "sgSAMELENGTH"
-            Case "O": mot = "sgCOINCIDENT"
-            Case "HO", "HP": mot = IIf(UHorizontal(), "sgHORIZPOINTS2D", "sgVERTPOINTS2D")
-            Case "VO", "VP": mot = IIf(UHorizontal(), "sgVERTPOINTS2D", "sgHORIZPOINTS2D")
+            Case "H": genre = IIf(droit, 4, 5)
+            Case "V": genre = IIf(droit, 5, 4)
+            Case "T": genre = 6
+            Case "O": genre = 9
+            Case "E": genre = 14
+            Case "HO", "HP": genre = IIf(droit, 25, 26)
+            Case "VO", "VP": genre = IIf(droit, 26, 25)
         End Select
-        Err.Clear
-        If ok And mot <> "" Then Doc.SketchAddConstraints mot
-        If ok And Err.Number = 0 Then NbRelOk = NbRelOk + 1 Else NbRelKo = NbRelKo + 1
+        ok = Relier(genre, r(0), autre)
+        If Not ok And g(0) = "E" Then                             ' rayons egaux refuses : le deuxieme aura sa propre cote
+            n = Val(autre)
+            If SegGenre(n) = "C" Then
+                ok = Coter("Diametre_" & n, "D", autre, "", 2 * SegR(n))
+            Else
+                ok = Coter("Rayon_" & n, "R", autre, "", SegR(n))
+            End If
+        End If
+        If Not ok Then RelRatees = RelRatees + 1
     Next
     Doc.ClearSelection2 True
 End Sub
 
-' Profil calcule (denture) : on le fixe, ses points n'ont pas de cote qui ait un sens.
-Private Sub Figer()
-    Dim i As Long, suite As Boolean
-    If Not EsqSoudee Then Souder
-    If Not ModeCotes Then Exit Sub
+' Pose une relation sur un ou deux reperes. SolidWorks ne dit rien quand il la refuse : on verifie que l'esquisse en compte une de plus. Sinon on essaie
+' les autres noms de la relation, puis l'autre commande, puis une autre facon de designer l'origine.
+Private Function Relier(ByVal genre As Long, ByVal a As String, ByVal b As String) As Boolean
+    Dim noms As Variant, k As Long, tour As Long, n As Long, un(0) As Object, deux(1) As Object
     On Error Resume Next
-    Doc.ClearSelection2 True
-    For i = 0 To NbSeg - 1
-        SegObj(i).Select4 suite, Nothing
-        suite = True
+    Select Case genre
+        Case 4: noms = Array("sgHORIZONTAL2D", "sgHORIZONTAL")
+        Case 5: noms = Array("sgVERTICAL2D", "sgVERTICAL")
+        Case 6: noms = Array("sgTANGENT")
+        Case 9: noms = Array("sgCOINCIDENT")
+        Case 14: noms = Array("sgSAMELENGTH")
+        Case 17: noms = Array("sgFIXED")
+        Case 25: noms = Array("sgHORIZONTALPOINTS2D", "sgHORIZPOINTS2D", "sgHORIZPOINTS")
+        Case 26: noms = Array("sgVERTPOINTS2D", "sgVERTICALPOINTS2D", "sgVERTPOINTS")
+    End Select
+    For tour = 0 To IIf(b = "O", 2, 0)
+        For k = 0 To UBound(noms) + 1
+            n = NbRelations(Esq)
+            If ChoisirDeux(a, b) Then
+                If k <= UBound(noms) Then
+                    Doc.SketchAddConstraints noms(k)
+                ElseIf b = "" Then
+                    Set un(0) = Repere(a)
+                    Esq.RelationManager.AddRelation un, genre
+                Else
+                    Set deux(0) = Repere(a)
+                    Set deux(1) = Repere(b)
+                    Esq.RelationManager.AddRelation deux, genre
+                End If
+                If NbRelations(Esq) > n Then
+                    Relier = True
+                    Exit Function
+                End If
+            End If
+        Next
+        If b = "O" Then MemoOrigine = (MemoOrigine + 1) Mod 3
     Next
-    Doc.SketchAddConstraints "sgFIXED"
-    Doc.ClearSelection2 True
-End Sub
+End Function
+
+Private Function NbRelations(ByVal s As Object) As Long
+    On Error Resume Next
+    NbRelations = s.RelationManager.GetRelationsCount(0)
+End Function
 
 ' Cotes : "nom|genre|repere|repere|valeur;..." ; genre : U ou V distance le long de u ou de v, D diametre, R rayon.
 Private Sub Cotes(ByVal liste As String)
     Dim t As Variant, c As Variant, i As Long
-    If Not EsqSoudee Then Souder
+    If Not EsqSoudee Then Souder Esq
     If Not ModeCotes Then Exit Sub
     t = Split(liste, ";")
     For i = 0 To UBound(t)
@@ -687,17 +719,16 @@ Private Sub Cotes(ByVal liste As String)
 End Sub
 
 Private Function Coter(ByVal nom As String, ByVal genre As String, ByVal a As String, ByVal b As String, ByVal valeur As Double) As Boolean
-    Dim dd As Object, d As Object, n As Long, pas As Double, u As Double, v As Double
+    Dim dd As Object, d As Object, n As Long, tour As Long, pas As Double, u As Double, v As Double, surOrigine As Boolean
     On Error GoTo Rate
-    Doc.ClearSelection2 True
     pas = 4 + (BordU1 - BordU0 + BordV1 - BordV0) / 30
     If genre = "D" Or genre = "R" Then
         n = Val(a)
+        Doc.ClearSelection2 True
         SegObj(n).Select4 False, Nothing
         u = SegCU(n) + SegR(n) * 0.9 + pas / 3: v = SegCV(n) + SegR(n) * 0.9 + pas / 3
         Set dd = Doc.AddDimension2(MO(0, u, v), MO(1, u, v), MO(2, u, v))
     Else
-        If Not ChoisirDeux(a, b) Then Exit Function
         If genre = "U" Then
             NbCotesU = NbCotesU + 1
             u = (MilieuU(a) + MilieuU(b)) / 2: v = BordV0 - NbCotesU * pas
@@ -705,11 +736,18 @@ Private Function Coter(ByVal nom As String, ByVal genre As String, ByVal a As St
             NbCotesV = NbCotesV + 1
             u = BordU0 - NbCotesV * pas: v = (MilieuV(a) + MilieuV(b)) / 2
         End If
-        If (genre = "U") = UHorizontal() Then
-            Set dd = Doc.AddHorizontalDimension2(MO(0, u, v), MO(1, u, v), MO(2, u, v))
-        Else
-            Set dd = Doc.AddVerticalDimension2(MO(0, u, v), MO(1, u, v), MO(2, u, v))
-        End If
+        surOrigine = (a = "O" Or b = "O")
+        For tour = 0 To IIf(surOrigine, 2, 0)
+            If ChoisirDeux(a, b) Then
+                If (genre = "U") = Horizontal(IU) Then
+                    Set dd = Doc.AddHorizontalDimension2(MO(0, u, v), MO(1, u, v), MO(2, u, v))
+                Else
+                    Set dd = Doc.AddVerticalDimension2(MO(0, u, v), MO(1, u, v), MO(2, u, v))
+                End If
+            End If
+            If Not dd Is Nothing Then Exit For
+            If surOrigine Then MemoOrigine = (MemoOrigine + 1) Mod 3
+        Next
     End If
     If dd Is Nothing Then Exit Function
     Set d = dd.GetDimension2(0)
@@ -753,14 +791,18 @@ Private Function MilieuV(ByVal rep As String) As Double
     End Select
 End Function
 
-Private Sub Fermer()
+Private Sub Fermer(ByVal s As Object)
     Dim etat As Long
     If EsqFermee Then Exit Sub
-    If Not EsqSoudee Then Souder
+    If Not EsqSoudee Then Souder s
     Doc.ClearSelection2 True
-    etat = Esq.GetConstrainedStatus()
+    etat = s.GetConstrainedStatus()
     NbEsq = NbEsq + 1
-    If etat = 3 Then NbEsqFixes = NbEsqFixes + 1
+    If etat = 3 Then
+        NbEsqFixes = NbEsqFixes + 1
+    Else
+        NbRelKo = NbRelKo + RelRatees                             ' une relation refusee dans une esquisse totalement contrainte etait inutile
+    End If
     If etat > 3 And etat < 7 Then Alerter "esquisse surcontrainte : " & EsqNom
     Doc.SketchManager.InsertSketch True
     Set EsqFeat = Doc.FeatureByPositionReverse(0)
@@ -789,7 +831,7 @@ End Sub
 ' SolidWorks choisit un sens par defaut ; on prend le bon en comparant le resultat au volume et au centre de gravite attendus.
 Private Sub Extruder(ByVal creuse As Boolean, ByVal a As Double, ByVal b As Double)
     Dim cas As Long, cle As Long, k As Long, nb As Long, combi As Long, e As Double, mieux As Double, choix As Long
-    Fermer
+    Fermer Esq
     If Abs(a + b) < 0.0000001 Then
         cas = 0: nb = 1                                           ' symetrique : plan milieu
     ElseIf a < 0 And b > 0 Then
@@ -809,10 +851,10 @@ Private Sub Extruder(ByVal creuse As Boolean, ByVal a As Double, ByVal b As Doub
         If nb = 1 Then combi = 0
         CreerExtrusion creuse, a, b, cas, combi
         If Not Nouvelle Is Nothing Then
-            e = Ecart()
-            If e <= TolFine() Then
+            e = Ecart(Doc)
+            If e <= TolFine(AV) Then
                 Memo(cle) = combi + 1
-                Garder
+                Garder EsqNom
                 NommerCotes b - a, IIf(a >= 0, a, IIf(b <= 0, -b, 0)), IIf(cas = 1, -a, 0), IIf(cas = 1, b, 0)
                 Exit Sub
             End If
@@ -826,8 +868,8 @@ Private Sub Extruder(ByVal creuse As Boolean, ByVal a As Double, ByVal b As Doub
     If choix < 0 Then Err.Raise 1010, , "SolidWorks refuse la fonction " & EsqNom
     CreerExtrusion creuse, a, b, cas, choix
     If Nouvelle Is Nothing Then Err.Raise 1010, , "SolidWorks refuse la fonction " & EsqNom
-    Juger Ecart(), 0.05 + 0.00001 * AV
-    Garder
+    Juger Ecart(Doc), 0.05 + 0.00001 * AV
+    Garder EsqNom
     NommerCotes b - a, IIf(a >= 0, a, IIf(b <= 0, -b, 0)), IIf(cas = 1, -a, 0), IIf(cas = 1, b, 0)
 End Sub
 
@@ -851,7 +893,7 @@ Private Sub CreerExtrusion(ByVal creuse As Boolean, ByVal a As Double, ByVal b A
     If creuse Then
         Set Nouvelle = Doc.FeatureManager.FeatureCut3(un, False, sensInv, fin1, 0, L1, L2, False, False, False, False, deg, deg, False, False, False, False, False, True, True, True, True, False, depart, dec, decInv)
     Else
-        Set Nouvelle = Doc.FeatureManager.FeatureExtrusion2(un, False, sensInv, fin1, 0, L1, L2, False, False, False, False, deg, deg, False, False, False, False, True, True, True, depart, dec, decInv)
+        Set Nouvelle = Doc.FeatureManager.FeatureExtrusion3(un, False, sensInv, fin1, 0, L1, L2, False, False, False, False, deg, deg, False, False, False, False, True, True, True, depart, dec, decInv)
     End If
     Doc.SelectionManager.EnableContourSelection = False
     Doc.ClearSelection2 True
@@ -860,7 +902,7 @@ End Sub
 ' Revolution d'un tour complet autour du trait d'axe de l'esquisse.
 Private Sub Tourner(ByVal creuse As Boolean)
     Dim essai As Long, choix As Object
-    Fermer
+    Fermer Esq
     For essai = 0 To 1
         Set Nouvelle = Nothing
         Doc.ClearSelection2 True
@@ -876,13 +918,13 @@ Private Sub Tourner(ByVal creuse As Boolean)
         If Not Nouvelle Is Nothing Then Exit For
     Next
     If Nouvelle Is Nothing Then Err.Raise 1011, , "SolidWorks refuse la revolution " & EsqNom
-    Juger Ecart(), 0.05 + 0.00001 * AV
-    Garder
+    Juger Ecart(Doc), 0.05 + 0.00001 * AV
+    Garder EsqNom
 End Sub
 
 ' L'esquisse en cours (un cercle) devient le depart d'une helice, le long de +X.
 Private Sub DepartHelice(ByVal hauteur As Double, ByVal pas As Double)
-    Fermer
+    Fermer Esq
     Set CercleFeat = EsqFeat
     HelH = hauteur: HelPas = pas
 End Sub
@@ -890,7 +932,7 @@ End Sub
 ' Balaye le profil en cours le long de l'helice. Le sens de l'helice et son angle de depart sont choisis en verifiant le resultat.
 Private Sub Balayer(ByVal creuse As Boolean)
     Dim sens As Long, k As Long, combi As Long, h As Object, e As Double, tol As Double, mieux As Double, sensM As Long, combiM As Long
-    Fermer
+    Fermer Esq
     tol = 0.05 + 0.002 * Abs(AV - QV)
     mieux = 1E+30
     For sens = 0 To 1
@@ -900,12 +942,12 @@ Private Sub Balayer(ByVal creuse As Boolean)
             If Not h Is Nothing Then
                 CreerBalayage h, creuse, IIf((MemoSens + sens) Mod 2 = 0, 0, 10)
                 If Not Nouvelle Is Nothing Then
-                    e = Ecart()
+                    e = Ecart(Doc)
                     If e <= tol Then
                         MemoHelice = combi
                         MemoSens = (MemoSens + sens) Mod 2
                         h.Name = "Helice " & EsqNom
-                        Garder
+                        Garder EsqNom
                         Exit Sub
                     End If
                     If e < mieux Then
@@ -923,8 +965,8 @@ Private Sub Balayer(ByVal creuse As Boolean)
     Set h = CreerHelice(combiM)
     h.Name = "Helice " & EsqNom
     CreerBalayage h, creuse, IIf(sensM = 0, 0, 10)
-    Juger Ecart(), tol
-    Garder
+    Juger Ecart(Doc), tol
+    Garder EsqNom
 End Sub
 
 Private Function CreerHelice(ByVal combi As Long) As Object
@@ -953,13 +995,21 @@ Private Sub CreerBalayage(ByVal h As Object, ByVal creuse As Boolean, ByVal alig
     Doc.ClearSelection2 True
 End Sub
 
-' L'esquisse en cours devient une section du prochain creux lisse.
-Private Sub Section()
-    Fermer
-    SecNom(NbSections) = "Esq " & EsqNom
-    Set SecObj(NbSections) = EsqFeat
-    SecP(NbSections, 0) = MO(0, SegU1(0), SegV1(0)): SecP(NbSections, 1) = MO(1, SegU1(0), SegV1(0)): SecP(NbSections, 2) = MO(2, SegU1(0), SegV1(0))
-    NbSections = NbSections + 1
+' L'esquisse en cours devient la section k du prochain creux lisse. C'est un profil calcule (denture) : on le fixe, ses points n'ont pas de cote qui ait
+' un sens.
+Private Sub Section(ByVal k As Long)
+    Dim i As Long
+    If Not EsqSoudee Then Souder Esq
+    If ModeCotes Then
+        For i = 0 To NbSeg - 1
+            If Not Relier(17, CStr(i), "") Then RelRatees = RelRatees + 1
+        Next
+    End If
+    Fermer Esq
+    SecNom(k) = "Esq " & EsqNom
+    Set SecObj(k) = EsqFeat
+    SecP(k, 0) = MO(0, SegU1(0), SegV1(0)): SecP(k, 1) = MO(1, SegU1(0), SegV1(0)): SecP(k, 2) = MO(2, SegU1(0), SegV1(0))
+    NbSections = k
 End Sub
 
 ' Enlevement lisse a travers les sections : un creux entre deux dents.
@@ -970,8 +1020,8 @@ Private Sub Lisser(ByVal nom As String)
     For essai = 0 To 1
         Set Nouvelle = Nothing
         Doc.ClearSelection2 True
-        For i = 0 To NbSections - 1
-            suite = (i > 0)
+        For i = 1 To NbSections
+            suite = (i > 1)
             If essai = 0 Then                                     ' chaque section est saisie par le meme sommet : pas de vrille
                 Doc.Extension.SelectByID2 SecNom(i), "SKETCH", SecP(i, 0), SecP(i, 1), SecP(i, 2), suite, 1, Nothing, 0
             Else
@@ -981,7 +1031,7 @@ Private Sub Lisser(ByVal nom As String)
         Set Nouvelle = Doc.FeatureManager.InsertCutBlend(False, True, False, 1, 0, 0, False, 0, 0, 0, True, True)
         Doc.ClearSelection2 True
         If Not Nouvelle Is Nothing Then
-            e = Ecart()
+            e = Ecart(Doc)
             If e <= tol Or essai = 1 Then Exit For
             Supprimer Nouvelle
         End If
@@ -989,7 +1039,7 @@ Private Sub Lisser(ByVal nom As String)
     NbSections = 0
     If Nouvelle Is Nothing Then Err.Raise 1013, , "SolidWorks refuse le lissage " & nom
     Juger e, tol
-    Garder
+    Garder EsqNom
 End Sub
 
 ' Repetition circulaire de fonctions deja creees : noms separes par "|" ; n exemplaires en tout, angle en degres entre deux.
@@ -1016,14 +1066,14 @@ Private Sub Repeter(ByVal nom As String, ByVal axe As String, ByVal n As Long, B
         Set Nouvelle = Doc.FeatureManager.FeatureCircularPattern4(n, Abs(angle) * 1.74532925199433E-02, sens, "NULL", geom, False, False)
         Doc.ClearSelection2 True
         If Not Nouvelle Is Nothing Then
-            e = Ecart()
+            e = Ecart(Doc)
             If e <= tol Or k = 3 Then Exit For
             Supprimer Nouvelle
         End If
     Next
     If Nouvelle Is Nothing Then Err.Raise 1014, , "SolidWorks refuse la repetition " & nom
     Juger e, tol
-    Garder
+    Garder EsqNom
 End Sub
 
 ' Axe de reference, a l'intersection de deux plans de base.
@@ -1038,9 +1088,9 @@ Private Sub CreerAxe(ByVal k As Long)
     AxeRef(k).Name = "Axe " & Mid("XYZ", k + 1, 1)
 End Sub
 
-Private Sub Garder()
-    Nouvelle.Name = EsqNom
-    FonNom(NbFon) = EsqNom
+Private Sub Garder(ByVal nom As String)
+    Nouvelle.Name = nom
+    FonNom(NbFon) = nom
     Set FonObj(NbFon) = Nouvelle
     NbFon = NbFon + 1
     PV = MV: PX = MX: PY = MY: PZ = MZ
@@ -1087,10 +1137,10 @@ End Sub
 ' ===========================================================================================
 '  MESURES
 ' ===========================================================================================
-Private Sub Mesurer()
+Private Sub Mesurer(ByVal piece As Object)
     Dim corps As Variant, m As Variant, i As Long, v As Double
     MV = 0: MX = 0: MY = 0: MZ = 0: MA = 0
-    corps = Doc.GetBodies2(0, False)
+    corps = piece.GetBodies2(0, False)
     If Not IsArray(corps) Then Exit Sub
     For i = 0 To UBound(corps)
         m = corps(i).GetMassProperties(1)
@@ -1104,18 +1154,18 @@ Private Sub Mesurer()
 End Sub
 
 ' Ce que la derniere fonction a change, moins ce qu'elle devait changer (mm3).
-Private Function Ecart() As Double
+Private Function Ecart(ByVal piece As Object) As Double
     Dim d As Double
-    Mesurer
+    Mesurer piece
     Ecart = Abs((MV - PV) - (AV - QV)) + (Abs((MX - PX) - (AX - QX)) + Abs((MY - PY) - (AY - QY)) + Abs((MZ - PZ) - (AZ - QZ))) / 100
     If NbTest > 0 Then
-        d = EcartPoints()
+        d = EcartPoints(piece)
         If d > 0.02 Then Ecart = Ecart + 1000 * d
     End If
 End Function
 
-Private Function TolFine() As Double
-    TolFine = 0.01 + 0.000002 * AV
+Private Function TolFine(ByVal v As Double) As Double
+    TolFine = 0.01 + 0.000002 * v
 End Function
 
 Private Sub Juger(ByVal e As Double, ByVal tol As Double)
@@ -1126,11 +1176,11 @@ End Sub
 
 ' Plus grande distance entre les points de controle et la surface de la piece (mm). Pour aller vite, on essaie d'abord les faces dont la boite
 ' contient le point ; les autres seulement si aucune ne convient.
-Private Function EcartPoints() As Double
+Private Function EcartPoints(ByVal piece As Object) As Double
     Dim corps As Variant, faces As Variant, q As Variant, b As Variant, i As Long, j As Long, n As Long, tour As Long, dedans As Boolean
     Dim x As Double, y As Double, z As Double, d As Double, mieux As Double, f() As Object, bo() As Double
     Const M = 0.0002
-    corps = Doc.GetBodies2(0, False)
+    corps = piece.GetBodies2(0, False)
     If Not IsArray(corps) Then
         EcartPoints = 999
         Exit Function
@@ -1146,8 +1196,9 @@ Private Function EcartPoints() As Double
     ReDim bo(n, 5)
     For i = 0 To n - 1
         b = f(i).GetBox()
-        For j = 0 To 5
-            bo(i, j) = b(j)
+        For j = 0 To 2
+            bo(i, j) = IIf(b(j) < b(j + 3), b(j), b(j + 3))
+            bo(i, j + 3) = IIf(b(j) < b(j + 3), b(j + 3), b(j))
         Next
     Next
     For i = 0 To NbTest - 1
@@ -1192,15 +1243,17 @@ Private Sub Lier(ByVal cote As String, ByVal expression As String)
 End Sub
 
 Private Function PoserEquations(ByRef dist As Double) As String
-    Dim g As Object, i As Long, n As Long, d As Double
+    Dim g As Object, i As Long, n As Long, avant As Long, d As Double
     On Error GoTo Rate
     Set g = Doc.GetEquationMgr()
+    avant = g.GetCount()
     For i = 0 To NbEq - 1
-        If g.Add2(-1, EqTexte(i), False) >= 0 Then n = n + 1
+        g.Add2 -1, EqTexte(i), False
     Next
+    n = g.GetCount() - avant                                      ' on recompte : SolidWorks rend parfois -1 pour une equation qu'il a acceptee
     g.EvaluateAll
     Doc.ForceRebuild3 False
-    d = EcartPoints()
+    d = EcartPoints(Doc)
     If n = NbEq And Conforme(d) Then
         dist = d
         PoserEquations = ", " & NbEq & " equations"
@@ -1211,11 +1264,11 @@ Rate:
     Resume Retirer
 Retirer:                                                          ' une equation refusee ou fausse : on les enleve toutes, la piece garde ses cotes
     On Error Resume Next
-    For i = g.GetCount() - 1 To 0 Step -1
+    For i = g.GetCount() - 1 To avant Step -1
         g.Delete i
     Next
     Doc.ForceRebuild3 False
-    dist = EcartPoints()
+    dist = EcartPoints(Doc)
     PoserEquations = ", equations retirees (" & n & " acceptees sur " & NbEq & ")"
 End Function
 
@@ -1234,3 +1287,42 @@ Private Function N5(ByVal x As Double) As String
     N5 = Format(x, "0.00000")
 End Function
 
+'@PIECES@
+' ===========================================================================================
+'  PROGRAMME PRINCIPAL : le seul sous-programme sans argument, et le dernier du fichier. C'est a cela que SolidWorks le reconnait.
+' ===========================================================================================
+Sub main()
+    Dim rep As String, i As Long, prem As Long, der As Long, bons As Long, k As Long, t As Double
+    Set swApp = Application.SldWorks
+    rep = Trim(InputBox(Menu(NB_PIECES), "Pieces du tracker solaire", "1"))
+    If rep = "" Then Exit Sub
+    If UCase(Left(rep, 1)) = "T" Then
+        prem = 1: der = NB_PIECES
+    ElseIf InStr(rep, "-") > 1 Then
+        k = InStr(rep, "-")
+        prem = Val(Left(rep, k - 1)): der = Val(Mid(rep, k + 1))
+    Else
+        prem = Val(rep): der = prem
+    End If
+    If prem < 1 Or der > NB_PIECES Or der < prem Then
+        MsgBox "Reponse non comprise : " & rep & Chr(13) & "Tape un numero de 1 a " & NB_PIECES & ", ou TOUT."
+        Exit Sub
+    End If
+    Set Maths = swApp.GetMathUtility()
+    PreparerDossier DOSSIER_SORTIE
+    Preferences True
+    Journal "=== " & Format(Now, "dd/mm/yyyy hh:mm") & " - SolidWorks " & swApp.RevisionNumber() & " - pieces " & prem & " a " & der & " ==="
+    t = Timer
+    For i = prem To der
+        If ConstruirePiece(i) Then bons = bons + 1
+    Next
+    Preferences False
+    Journal "=== " & bons & " piece(s) identique(s) sur " & (der - prem + 1) & ", en " & Format((Timer - t) / 60, "0.0") & " min ==="
+    Journal ""
+    If NbNonEcrites > 0 Then MsgBox NbNonEcrites & " fichier(s) impossible(s) a enregistrer : ferme les pieces deja ouvertes, puis recommence."
+    If bons = der - prem + 1 Then
+        MsgBox bons & " piece(s) construite(s), toutes identiques a l'original." & Chr(13) & Chr(13) & "Elles sont dans :" & Chr(13) & Dossier
+    Else
+        MsgBox bons & " piece(s) identique(s) sur " & (der - prem + 1) & "." & Chr(13) & "Le detail est dans Rapport.txt :" & Chr(13) & Dossier
+    End If
+End Sub

@@ -12,6 +12,7 @@ Utilisation : python scripts/solidworks/macro.py
 import json
 import math
 import os
+import re
 import sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -142,10 +143,9 @@ class Ecrivain:
             self.dit(f"Balayer {'False' if f.signe > 0 else 'True'}")
         elif f.genre == "lisse":
             for k, (h, pts) in enumerate(f.sections, 1):
-                self.dit(f"EsquisseDecalee {q(f'{f.nom}, section {k}')}, {q(f.axe)}, {n(h)}")
+                self.dit(f"EsquisseDecalee {q(f'{f.nom} section {k}')}, {q(f.axe)}, {n(h)}")
                 self.appel("Contour", chemin([polygone(pts)]), " ")
-                self.dit("Figer")
-                self.dit("Section")
+                self.dit(f"Section {k}")
             self.attendu(i)
             self.dit(f"Lisser {q(f.nom)}")
         else:
@@ -178,11 +178,11 @@ class Ecrivain:
             self.dit(f"Variable {q(nom)}, {n(val)}")
         for c, e in self.eq:
             self.dit(f"Lier {q(c)}, {q(e)}")
-        self.dit("Fin")
-        tete = ["' " + "-" * 91, f"' {sans_accent(self.p.titre)}", "' " + "-" * 91, f"Private Sub {self.sub}()"]
+        self.dit(f"Fin {len(self.p.fonctions)}")
+        tete = ["' " + "-" * 91, f"' {sans_accent(self.p.titre)}", "' " + "-" * 91, f"Private Sub {self.sub}(ByVal numero As Long)"]
         if any(x.strip().startswith("c = ") for x in self.L):
             tete.append("    Dim c As String")
-        return "\n".join(tete + [f"    Debut {q(self.p.nom)}, {q(sans_accent(self.p.titre))}, {self.combien}"] + self.L + ["End Sub", ""])
+        return "\n".join(tete + [f"    Debut numero, {q(self.p.nom)}, {q(sans_accent(self.p.titre))}, {self.combien}"] + self.L + ["End Sub", ""])
 
 
 def sans_accent(s):
@@ -215,9 +215,12 @@ def main():
     moteur = moteur.replace("Const NB_PIECES = 0               ' ecrit par macro.py", f"Const NB_PIECES = {len(pieces)}")
     index = ["' " + "=" * 91, "'  LES PIECES", "' " + "=" * 91, "Private Function NomDePiece(ByVal i As Long) As String", "    Select Case i"]
     index += [f"        Case {k}: NomDePiece = {q(e.p.nom)}" for k, (e, _c) in enumerate(pieces, 1)] + ["    End Select", "End Function", ""]
-    index += ["Private Sub AppelerPiece(ByVal i As Long)", "    Select Case i"] + [f"        Case {k}: {e.sub}" for k, (e, _c) in enumerate(pieces, 1)] + ["    End Select", "End Sub", ""]
-    texte = moteur + "\n".join(index) + "\n" + "\n".join(subs)
+    index += ["Private Sub AppelerPiece(ByVal i As Long)", "    Select Case i"] + [f"        Case {k}: {e.sub} i" for k, (e, _c) in enumerate(pieces, 1)] + ["    End Select", "End Sub", ""]
+    avant, principal = moteur.split("'@PIECES@\n")
+    texte = avant + "\n".join(index) + "\n" + "\n".join(subs) + "\n" + principal
     assert texte.isascii() and max(len(x) for x in texte.split("\n")) < 1000
+    procs = re.findall(r"(?m)^(?:Private )?(?:Sub|Function) (\w+)\((.*)\)", texte)                # SolidWorks lance le dernier sous-programme sans argument
+    assert procs[-1] == ("main", "") and all(a for _n, a in procs[:-1]), [n for n, a in procs if not a]
     os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
     with open(SORTIE, "w", encoding="ascii", newline="\r\n") as f:
         f.write(texte)

@@ -112,18 +112,18 @@ def socle():
     for da in (-42, 42):                                                               # deux fentes d'attache des câbles
         t = math.radians(da)
         fentes.append(polygone([(x * math.cos(t) - y * math.sin(t), x * math.sin(t) + y * math.cos(t)) for x, y in ((idia / 2 - 3, -1.6), (od, -1.6), (od, 1.6), (idia / 2 - 3, 1.6))]))
-    p.moins("Fentes d'attache des cables", "Z", zb + 2.5, zb + 8, *fentes)
+    p.moins("Fentes pour attacher les cables", "Z", zb + 2.5, zb + 8, *fentes)
     z = zb + F.PEAU_M3[0]
     p.moins("Percage M3 du fond", "Z", zb, zb + 8.2, cercle(x0, 0, M3()))
-    p.moins("Fente d'ecrou M3 du fond", "Z", z, z + F.H_FENTE_M3, rect(-40, x0 + 3.3, -2.85, 2.85, H=V("Ecrou_M3_largeur", 5.7)))
-    p.repeter("Vis du fond a plus 94 degres", "Z", ["Percage M3 du fond", "Fente d'ecrou M3 du fond"], 2, 94)
-    p.repeter("Vis du fond a moins 94 degres", "Z", ["Percage M3 du fond", "Fente d'ecrou M3 du fond"], 2, -94)
+    p.moins("Fente pour ecrou M3 du fond", "Z", z, z + F.H_FENTE_M3, rect(-40, x0 + 3.3, -2.85, 2.85, H=V("Ecrou_M3_largeur", 5.7)))
+    p.repeter("Vis du fond a plus 94 degres", "Z", ["Percage M3 du fond", "Fente pour ecrou M3 du fond"], 2, 94)
+    p.repeter("Vis du fond a moins 94 degres", "Z", ["Percage M3 du fond", "Fente pour ecrou M3 du fond"], 2, -94)
     r, z = 27.0, F.Z_SOCLE - F.PEAU_M3[1] - F.H_FENTE_M3                               # vis de la couronne : à 90°, 210° et 330° dans ce repère
-    p.plus("Table d'ecrou", "Z", 55.0, 59.5, rect(-4.5, 4.5, 24.5, idia / 2 + 0.5))
-    p.repeter("Tables d'ecrous x3", "Z", ["Table d'ecrou"], 3, 120)
+    p.plus("Table pour ecrou", "Z", 55.0, 59.5, rect(-4.5, 4.5, 24.5, idia / 2 + 0.5))
+    p.repeter("Tables pour ecrous x3", "Z", ["Table pour ecrou"], 3, 120)
     p.moins("Percage M3 de la couronne", "Z", 54.0, F.Z_SOCLE + 1, cercle(0, r, M3()))
-    p.moins("Fente d'ecrou M3 de la couronne", "Z", z, z + F.H_FENTE_M3, rect(-2.85, 2.85, r - 3.3, 40, L=V("Ecrou_M3_largeur", 5.7)))
-    p.repeter("Vis de la couronne x3", "Z", ["Percage M3 de la couronne", "Fente d'ecrou M3 de la couronne"], 3, 120)
+    p.moins("Fente pour ecrou M3 de la couronne", "Z", z, z + F.H_FENTE_M3, rect(-2.85, 2.85, r - 3.3, 40, L=V("Ecrou_M3_largeur", 5.7)))
+    p.repeter("Vis de la couronne x3", "Z", ["Percage M3 de la couronne", "Fente pour ecrou M3 de la couronne"], 3, 120)
     return p
 
 
@@ -161,8 +161,8 @@ def couronne():
     p.moins("Lamage M3", "Z", F.Z_VOILE - F.TETE_M3, F.Z_VOILE - F.TETE_M3 + 5, cercle(27.0, 0, 6.4))
     p.repeter("Vis M3 x3", "Z", ["Percage M3", "Lamage M3"], 3, 120)
     p.plus("Ergot de butee", "Z", F.Z_VOILE - 1, F.ZA + 2.5, rect(-4, 4, -54.5, -(F.R_BRIDE + 1.2)))
-    p.plus("Renfort de l'aimant", "Z", F.Z_VOILE - 1, z1, rect(-4, 4, -54.5, -53.5))
-    p.moins("Logement de l'aimant", "Z", z1 - 2.6, z1 + 0.4, cercle(0, -F.R_AIMANT, 5.1))
+    p.plus("Renfort pour aimant", "Z", F.Z_VOILE - 1, z1, rect(-4, 4, -54.5, -53.5))
+    p.moins("Logement pour aimant", "Z", z1 - 2.6, z1 + 0.4, cercle(0, -F.R_AIMANT, 5.1))
     return p
 
 
@@ -197,7 +197,7 @@ def potence():
     for nom, z, s in (("Cretes du dessous", z0, -1), ("Cretes du dessus", z1, 1)):
         p.plus(nom, "Y", -24, 20, *[polygone(F.crete(sg * x, z, s)) for x in F.CRETES["potence"] for sg in (-1, 1)])
     p.moins("Passage du boulon M8", "Z", z0 - 5, z0 + 35, cercle(0, 0, V("D_percage_M8", F.D_M8)))
-    p.moins("Puits de l'ecrou M8", "Z", F.Z_SERRE, F.Z_SERRE + 40, goutte(0, 0, 26.0, "+u"))
+    p.moins("Puits pour ecrou M8", "Z", F.Z_SERRE, F.Z_SERRE + 40, goutte(0, 0, 26.0, "+u"))
     p.moins("Logement du capteur Hall", "Z", z0 - 1, z0 + 2.2, rect(-2.4, 2.4, -F.R_HALL - 3, -24))
     trous = [(x, -F.C + v) for x, v in F.V_M5]
     p.moins("Percages M5 du berceau", "Z", z0 - 1, z0 + 29, *quatre(trous, M5()))
@@ -235,7 +235,7 @@ def bras_dessine(sg):
         p.moins("Degagement de la vis du fin de course", "Y", -21, -18.5, cercle(F.XD - 5.0, F.ZT + F.Z_VIS_FDC, 4.5))
     x, z, (y0, y1, q, r) = F.X_VIS_BRAS, F.Z_VIS_BRAS, F.RAINURE
     p.moins("Percage M5 de la console", "Y", -21, -7, cercle(x, z, M5()))
-    p.moins("Fente de l'ecrou de la console", "Y", -15.4, -10.0, rect(x - 4.1, x + 4.1, Z0 - 1, z + 4.75))
+    p.moins("Fente pour ecrou de la console", "Y", -15.4, -10.0, rect(x - 4.1, x + 4.1, Z0 - 1, z + 4.75))
     p.moins("Encoche du crochet", "X", F.X_CONSOLE[0] - 0.5, F.X_CONSOLE[3] + 0.5,
             polygone([(-21, Z1 + 1), (-21, Z1 - q), (y0, Z1 - q), (y0, Z1 - r), (y1, Z1 - r), (y1 + r, Z1), (y1 + r, Z1 + 1)]))
     return p
@@ -279,7 +279,7 @@ def console_droite():
     p.moins("Puits de la tete M5", "Y", -50, -33, goutte(x, z, 16.0, "-u"))
     x = BO.VIS_FOND[0]
     p.moins("Percage M5 de la boite", "Y", -50, -20, cercle(x, zb, M5()))
-    p.moins("Logement de l'ecrou de la boite", "Y", yb + 6, yb + 18, hexagone(x, zb, ECROU_M5(), "u"))
+    p.moins("Logement pour ecrou de la boite", "Y", yb + 6, yb + 18, hexagone(x, zb, ECROU_M5(), "u"))
     return p
 
 
@@ -302,14 +302,14 @@ def palier_axe():
     xe, rl = xf + F.LEVRE, F.D_LEVRE / 2
     p.moins("Logement du 608", "X", x0 - 1, xf, cercle(0, zt, V("D_logement_608", F.D608)))
     p.moins("Trou de la levre", "X", xf - 1, xe + 1, cercle(0, zt, V("D_levre", F.D_LEVRE)))
-    p.moins("Logement de la bague et de l'ecrou M8", "X", xe, xe + 40, cercle(0, zt, 25.0))
-    p.moins("Pontage, premiere couche", "X", xe - 0.25, xe + 0.1, rond_coupe(0, zt, 25.0, rl, "Largeur"))
-    p.moins("Pontage, deuxieme couche", "X", xe - 0.5, xe - 0.2, rect(-rl, rl, zt - rl, zt + rl))
+    p.moins("Logement pour bague et ecrou M8", "X", xe, xe + 40, cercle(0, zt, 25.0))
+    p.moins("Pontage premiere couche", "X", xe - 0.25, xe + 0.1, rond_coupe(0, zt, 25.0, rl, "Largeur"))
+    p.moins("Pontage deuxieme couche", "X", xe - 0.5, xe - 0.2, rect(-rl, rl, zt - rl, zt + rl))
     p.moins("Percages M5", "X", F.XD + 9, F.XD + 17, *quatre([(y, zt + z) for y, z in F.VIS_PALIER], M5()))
     xv, zv = F.XD - 5.0, zt + F.Z_VIS_FDC
     p.moins("Percage M3 du fin de course", "Y", -26, -18, cercle(xv, zv, M3()))
-    p.moins("Logement de l'ecrou M3", "Y", -19.0 - 3.75, -19.0, hexagone(xv, zv, 5.75, "u"))
-    p.plus("Nervure d'appui", "Z", zv - 12, zv + 12, polygone([(xv + 5.2, -25.0), (xv + 5.2, -26.7), (xv + 6.6, -26.7), (xv + 8.3, -25.0)]))
+    p.moins("Logement pour ecrou M3", "Y", -19.0 - 3.75, -19.0, hexagone(xv, zv, 5.75, "u"))
+    p.plus("Nervure de soutien", "Z", zv - 12, zv + 12, polygone([(xv + 5.2, -25.0), (xv + 5.2, -26.7), (xv + 6.6, -26.7), (xv + 8.3, -25.0)]))
     return p
 
 
@@ -339,7 +339,7 @@ def base_ferrure(p, sg, ep):
     y0, z0 = -F.AX[0], -F.AX[1]
     a, b = sorted((sg * F.HW, sg * (F.HW + ep)))
     p.plus("Plaque contre le cadre", "X", a, b, rect(y0 - 22, y0 + 22, z0 - 14.5, z0 + 14.5, 4))
-    p.plus("Moyeu de l'axe", "X", a, b, cercle(0, 0, 34))
+    p.plus("Moyeu du pivot", "X", a, b, cercle(0, 0, 34))
 
 
 def ferrure_gauche():
@@ -385,13 +385,13 @@ def berceau():
     p.moins("Place de la vis et de la roue", "Y", v0 + 5, v1 + 1, rect(-20.15, 20.15, F.W_INT - 1, d - 9, L=V("Largeur_du_tenon", 40.3)))
     p.moins("Passage des epaulements", "X", -u0, u0, fente(F.D_EPAUL + 3.2, 0, 60))
     for nom, s in (("cote moteur", -1), ("cote molette", 1)):
-        p.moins(f"Logement du 6800, {nom}", "X", *sorted((s * (u0 - 0.5), s * (u0 + F.R6800["B"] + F.JEU_LONG))), fente(V("D_logement_6800", F.D6800), 0, 60))
-        p.moins(f"Levre, {nom}", "X", *sorted((s * u0, s * (u1 + 1))), fente(V("D_levre", 16.0), 0, 60))
+        p.moins(f"Logement du 6800 {nom}", "X", *sorted((s * (u0 - 0.5), s * (u0 + F.R6800["B"] + F.JEU_LONG))), fente(V("D_logement_6800", F.D6800), 0, 60))
+        p.moins(f"Levre {nom}", "X", *sorted((s * u0, s * (u1 + 1))), fente(V("D_levre", 16.0), 0, 60))
     p.moins("Passage de la roue", "Z", 6.5 - 30, 6.5, cercle(0, F.C, 2 * (F.RT + 1.3)))
     vis = F.oreilles()
     p.moins("Percages M3 du moteur", "X", -u1 - 0.5, -u1 + 12, *quatre(vis, M3()))
     for nom, (y, z), vers in (("dessus", vis[0], v1 + 1), ("dessous", vis[1], v0 - 1)):
-        p.moins(f"Fente de l'ecrou M3, par le {nom}", "X", F.U_MOT + 6.4, F.U_MOT + 9.0, rect(*sorted((y - math.copysign(3.25, vers), vers)), z - 2.9, z + 2.9, H=V("Ecrou_M3_largeur", 5.8)))
+        p.moins(f"Fente pour ecrou M3 par le {nom}", "X", F.U_MOT + 6.4, F.U_MOT + 9.0, rect(*sorted((y - math.copysign(3.25, vers), vers)), z - 2.9, z + 2.9, H=V("Ecrou_M3_largeur", 5.8)))
     p.moins("Lumieres de reglage M5", "Z", F.W_EXT - 6, F.W_EXT + 1, *[oblong(x, y, M5(), 2.0, "v") for x, y in F.V_M5])
     return p
 
@@ -429,15 +429,15 @@ def vis_sans_fin():
     p.plus("Ame du filet", "X", z0 - 2, -(z0 - 2), cercle(0, 0, V("D_fond_de_filet", 2 * rf)))
     p.filet("Filet au pas de 3", 1, z0, 2 * fil + 4 * pas, pas, rf, prof, filet(z0, 2 * fil + 4 * pas, pas, rf, prof))
     for nom, s in (("cote moteur", -1), ("cote molette", 1)):
-        p.moins(f"Coupe du filet, {nom}", "X", *sorted((s * fil, s * (2 - z0 + 1.5))), cercle(0, 0, 3 * rc))
+        p.moins(f"Coupe du filet {nom}", "X", *sorted((s * fil, s * (2 - z0 + 1.5))), cercle(0, 0, 3 * rc))
     re, rq, xa, xb = F.D_EPAUL / 2, F.D_PORTEE / 2, F.U1 - m["boss_h"] - 0.5, F.U0 + F.R6800["B"] - 0.3
     for nom, s, bout in (("cote moteur", -1, xa), ("cote molette", 1, xb)):
-        p.tour_plus(f"Epaulement et portee, {nom}", "X", [(s * fil, 0), (s * fil, rf), (s * (fil + 3.5), re), (s * F.U0, re), (s * F.U0, rq + F.CONE), (s * (F.U0 + F.CONE), rq),
+        p.tour_plus(f"Epaulement et portee {nom}", "X", [(s * fil, 0), (s * fil, rf), (s * (fil + 3.5), re), (s * F.U0, re), (s * F.U0, rq + F.CONE), (s * (F.U0 + F.CONE), rq),
                                                           (s * (bout - 0.5), rq), (s * bout, rq - 0.5), (s * bout, 0)])
     rd, plat, fin = 2.5 + F.JEU_ARBRE / 2, (m["meplat"] + F.JEU_ARBRE) / 2, F.U1 - m["arbre"] - 0.7
     dd = V("D_douille", 2 * rd)
-    p.moins("Douille ronde de l'arbre", "X", -xa, -F.U1 + m["arbre"] - m["l_meplat"] + F.FOND_ROND, cercle(0, 0, dd))
-    p.moins("Douille a meplats de l'arbre", "X", -xa, -fin, rond_coupe(0, 0, dd, plat))
+    p.moins("Douille ronde du moteur", "X", -xa, -F.U1 + m["arbre"] - m["l_meplat"] + F.FOND_ROND, cercle(0, 0, dd))
+    p.moins("Douille a meplats du moteur", "X", -xa, -fin, rond_coupe(0, 0, dd, plat))
     p.tour_moins("Entree conique de la douille", "X", [(-xa, 0), (-xa, rd + 0.6), (-xa + 0.6, rd), (-xa + 0.6, 0)])
     p.plus("Col du filet de la molette", "X", xb - 0.5, x0 + 0.5, cercle(0, 0, 2 * rb))
     p.moins("Trou de la tige de 4 mm", "X", F.COEUR["fond"], x1 + 1, cercle(0, 0, V("D_trou_de_la_tige", F.COEUR["trou"])))
@@ -477,7 +477,7 @@ def support_fdc():
     p.moins("Coupe du haut", "X", x0 - 1, x0 + 11, rect(-120, 0, F.Z_HAUT, F.ZT + 80))
     p.moins("Lumiere de reglage M3", "Y", -60, -20, chapelet(xv, zv, M3(), 0.5, 7))
     p.moins("Place de la tete M3", "Y", -90, y0 - 7.0, rect(xv - 3.2, xv + 3.2, zv - 4.8, zv + 4.8))
-    p.plus("Pions du micro-rupteur", "X", x0 - F.SW[1] - 1.5, x0 + 0.1, *quatre([q(x, 0.9 + F.SW[2] - 2.9) for x in (-4.75, 4.75)], V("D_pions", 2.2)))
+    p.plus("Pions du micro rupteur", "X", x0 - F.SW[1] - 1.5, x0 + 0.1, *quatre([q(x, 0.9 + F.SW[2] - 2.9) for x in (-4.75, 4.75)], V("D_pions", 2.2)))
     return p
 
 
@@ -487,7 +487,7 @@ def capteur_boitier():
     a, m, e, z0 = c["cote"] / 2, c["mur"] / 2, c["plancher"], -c["corps"]
     lx, ly, f = c["bpw"][0] / 2 + c["jeu"], c["bpw"][1] / 2 + c["jeu"], c["fenetre"] / 2
     p.plus("Corps", "Z", z0, e, rect(-a, a, -a, a, L=V("Cote_du_boitier", 2 * a), H=V("Cote_du_boitier", 2 * a)))
-    p.plus("Croix d'ombre", "Z", e - 0.5, e + c["h"], polygone([(-a, -m), (-m, -m), (-m, -a), (m, -a), (m, -m), (a, -m), (a, m), (m, m), (m, a), (-m, a), (-m, m), (-a, m)],
+    p.plus("Croix du capteur", "Z", e - 0.5, e + c["h"], polygone([(-a, -m), (-m, -m), (-m, -a), (m, -a), (m, -m), (a, -m), (a, m), (m, m), (m, a), (-m, a), (-m, m), (-a, m)],
                                                                cotes=[("Epaisseur_mur", "V", ("0s", "10s"), V("Epaisseur_des_murs", 2 * m))]))
     p.moins("Logements des photodiodes", "Z", z0 - 1, 0, *[rect(x - lx, x + lx, y - ly, y + ly) for x, y in G.xy_photodiodes()])
     p.moins("Fenetres", "Z", -1, e + 0.01, *[rect(x - f, x + f, y - f, y + f) for x, y in G.xy_photodiodes()])
@@ -503,7 +503,7 @@ def capteur_support():
     pts = [(x0, zd - j), (x0 - 7, zd - j), (x0 - 7, zd - j - 2.4), (x0 + t, zd - j - 2.4), (x0 + t, zp - t - 3), (x0 + t + 3, zp - t), (a + 3.5, zp - t)]
     pts += [(a + 3.5, zp + 5.0), (a - 1.5 + j, zp + 3.4 - 2 * j), (a - 1.5 + j, zp + 1.8 + j), (a + j, zp + 1.8 + j), (a + j, zp)]
     pts += [(-a - j, zp), (-a - j, zp + 1.8 + j), (-a + 1.5 - j, zp + 1.8 + j), (-a + 1.5 - j, zp + 3.4 - 2 * j), (x0, zp + 5.6)]
-    p.plus("Profil de l'equerre", "Y", -a - 2, a, polygone(pts))
+    p.plus("Profil en equerre", "Y", -a - 2, a, polygone(pts))
     p.plus("Butee du boitier", "Y", -a - 2, -a - j, rect(x0, a + 3.5, zp - t, zp + 5.0))
     q = c["passage"] / 2
     p.moins("Fente des fils", "Z", zp - t - 7, zp + 0.01, rect(-q, q, -q, a + 1))
@@ -544,14 +544,14 @@ def eprouvette():
     p.plus("Morceau de couronne", "Z", 0, F.E_SECT, bas(secteur(F.RT, a0 - pas / 2, a0 + (n + 0.5) * pas, F.RT - 9)))
     creux_deplaces(p, a0, dy, n)
     p.plus("Plaque", "Z", 0, 6, rect(-36, 36, -52, 3, 3))
-    p.moins("Logements de 6800, du serre au large", "Z", 1, 6.2, *[cercle(-23 + 23 * i, -12, F.D6800 + d) for i, d in enumerate((-0.1, 0.0, 0.1))])
+    p.moins("Logements de 6800 du serre au large", "Z", 1, 6.2, *[cercle(-23 + 23 * i, -12, F.D6800 + d) for i, d in enumerate((-0.1, 0.0, 0.1))])
     p.moins("Trous sous les 6800", "Z", -1, 7, *[cercle(-23 + 23 * i, -12, 14) for i in range(3)])
     p.moins("Logement de 608", "Z", 1, 6.2, cercle(-20, -36, F.D608))
     p.moins("Trou sous le 608", "Z", -1, 7, cercle(-20, -36, 17))
     p.moins("Percage M5", "Z", -1, 7, cercle(22, -36, M5()))
-    p.plus("Portee d'un 6800", "Z", 5.5, 12.5, cercle(3, -36, F.D_PORTEE))
-    p.moins("Douille de l'arbre du moteur", "Z", -1, 14, tourner_plan(rond_coupe(-36, -3, 5 + F.JEU_ARBRE, (G.MOT_28["meplat"] + F.JEU_ARBRE) / 2)))
-    p.moins("Logement d'un ecrou M5", "Z", 1.5, 7.5, hexagone(22, -36, ECROU_M5(), "u"))
+    p.plus("Portee du 6800", "Z", 5.5, 12.5, cercle(3, -36, F.D_PORTEE))
+    p.moins("Douille du moteur", "Z", -1, 14, tourner_plan(rond_coupe(-36, -3, 5 + F.JEU_ARBRE, (G.MOT_28["meplat"] + F.JEU_ARBRE) / 2)))
+    p.moins("Logement pour ecrou M5", "Z", 1.5, 7.5, hexagone(22, -36, ECROU_M5(), "u"))
     p.plus("Anneau du 6806", "Z", 0, 6, cercle(0, -74, 50), cercle(0, -74, 38))
     p.moins("Logement de 6806", "Z", 1, 6.2, cercle(0, -74, D42), cercle(0, -74, 29.9 + 2))
     p.plus("Bout du tube du moyeu", "Z", 0, 9, cercle(0, -74, 30 + G.AJ["moyeu"]), cercle(0, -74, 24))

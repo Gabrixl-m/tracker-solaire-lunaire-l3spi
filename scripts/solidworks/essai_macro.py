@@ -32,6 +32,8 @@ MACRO = os.path.join(W.F.RG.SOLIDWORKS, "Construire_pieces.swb")
 def adapter(code):
     """Le code de la macro, avec le faux SolidWorks à la place du vrai : {module: code}. LibreOffice n'accepte pas un module aussi long : les sous-programmes des
     pièces sont répartis dans d'autres modules, et « Private » devient « Public » pour qu'ils se voient."""
+    entree = re.findall(r"(?m)^(?:Private |Public )?(?:Sub|Function) (\w+)\(\)", code)
+    assert entree == ["main"], f"SolidWorks lancerait {entree[-1]}, le dernier sous-programme sans argument"
     def remplace(a, b, n=None):
         nonlocal code
         assert code.count(a) and (n is None or code.count(a) == n), (a, code.count(a))
@@ -68,8 +70,8 @@ Private Sub Annonce(ByVal t As String)
 End Sub
 """
     code = re.sub(r"(?m)^Private (Sub|Function)", r"Public \1", code[code.index("Option Explicit"):])
-    k = re.search(r"(?m)^Public Sub P01_", code).start()
-    moteur, pieces = code[:k], re.findall(r"(?ms)^Public Sub P\d\d_.*?^End Sub\n", code[k:])
+    motif = r"(?ms)^Public Sub P\d\d_.*?^End Sub\n"
+    moteur, pieces = re.sub(motif, "", code), re.findall(motif, code)
     tete = "Option VBASupport 1\nOption Explicit\n"
     modules = {"Macro": moteur.replace("Option Explicit", tete + "Dim FauxSW As Object, Reponse As String, Messages As String", 1) + ajout}
     for p in pieces:

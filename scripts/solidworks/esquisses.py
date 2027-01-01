@@ -11,6 +11,7 @@ Une pièce (Piece) est une liste de fonctions, comme dans l'arbre de création d
 Plans : l'axe X est normal au plan (y, z), l'axe Y au plan (x, z), l'axe Z au plan (x, y). Cotes en mm, angles en degrés.
 """
 import math
+import re
 
 import cadquery as cq
 import numpy as np
@@ -408,7 +409,8 @@ class Piece:
         self.fonctions = []
 
     def _ajoute(self, f):
-        assert f.nom.isascii() and len(f.nom) <= 44 and "@" not in f.nom and f.nom not in [g.nom for g in self.fonctions], f.nom
+        # lettres, chiffres et espaces seulement : une apostrophe dans un nom coupe les équations de SolidWorks
+        assert re.fullmatch(r"[A-Za-z0-9 _]{1,44}", f.nom) and f.nom not in [g.nom for g in self.fonctions], f.nom
         self.fonctions.append(f)
         return f
 

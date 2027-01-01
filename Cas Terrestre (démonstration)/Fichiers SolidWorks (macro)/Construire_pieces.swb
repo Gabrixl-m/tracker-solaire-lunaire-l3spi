@@ -8,6 +8,9 @@
 '
 '  Ce fichier est ecrit par scripts/solidworks/macro.py : ne pas le modifier a la main,
 '  sauf les reglages ci-dessous. Il n'y a aucun accent, pour que SolidWorks le lise partout.
+'
+'  SolidWorks lance le dernier sous-programme sans argument : ce doit etre main, a la fin du
+'  fichier. Tous les autres ont donc au moins un argument.
 ' ===========================================================================================
 Option Explicit
 
@@ -27,6 +30,7 @@ Dim Doc As Object                 ' la piece en cours
 Dim PlanBase(2) As Object         ' plans de base normaux a X, a Y et a Z
 Dim AxeRef(2) As Object           ' axes de reference X, Y et Z, crees au besoin
 Dim Origine As Object             ' point d'origine
+Dim NomOrigine As String, MemoOrigine As Long      ' la facon de le designer qui a marche
 
 ' --- Esquisse en cours ----------------------------------------------------------------------
 Dim Esq As Object, EsqFeat As Object
@@ -60,57 +64,21 @@ Dim BV As Double, BX As Double, BYY As Double, BZ As Double, BA As Double     ' 
 Dim NbEq As Long, EqTexte(400) As String
 
 ' --- Rapport --------------------------------------------------------------------------------
-Dim Dossier As String, NomPiece As String, TitrePiece As String, QuantitePiece As Long
+Dim Dossier As String, NomPiece As String, TitrePiece As String, QuantitePiece As Long, NumeroPiece As Long
 Dim ModeCotes As Boolean, ModeEquations As Boolean
-Dim NbCotesOk As Long, NbCotesKo As Long, NbRelOk As Long, NbRelKo As Long
+Dim NbCotesOk As Long, NbCotesKo As Long, NbRelKo As Long, RelRatees As Long
 Dim NbEsq As Long, NbEsqFixes As Long, NbEcarts As Long
 Dim Reussie As Boolean, Constat As String, Alertes As String
 Dim Ecrite As String, NbNonEcrites As Long         ' fichier de la piece en cours, s'il vient d'etre ecrit ; fichiers impossibles a ecrire
 Dim Prefs(5) As Boolean
 
 ' ===========================================================================================
-'  PROGRAMME PRINCIPAL
+'  CONDUITE
 ' ===========================================================================================
-Sub main()
-    Dim rep As String, i As Long, prem As Long, der As Long, bons As Long, k As Long, t As Double
-    Set swApp = Application.SldWorks
-    rep = Trim(InputBox(Menu(), "Pieces du tracker solaire", "1"))
-    If rep = "" Then Exit Sub
-    If UCase(Left(rep, 1)) = "T" Then
-        prem = 1: der = NB_PIECES
-    ElseIf InStr(rep, "-") > 1 Then
-        k = InStr(rep, "-")
-        prem = Val(Left(rep, k - 1)): der = Val(Mid(rep, k + 1))
-    Else
-        prem = Val(rep): der = prem
-    End If
-    If prem < 1 Or der > NB_PIECES Or der < prem Then
-        MsgBox "Reponse non comprise : " & rep & Chr(13) & "Tape un numero de 1 a " & NB_PIECES & ", ou TOUT."
-        Exit Sub
-    End If
-    Set Maths = swApp.GetMathUtility()
-    PreparerDossier
-    Preferences True
-    Journal "=== " & Format(Now, "dd/mm/yyyy hh:mm") & " - SolidWorks " & swApp.RevisionNumber() & " - pieces " & prem & " a " & der & " ==="
-    t = Timer
-    For i = prem To der
-        If ConstruirePiece(i) Then bons = bons + 1
-    Next
-    Preferences False
-    Journal "=== " & bons & " piece(s) identique(s) sur " & (der - prem + 1) & ", en " & Format((Timer - t) / 60, "0.0") & " min ==="
-    Journal ""
-    If NbNonEcrites > 0 Then MsgBox NbNonEcrites & " fichier(s) impossible(s) a enregistrer : ferme les pieces deja ouvertes, puis recommence."
-    If bons = der - prem + 1 Then
-        MsgBox bons & " piece(s) construite(s), toutes identiques a l'original." & Chr(13) & Chr(13) & "Elles sont dans :" & Chr(13) & Dossier
-    Else
-        MsgBox bons & " piece(s) identique(s) sur " & (der - prem + 1) & "." & Chr(13) & "Le detail est dans Rapport.txt :" & Chr(13) & Dossier
-    End If
-End Sub
-
-Private Function Menu() As String
+Private Function Menu(ByVal nb As Long) As String
     Dim i As Long, s As String
     s = "Quelle piece construire ? Un numero, ou TOUT (ou 3-7 pour plusieurs)." & Chr(13) & "Commence par la 1, c'est la plus simple." & Chr(13) & Chr(13)
-    For i = 1 To NB_PIECES
+    For i = 1 To nb
         s = s & i & " " & NomDePiece(i) & IIf(i Mod 2 = 0, Chr(13), "   ")
     Next
     Menu = s
@@ -144,7 +112,7 @@ Souci:
 Suite:
     On Error Resume Next
     Reussie = False
-    Journal "ECART   " & NomPiece & " : " & Constat & Alertes
+    Journal "ECART   " & NumeroPiece & " " & NomPiece & " : " & Constat & Alertes
     If Not Doc Is Nothing Then
         If Not GARDER_OUVERTES Then swApp.CloseDoc Doc.GetTitle()
     End If
@@ -154,27 +122,27 @@ End Sub
 ' ===========================================================================================
 '  DOSSIER, RAPPORT ET PREFERENCES
 ' ===========================================================================================
-Private Sub PreparerDossier()
+Private Sub PreparerDossier(ByVal nom As String)
     Dim racine As String, k As Long
     On Error Resume Next
     racine = swApp.GetCurrentMacroPathName()
     k = InStrRev(racine, "\")
     If k > 0 Then racine = Left(racine, k - 1) Else racine = ""
     If racine = "" Then racine = Environ("USERPROFILE") & "\Documents"
-    Dossier = racine & "\" & DOSSIER_SORTIE
-    If Not DossierPret() Then
-        Dossier = Environ("USERPROFILE") & "\Documents\" & DOSSIER_SORTIE      ' dossier protege : on ecrit dans Documents
-        DossierPret
+    Dossier = racine & "\" & nom
+    If Not DossierPret(Dossier) Then
+        Dossier = Environ("USERPROFILE") & "\Documents\" & nom     ' dossier protege : on ecrit dans Documents
+        DossierPret Dossier
     End If
 End Sub
 
-Private Function DossierPret() As Boolean
+Private Function DossierPret(ByVal chemin As String) As Boolean
     Dim n As Long
     On Error Resume Next
-    If Dir(Dossier, 16) = "" Then MkDir Dossier
+    If Dir(chemin, 16) = "" Then MkDir chemin
     Err.Clear
     n = FreeFile
-    Open Dossier & "\Rapport.txt" For Append As #n
+    Open chemin & "\Rapport.txt" For Append As #n
     DossierPret = (Err.Number = 0)
     Close #n
 End Function
@@ -207,11 +175,11 @@ End Sub
 ' ===========================================================================================
 '  DEBUT ET FIN D'UNE PIECE
 ' ===========================================================================================
-Private Sub Debut(ByVal nom As String, ByVal titre As String, ByVal quantite As Long)
+Private Sub Debut(ByVal numero As Long, ByVal nom As String, ByVal titre As String, ByVal quantite As Long)
     Dim f As Object, modele As String, n As Long, v As Variant
-    NomPiece = nom: TitrePiece = titre: QuantitePiece = quantite
+    NomPiece = nom: TitrePiece = titre: QuantitePiece = quantite: NumeroPiece = numero
     EsqNom = "debut": NbFon = 0: NbTest = 0: NbEq = 0: NbSections = 0
-    NbCotesOk = 0: NbCotesKo = 0: NbRelOk = 0: NbRelKo = 0: NbEsq = 0: NbEsqFixes = 0: NbEcarts = 0
+    NbCotesOk = 0: NbCotesKo = 0: NbRelKo = 0: NbEsq = 0: NbEsqFixes = 0: NbEcarts = 0
     PV = 0: PX = 0: PY = 0: PZ = 0: QV = 0: QX = 0: QY = 0: QZ = 0
     Set Doc = Nothing
     modele = swApp.GetUserPreferenceStringValue(8)                ' modele de piece par defaut
@@ -231,39 +199,42 @@ Private Sub Debut(ByVal nom As String, ByVal titre As String, ByVal quantite As 
             Set PlanBase(2 - n) = f
             n = n + 1
         ElseIf f.GetTypeName2() = "OriginProfileFeature" Then
+            NomOrigine = f.Name
+            On Error Resume Next                                  ' sinon, elle se designera autrement : voir Choisir
             v = f.GetSpecificFeature2().GetSketchPoints2()
             Set Origine = v(0)
+            On Error GoTo 0
         End If
         Set f = f.GetNextFeature()
     Loop
     If n < 3 Then Err.Raise 1002, , "plans de base introuvables"
-    VerifierPlans
+    VerifierPlans 3
 End Sub
 
 ' Les trois plans sont-ils bien normaux a Z, Y et X ? Sinon on les reclasse.
-Private Sub VerifierPlans()
+Private Sub VerifierPlans(ByVal nb As Long)
     Dim p(2) As Object, i As Long, k As Long
-    For i = 0 To 2
+    For i = 0 To nb - 1
         Set p(i) = PlanBase(i)
     Next
-    For i = 0 To 2
+    For i = 0 To nb - 1
         Doc.ClearSelection2 True
         p(i).Select2 False, 0
         Doc.SketchManager.InsertSketch True
         Set Esq = Doc.SketchManager.ActiveSketch
-        LireRepere
+        LireRepere Esq.ModelToSketchTransform
         For k = 0 To 2
             If Abs(RepM(k, 2)) > 0.9 Then Set PlanBase(k) = p(i)
         Next
-        FermerVide
+        FermerVide Doc.SketchManager
     Next
 End Sub
 
 ' Une esquisse vide disparait en se fermant ; si SolidWorks la garde, on la supprime.
-Private Sub FermerVide()
+Private Sub FermerVide(ByVal gestion As Object)
     Dim f As Object
     Doc.ClearSelection2 True
-    Doc.SketchManager.InsertSketch True
+    gestion.InsertSketch True
     Set f = Doc.FeatureByPositionReverse(0)
     If f.GetTypeName2() = "ProfileFeature" Then
         If Not IsArray(f.GetSpecificFeature2().GetSketchSegments()) Then Supprimer f
@@ -286,18 +257,19 @@ Private Sub Points(ByVal liste As String)
     Next
 End Sub
 
-Private Sub Fin()
+' attendues : le nombre de fonctions que la piece doit avoir.
+Private Sub Fin(ByVal attendues As Long)
     Dim chemin As String, e As Long, w As Long, dist As Double, eqOk As String, msg As String, ok As Boolean
     EsqNom = "fin"
     Doc.ClearSelection2 True
     Doc.ForceRebuild3 False
-    dist = EcartPoints()
-    ok = Conforme(dist)
-    Habiller
+    dist = EcartPoints(Doc)
+    ok = Conforme(dist) And NbFon = attendues
+    Habiller TitrePiece, QuantitePiece
     eqOk = ""
     If ok And ModeEquations And NbEq > 0 Then eqOk = PoserEquations(dist)
-    Mesurer
-    msg = NomPiece & " : volume " & N3(MV) & " mm3 (original " & N3(BV) & "), surface " & N3(MA) & " mm2 (" & N3(BA) & "), ecart maxi sur " & NbTest & " faces " & N5(dist) & " mm"
+    Mesurer Doc
+    msg = NumeroPiece & " " & NomPiece & " : volume " & N3(MV) & " mm3 (original " & N3(BV) & "), surface " & N3(MA) & " mm2 (" & N3(BA) & "), ecart maxi sur " & NbTest & " faces " & N5(dist) & " mm"
     msg = msg & " ; " & NbFon & " fonctions, " & NbCotesOk & " cotes, " & NbEsqFixes & " esquisses totalement contraintes sur " & NbEsq & eqOk
     If NbCotesKo + NbRelKo > 0 Then msg = msg & " ; " & NbCotesKo & " cotes et " & NbRelKo & " relations non posees"
     If NbEcarts > 0 Then msg = msg & " ; " & NbEcarts & " fonction(s) a revoir"
@@ -346,18 +318,18 @@ End Sub
 ' La piece finie est-elle l'original ? Volume, centre de gravite, surface, et un point sur chaque face.
 Private Function Conforme(ByVal dist As Double) As Boolean
     Dim tol As Double
-    Mesurer
+    Mesurer Doc
     If MV <= 0 Then Exit Function
     tol = 0.05 + 0.0001 * BV
     Conforme = Abs(MV - BV) < tol And Abs(MA - BA) < 0.1 + 0.0002 * BA And dist < 0.01
     If Abs(MX / MV - BX) + Abs(MY / MV - BYY) + Abs(MZ / MV - BZ) > 0.01 Then Conforme = False
 End Function
 
-Private Sub Habiller()
+Private Sub Habiller(ByVal titre As String, ByVal quantite As Long)
     On Error Resume Next
-    Doc.Extension.CustomPropertyManager("").Add3 "Designation", 30, TitrePiece, 1
+    Doc.Extension.CustomPropertyManager("").Add3 "Designation", 30, titre, 1
     Doc.Extension.CustomPropertyManager("").Add3 "Matiere", 30, "PETG", 1
-    Doc.Extension.CustomPropertyManager("").Add3 "Quantite", 30, CStr(QuantitePiece), 1
+    Doc.Extension.CustomPropertyManager("").Add3 "Quantite", 30, CStr(quantite), 1
 End Sub
 
 ' ===========================================================================================
@@ -379,7 +351,7 @@ Private Sub EsquisseDecalee(ByVal nom As String, ByVal axe As String, ByVal h As
         p.Name = "Plan " & nom
         OuvrirEsquisse nom, Rang(axe), h, p
         If Abs(RepO(2) + RepM(Rang(axe), 2) * h / 1000) < 0.0000001 Then Exit Sub
-        FermerVide
+        FermerVide Doc.SketchManager
         Supprimer p
     Next
     Err.Raise 1003, , "plan decale introuvable : " & nom
@@ -389,7 +361,7 @@ Private Sub OuvrirEsquisse(ByVal nom As String, ByVal axe As Long, ByVal h As Do
     EsqNom = nom: EsqAxe = axe: EsqH = h
     IU = IIf(axe = 0, 1, 0)
     IV = IIf(axe = 2, 1, 2)
-    NbSeg = 0: NbCotesU = 0: NbCotesV = 0
+    NbSeg = 0: NbCotesU = 0: NbCotesV = 0: RelRatees = 0
     BordU0 = 1E+30: BordU1 = -1E+30: BordV0 = 1E+30: BordV1 = -1E+30
     EsqFermee = False: EsqSoudee = False
     Doc.ClearSelection2 True
@@ -397,7 +369,7 @@ Private Sub OuvrirEsquisse(ByVal nom As String, ByVal axe As Long, ByVal h As Do
     Doc.SketchManager.InsertSketch True
     Set Esq = Doc.SketchManager.ActiveSketch
     If Esq Is Nothing Then Err.Raise 1004, , "l'esquisse " & nom & " ne s'ouvre pas"
-    LireRepere
+    LireRepere Esq.ModelToSketchTransform
 End Sub
 
 Private Function Rang(ByVal axe As String) As Long
@@ -405,9 +377,8 @@ Private Function Rang(ByVal axe As String) As Long
 End Function
 
 ' Passage des coordonnees du modele a celles de l'esquisse, demande a SolidWorks lui-meme.
-Private Sub LireRepere()
-    Dim tr As Object, q As Object, p(2) As Double, v As Variant, i As Long, j As Long
-    Set tr = Esq.ModelToSketchTransform
+Private Sub LireRepere(ByVal tr As Object)
+    Dim q As Object, p(2) As Double, v As Variant, i As Long, j As Long
     For i = 0 To 3
         For j = 0 To 2
             p(j) = 0
@@ -431,9 +402,9 @@ Private Function EY(ByVal u As Double, ByVal v As Double) As Double
     EY = RepO(1) + (RepM(IU, 1) * u + RepM(IV, 1) * v + RepM(EsqAxe, 1) * EsqH) / 1000
 End Function
 
-' L'axe u du plan est-il horizontal dans l'esquisse ?
-Private Function UHorizontal() As Boolean
-    UHorizontal = (Abs(RepM(IU, 0)) > 0.5)
+' Cet axe du modele est-il horizontal dans l'esquisse ?
+Private Function Horizontal(ByVal axe As Long) As Boolean
+    Horizontal = (Abs(RepM(axe, 0)) > 0.5)
 End Function
 
 ' Contours : "M u v" aller a ; "L u v" ligne jusqu'a ; "A cu cv u v s" arc de centre (cu, cv) jusqu'a (u, v) ; "C u v d" cercle.
@@ -518,7 +489,7 @@ Private Sub AxeDeRevolution(ByVal sensAxe As String)
     Doc.SketchManager.AddToDB = False
     If s Is Nothing Then Err.Raise 1006, , "axe de revolution refuse : " & EsqNom
     Set SegAxe = s
-    Souder
+    Souder Esq
     On Error Resume Next
     Doc.ClearSelection2 True
     If sensAxe = "u" Then
@@ -532,10 +503,10 @@ Private Sub AxeDeRevolution(ByVal sensAxe As String)
     Doc.ClearSelection2 True
 End Sub
 
-Private Sub LirePoints()
+Private Sub LirePoints(ByVal s As Object)
     Dim v As Variant, i As Long
     NbPts = 0
-    v = Esq.GetSketchPoints2()
+    v = s.GetSketchPoints2()
     If Not IsArray(v) Then Exit Sub
     NbPts = UBound(v) + 1
     ReDim PtObj(NbPts)
@@ -549,22 +520,19 @@ Private Sub LirePoints()
 End Sub
 
 ' Les traits qui se suivent partagent-ils bien leurs bouts ? Sinon on fusionne les points confondus.
-Private Sub Souder()
-    Dim i As Long, j As Long, avant As Long, fini As Boolean
-    LirePoints
+Private Sub Souder(ByVal s As Object)
+    Dim i As Long, j As Long, fini As Boolean
+    LirePoints s
     Do
         fini = True
         For i = 0 To NbPts - 2
             For j = i + 1 To NbPts - 1
                 If Abs(PtX(i) - PtX(j)) < 0.00000001 And Abs(PtY(i) - PtY(j)) < 0.00000001 Then
-                    avant = NbPts
-                    Doc.ClearSelection2 True
-                    PtObj(i).Select4 False, Nothing
-                    PtObj(j).Select4 True, Nothing
-                    Doc.SketchAddConstraints "sgMERGEPOINTS"
-                    LirePoints
-                    fini = (NbPts >= avant)
-                    If fini Then Alerter "points non fusionnes dans " & EsqNom
+                    If Fusionner(i, j) Then
+                        fini = False
+                    Else
+                        Alerter "points non fusionnes dans " & EsqNom
+                    End If
                     Exit For
                 End If
             Next
@@ -573,6 +541,30 @@ Private Sub Souder()
     Loop Until fini
     EsqSoudee = True
 End Sub
+
+' Deux points confondus deviennent un seul. Trois facons de le demander ; on recompte les points pour savoir si c'est fait.
+Private Function Fusionner(ByVal i As Long, ByVal j As Long) As Boolean
+    Dim k As Long, avant As Long, deux(1) As Object
+    On Error Resume Next
+    avant = NbPts
+    For k = 0 To 2
+        Doc.ClearSelection2 True
+        PtObj(i).Select4 False, Nothing
+        PtObj(j).Select4 True, Nothing
+        If k = 0 Then
+            Set deux(0) = PtObj(i)
+            Set deux(1) = PtObj(j)
+            Esq.RelationManager.AddRelation deux, 42
+        Else
+            Doc.SketchAddConstraints IIf(k = 1, "sgMERGEPOINTS", "sgCOINCIDENT")
+        End If
+        LirePoints Esq
+        If NbPts < avant Then
+            Fusionner = True
+            Exit Function
+        End If
+    Next
+End Function
 
 Private Function PointEn(ByVal u As Double, ByVal v As Double) As Long
     Dim i As Long, x As Double, y As Double, d As Double, mieux As Double
@@ -588,30 +580,38 @@ Private Function PointEn(ByVal u As Double, ByVal v As Double) As Long
     Next
 End Function
 
-' Selectionne un repere : "O" l'origine ; "3s", "3e", "3c" : debut, fin ou centre du trait 3 ; "3" : le trait.
-Private Function Choisir(ByVal rep As String, ByVal ajoute As Boolean) As Boolean
-    Dim n As Long, k As Long, c As String
+' Un repere designe un point ou un trait : "O" l'origine ; "3s", "3e", "3c" : debut, fin ou centre du trait 3 ; "3" : le trait.
+Private Function Repere(ByVal rep As String) As Object
+    Dim n As Long, k As Long
+    Set Repere = Nothing
     If rep = "O" Then
-        If Not Origine Is Nothing Then Choisir = Origine.Select4(ajoute, Nothing)
-        If Not Choisir Then Choisir = Doc.Extension.SelectByID2("", "EXTSKETCHPOINT", 0, 0, 0, ajoute, 0, Nothing, 0)
+        Set Repere = Origine
         Exit Function
     End If
     n = Val(rep)
-    c = Right(rep, 1)
-    If c = "s" Then
-        k = PointEn(SegU1(n), SegV1(n))
-    ElseIf c = "e" Then
-        k = PointEn(SegU2(n), SegV2(n))
-    ElseIf c = "c" Then
-        k = PointEn(SegCU(n), SegCV(n))
-    Else
-        Choisir = SegObj(n).Select4(ajoute, Nothing)
+    k = -1
+    Select Case Right(rep, 1)
+        Case "s": k = PointEn(SegU1(n), SegV1(n))
+        Case "e": k = PointEn(SegU2(n), SegV2(n))
+        Case "c": k = PointEn(SegCU(n), SegCV(n))
+        Case Else: Set Repere = SegObj(n)
+    End Select
+    If k >= 0 Then Set Repere = PtObj(k)
+End Function
+
+' Selectionne un repere. L'origine peut se designer de trois facons ; MemoOrigine retient celle qui marche.
+Private Function Choisir(ByVal rep As String, ByVal ajoute As Boolean) As Boolean
+    Dim o As Object
+    If rep = "O" And MemoOrigine > 0 Then
+        Choisir = Doc.Extension.SelectByID2(IIf(MemoOrigine = 1, "Point1@" & NomOrigine, ""), "EXTSKETCHPOINT", 0, 0, 0, ajoute, 0, Nothing, 0)
         Exit Function
     End If
-    If k >= 0 Then Choisir = PtObj(k).Select4(ajoute, Nothing)
+    Set o = Repere(rep)
+    If Not o Is Nothing Then Choisir = o.Select4(ajoute, Nothing)
 End Function
 
 Private Function ChoisirDeux(ByVal a As String, ByVal b As String) As Boolean
+    Doc.ClearSelection2 True
     If Not Choisir(a, False) Then Exit Function
     If b <> "" Then
         If Not Choisir(b, True) Then Exit Function
@@ -620,58 +620,90 @@ Private Function ChoisirDeux(ByVal a As String, ByVal b As String) As Boolean
 End Function
 
 ' Relations : H horizontal (le long de u), V vertical (le long de v), T tangents, E rayons egaux, O sur l'origine, HO / VO aligne avec l'origine,
-' HP / VP deux points alignes.
+' HP / VP deux points alignes. Les numeros sont ceux de swConstraintType_e.
 Private Sub Relations(ByVal liste As String)
-    Dim t As Variant, g As Variant, r As Variant, i As Long, mot As String, ok As Boolean, autre As String
-    If Not EsqSoudee Then Souder
+    Dim t As Variant, g As Variant, r As Variant, i As Long, n As Long, genre As Long, autre As String, droit As Boolean, ok As Boolean
+    If Not EsqSoudee Then Souder Esq
     If Not ModeCotes Then Exit Sub
-    On Error Resume Next
+    droit = Horizontal(IU)
     t = Split(Trim(liste), " ")
     For i = 0 To UBound(t)
         g = Split(t(i), ":")
         r = Split(g(1), ",")
-        Doc.ClearSelection2 True
         autre = ""
         If UBound(r) > 0 Then autre = r(1)
         If g(0) = "O" Or g(0) = "HO" Or g(0) = "VO" Then autre = "O"
-        ok = False
-        ok = ChoisirDeux(r(0), autre)
-        mot = ""
         Select Case g(0)
-            Case "H": mot = IIf(UHorizontal(), "sgHORIZONTAL2D", "sgVERTICAL2D")
-            Case "V": mot = IIf(UHorizontal(), "sgVERTICAL2D", "sgHORIZONTAL2D")
-            Case "T": mot = "sgTANGENT"
-            Case "E": mot = "sgSAMELENGTH"
-            Case "O": mot = "sgCOINCIDENT"
-            Case "HO", "HP": mot = IIf(UHorizontal(), "sgHORIZPOINTS2D", "sgVERTPOINTS2D")
-            Case "VO", "VP": mot = IIf(UHorizontal(), "sgVERTPOINTS2D", "sgHORIZPOINTS2D")
+            Case "H": genre = IIf(droit, 4, 5)
+            Case "V": genre = IIf(droit, 5, 4)
+            Case "T": genre = 6
+            Case "O": genre = 9
+            Case "E": genre = 14
+            Case "HO", "HP": genre = IIf(droit, 25, 26)
+            Case "VO", "VP": genre = IIf(droit, 26, 25)
         End Select
-        Err.Clear
-        If ok And mot <> "" Then Doc.SketchAddConstraints mot
-        If ok And Err.Number = 0 Then NbRelOk = NbRelOk + 1 Else NbRelKo = NbRelKo + 1
+        ok = Relier(genre, r(0), autre)
+        If Not ok And g(0) = "E" Then                             ' rayons egaux refuses : le deuxieme aura sa propre cote
+            n = Val(autre)
+            If SegGenre(n) = "C" Then
+                ok = Coter("Diametre_" & n, "D", autre, "", 2 * SegR(n))
+            Else
+                ok = Coter("Rayon_" & n, "R", autre, "", SegR(n))
+            End If
+        End If
+        If Not ok Then RelRatees = RelRatees + 1
     Next
     Doc.ClearSelection2 True
 End Sub
 
-' Profil calcule (denture) : on le fixe, ses points n'ont pas de cote qui ait un sens.
-Private Sub Figer()
-    Dim i As Long, suite As Boolean
-    If Not EsqSoudee Then Souder
-    If Not ModeCotes Then Exit Sub
+' Pose une relation sur un ou deux reperes. SolidWorks ne dit rien quand il la refuse : on verifie que l'esquisse en compte une de plus. Sinon on essaie
+' les autres noms de la relation, puis l'autre commande, puis une autre facon de designer l'origine.
+Private Function Relier(ByVal genre As Long, ByVal a As String, ByVal b As String) As Boolean
+    Dim noms As Variant, k As Long, tour As Long, n As Long, un(0) As Object, deux(1) As Object
     On Error Resume Next
-    Doc.ClearSelection2 True
-    For i = 0 To NbSeg - 1
-        SegObj(i).Select4 suite, Nothing
-        suite = True
+    Select Case genre
+        Case 4: noms = Array("sgHORIZONTAL2D", "sgHORIZONTAL")
+        Case 5: noms = Array("sgVERTICAL2D", "sgVERTICAL")
+        Case 6: noms = Array("sgTANGENT")
+        Case 9: noms = Array("sgCOINCIDENT")
+        Case 14: noms = Array("sgSAMELENGTH")
+        Case 17: noms = Array("sgFIXED")
+        Case 25: noms = Array("sgHORIZONTALPOINTS2D", "sgHORIZPOINTS2D", "sgHORIZPOINTS")
+        Case 26: noms = Array("sgVERTPOINTS2D", "sgVERTICALPOINTS2D", "sgVERTPOINTS")
+    End Select
+    For tour = 0 To IIf(b = "O", 2, 0)
+        For k = 0 To UBound(noms) + 1
+            n = NbRelations(Esq)
+            If ChoisirDeux(a, b) Then
+                If k <= UBound(noms) Then
+                    Doc.SketchAddConstraints noms(k)
+                ElseIf b = "" Then
+                    Set un(0) = Repere(a)
+                    Esq.RelationManager.AddRelation un, genre
+                Else
+                    Set deux(0) = Repere(a)
+                    Set deux(1) = Repere(b)
+                    Esq.RelationManager.AddRelation deux, genre
+                End If
+                If NbRelations(Esq) > n Then
+                    Relier = True
+                    Exit Function
+                End If
+            End If
+        Next
+        If b = "O" Then MemoOrigine = (MemoOrigine + 1) Mod 3
     Next
-    Doc.SketchAddConstraints "sgFIXED"
-    Doc.ClearSelection2 True
-End Sub
+End Function
+
+Private Function NbRelations(ByVal s As Object) As Long
+    On Error Resume Next
+    NbRelations = s.RelationManager.GetRelationsCount(0)
+End Function
 
 ' Cotes : "nom|genre|repere|repere|valeur;..." ; genre : U ou V distance le long de u ou de v, D diametre, R rayon.
 Private Sub Cotes(ByVal liste As String)
     Dim t As Variant, c As Variant, i As Long
-    If Not EsqSoudee Then Souder
+    If Not EsqSoudee Then Souder Esq
     If Not ModeCotes Then Exit Sub
     t = Split(liste, ";")
     For i = 0 To UBound(t)
@@ -687,17 +719,16 @@ Private Sub Cotes(ByVal liste As String)
 End Sub
 
 Private Function Coter(ByVal nom As String, ByVal genre As String, ByVal a As String, ByVal b As String, ByVal valeur As Double) As Boolean
-    Dim dd As Object, d As Object, n As Long, pas As Double, u As Double, v As Double
+    Dim dd As Object, d As Object, n As Long, tour As Long, pas As Double, u As Double, v As Double, surOrigine As Boolean
     On Error GoTo Rate
-    Doc.ClearSelection2 True
     pas = 4 + (BordU1 - BordU0 + BordV1 - BordV0) / 30
     If genre = "D" Or genre = "R" Then
         n = Val(a)
+        Doc.ClearSelection2 True
         SegObj(n).Select4 False, Nothing
         u = SegCU(n) + SegR(n) * 0.9 + pas / 3: v = SegCV(n) + SegR(n) * 0.9 + pas / 3
         Set dd = Doc.AddDimension2(MO(0, u, v), MO(1, u, v), MO(2, u, v))
     Else
-        If Not ChoisirDeux(a, b) Then Exit Function
         If genre = "U" Then
             NbCotesU = NbCotesU + 1
             u = (MilieuU(a) + MilieuU(b)) / 2: v = BordV0 - NbCotesU * pas
@@ -705,11 +736,18 @@ Private Function Coter(ByVal nom As String, ByVal genre As String, ByVal a As St
             NbCotesV = NbCotesV + 1
             u = BordU0 - NbCotesV * pas: v = (MilieuV(a) + MilieuV(b)) / 2
         End If
-        If (genre = "U") = UHorizontal() Then
-            Set dd = Doc.AddHorizontalDimension2(MO(0, u, v), MO(1, u, v), MO(2, u, v))
-        Else
-            Set dd = Doc.AddVerticalDimension2(MO(0, u, v), MO(1, u, v), MO(2, u, v))
-        End If
+        surOrigine = (a = "O" Or b = "O")
+        For tour = 0 To IIf(surOrigine, 2, 0)
+            If ChoisirDeux(a, b) Then
+                If (genre = "U") = Horizontal(IU) Then
+                    Set dd = Doc.AddHorizontalDimension2(MO(0, u, v), MO(1, u, v), MO(2, u, v))
+                Else
+                    Set dd = Doc.AddVerticalDimension2(MO(0, u, v), MO(1, u, v), MO(2, u, v))
+                End If
+            End If
+            If Not dd Is Nothing Then Exit For
+            If surOrigine Then MemoOrigine = (MemoOrigine + 1) Mod 3
+        Next
     End If
     If dd Is Nothing Then Exit Function
     Set d = dd.GetDimension2(0)
@@ -753,14 +791,18 @@ Private Function MilieuV(ByVal rep As String) As Double
     End Select
 End Function
 
-Private Sub Fermer()
+Private Sub Fermer(ByVal s As Object)
     Dim etat As Long
     If EsqFermee Then Exit Sub
-    If Not EsqSoudee Then Souder
+    If Not EsqSoudee Then Souder s
     Doc.ClearSelection2 True
-    etat = Esq.GetConstrainedStatus()
+    etat = s.GetConstrainedStatus()
     NbEsq = NbEsq + 1
-    If etat = 3 Then NbEsqFixes = NbEsqFixes + 1
+    If etat = 3 Then
+        NbEsqFixes = NbEsqFixes + 1
+    Else
+        NbRelKo = NbRelKo + RelRatees                             ' une relation refusee dans une esquisse totalement contrainte etait inutile
+    End If
     If etat > 3 And etat < 7 Then Alerter "esquisse surcontrainte : " & EsqNom
     Doc.SketchManager.InsertSketch True
     Set EsqFeat = Doc.FeatureByPositionReverse(0)
@@ -789,7 +831,7 @@ End Sub
 ' SolidWorks choisit un sens par defaut ; on prend le bon en comparant le resultat au volume et au centre de gravite attendus.
 Private Sub Extruder(ByVal creuse As Boolean, ByVal a As Double, ByVal b As Double)
     Dim cas As Long, cle As Long, k As Long, nb As Long, combi As Long, e As Double, mieux As Double, choix As Long
-    Fermer
+    Fermer Esq
     If Abs(a + b) < 0.0000001 Then
         cas = 0: nb = 1                                           ' symetrique : plan milieu
     ElseIf a < 0 And b > 0 Then
@@ -809,10 +851,10 @@ Private Sub Extruder(ByVal creuse As Boolean, ByVal a As Double, ByVal b As Doub
         If nb = 1 Then combi = 0
         CreerExtrusion creuse, a, b, cas, combi
         If Not Nouvelle Is Nothing Then
-            e = Ecart()
-            If e <= TolFine() Then
+            e = Ecart(Doc)
+            If e <= TolFine(AV) Then
                 Memo(cle) = combi + 1
-                Garder
+                Garder EsqNom
                 NommerCotes b - a, IIf(a >= 0, a, IIf(b <= 0, -b, 0)), IIf(cas = 1, -a, 0), IIf(cas = 1, b, 0)
                 Exit Sub
             End If
@@ -826,8 +868,8 @@ Private Sub Extruder(ByVal creuse As Boolean, ByVal a As Double, ByVal b As Doub
     If choix < 0 Then Err.Raise 1010, , "SolidWorks refuse la fonction " & EsqNom
     CreerExtrusion creuse, a, b, cas, choix
     If Nouvelle Is Nothing Then Err.Raise 1010, , "SolidWorks refuse la fonction " & EsqNom
-    Juger Ecart(), 0.05 + 0.00001 * AV
-    Garder
+    Juger Ecart(Doc), 0.05 + 0.00001 * AV
+    Garder EsqNom
     NommerCotes b - a, IIf(a >= 0, a, IIf(b <= 0, -b, 0)), IIf(cas = 1, -a, 0), IIf(cas = 1, b, 0)
 End Sub
 
@@ -851,7 +893,7 @@ Private Sub CreerExtrusion(ByVal creuse As Boolean, ByVal a As Double, ByVal b A
     If creuse Then
         Set Nouvelle = Doc.FeatureManager.FeatureCut3(un, False, sensInv, fin1, 0, L1, L2, False, False, False, False, deg, deg, False, False, False, False, False, True, True, True, True, False, depart, dec, decInv)
     Else
-        Set Nouvelle = Doc.FeatureManager.FeatureExtrusion2(un, False, sensInv, fin1, 0, L1, L2, False, False, False, False, deg, deg, False, False, False, False, True, True, True, depart, dec, decInv)
+        Set Nouvelle = Doc.FeatureManager.FeatureExtrusion3(un, False, sensInv, fin1, 0, L1, L2, False, False, False, False, deg, deg, False, False, False, False, True, True, True, depart, dec, decInv)
     End If
     Doc.SelectionManager.EnableContourSelection = False
     Doc.ClearSelection2 True
@@ -860,7 +902,7 @@ End Sub
 ' Revolution d'un tour complet autour du trait d'axe de l'esquisse.
 Private Sub Tourner(ByVal creuse As Boolean)
     Dim essai As Long, choix As Object
-    Fermer
+    Fermer Esq
     For essai = 0 To 1
         Set Nouvelle = Nothing
         Doc.ClearSelection2 True
@@ -876,13 +918,13 @@ Private Sub Tourner(ByVal creuse As Boolean)
         If Not Nouvelle Is Nothing Then Exit For
     Next
     If Nouvelle Is Nothing Then Err.Raise 1011, , "SolidWorks refuse la revolution " & EsqNom
-    Juger Ecart(), 0.05 + 0.00001 * AV
-    Garder
+    Juger Ecart(Doc), 0.05 + 0.00001 * AV
+    Garder EsqNom
 End Sub
 
 ' L'esquisse en cours (un cercle) devient le depart d'une helice, le long de +X.
 Private Sub DepartHelice(ByVal hauteur As Double, ByVal pas As Double)
-    Fermer
+    Fermer Esq
     Set CercleFeat = EsqFeat
     HelH = hauteur: HelPas = pas
 End Sub
@@ -890,7 +932,7 @@ End Sub
 ' Balaye le profil en cours le long de l'helice. Le sens de l'helice et son angle de depart sont choisis en verifiant le resultat.
 Private Sub Balayer(ByVal creuse As Boolean)
     Dim sens As Long, k As Long, combi As Long, h As Object, e As Double, tol As Double, mieux As Double, sensM As Long, combiM As Long
-    Fermer
+    Fermer Esq
     tol = 0.05 + 0.002 * Abs(AV - QV)
     mieux = 1E+30
     For sens = 0 To 1
@@ -900,12 +942,12 @@ Private Sub Balayer(ByVal creuse As Boolean)
             If Not h Is Nothing Then
                 CreerBalayage h, creuse, IIf((MemoSens + sens) Mod 2 = 0, 0, 10)
                 If Not Nouvelle Is Nothing Then
-                    e = Ecart()
+                    e = Ecart(Doc)
                     If e <= tol Then
                         MemoHelice = combi
                         MemoSens = (MemoSens + sens) Mod 2
                         h.Name = "Helice " & EsqNom
-                        Garder
+                        Garder EsqNom
                         Exit Sub
                     End If
                     If e < mieux Then
@@ -923,8 +965,8 @@ Private Sub Balayer(ByVal creuse As Boolean)
     Set h = CreerHelice(combiM)
     h.Name = "Helice " & EsqNom
     CreerBalayage h, creuse, IIf(sensM = 0, 0, 10)
-    Juger Ecart(), tol
-    Garder
+    Juger Ecart(Doc), tol
+    Garder EsqNom
 End Sub
 
 Private Function CreerHelice(ByVal combi As Long) As Object
@@ -953,13 +995,21 @@ Private Sub CreerBalayage(ByVal h As Object, ByVal creuse As Boolean, ByVal alig
     Doc.ClearSelection2 True
 End Sub
 
-' L'esquisse en cours devient une section du prochain creux lisse.
-Private Sub Section()
-    Fermer
-    SecNom(NbSections) = "Esq " & EsqNom
-    Set SecObj(NbSections) = EsqFeat
-    SecP(NbSections, 0) = MO(0, SegU1(0), SegV1(0)): SecP(NbSections, 1) = MO(1, SegU1(0), SegV1(0)): SecP(NbSections, 2) = MO(2, SegU1(0), SegV1(0))
-    NbSections = NbSections + 1
+' L'esquisse en cours devient la section k du prochain creux lisse. C'est un profil calcule (denture) : on le fixe, ses points n'ont pas de cote qui ait
+' un sens.
+Private Sub Section(ByVal k As Long)
+    Dim i As Long
+    If Not EsqSoudee Then Souder Esq
+    If ModeCotes Then
+        For i = 0 To NbSeg - 1
+            If Not Relier(17, CStr(i), "") Then RelRatees = RelRatees + 1
+        Next
+    End If
+    Fermer Esq
+    SecNom(k) = "Esq " & EsqNom
+    Set SecObj(k) = EsqFeat
+    SecP(k, 0) = MO(0, SegU1(0), SegV1(0)): SecP(k, 1) = MO(1, SegU1(0), SegV1(0)): SecP(k, 2) = MO(2, SegU1(0), SegV1(0))
+    NbSections = k
 End Sub
 
 ' Enlevement lisse a travers les sections : un creux entre deux dents.
@@ -970,8 +1020,8 @@ Private Sub Lisser(ByVal nom As String)
     For essai = 0 To 1
         Set Nouvelle = Nothing
         Doc.ClearSelection2 True
-        For i = 0 To NbSections - 1
-            suite = (i > 0)
+        For i = 1 To NbSections
+            suite = (i > 1)
             If essai = 0 Then                                     ' chaque section est saisie par le meme sommet : pas de vrille
                 Doc.Extension.SelectByID2 SecNom(i), "SKETCH", SecP(i, 0), SecP(i, 1), SecP(i, 2), suite, 1, Nothing, 0
             Else
@@ -981,7 +1031,7 @@ Private Sub Lisser(ByVal nom As String)
         Set Nouvelle = Doc.FeatureManager.InsertCutBlend(False, True, False, 1, 0, 0, False, 0, 0, 0, True, True)
         Doc.ClearSelection2 True
         If Not Nouvelle Is Nothing Then
-            e = Ecart()
+            e = Ecart(Doc)
             If e <= tol Or essai = 1 Then Exit For
             Supprimer Nouvelle
         End If
@@ -989,7 +1039,7 @@ Private Sub Lisser(ByVal nom As String)
     NbSections = 0
     If Nouvelle Is Nothing Then Err.Raise 1013, , "SolidWorks refuse le lissage " & nom
     Juger e, tol
-    Garder
+    Garder EsqNom
 End Sub
 
 ' Repetition circulaire de fonctions deja creees : noms separes par "|" ; n exemplaires en tout, angle en degres entre deux.
@@ -1016,14 +1066,14 @@ Private Sub Repeter(ByVal nom As String, ByVal axe As String, ByVal n As Long, B
         Set Nouvelle = Doc.FeatureManager.FeatureCircularPattern4(n, Abs(angle) * 1.74532925199433E-02, sens, "NULL", geom, False, False)
         Doc.ClearSelection2 True
         If Not Nouvelle Is Nothing Then
-            e = Ecart()
+            e = Ecart(Doc)
             If e <= tol Or k = 3 Then Exit For
             Supprimer Nouvelle
         End If
     Next
     If Nouvelle Is Nothing Then Err.Raise 1014, , "SolidWorks refuse la repetition " & nom
     Juger e, tol
-    Garder
+    Garder EsqNom
 End Sub
 
 ' Axe de reference, a l'intersection de deux plans de base.
@@ -1038,9 +1088,9 @@ Private Sub CreerAxe(ByVal k As Long)
     AxeRef(k).Name = "Axe " & Mid("XYZ", k + 1, 1)
 End Sub
 
-Private Sub Garder()
-    Nouvelle.Name = EsqNom
-    FonNom(NbFon) = EsqNom
+Private Sub Garder(ByVal nom As String)
+    Nouvelle.Name = nom
+    FonNom(NbFon) = nom
     Set FonObj(NbFon) = Nouvelle
     NbFon = NbFon + 1
     PV = MV: PX = MX: PY = MY: PZ = MZ
@@ -1087,10 +1137,10 @@ End Sub
 ' ===========================================================================================
 '  MESURES
 ' ===========================================================================================
-Private Sub Mesurer()
+Private Sub Mesurer(ByVal piece As Object)
     Dim corps As Variant, m As Variant, i As Long, v As Double
     MV = 0: MX = 0: MY = 0: MZ = 0: MA = 0
-    corps = Doc.GetBodies2(0, False)
+    corps = piece.GetBodies2(0, False)
     If Not IsArray(corps) Then Exit Sub
     For i = 0 To UBound(corps)
         m = corps(i).GetMassProperties(1)
@@ -1104,18 +1154,18 @@ Private Sub Mesurer()
 End Sub
 
 ' Ce que la derniere fonction a change, moins ce qu'elle devait changer (mm3).
-Private Function Ecart() As Double
+Private Function Ecart(ByVal piece As Object) As Double
     Dim d As Double
-    Mesurer
+    Mesurer piece
     Ecart = Abs((MV - PV) - (AV - QV)) + (Abs((MX - PX) - (AX - QX)) + Abs((MY - PY) - (AY - QY)) + Abs((MZ - PZ) - (AZ - QZ))) / 100
     If NbTest > 0 Then
-        d = EcartPoints()
+        d = EcartPoints(piece)
         If d > 0.02 Then Ecart = Ecart + 1000 * d
     End If
 End Function
 
-Private Function TolFine() As Double
-    TolFine = 0.01 + 0.000002 * AV
+Private Function TolFine(ByVal v As Double) As Double
+    TolFine = 0.01 + 0.000002 * v
 End Function
 
 Private Sub Juger(ByVal e As Double, ByVal tol As Double)
@@ -1126,11 +1176,11 @@ End Sub
 
 ' Plus grande distance entre les points de controle et la surface de la piece (mm). Pour aller vite, on essaie d'abord les faces dont la boite
 ' contient le point ; les autres seulement si aucune ne convient.
-Private Function EcartPoints() As Double
+Private Function EcartPoints(ByVal piece As Object) As Double
     Dim corps As Variant, faces As Variant, q As Variant, b As Variant, i As Long, j As Long, n As Long, tour As Long, dedans As Boolean
     Dim x As Double, y As Double, z As Double, d As Double, mieux As Double, f() As Object, bo() As Double
     Const M = 0.0002
-    corps = Doc.GetBodies2(0, False)
+    corps = piece.GetBodies2(0, False)
     If Not IsArray(corps) Then
         EcartPoints = 999
         Exit Function
@@ -1146,8 +1196,9 @@ Private Function EcartPoints() As Double
     ReDim bo(n, 5)
     For i = 0 To n - 1
         b = f(i).GetBox()
-        For j = 0 To 5
-            bo(i, j) = b(j)
+        For j = 0 To 2
+            bo(i, j) = IIf(b(j) < b(j + 3), b(j), b(j + 3))
+            bo(i, j + 3) = IIf(b(j) < b(j + 3), b(j + 3), b(j))
         Next
     Next
     For i = 0 To NbTest - 1
@@ -1192,15 +1243,17 @@ Private Sub Lier(ByVal cote As String, ByVal expression As String)
 End Sub
 
 Private Function PoserEquations(ByRef dist As Double) As String
-    Dim g As Object, i As Long, n As Long, d As Double
+    Dim g As Object, i As Long, n As Long, avant As Long, d As Double
     On Error GoTo Rate
     Set g = Doc.GetEquationMgr()
+    avant = g.GetCount()
     For i = 0 To NbEq - 1
-        If g.Add2(-1, EqTexte(i), False) >= 0 Then n = n + 1
+        g.Add2 -1, EqTexte(i), False
     Next
+    n = g.GetCount() - avant                                      ' on recompte : SolidWorks rend parfois -1 pour une equation qu'il a acceptee
     g.EvaluateAll
     Doc.ForceRebuild3 False
-    d = EcartPoints()
+    d = EcartPoints(Doc)
     If n = NbEq And Conforme(d) Then
         dist = d
         PoserEquations = ", " & NbEq & " equations"
@@ -1211,11 +1264,11 @@ Rate:
     Resume Retirer
 Retirer:                                                          ' une equation refusee ou fausse : on les enleve toutes, la piece garde ses cotes
     On Error Resume Next
-    For i = g.GetCount() - 1 To 0 Step -1
+    For i = g.GetCount() - 1 To avant Step -1
         g.Delete i
     Next
     Doc.ForceRebuild3 False
-    dist = EcartPoints()
+    dist = EcartPoints(Doc)
     PoserEquations = ", equations retirees (" & n & " acceptees sur " & NbEq & ")"
 End Function
 
@@ -1269,39 +1322,39 @@ End Function
 
 Private Sub AppelerPiece(ByVal i As Long)
     Select Case i
-        Case 1: P01_Bague_Moyeu
-        Case 2: P02_Bague_Axe
-        Case 3: P03_Moyeu
-        Case 4: P04_Eclisse
-        Case 5: P05_Potence
-        Case 6: P06_Fond_Socle
-        Case 7: P07_Mors_Trepied
-        Case 8: P08_Socle
-        Case 9: P09_Couronne_Azimut
-        Case 10: P10_Berceau
-        Case 11: P11_Vis_Sans_Fin
-        Case 12: P12_Molette_Vis
-        Case 13: P13_Palier_Axe
-        Case 14: P14_Ferrure_Gauche
-        Case 15: P15_Ferrure_Secteur
-        Case 16: P16_Bras_Droit
-        Case 17: P17_Bras_Gauche
-        Case 18: P18_Console_Boite_Droite
-        Case 19: P19_Console_Boite_Gauche
-        Case 20: P20_Support_Fin_Course
-        Case 21: P21_Capteur_Solaire_Boitier
-        Case 22: P22_Capteur_Solaire_Support
-        Case 23: P23_Support_Plaque
-        Case 24: P24_Eprouvette_Ajustements
-        Case 25: P25_Support_Essai
+        Case 1: P01_Bague_Moyeu i
+        Case 2: P02_Bague_Axe i
+        Case 3: P03_Moyeu i
+        Case 4: P04_Eclisse i
+        Case 5: P05_Potence i
+        Case 6: P06_Fond_Socle i
+        Case 7: P07_Mors_Trepied i
+        Case 8: P08_Socle i
+        Case 9: P09_Couronne_Azimut i
+        Case 10: P10_Berceau i
+        Case 11: P11_Vis_Sans_Fin i
+        Case 12: P12_Molette_Vis i
+        Case 13: P13_Palier_Axe i
+        Case 14: P14_Ferrure_Gauche i
+        Case 15: P15_Ferrure_Secteur i
+        Case 16: P16_Bras_Droit i
+        Case 17: P17_Bras_Gauche i
+        Case 18: P18_Console_Boite_Droite i
+        Case 19: P19_Console_Boite_Gauche i
+        Case 20: P20_Support_Fin_Course i
+        Case 21: P21_Capteur_Solaire_Boitier i
+        Case 22: P22_Capteur_Solaire_Support i
+        Case 23: P23_Support_Plaque i
+        Case 24: P24_Eprouvette_Ajustements i
+        Case 25: P25_Support_Essai i
     End Select
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Bague d'arret du moyeu
 ' -------------------------------------------------------------------------------------------
-Private Sub P01_Bague_Moyeu()
-    Debut "Bague_Moyeu", "Bague d'arret du moyeu", 1
+Private Sub P01_Bague_Moyeu(ByVal numero As Long)
+    Debut numero, "Bague_Moyeu", "Bague d'arret du moyeu", 1
 
     Esquisse "Bague", "Z"
     Contour "C 0 0 33"
@@ -1325,14 +1378,14 @@ Private Sub P01_Bague_Moyeu()
     Lier "Diametre@Esq Bague", """D_exterieur"""
     Lier "Longueur@Bague", """Epaisseur"""
     Lier "Diametre@Esq Passage du boulon M8", """D_percage_M8"""
-    Fin
+    Fin 2
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Bague de l'axe d'elevation
 ' -------------------------------------------------------------------------------------------
-Private Sub P02_Bague_Axe()
-    Debut "Bague_Axe", "Bague de l'axe d'elevation", 2
+Private Sub P02_Bague_Axe(ByVal numero As Long)
+    Debut numero, "Bague_Axe", "Bague de l'axe d'elevation", 2
 
     Esquisse "Fut", "X"
     Contour "C 0 0 12"
@@ -1365,14 +1418,14 @@ Private Sub P02_Bague_Axe()
     Lier "Longueur@Fut", """Longueur_du_fut"""
     Lier "Diametre@Esq Collerette", """D_collerette"""
     Lier "Diametre@Esq Passage de la vis M8", """D_percage_M8"""
-    Fin
+    Fin 3
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Moyeu d'azimut
 ' -------------------------------------------------------------------------------------------
-Private Sub P03_Moyeu()
-    Debut "Moyeu", "Moyeu d'azimut", 1
+Private Sub P03_Moyeu(ByVal numero As Long)
+    Debut numero, "Moyeu", "Moyeu d'azimut", 1
 
     Esquisse "Tube", "Z"
     Contour "C 0 0 29.95"
@@ -1475,14 +1528,14 @@ Private Sub P03_Moyeu()
     Lier "Demi_X1@Esq Rainures de la potence", """X1@Esq Rainures de la potence"" / 2"
     Lier "Demi_X3@Esq Rainures de la potence", """X3@Esq Rainures de la potence"" / 2"
     Lier "Demi_X5@Esq Rainures de la potence", """X5@Esq Rainures de la potence"" / 2"
-    Fin
+    Fin 9
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Eclisse : relie les deux pieds des bras
 ' -------------------------------------------------------------------------------------------
-Private Sub P04_Eclisse()
-    Debut "Eclisse", "Eclisse : relie les deux pieds des bras", 1
+Private Sub P04_Eclisse(ByVal numero As Long)
+    Debut numero, "Eclisse", "Eclisse : relie les deux pieds des bras", 1
 
     Esquisse "Plaque", "Z"
     Contour "M -48 -17 A -45 -17 -45 -20 1 L 45 -20 A 45 -17 48 -17 1 L 48 17 A 45 17 45 20 1 L -45 20 A -45 17 -48 17 1 L -48 -17"
@@ -1556,14 +1609,14 @@ Private Sub P04_Eclisse()
     Lier "Largeur_4@Esq Lamages ouverts sur le bord", """D_lamage_M5"""
     Lier "Demi_X9@Esq Lamages ouverts sur le bord", """X9@Esq Lamages ouverts sur le bord"" / 2"
     Lier "Demi_Y11@Esq Lamages ouverts sur le bord", """Y11@Esq Lamages ouverts sur le bord"" / 2"
-    Fin
+    Fin 6
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Coeur et potence d'azimut
 ' -------------------------------------------------------------------------------------------
-Private Sub P05_Potence()
-    Debut "Potence", "Coeur et potence d'azimut", 1
+Private Sub P05_Potence(ByVal numero As Long)
+    Debut numero, "Potence", "Coeur et potence d'azimut", 1
 
     Esquisse "Poutre", "Z"
     Contour "M -20 -91.375357464 L 20 -91.375357464 L 20 20 L -20 20 L -20 -91.375357464"
@@ -1593,7 +1646,7 @@ Private Sub P05_Potence()
     Attendu 88680.092083, 0, -35.87229812, 92
     Enlever 77, 117
 
-    Esquisse "Puits de l'ecrou M8", "Z"
+    Esquisse "Puits pour ecrou M8", "Z"
     Contour "M 9.192388155 -9.192388155 L 13.6 -4.784776311 L 13.6 4.784776311 L 9.192388155 9.192388155 A 0 0 9.192388155 -9.192388155 1"
     Relations "V:1 T:0,3 T:2,3 O:3c VP:0s,2e"
     Cotes "Rayon|R|3c||13;X2|U|0e|O|13.6;X3|U|0s|O|9.192388155"
@@ -1648,14 +1701,14 @@ Private Sub P05_Potence()
     Lier "Sur_plats_2@Esq Logements des ecrous M5", """Ecrou_M5_sur_plats"""
     Lier "Demi_X3@Esq Logements des ecrous M5", """X3@Esq Logements des ecrous M5"" / 2"
     Lier "Demi_X5@Esq Logements des ecrous M5", """X5@Esq Logements des ecrous M5"" / 2"
-    Fin
+    Fin 8
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Fond du socle, serre sur le manchon du trepied
 ' -------------------------------------------------------------------------------------------
-Private Sub P06_Fond_Socle()
-    Debut "Fond_Socle", "Fond du socle, serre sur le manchon du trepied", 1
+Private Sub P06_Fond_Socle(ByVal numero As Long)
+    Debut numero, "Fond_Socle", "Fond du socle, serre sur le manchon du trepied", 1
 
     Esquisse "Disque", "Z"
     Contour "C 0 0 62"
@@ -1729,14 +1782,14 @@ Private Sub P06_Fond_Socle()
     Lier "Diametre@Esq Percages M3", """D_percage_M3"""
     Lier "Demi_X2@Esq Percages M3", """X2@Esq Percages M3"" / 2"
     Lier "Demi_X2@Esq Puits des tetes M3", """X2@Esq Puits des tetes M3"" / 2"
-    Fin
+    Fin 8
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Mors : serre le manchon du trepied contre le fond
 ' -------------------------------------------------------------------------------------------
-Private Sub P07_Mors_Trepied()
-    Debut "Mors_Trepied", "Mors : serre le manchon du trepied contre le fond", 1
+Private Sub P07_Mors_Trepied(ByVal numero As Long)
+    Debut numero, "Mors_Trepied", "Mors : serre le manchon du trepied contre le fond", 1
 
     Esquisse "Bloc", "Z"
     Contour "M 21 -1.2 L 21 -19.2 L 17.8 -22.2 L 8 -25.4 L -8 -25.4 L -17.8 -22.2 L -21 -19.2 L -21 -1.2 L 21 -1.2"
@@ -1792,14 +1845,14 @@ Private Sub P07_Mors_Trepied()
     Lier "Demi_X2@Esq Percages M5", """X2@Esq Percages M5"" / 2"
     Lier "Demi_X5@Esq Fentes des rondelles", """X5@Esq Fentes des rondelles"" / 2"
     Lier "Demi_X5@Esq Fentes des ecrous M5", """X5@Esq Fentes des ecrous M5"" / 2"
-    Fin
+    Fin 6
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Socle, roulements d'azimut ecartes
 ' -------------------------------------------------------------------------------------------
-Private Sub P08_Socle()
-    Debut "Socle", "Socle, roulements d'azimut ecartes", 1
+Private Sub P08_Socle(ByVal numero As Long)
+    Debut numero, "Socle", "Socle, roulements d'azimut ecartes", 1
 
     Esquisse "Paroi", "Z"
     Contour "C 0 0 62 C 0 0 56"
@@ -1874,7 +1927,7 @@ Private Sub P08_Socle()
     Attendu 64307.02938, -0.40355567, -0.00000004, 40.37085937
     Enlever 24, 36
 
-    Esquisse "Fentes d'attache des cables", "Z"
+    Esquisse "Fentes pour attacher les cables", "Z"
     Contour "M 17.508011667 -17.91729688 L 45.004370209 -42.675129315 L 47.14558815 -40.297065873 L 19.649229607 -15.539233438 L 17.508011667 -17.91729688 M 19.649229607 15.539233438 L 47.14558815 40.297065873 L 45.004370209 42.675129315 L 17.508011667 17.91729688 L 19.649229607 15.539233438"
     Relations "VP:1e,4e VP:2e,4s VP:0e,5e VP:0s,6e"
     Cotes "X1|U|0e|O|45.004370209;X2|U|0s|O|17.508011667;X3|U|1e|O|47.14558815;X4|U|2e|O|19.649229607;Y5|V|0e|5e|85.35025863;Demi_Y5|V|0e|O|42.675129315;Y7|V|0s|6e|35.834593759;Demi_Y7|V|0s|O|17.91729688;Y9|V|1e|4e|80.594131747;Demi_Y9|V|1e|O|40.297065873;Y11|V|2e|4s|31.078466876;Demi_Y11|V|2e|O|15.539233438"
@@ -1888,7 +1941,7 @@ Private Sub P08_Socle()
     Attendu 64122.484157, -0.40858538, -0.00000007, 40.44313338
     Enlever 10.5, 18.7
 
-    Esquisse "Fente d'ecrou M3 du fond", "Z"
+    Esquisse "Fente pour ecrou M3 du fond", "Z"
     Contour "M -40 -2.85 L -22.9 -2.85 L -22.9 2.85 L -40 2.85 L -40 -2.85"
     Relations "H:0 V:1 H:2 V:3"
     Cotes "Largeur|U|3s|1s|17.1;Hauteur|V|0s|2s|5.7;X3|U|0e|O|22.9;Demi_Hauteur|V|0e|O|2.85"
@@ -1896,12 +1949,12 @@ Private Sub P08_Socle()
     Enlever 13.7, 16.3
 
     Attendu 63854.832781, -0.37526633, 0.07227969, 40.55027401
-    Repeter "Vis du fond a plus 94 degres", "Z", 2, 94, "Percage M3 du fond|Fente d'ecrou M3 du fond"
+    Repeter "Vis du fond a plus 94 degres", "Z", 2, 94, "Percage M3 du fond|Fente pour ecrou M3 du fond"
 
     Attendu 63681.56047, -0.38135548, -0.00000003, 40.62028976
-    Repeter "Vis du fond a moins 94 degres", "Z", 2, -94, "Percage M3 du fond|Fente d'ecrou M3 du fond"
+    Repeter "Vis du fond a moins 94 degres", "Z", 2, -94, "Percage M3 du fond|Fente pour ecrou M3 du fond"
 
-    Esquisse "Table d'ecrou", "Z"
+    Esquisse "Table pour ecrou", "Z"
     Contour "M -4.5 24.5 L 4.5 24.5 L 4.5 28.5 L -4.5 28.5 L -4.5 24.5"
     Relations "H:0 V:1 H:2 V:3"
     Cotes "Largeur|U|3s|1s|9;Hauteur|V|0s|2s|4;Demi_Largeur|U|0e|O|4.5;Y4|V|0e|O|24.5"
@@ -1909,7 +1962,7 @@ Private Sub P08_Socle()
     Ajouter 55, 59.5
 
     Attendu 64007.143397, -0.37941565, -0.00000002, 40.70360787
-    Repeter "Tables d'ecrous x3", "Z", 3, 120, "Table d'ecrou"
+    Repeter "Tables pour ecrous x3", "Z", 3, 120, "Table pour ecrou"
 
     Esquisse "Percage M3 de la couronne", "Z"
     Contour "C 0 27 3.5"
@@ -1918,7 +1971,7 @@ Private Sub P08_Socle()
     Attendu 63919.00534, -0.37993884, -0.03726183, 40.67781056
     Enlever 54, 65
 
-    Esquisse "Fente d'ecrou M3 de la couronne", "Z"
+    Esquisse "Fente pour ecrou M3 de la couronne", "Z"
     Contour "M -2.85 23.7 L 2.85 23.7 L 2.85 40 L -2.85 40 L -2.85 23.7"
     Relations "H:0 V:1 H:2 V:3"
     Cotes "Largeur|U|3s|1s|5.7;Hauteur|V|0s|2s|16.3;Demi_Largeur|U|0e|O|2.85;Y4|V|0e|O|23.7"
@@ -1926,7 +1979,7 @@ Private Sub P08_Socle()
     Enlever 58, 60.6
 
     Attendu 63495.16003, -0.382475, -0.00000002, 40.55319156
-    Repeter "Vis de la couronne x3", "Z", 3, 120, "Percage M3 de la couronne|Fente d'ecrou M3 de la couronne"
+    Repeter "Vis de la couronne x3", "Z", 3, 120, "Percage M3 de la couronne|Fente pour ecrou M3 de la couronne"
 
     Bilan 63495.16003, -0.382475, -0.00000002, 40.55319156, 33212.83702
     Points "-30.226459 6.881947 46.166667, 1.948044 -29.86275 10.5, 28.474247 -9.308529 17.191471, 28.859601 2.274057 18.4, 27.497788 -2.587125 64, 26.290979 14.342789 12.157211, -0.043593 24.218298 60.6, -2.85 28.479143 58.866667, 2.85 26.089571 58.866667, -0.043593 24.218298 58, -20.995457 -12.071397 60.6, -23.238661 -16.707744 58.866667, -20.995457 -12.071397 58, -24.019232 -10.576613 58.866667, 20.995457 -12.071397 60.6, 26.088661 -11.771399 58.866667, 20.995457 -12.071397 58, 21.169232 -15.512958 58.866667, 20.695618 20.3091 18.5, 21.191932 21.234314 16.666667, 22.588907 18.186131 16.666667, 20.695618 20.3091 13, -0.875055 28.342558 14.566667, 1.633464 23.359625 16.3, 1.633464 23.359625 13.7, 4.625771 25.295178 15.433333, -28.212476 -2.85 14.566667, -23.416667 0 16.3, -23.416667 0 13.7, -25.556238 2.85 14.566667, 4.81106 -27.944946 14.566667, 1.633464 -23.359625 16.3"
@@ -1949,25 +2002,25 @@ Private Sub P08_Socle()
     Lier "Diametre@Esq Logement du 6806 haut", """D_logement_6806"""
     Lier "Demi_Y1@Esq Sortie des cables", """Y1@Esq Sortie des cables"" / 2"
     Lier "Demi_Y3@Esq Sortie des cables", """Y3@Esq Sortie des cables"" / 2"
-    Lier "Demi_Y5@Esq Fentes d'attache des cables", """Y5@Esq Fentes d'attache des cables"" / 2"
-    Lier "Demi_Y7@Esq Fentes d'attache des cables", """Y7@Esq Fentes d'attache des cables"" / 2"
-    Lier "Demi_Y9@Esq Fentes d'attache des cables", """Y9@Esq Fentes d'attache des cables"" / 2"
-    Lier "Demi_Y11@Esq Fentes d'attache des cables", """Y11@Esq Fentes d'attache des cables"" / 2"
+    Lier "Demi_Y5@Esq Fentes pour attacher les cables", """Y5@Esq Fentes pour attacher les cables"" / 2"
+    Lier "Demi_Y7@Esq Fentes pour attacher les cables", """Y7@Esq Fentes pour attacher les cables"" / 2"
+    Lier "Demi_Y9@Esq Fentes pour attacher les cables", """Y9@Esq Fentes pour attacher les cables"" / 2"
+    Lier "Demi_Y11@Esq Fentes pour attacher les cables", """Y11@Esq Fentes pour attacher les cables"" / 2"
     Lier "Diametre@Esq Percage M3 du fond", """D_percage_M3"""
-    Lier "Hauteur@Esq Fente d'ecrou M3 du fond", """Ecrou_M3_largeur"""
-    Lier "Demi_Hauteur@Esq Fente d'ecrou M3 du fond", """Hauteur@Esq Fente d'ecrou M3 du fond"" / 2"
-    Lier "Demi_Largeur@Esq Table d'ecrou", """Largeur@Esq Table d'ecrou"" / 2"
+    Lier "Hauteur@Esq Fente pour ecrou M3 du fond", """Ecrou_M3_largeur"""
+    Lier "Demi_Hauteur@Esq Fente pour ecrou M3 du fond", """Hauteur@Esq Fente pour ecrou M3 du fond"" / 2"
+    Lier "Demi_Largeur@Esq Table pour ecrou", """Largeur@Esq Table pour ecrou"" / 2"
     Lier "Diametre@Esq Percage M3 de la couronne", """D_percage_M3"""
-    Lier "Largeur@Esq Fente d'ecrou M3 de la couronne", """Ecrou_M3_largeur"""
-    Lier "Demi_Largeur@Esq Fente d'ecrou M3 de la couronne", """Largeur@Esq Fente d'ecrou M3 de la couronne"" / 2"
-    Fin
+    Lier "Largeur@Esq Fente pour ecrou M3 de la couronne", """Ecrou_M3_largeur"""
+    Lier "Demi_Largeur@Esq Fente pour ecrou M3 de la couronne", """Largeur@Esq Fente pour ecrou M3 de la couronne"" / 2"
+    Fin 22
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Couronne d'azimut, 132 dents
 ' -------------------------------------------------------------------------------------------
-Private Sub P09_Couronne_Azimut()
-    Debut "Couronne_Azimut", "Couronne d'azimut, 132 dents", 1
+Private Sub P09_Couronne_Azimut(ByVal numero As Long)
+    Debut numero, "Couronne_Azimut", "Couronne d'azimut, 132 dents", 1
 
     Esquisse "Roue lisse", "Z"
     Contour "C 0 0 127.550714929 C 0 0 108"
@@ -1976,18 +2029,15 @@ Private Sub P09_Couronne_Azimut()
     Attendu 59678.911808, 0, 0, 72.25
     Ajouter 64, 80.5
 
-    EsquisseDecalee "Creux entre deux dents, section 1", "Z", 63.5
+    EsquisseDecalee "Creux entre deux dents section 1", "Z", 63.5
     Contour "M 61.775334487 0.053281008 L 61.974930206 -0.230127737 L 63.021453451 -0.701490122 L 64.063613817 -1.226710599 L 64.056958241 1.535426685 L 63.017341078 1.00519001 L 61.973101538 0.528789776 L 61.774873917 0.244422446 L 61.775334487 0.053281008"
-    Figer
-    Section
-    EsquisseDecalee "Creux entre deux dents, section 2", "Z", 72.25
+    Section 1
+    EsquisseDecalee "Creux entre deux dents section 2", "Z", 72.25
     Contour "M 61.766989567 1.016754493 L 61.970981197 0.736493218 L 63.024728762 0.281510282 L 64.074953975 -0.22739224 L 64.025219492 2.534305273 L 62.993998625 1.987918686 L 61.957316283 1.4952899 L 61.763547913 1.207865499 L 61.766989567 1.016754493"
-    Figer
-    Section
-    EsquisseDecalee "Creux entre deux dents, section 3", "Z", 81
+    Section 2
+    EsquisseDecalee "Creux entre deux dents section 3", "Z", 81
     Contour "M 61.743618832 1.979980637 L 61.95195675 1.702935009 L 63.012672292 1.264442205 L 64.07070687 0.771981436 L 63.977905578 3.53256735 L 62.955331869 2.97016377 L 61.926458913 2.461426272 L 61.737196931 2.171014719 L 61.743618832 1.979980637"
-    Figer
-    Section
+    Section 3
     Attendu 59630.188916, -0.05146388, -0.00092585, 72.25
     Lisser "Creux entre deux dents"
 
@@ -2039,14 +2089,14 @@ Private Sub P09_Couronne_Azimut()
     Attendu 93569.609772, 0, -0.19584571, 69.85193264
     Ajouter 68.5, 78
 
-    Esquisse "Renfort de l'aimant", "Z"
+    Esquisse "Renfort pour aimant", "Z"
     Contour "M -4 -54.5 L 4 -54.5 L 4 -53.5 L -4 -53.5 L -4 -54.5"
     Relations "H:0 V:1 H:2 V:3"
     Cotes "Largeur|U|3s|1s|8;Hauteur|V|0s|2s|1;Demi_Largeur|U|0e|O|4;Y4|V|0e|O|54.5"
     Attendu 93578.621303, -0.00000001, -0.20100074, 69.85283766
     Ajouter 68.5, 80.5
 
-    Esquisse "Logement de l'aimant", "Z"
+    Esquisse "Logement pour aimant", "Z"
     Contour "C 0 -57.7 5.1"
     Relations "VO:0c"
     Cotes "Diametre|D|0c||5.1;Y2|V|0c|O|57.7"
@@ -2068,15 +2118,15 @@ Private Sub P09_Couronne_Azimut()
     Lier "Diametre@Esq Roue lisse", """D_tete_des_dents"""
     Lier "Diametre@Esq Percage M3", """D_percage_M3"""
     Lier "Demi_Largeur@Esq Ergot de butee", """Largeur@Esq Ergot de butee"" / 2"
-    Lier "Demi_Largeur@Esq Renfort de l'aimant", """Largeur@Esq Renfort de l'aimant"" / 2"
-    Fin
+    Lier "Demi_Largeur@Esq Renfort pour aimant", """Largeur@Esq Renfort pour aimant"" / 2"
+    Fin 12
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Berceau : bloc d'entrainement (le meme pour les deux axes)
 ' -------------------------------------------------------------------------------------------
-Private Sub P10_Berceau()
-    Debut "Berceau", "Berceau : bloc d'entrainement (le meme pour les deux axes)", 2
+Private Sub P10_Berceau(ByVal numero As Long)
+    Debut numero, "Berceau", "Berceau : bloc d'entrainement (le meme pour les deux axes)", 2
 
     Esquisse "Bloc", "Y"
     Contour "M -37 -10.3 A -34 -10.3 -34 -13.3 1 L 34 -13.3 A 34 -10.3 37 -10.3 1 L 37 28.6 A 34 28.6 34 31.6 1 L -34 31.6 A -34 28.6 -37 28.6 1 L -37 -10.3"
@@ -2106,28 +2156,28 @@ Private Sub P10_Berceau()
     Attendu 61978.431135, 0, -5.06419529, 11.6610533
     Enlever -29.5, 29.5
 
-    Esquisse "Logement du 6800, cote moteur", "X"
+    Esquisse "Logement du 6800 cote moteur", "X"
     Contour "M 0 9.575 A 0 0 0 -9.575 1 L 60 -9.575 L 60 9.575 L 0 9.575"
     Relations "H:1 V:2 H:3 T:0,1 T:0,3 O:0c"
     Cotes "Rayon|R|0c||9.575;Y2|U|1e|O|60"
     Attendu 59626.091224, 1.2635264, -5.41519668, 12.12109957
     Enlever -34.7, -29
 
-    Esquisse "Levre, cote moteur", "X"
+    Esquisse "Levre cote moteur", "X"
     Contour "M 0 8 A 0 0 0 -8 1 L 60 -8 L 60 8 L 0 8"
     Relations "H:1 V:2 H:3 T:0,1 T:0,3 O:0c"
     Cotes "Rayon|R|0c||8;Y2|U|1e|O|60"
     Attendu 58824.470005, 1.76928515, -5.5507945, 12.28627795
     Enlever -38, -29.5
 
-    Esquisse "Logement du 6800, cote molette", "X"
+    Esquisse "Logement du 6800 cote molette", "X"
     Contour "M 0 9.575 A 0 0 0 -9.575 1 L 60 -9.575 L 60 9.575 L 0 9.575"
     Relations "H:1 V:2 H:3 T:0,1 T:0,3 O:0c"
     Cotes "Rayon|R|0c||9.575;Y2|U|1e|O|60"
     Attendu 56472.130094, 0.50889033, -5.9416685, 12.7980614
     Enlever 29, 34.7
 
-    Esquisse "Levre, cote molette", "X"
+    Esquisse "Levre cote molette", "X"
     Contour "M 0 8 A 0 0 0 -8 1 L 60 -8 L 60 8 L 0 8"
     Relations "H:1 V:2 H:3 T:0,1 T:0,3 O:0c"
     Cotes "Rayon|R|0c||8;Y2|U|1e|O|60"
@@ -2148,14 +2198,14 @@ Private Sub P10_Berceau()
     Attendu 54329.003964, 0.13175502, -6.45867442, 13.49531922
     Enlever -37.5, -25
 
-    Esquisse "Fente de l'ecrou M3, par le dessus", "X"
+    Esquisse "Fente pour ecrou M3 par le dessus", "X"
     Contour "M 3.467514421 15.13122292 L 16.5 15.13122292 L 16.5 20.93122292 L 3.467514421 20.93122292 L 3.467514421 15.13122292"
     Relations "H:0 V:1 H:2 V:3"
     Cotes "Largeur|U|3s|1s|13.032485579;Hauteur|V|0s|2s|5.8;Y3|U|0e|O|16.5;Z4|V|0e|O|15.13122292"
     Attendu 54172.569013, 0.21674554, -6.50598898, 13.48222081
     Enlever -30.6, -28
 
-    Esquisse "Fente de l'ecrou M3, par le dessous", "X"
+    Esquisse "Fente pour ecrou M3 par le dessous", "X"
     Contour "M -23 -9.617514421 L -14.78122292 -9.617514421 L -14.78122292 -3.817514421 L -23 -3.817514421 L -23 -9.617514421"
     Relations "H:0 V:1 H:2 V:3"
     Cotes "Largeur|U|3s|1s|8.21877708;Hauteur|V|0s|2s|5.8;Y3|U|0e|O|14.78122292;Z4|V|0e|O|9.617514421"
@@ -2182,23 +2232,23 @@ Private Sub P10_Berceau()
     Lier "Demi_Largeur@Esq Passage du tenon", """Largeur@Esq Passage du tenon"" / 2"
     Lier "Largeur@Esq Place de la vis et de la roue", """Largeur_du_tenon"""
     Lier "Demi_Largeur@Esq Place de la vis et de la roue", """Largeur@Esq Place de la vis et de la roue"" / 2"
-    Lier "Rayon@Esq Logement du 6800, cote moteur", """D_logement_6800"" / 2"
-    Lier "Rayon@Esq Levre, cote moteur", """D_levre"" / 2"
-    Lier "Rayon@Esq Logement du 6800, cote molette", """D_logement_6800"" / 2"
-    Lier "Rayon@Esq Levre, cote molette", """D_levre"" / 2"
+    Lier "Rayon@Esq Logement du 6800 cote moteur", """D_logement_6800"" / 2"
+    Lier "Rayon@Esq Levre cote moteur", """D_levre"" / 2"
+    Lier "Rayon@Esq Logement du 6800 cote molette", """D_logement_6800"" / 2"
+    Lier "Rayon@Esq Levre cote molette", """D_levre"" / 2"
     Lier "Diametre@Esq Percages M3 du moteur", """D_percage_M3"""
-    Lier "Hauteur@Esq Fente de l'ecrou M3, par le dessus", """Ecrou_M3_largeur"""
-    Lier "Hauteur@Esq Fente de l'ecrou M3, par le dessous", """Ecrou_M3_largeur"""
+    Lier "Hauteur@Esq Fente pour ecrou M3 par le dessus", """Ecrou_M3_largeur"""
+    Lier "Hauteur@Esq Fente pour ecrou M3 par le dessous", """Ecrou_M3_largeur"""
     Lier "Rayon@Esq Lumieres de reglage M5", """D_percage_M5"" / 2"
     Lier "Demi_X4@Esq Lumieres de reglage M5", """X4@Esq Lumieres de reglage M5"" / 2"
-    Fin
+    Fin 13
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Vis sans fin imprimee, un filet au pas de 3 (la meme pour les deux axes)
 ' -------------------------------------------------------------------------------------------
-Private Sub P11_Vis_Sans_Fin()
-    Debut "Vis_Sans_Fin", "Vis sans fin imprimee, un filet au pas de 3 (la meme pour les deux axes)", 2
+Private Sub P11_Vis_Sans_Fin(ByVal numero As Long)
+    Debut numero, "Vis_Sans_Fin", "Vis sans fin imprimee, un filet au pas de 3 (la meme pour les deux axes)", 2
 
     Esquisse "Ame du filet de la molette", "X"
     Contour "C 0 0 8"
@@ -2248,21 +2298,21 @@ Private Sub P11_Vis_Sans_Fin()
     Points "-0.75 5.2 0, -1.511658 4.225 0, 0.011658 4.225 0, 0.166667 -1.778505 4.886402, -0.594991 -1.445035 3.970201, 0.928324 -1.445035 3.970201, 1.083333 -3.983431 -3.342496, 0.321676 -3.236538 -2.715778, 1.844991 -3.236538 -2.715778"
     Balayer False
 
-    Esquisse "Coupe du filet, cote moteur", "X"
+    Esquisse "Coupe du filet cote moteur", "X"
     Contour "C 0 0 15.6"
     Relations "O:0c"
     Cotes "Diametre|D|0c||15.6"
     Attendu 2750.750974, 8.81282706, -0.00820644, 0.00021392
     Enlever -26, -16.5
 
-    Esquisse "Coupe du filet, cote molette", "X"
+    Esquisse "Coupe du filet cote molette", "X"
     Contour "C 0 0 15.6"
     Relations "O:0c"
     Cotes "Diametre|D|0c||15.6"
     Attendu 2334.814817, 6.79395973, -0.00105105, 0.00025283
     Enlever 16.5, 26
 
-    Esquisse "Epaulement et portee, cote moteur", "Z"
+    Esquisse "Epaulement et portee cote moteur", "Z"
     Contour "M -16.5 0 L -16.5 3.25 L -20 5.9 L -29.5 5.9 L -29.5 5.275 L -29.8 4.975 L -34.5 4.975 L -35 4.475 L -35 0 L -16.5 0"
     AxeDeRevolution "u"
     Relations "V:0 H:2 V:3 H:5 V:7 H:8 HO:0s"
@@ -2270,7 +2320,7 @@ Private Sub P11_Vis_Sans_Fin()
     Attendu 4035.621031, -6.92549043, -0.00060754, 0.00014599
     Tourner False
 
-    Esquisse "Epaulement et portee, cote molette", "Z"
+    Esquisse "Epaulement et portee cote molette", "Z"
     Contour "M 16.5 0 L 16.5 3.25 L 20 5.9 L 29.5 5.9 L 29.5 5.275 L 29.8 4.975 L 33.7 4.975 L 34.2 4.475 L 34.2 0 L 16.5 0"
     AxeDeRevolution "u"
     Relations "V:0 H:2 V:3 H:5 V:7 H:8 HO:0s"
@@ -2278,14 +2328,14 @@ Private Sub P11_Vis_Sans_Fin()
     Attendu 5674.222721, 2.41678252, -0.00043248, 0.00010408
     Tourner False
 
-    Esquisse "Douille ronde de l'arbre", "X"
+    Esquisse "Douille ronde du moteur", "X"
     Contour "C 0 0 5.4"
     Relations "O:0c"
     Cotes "Diametre|D|0c||5.4"
     Attendu 5605.515865, 2.85701005, -0.00044063, 0.00010655
     Enlever -35, -32
 
-    Esquisse "Douille a meplats de l'arbre", "X"
+    Esquisse "Douille a meplats du moteur", "X"
     Contour "M -1.7 -2.097617696 A 0 0 1.7 -2.097617696 1 L 1.7 2.097617696 A 0 0 -1.7 2.097617696 1 L -1.7 -2.097617696"
     Relations "V:1 V:3 O:0c E:0,2 HP:0e,0s"
     Cotes "Rayon|R|0c||2.7;Meplats|U|3s|1s|3.4"
@@ -2321,17 +2371,17 @@ Private Sub P11_Vis_Sans_Fin()
     Variable "D_douille", 5.4
     Variable "D_trou_de_la_tige", 4.2
     Lier "Diametre@Esq Ame du filet", """D_fond_de_filet"""
-    Lier "Diametre@Esq Douille ronde de l'arbre", """D_douille"""
-    Lier "Rayon@Esq Douille a meplats de l'arbre", """D_douille"" / 2"
+    Lier "Diametre@Esq Douille ronde du moteur", """D_douille"""
+    Lier "Rayon@Esq Douille a meplats du moteur", """D_douille"" / 2"
     Lier "Diametre@Esq Trou de la tige de 4 mm", """D_trou_de_la_tige"""
-    Fin
+    Fin 14
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Molette du bout de la vis sans fin
 ' -------------------------------------------------------------------------------------------
-Private Sub P12_Molette_Vis()
-    Debut "Molette_Vis", "Molette du bout de la vis sans fin", 2
+Private Sub P12_Molette_Vis(ByVal numero As Long)
+    Debut numero, "Molette_Vis", "Molette du bout de la vis sans fin", 2
 
     Esquisse "Corps creux", "Z"
     Contour "M 34.5 0 L 34.5 5.9 L 35 5.9 L 35 7.2 L 37.8 7.2 L 37.8 11.5 L 38.8 11.5 L 40.3 10 L 42.5 10 L 42.5 0 L 34.5 0"
@@ -2398,14 +2448,14 @@ Private Sub P12_Molette_Vis()
     Points "34.5 5.594701 -0.293116, 34.666667 5.892678 -0.293847, 34.788925 -3.669519 3.033557, 35 6.739861 -0.357701, 36.700622 3.687131 2.011235, 35.933333 7.191065 -0.358593, 38.11027 0.89829 -4.102813, 40.113128 0.934978 -4.094608, 40.980475 -0.292029 4.189835, 42.5 -2.716661 0.000005, 37.8 9.10127 -2.531582, 43.666667 -1.497567 -2.125392, 43.666667 -1.6 0.68313, 43.666667 1.497567 2.125392, 43.666667 1.6 -0.68313, 38.466667 11.359705 1.79084, 38.532243 8.871469 5.241295, 38.133333 7.49697 8.720404, 38.532243 5.062271 8.974829, 38.466667 4.128939 10.733213, 38.532829 0.093485 10.302916, 38.133333 -4.128939 10.733213, 38.532243 -5.241295 8.871469, 38.466667 -7.230766 8.942373, 38.532243 -8.974829 5.062271, 38.133333 -11.359705 1.79084, 38.532829 -10.302916 0.093485, 38.466667 -11.359705 -1.79084, 38.532243 -8.871469 -5.241295, 38.133333 -8.008261 -8.253348"
     Points "38.532243 -5.062271 -8.974829, 38.466667 -4.128939 -10.733213, 38.532829 -0.093485 -10.302916, 38.133333 3.803606 -10.852768, 38.532243 5.241295 -8.871469, 38.466667 7.230766 -8.942373, 38.532243 8.974829 -5.062271, 38.466667 10.733213 -4.128939, 38.532458 10.303347 0.10015, 46 7.050661 -2.429443, 39.809358 -10.234224 2.305263, 45.666667 10.733213 -4.128939, 45.267757 8.974829 -5.062271, 45.267542 10.303347 0.10015, 45.666667 7.230766 -8.942373, 45.666667 11.359705 1.79084, 45.267757 5.241295 -8.871469, 45.267757 8.871469 5.241295, 45.333333 3.803606 -10.852768, 45.333333 7.49697 8.720404, 45.267171 -0.093485 -10.302916, 45.267757 5.062271 8.974829, 45.666667 -4.128939 -10.733213, 45.666667 4.128939 10.733213, 45.267757 -5.062271 -8.974829, 45.267171 0.093485 10.302916, 45.333333 -8.008261 -8.253348, 45.333333 -4.128939 10.733213, 45.267757 -8.871469 -5.241295"
     Points "45.267757 -5.241295 8.871469, 45.666667 -11.359705 -1.79084, 45.666667 -7.230766 8.942373, 45.267171 -10.302916 0.093485, 45.267757 -8.974829 5.062271, 45.333333 -11.359705 1.79084, 41.366667 9.950267 -0.996091, 43.990642 -10.234224 2.305263, 39.223712 4.441669 1.517926, 34.886088 -4.693345 -0.074227, 42.330348 -4.555274 1.937057"
-    Fin
+    Fin 8
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Palier de l'axe d'elevation (le meme des deux cotes)
 ' -------------------------------------------------------------------------------------------
-Private Sub P13_Palier_Axe()
-    Debut "Palier_Axe", "Palier de l'axe d'elevation (le meme des deux cotes)", 2
+Private Sub P13_Palier_Axe(ByVal numero As Long)
+    Debut numero, "Palier_Axe", "Palier de l'axe d'elevation (le meme des deux cotes)", 2
 
     Esquisse "Corps", "X"
     Contour "M -25.2 280.3 L 25.2 280.3 L 25.2 288 L 13.1 307.24 L -13.1 307.24 L -25.2 288 L -25.2 280.3"
@@ -2463,21 +2513,21 @@ Private Sub P13_Palier_Axe()
     Attendu 47831.395989, 164.25771959, 0, 289.00717547
     Enlever 155.1, 160.6
 
-    Esquisse "Logement de la bague et de l'ecrou M8", "X"
+    Esquisse "Logement pour bague et ecrou M8", "X"
     Contour "C 0 299 25"
     Relations "VO:0c"
     Cotes "Diametre|D|0c||25;Z2|V|0c|O|299"
     Attendu 40114.262131, 163.5891498, 0, 287.08476782
     Enlever 159.6, 199.6
 
-    Esquisse "Pontage, premiere couche", "X"
+    Esquisse "Pontage premiere couche", "X"
     Contour "M -6.6 288.384445375 A 0 299 6.6 288.384445375 1 L 6.6 309.615554625 A 0 299 -6.6 309.615554625 1 L -6.6 288.384445375"
     Relations "V:1 V:3 VO:0c E:0,2 HP:0e,0s"
     Cotes "Rayon|R|0c||12.5;Largeur|U|3s|1s|13.2;Z3|V|0c|O|299"
     Attendu 40069.986198, 163.59369579, 0, 287.07160191
     Enlever 159.35, 159.7
 
-    Esquisse "Pontage, deuxieme couche", "X"
+    Esquisse "Pontage deuxieme couche", "X"
     Contour "M -6.6 292.4 L 6.6 292.4 L 6.6 305.6 L -6.6 305.6 L -6.6 292.4"
     Relations "H:0 V:1 H:2 V:3"
     Cotes "Largeur|U|3s|1s|13.2;Hauteur|V|0s|2s|13.2;Demi_Largeur|U|0e|O|6.6;Z4|V|0e|O|292.4"
@@ -2497,14 +2547,14 @@ Private Sub P13_Palier_Axe()
     Attendu 39765.750584, 163.54573175, 0.02770483, 287.2229397
     Enlever -26, -18
 
-    Esquisse "Logement de l'ecrou M3", "Y"
+    Esquisse "Logement pour ecrou M3", "Y"
     Contour "M 158.819764048 269 L 157.159882024 271.875 L 153.840117976 271.875 L 152.180235952 269 L 153.840117976 266.125 L 157.159882024 266.125 L 158.819764048 269"
     Relations "H:1 H:4 HP:0s,2e VP:1e,3e VP:0e,4e"
     Cotes "Sur_plats|V|1s|4s|5.75;X2|U|0e|O|157.159882024;X3|U|0s|O|158.819764048;X4|U|1e|O|153.840117976;X5|U|2e|O|152.180235952;Z6|V|0e|O|271.875;Z7|V|0s|O|269"
     Attendu 39716.319807, 163.55574543, 0.0544359, 287.2456199
     Enlever -22.75, -19
 
-    Esquisse "Nervure d'appui", "Z"
+    Esquisse "Nervure de soutien", "Z"
     Contour "M 160.7 -25 L 160.7 -26.7 L 162.1 -26.7 L 163.8 -25 L 160.7 -25"
     Relations "V:0 H:1 H:3"
     Cotes "X1|U|0e|O|160.7;X2|U|1e|O|162.1;X3|U|2e|O|163.8;Y4|V|0e|O|26.7;Y5|V|0s|O|25"
@@ -2526,18 +2576,18 @@ Private Sub P13_Palier_Axe()
     Lier "Demi_Largeur@Esq Bout du doigt", """Largeur@Esq Bout du doigt"" / 2"
     Lier "Diametre@Esq Logement du 608", """D_logement_608"""
     Lier "Diametre@Esq Trou de la levre", """D_levre"""
-    Lier "Demi_Largeur@Esq Pontage, deuxieme couche", """Largeur@Esq Pontage, deuxieme couche"" / 2"
+    Lier "Demi_Largeur@Esq Pontage deuxieme couche", """Largeur@Esq Pontage deuxieme couche"" / 2"
     Lier "Diametre@Esq Percages M5", """D_percage_M5"""
     Lier "Demi_Y2@Esq Percages M5", """Y2@Esq Percages M5"" / 2"
     Lier "Diametre@Esq Percage M3 du fin de course", """D_percage_M3"""
-    Fin
+    Fin 15
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Ferrure gauche
 ' -------------------------------------------------------------------------------------------
-Private Sub P14_Ferrure_Gauche()
-    Debut "Ferrure_Gauche", "Ferrure gauche", 1
+Private Sub P14_Ferrure_Gauche(ByVal numero As Long)
+    Debut numero, "Ferrure_Gauche", "Ferrure gauche", 1
 
     Esquisse "Plaque contre le cadre", "X"
     Contour "M -17.8 -18.4 A -13.8 -18.4 -13.8 -22.4 1 L 22.2 -22.4 A 22.2 -18.4 26.2 -18.4 1 L 26.2 2.6 A 22.2 2.6 22.2 6.6 1 L -13.8 6.6 A -13.8 2.6 -17.8 2.6 1 L -17.8 -18.4"
@@ -2546,7 +2596,7 @@ Private Sub P14_Ferrure_Gauche()
     Attendu 15147.18579, -132.5, 4.2, -7.9
     Ajouter -138.5, -126.5
 
-    Esquisse "Moyeu de l'axe", "X"
+    Esquisse "Moyeu du pivot", "X"
     Contour "C 0 0 34"
     Relations "O:0c"
     Cotes "Diametre|D|0c||34"
@@ -2599,14 +2649,14 @@ Private Sub P14_Ferrure_Gauche()
     Lier "Demi_Y4@Esq Logement de la tete M8", """Y4@Esq Logement de la tete M8"" / 2"
     Lier "Demi_Sur_plats@Esq Logement de la tete M8", """Sur_plats@Esq Logement de la tete M8"" / 2"
     Lier "Diametre@Esq Percages M3 du cadre", """D_percage_M3"""
-    Fin
+    Fin 7
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Ferrure droite et secteur d'elevation
 ' -------------------------------------------------------------------------------------------
-Private Sub P15_Ferrure_Secteur()
-    Debut "Ferrure_Secteur", "Ferrure droite et secteur d'elevation", 1
+Private Sub P15_Ferrure_Secteur(ByVal numero As Long)
+    Debut numero, "Ferrure_Secteur", "Ferrure droite et secteur d'elevation", 1
 
     Esquisse "Secteur lisse", "X"
     Contour "M 0 0 L -16.183503625 -61.687846697 A 0 0 61.687846697 16.183503625 1 L 0 0"
@@ -2615,18 +2665,15 @@ Private Sub P15_Ferrure_Secteur()
     Attendu 42379.663275, 144, 24.91177741, -24.91177741
     Ajouter 139, 149
 
-    EsquisseDecalee "Creux entre deux dents, section 1", "X", 138.5
+    EsquisseDecalee "Creux entre deux dents section 1", "X", 138.5
     Contour "M -16.664913049 -59.485086055 L -16.991758559 -59.60054592 L -17.728721538 -60.480477149 L -18.516352732 -61.341634439 L -15.855462139 -62.082652606 L -16.084600105 -60.938340336 L -16.260659318 -59.804146105 L -16.480777938 -59.536364924 L -16.664913049 -59.485086055"
-    Figer
-    Section
-    EsquisseDecalee "Creux entre deux dents, section 2", "X", 144
+    Section 1
+    EsquisseDecalee "Creux entre deux dents section 2", "X", 144
     Contour "M -16.08093439 -59.6456062 L -16.406632251 -59.764264833 L -17.134933174 -60.651378786 L -17.914083933 -61.520216442 L -15.246056449 -62.235112251 L -15.486401972 -61.09310139 L -15.673572097 -59.960687709 L -15.896305402 -59.695077388 L -16.08093439 -59.6456062"
-    Figer
-    Section
-    EsquisseDecalee "Creux entre deux dents, section 3", "X", 149.5
+    Section 2
+    EsquisseDecalee "Creux entre deux dents section 3", "X", 149.5
     Contour "M -15.495410094 -59.800393443 L -15.819929001 -59.922239438 L -16.539497867 -60.816450849 L -17.310093302 -61.69288536 L -14.635185369 -62.3815901 L -14.886715346 -61.241990413 L -15.084978393 -60.111466125 L -15.310304975 -59.848052194 L -15.495410094 -59.800393443"
-    Figer
-    Section
+    Section 3
     Attendu 42370.677795, 143.9996254, 24.92037341, -24.90410453
     Lisser "Creux entre deux dents"
 
@@ -2686,7 +2733,7 @@ Private Sub P15_Ferrure_Secteur()
     Attendu 63470.651729, 141.20335583, 12.84662079, -16.40294471
     Ajouter 126.5, 139
 
-    Esquisse "Moyeu de l'axe", "X"
+    Esquisse "Moyeu du pivot", "X"
     Contour "C 0 0 34"
     Relations "O:0c"
     Cotes "Diametre|D|0c||34"
@@ -2752,14 +2799,14 @@ Private Sub P15_Ferrure_Secteur()
     Lier "Demi_Y4@Esq Logement de la tete M8", """Y4@Esq Logement de la tete M8"" / 2"
     Lier "Demi_Sur_plats@Esq Logement de la tete M8", """Sur_plats@Esq Logement de la tete M8"" / 2"
     Lier "Diametre@Esq Percages M3 du cadre", """D_percage_M3"""
-    Fin
+    Fin 17
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Bras droit, caisson en L
 ' -------------------------------------------------------------------------------------------
-Private Sub P16_Bras_Droit()
-    Debut "Bras_Droit", "Bras droit, caisson en L", 1
+Private Sub P16_Bras_Droit(ByVal numero As Long)
+    Debut numero, "Bras_Droit", "Bras droit, caisson en L", 1
 
     Esquisse "Bras en L", "Y"
     Contour "M 20.1 82 L 22.5 82 L 24.2 80.3 L 24.8 80.3 L 26.5 82 L 39 82 L 40.7 80.3 L 41.3 80.3 L 43 82 L 164.5 82 A 164.5 88 170.5 88 1 L 170.5 280.3 L 150.5 280.3 L 150.5 200 L 135.515984664 119.177129398 A 125.683531116 121 125.683531116 111 -1 L 48.2 111 L 48.2 104 L 46.2 102 L 44.5 102 L 42.8 103.7 L 42.2 103.7 L 40.5 102 L 26.5 102 L 24.8 103.7 L 24.2 103.7 L 22.5 102 L 20.1 102 L 20.1 82"
@@ -2815,7 +2862,7 @@ Private Sub P16_Bras_Droit()
     Attendu 325983.003839, 128.27275254, 0.01466892, 140.10977293
     Enlever -21, -7
 
-    Esquisse "Fente de l'ecrou de la console", "Y"
+    Esquisse "Fente pour ecrou de la console", "Y"
     Contour "M 87.9 81 L 96.1 81 L 96.1 97.75 L 87.9 97.75 L 87.9 81"
     Relations "H:0 V:1 H:2 V:3"
     Cotes "Largeur|U|3s|1s|8.2;Hauteur|V|0s|2s|16.75;X3|U|0e|O|96.1;Z4|V|0e|O|81"
@@ -2852,14 +2899,14 @@ Private Sub P16_Bras_Droit()
     Lier "Demi_Y3@Esq Logements des ecrous du berceau", """Y3@Esq Logements des ecrous du berceau"" / 2"
     Lier "Demi_Y5@Esq Logements des ecrous du berceau", """Y5@Esq Logements des ecrous du berceau"" / 2"
     Lier "Diametre@Esq Percage M5 de la console", """D_percage_M5"""
-    Fin
+    Fin 10
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Bras gauche, caisson en L
 ' -------------------------------------------------------------------------------------------
-Private Sub P17_Bras_Gauche()
-    Debut "Bras_Gauche", "Bras gauche, caisson en L", 1
+Private Sub P17_Bras_Gauche(ByVal numero As Long)
+    Debut numero, "Bras_Gauche", "Bras gauche, caisson en L", 1
 
     Esquisse "Bras en L", "Y"
     Contour "M -20.1 82 L -22.5 82 L -24.2 80.3 L -24.8 80.3 L -26.5 82 L -39 82 L -40.7 80.3 L -41.3 80.3 L -43 82 L -154 82 A -154 88 -160 88 -1 L -160 280.3 L -140 280.3 L -140 200 L -134.628811425 120.327369477 A -124.651458661 121 -124.651458661 111 1 L -48.2 111 L -48.2 104 L -46.2 102 L -44.5 102 L -42.8 103.7 L -42.2 103.7 L -40.5 102 L -26.5 102 L -24.8 103.7 L -24.2 103.7 L -22.5 102 L -20.1 102 L -20.1 82"
@@ -2895,7 +2942,7 @@ Private Sub P17_Bras_Gauche()
     Attendu 296714.661742, -120.86241889, 0.01456814, 142.27599849
     Enlever -21, -7
 
-    Esquisse "Fente de l'ecrou de la console", "Y"
+    Esquisse "Fente pour ecrou de la console", "Y"
     Contour "M -87.9 81 L -96.1 81 L -96.1 97.75 L -87.9 97.75 L -87.9 81"
     Relations "H:0 V:1 H:2 V:3"
     Cotes "Largeur|U|3s|1s|8.2;Hauteur|V|0s|2s|16.75;X3|U|0e|O|96.1;Z4|V|0e|O|81"
@@ -2925,14 +2972,14 @@ Private Sub P17_Bras_Gauche()
     Lier "Demi_Y3@Esq Logements des ecrous du palier", """Y3@Esq Logements des ecrous du palier"" / 2"
     Lier "Demi_Y5@Esq Logements des ecrous du palier", """Y5@Esq Logements des ecrous du palier"" / 2"
     Lier "Diametre@Esq Percage M5 de la console", """D_percage_M5"""
-    Fin
+    Fin 7
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Console droite de la boite electronique
 ' -------------------------------------------------------------------------------------------
-Private Sub P18_Console_Boite_Droite()
-    Debut "Console_Boite_Droite", "Console droite de la boite electronique", 1
+Private Sub P18_Console_Boite_Droite(ByVal numero As Long)
+    Debut numero, "Console_Boite_Droite", "Console droite de la boite electronique", 1
 
     Esquisse "Dos et semelle", "X"
     Contour "M -20 82 L -20 106.2 L -13 106.2 L -13 102 L -9 102 L -9 111 L -37.2 111 L -40.2 114 L -40.2 139 L -37 142.2 L -37 204 L -41 208 L -48 208 L -48 116 L -112 114.547636827 L -112 110 L -104 105 L -43 105 L -43 82 L -20 82"
@@ -2975,7 +3022,7 @@ Private Sub P18_Console_Boite_Droite()
     Attendu 80742.243259, 97.11315709, -51.51485599, 125.86532297
     Enlever -50, -20
 
-    Esquisse "Logement de l'ecrou de la boite", "Y"
+    Esquisse "Logement pour ecrou de la boite", "Y"
     Contour "M 92.763139721 196 L 90.38156986 200.125 L 85.61843014 200.125 L 83.236860279 196 L 85.61843014 191.875 L 90.38156986 191.875 L 92.763139721 196"
     Relations "H:1 H:4 HP:0s,2e VP:1e,3e VP:0e,4e"
     Cotes "Sur_plats|V|1s|4s|8.25;X2|U|0e|O|90.38156986;X3|U|0s|O|92.763139721;X4|U|1e|O|85.61843014;X5|U|2e|O|83.236860279;Z6|V|0e|O|200.125;Z7|V|0s|O|196"
@@ -2989,15 +3036,15 @@ Private Sub P18_Console_Boite_Droite()
     Variable "Ecrou_M5_sur_plats", 8.25
     Lier "Rayon@Esq Percage M5 du bras", """D_percage_M5"" / 2"
     Lier "Diametre@Esq Percage M5 de la boite", """D_percage_M5"""
-    Lier "Sur_plats@Esq Logement de l'ecrou de la boite", """Ecrou_M5_sur_plats"""
-    Fin
+    Lier "Sur_plats@Esq Logement pour ecrou de la boite", """Ecrou_M5_sur_plats"""
+    Fin 7
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Console gauche de la boite electronique
 ' -------------------------------------------------------------------------------------------
-Private Sub P19_Console_Boite_Gauche()
-    Debut "Console_Boite_Gauche", "Console gauche de la boite electronique", 1
+Private Sub P19_Console_Boite_Gauche(ByVal numero As Long)
+    Debut numero, "Console_Boite_Gauche", "Console gauche de la boite electronique", 1
 
     Esquisse "Dos et semelle", "X"
     Contour "M -20 82 L -20 106.2 L -13 106.2 L -13 102 L -9 102 L -9 111 L -37.2 111 L -40.2 114 L -40.2 139 L -37 142.2 L -37 204 L -41 208 L -48 208 L -48 116 L -112 114.547636827 L -112 110 L -104 105 L -43 105 L -43 82 L -20 82"
@@ -3040,7 +3087,7 @@ Private Sub P19_Console_Boite_Gauche()
     Attendu 80742.243259, -97.11315709, -51.51485599, 125.86532297
     Enlever -50, -20
 
-    Esquisse "Logement de l'ecrou de la boite", "Y"
+    Esquisse "Logement pour ecrou de la boite", "Y"
     Contour "M -92.763139721 196 L -90.38156986 200.125 L -85.61843014 200.125 L -83.236860279 196 L -85.61843014 191.875 L -90.38156986 191.875 L -92.763139721 196"
     Relations "H:1 H:4 HP:0s,2e VP:1e,3e VP:0e,4e"
     Cotes "Sur_plats|V|1s|4s|8.25;X2|U|0e|O|90.38156986;X3|U|0s|O|92.763139721;X4|U|1e|O|85.61843014;X5|U|2e|O|83.236860279;Z6|V|0e|O|200.125;Z7|V|0s|O|196"
@@ -3054,15 +3101,15 @@ Private Sub P19_Console_Boite_Gauche()
     Variable "Ecrou_M5_sur_plats", 8.25
     Lier "Rayon@Esq Percage M5 du bras", """D_percage_M5"" / 2"
     Lier "Diametre@Esq Percage M5 de la boite", """D_percage_M5"""
-    Lier "Sur_plats@Esq Logement de l'ecrou de la boite", """Ecrou_M5_sur_plats"""
-    Fin
+    Lier "Sur_plats@Esq Logement pour ecrou de la boite", """Ecrou_M5_sur_plats"""
+    Fin 7
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Support du fin de course d'elevation
 ' -------------------------------------------------------------------------------------------
-Private Sub P20_Support_Fin_Course()
-    Debut "Support_Fin_Course", "Support du fin de course d'elevation", 1
+Private Sub P20_Support_Fin_Course(ByVal numero As Long)
+    Debut numero, "Support_Fin_Course", "Support du fin de course d'elevation", 1
 
     Esquisse "Bras plat", "X"
     Contour "M -25.25 281 L -25.25 257 L -32.25 257 L -32.25 273 L -70.743662141 322.572071702 L -60.194722388 343.010268053 L -52.108305571 338.836557107 L -56.465476339 330.394693397 L -25.25 281"
@@ -3092,7 +3139,7 @@ Private Sub P20_Support_Fin_Course()
     Attendu 10743.476202, 155.50000001, -47.08539851, 303.31142696
     Enlever -90, -32.25
 
-    Esquisse "Pions du micro-rupteur", "X"
+    Esquisse "Pions du micro rupteur", "X"
     Contour "C -64.626479058 327.010829537 2.2 C -60.26930829 335.452693247 2.2"
     Relations "E:0,1"
     Cotes "Diametre|D|0c||2.2;Y2|U|0c|O|64.626479058;Y3|U|1c|O|60.26930829;Z4|V|0c|O|327.010829537;Z5|V|1c|O|335.452693247"
@@ -3107,15 +3154,15 @@ Private Sub P20_Support_Fin_Course()
     Variable "D_pions", 2.2
     Lier "Longueur@Bras plat", """Epaisseur"""
     Lier "Rayon@Esq Lumiere de reglage M3", """D_percage_M3"" / 2"
-    Lier "Diametre@Esq Pions du micro-rupteur", """D_pions"""
-    Fin
+    Lier "Diametre@Esq Pions du micro rupteur", """D_pions"""
+    Fin 5
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Capteur solaire : boitier noir, croix d'ombre
 ' -------------------------------------------------------------------------------------------
-Private Sub P21_Capteur_Solaire_Boitier()
-    Debut "Capteur_Solaire_Boitier", "Capteur solaire : boitier noir, croix d'ombre", 1
+Private Sub P21_Capteur_Solaire_Boitier(ByVal numero As Long)
+    Debut numero, "Capteur_Solaire_Boitier", "Capteur solaire : boitier noir, croix d'ombre", 1
 
     Esquisse "Corps", "Z"
     Contour "M -16 -16 L 16 -16 L 16 16 L -16 16 L -16 -16"
@@ -3124,7 +3171,7 @@ Private Sub P21_Capteur_Solaire_Boitier()
     Attendu 9216, 0, 0, -3.5
     Ajouter -8, 1
 
-    Esquisse "Croix d'ombre", "Z"
+    Esquisse "Croix du capteur", "Z"
     Contour "M -16 -2.5 L -2.5 -2.5 L -2.5 -16 L 2.5 -16 L 2.5 -2.5 L 16 -2.5 L 16 2.5 L 2.5 2.5 L 2.5 16 L -2.5 16 L -2.5 2.5 L -16 2.5 L -16 -2.5"
     Relations "H:0 V:1 H:2 V:3 H:4 V:5 H:6 V:7 H:8 V:9 H:10 V:11 HP:0e,3e VP:2e,6e VP:0e,8e HP:5e,9e"
     Cotes "Epaisseur_mur|V|0s|10s|5;X2|U|0e|2e|5;Demi_X2|U|0e|O|2.5;X4|U|0s|4e|32;Demi_X4|U|0s|O|16;Demi_Epaisseur_mur|V|0e|O|2.5;Y7|V|1e|7e|32;Demi_Y7|V|1e|O|16"
@@ -3161,27 +3208,27 @@ Private Sub P21_Capteur_Solaire_Boitier()
     Lier "Hauteur@Esq Corps", """Cote_du_boitier"""
     Lier "Demi_Largeur@Esq Corps", """Largeur@Esq Corps"" / 2"
     Lier "Demi_Hauteur@Esq Corps", """Hauteur@Esq Corps"" / 2"
-    Lier "Epaisseur_mur@Esq Croix d'ombre", """Epaisseur_des_murs"""
-    Lier "Demi_X2@Esq Croix d'ombre", """X2@Esq Croix d'ombre"" / 2"
-    Lier "Demi_X4@Esq Croix d'ombre", """X4@Esq Croix d'ombre"" / 2"
-    Lier "Demi_Epaisseur_mur@Esq Croix d'ombre", """Epaisseur_mur@Esq Croix d'ombre"" / 2"
-    Lier "Demi_Y7@Esq Croix d'ombre", """Y7@Esq Croix d'ombre"" / 2"
+    Lier "Epaisseur_mur@Esq Croix du capteur", """Epaisseur_des_murs"""
+    Lier "Demi_X2@Esq Croix du capteur", """X2@Esq Croix du capteur"" / 2"
+    Lier "Demi_X4@Esq Croix du capteur", """X4@Esq Croix du capteur"" / 2"
+    Lier "Demi_Epaisseur_mur@Esq Croix du capteur", """Epaisseur_mur@Esq Croix du capteur"" / 2"
+    Lier "Demi_Y7@Esq Croix du capteur", """Y7@Esq Croix du capteur"" / 2"
     Lier "Demi_X9@Esq Logements des photodiodes", """X9@Esq Logements des photodiodes"" / 2"
     Lier "Demi_Y11@Esq Logements des photodiodes", """Y11@Esq Logements des photodiodes"" / 2"
     Lier "Demi_X9@Esq Fenetres", """X9@Esq Fenetres"" / 2"
     Lier "Demi_Y11@Esq Fenetres", """Y11@Esq Fenetres"" / 2"
     Lier "Demi_X1@Esq Rainures de guidage", """X1@Esq Rainures de guidage"" / 2"
     Lier "Demi_X3@Esq Rainures de guidage", """X3@Esq Rainures de guidage"" / 2"
-    Fin
+    Fin 5
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Equerre du capteur solaire, vissee sur le petit cote du cadre
 ' -------------------------------------------------------------------------------------------
-Private Sub P22_Capteur_Solaire_Support()
-    Debut "Capteur_Solaire_Support", "Equerre du capteur solaire, vissee sur le petit cote du cadre", 1
+Private Sub P22_Capteur_Solaire_Support(ByVal numero As Long)
+    Debut numero, "Capteur_Solaire_Support", "Equerre du capteur solaire, vissee sur le petit cote du cadre", 1
 
-    Esquisse "Profil de l'equerre", "Y"
+    Esquisse "Profil en equerre", "Y"
     Contour "M -20 -31.15 L -27 -31.15 L -27 -33.55 L -16 -33.55 L -16 -15 L -13 -12 L 19.5 -12 L 19.5 -3 L 14.65 -4.9 L 14.65 -6.05 L 16.15 -6.05 L 16.15 -8 L -16.15 -8 L -16.15 -6.05 L -14.65 -6.05 L -14.65 -4.9 L -20 -2.4 L -20 -31.15"
     Relations "H:0 V:1 H:2 V:3 H:5 V:6 V:8 H:9 V:10 H:11 V:12 H:13 V:14 V:16 HP:8e,12e HP:7e,14e"
     Cotes "X1|U|0e|O|27;X2|U|0s|O|20;X3|U|2e|O|16;X4|U|4e|O|13;X5|U|5e|O|19.5;X6|U|7e|13e|29.3;Demi_X6|U|7e|O|14.65;X8|U|9e|11e|32.3;Demi_X8|U|9e|O|16.15;Z10|V|0e|O|31.15;Z11|V|1e|O|33.55;Z12|V|3e|O|15;Z13|V|4e|O|12;Z14|V|6e|O|3;Z15|V|7e|O|4.9;Z16|V|8e|O|6.05;Z17|V|10e|O|8;Z18|V|15e|O|2.4"
@@ -3212,18 +3259,18 @@ Private Sub P22_Capteur_Solaire_Support()
     Bilan 9007.676361, -7.93031676, -2.38865407, -14.82623946, 5998.735072
     Points "-22.333333 -6.666667 -31.15, -20 -0.723843 -7.352809, -27 -6.666667 -31.95, -4.072 -18 -6, -18.666667 16 -16.183333, -17.788667 5.283333 -3.433333, -17.333333 -1.747895 -19.085799, -18.666667 1.979146 -18.504272, -18.666667 2.35 -19.041625, -18.666667 1.608291 -19.866582, -23.333333 -6.666667 -33.55, -16 -0.723843 -29.280524, -15 -6.666667 -14, 15.666667 -3.333333 -12, 19.5 -6.05 -9, -5.977333 -16.766667 -3, -14.65 -5.433333 -5.666667, -15.65 -5.433333 -6.05, -16.15 -5.433333 -7.35, 2.666667 -13.433333 -8, -8 8 -10.666667, -4.622 -16.15 -3.633333, 14.55 16 -10.666667, 8 0 -10.666667, -2.666667 -8 -10.666667, 17.883333 -5.433333 -3.633333, 16.15 -5.433333 -6.7, 14.65 -5.433333 -5.283333, 15.15 -5.433333 -6.05"
     Variable "D_percage_M3", 3.5
-    Lier "Demi_X6@Esq Profil de l'equerre", """X6@Esq Profil de l'equerre"" / 2"
-    Lier "Demi_X8@Esq Profil de l'equerre", """X8@Esq Profil de l'equerre"" / 2"
+    Lier "Demi_X6@Esq Profil en equerre", """X6@Esq Profil en equerre"" / 2"
+    Lier "Demi_X8@Esq Profil en equerre", """X8@Esq Profil en equerre"" / 2"
     Lier "Demi_Largeur@Esq Fente des fils", """Largeur@Esq Fente des fils"" / 2"
     Lier "Rayon@Esq Percage M3", """D_percage_M3"" / 2"
-    Fin
+    Fin 4
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Support imprime de la plaque electronique
 ' -------------------------------------------------------------------------------------------
-Private Sub P23_Support_Plaque()
-    Debut "Support_Plaque", "Support imprime de la plaque electronique", 1
+Private Sub P23_Support_Plaque(ByVal numero As Long)
+    Debut numero, "Support_Plaque", "Support imprime de la plaque electronique", 1
 
     Esquisse "Rails", "Z"
     Contour "M -2.75 -34.1 L 3.5 -34.1 L 3.5 -36.5 L 0.5 -39.5 L 2 -43.5 L 2 -44.75 L -0.75 -44.75 L -0.75 -46.85 L 1.5 -49.1 L 1.5 -50.3 L -2.75 -50.3 L -2.75 -34.1 M 72.75 -34.1 L 66.5 -34.1 L 66.5 -36.5 L 69.5 -39.5 L 68 -43.5 L 68 -44.75 L 70.75 -44.75 L 70.75 -46.85 L 68.5 -49.1 L 68.5 -50.3 L 72.75 -50.3 L 72.75 -34.1"
@@ -3258,14 +3305,14 @@ Private Sub P23_Support_Plaque()
     Variable "Largeur_des_traverses", 14
     Lier "Longueur@Traverse basse", """Largeur_des_traverses"""
     Lier "Longueur@Traverse haute", """Largeur_des_traverses"""
-    Fin
+    Fin 4
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Eprouvette d'ajustements, a imprimer en premier
 ' -------------------------------------------------------------------------------------------
-Private Sub P24_Eprouvette_Ajustements()
-    Debut "Eprouvette_Ajustements", "Eprouvette d'ajustements, a imprimer en premier", 1
+Private Sub P24_Eprouvette_Ajustements(ByVal numero As Long)
+    Debut numero, "Eprouvette_Ajustements", "Eprouvette d'ajustements, a imprimer en premier", 1
 
     Esquisse "Morceau de couronne", "Z"
     Contour "M 20.357943865 -1.923672075 L 23.702905966 6.431639322 A 0 -52.775357464 -23.702905966 6.431639322 1 L -20.357943865 -1.923672075 A 0 -52.775357464 20.357943865 -1.923672075 -1"
@@ -3274,228 +3321,183 @@ Private Sub P24_Eprouvette_Ajustements()
     Attendu 4062.960601, 0, 5.18892749, 5
     Ajouter 0, 10
 
-    EsquisseDecalee "Creux 1, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 1 section 1", "Z", -0.5
     Contour "M 20.866070212 5.369306124 L 21.20031977 5.461154918 L 21.998178626 6.286269847 L 22.845237284 7.089044041 L 20.243989966 8.01799994 L 20.390909813 6.860256731 L 20.485607957 5.716392377 L 20.686062449 5.433590389 L 20.866070212 5.369306124"
-    Figer
-    Section
-    EsquisseDecalee "Creux 1, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 1 section 2", "Z", 5
     Contour "M 20.29503084 5.571077843 L 20.62836387 5.666199128 L 21.418095151 6.499096423 L 22.257242891 7.310136401 L 19.647013319 8.21354564 L 19.805276347 7.057298438 L 19.911184117 5.914417453 L 20.1144015 5.633594265 L 20.29503084 5.571077843"
-    Figer
-    Section
-    EsquisseDecalee "Creux 1, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 1 section 3", "Z", 10.5
     Contour "M 19.722040788 5.76724153 L 20.054425252 5.865626162 L 20.835953051 6.706225769 L 21.667109219 7.525453577 L 19.048148278 8.403229324 L 19.217739275 7.248589262 L 19.334846491 6.106801497 L 19.540807232 5.8279841 L 19.722040788 5.76724153"
-    Figer
-    Section
+    Section 3
     Attendu 4033.431576, -0.15084269, 5.1774566, 5
     Lisser "Creux 1"
 
-    EsquisseDecalee "Creux 2, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 2 section 1", "Z", -0.5
     Contour "M 18.075801543 6.296295538 L 18.405302168 6.403944533 L 19.162996772 7.266088539 L 19.970898466 8.108258137 L 17.328395977 8.912389512 L 17.530237054 7.762948362 L 17.679255194 6.624885537 L 17.8929389 6.351941877 L 18.075801543 6.296295538"
-    Figer
-    Section
-    EsquisseDecalee "Creux 2, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 2 section 2", "Z", 5
     Contour "M 17.49580828 6.470667571 L 17.824237704 6.58154174 L 18.573443638 7.451072572 L 19.373050073 8.301122174 L 16.722791063 9.079308433 L 16.93589129 7.931901325 L 17.096059569 6.795354132 L 17.312408881 6.524518493 L 17.49580828 6.470667571"
-    Figer
-    Section
-    EsquisseDecalee "Creux 2, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 2 section 3", "Z", 10.5
     Contour "M 16.914133388 6.639345107 L 17.241460044 6.753433792 L 17.982105297 7.630267875 L 18.773339618 8.488115778 L 16.11557882 9.240282123 L 16.339917714 8.095019342 L 16.511220737 6.960097021 L 16.73021486 6.691395437 L 16.914133388 6.639345107"
-    Figer
-    Section
+    Section 3
     Attendu 4003.902551, -0.28284759, 5.15908349, 5
     Lisser "Creux 2"
 
-    EsquisseDecalee "Creux 3, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 3 section 1", "Z", -0.5
     Contour "M 15.244585371 7.089468659 L 15.568590637 7.212673995 L 16.284404567 8.109894045 L 17.051319139 8.989551261 L 14.373547598 9.667036497 L 14.629852669 8.528501259 L 14.832853232 7.398818042 L 15.059282089 7.136351014 L 15.244585371 7.089468659"
-    Figer
-    Section
-    EsquisseDecalee "Creux 3, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 3 section 2", "Z", 5
     Contour "M 14.656952087 7.236045997 L 14.979733907 7.362421884 L 15.686717302 8.266616486 L 16.444971065 9.153750077 L 13.760686307 9.804950513 L 14.028140992 8.668982745 L 14.242206947 7.541343988 L 14.471198087 7.281109429 L 14.656952087 7.236045997"
-    Figer
-    Section
-    EsquisseDecalee "Creux 3, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 3 section 3", "Z", 10.5
     Contour "M 14.067910035 7.376855272 L 14.389437383 7.506389563 L 15.087522291 8.41747181 L 15.837042365 9.311996508 L 13.146502393 9.936849553 L 13.425080984 8.803558441 L 13.650191757 7.678072528 L 13.881723171 7.420095451 L 14.067910035 7.376855272"
-    Figer
-    Section
+    Section 3
     Attendu 3974.373527, -0.39529608, 5.13467164, 5
     Lisser "Creux 3"
 
-    EsquisseDecalee "Creux 4, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 4 section 1", "Z", -0.5
     Contour "M 12.378835309 7.747028694 L 12.696611241 7.885511272 L 13.368922948 8.815774874 L 14.09311309 9.730927001 L 11.386138511 10.280231376 L 11.696326963 9.155181199 L 11.952850087 8.036436685 L 12.19151116 7.785040862 L 12.378835309 7.747028694"
-    Figer
-    Section
-    EsquisseDecalee "Creux 4, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 4 section 2", "Z", 5
     Contour "M 11.784893184 7.865479292 L 12.101296194 8.007070615 L 12.764455506 8.943880696 L 13.479638909 9.866088632 L 10.767409171 10.388828068 L 11.088612443 9.266872973 L 11.356091146 8.150697116 L 11.597205376 7.901653152 L 11.784893184 7.865479292"
-    Figer
-    Section
-    EsquisseDecalee "Creux 4, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 4 section 3", "Z", 10.5
     Contour "M 11.189818341 7.978101329 L 11.504818018 8.122787788 L 12.158761194 9.066054306 L 12.864869117 9.995229412 L 10.147644909 10.491353664 L 10.479832128 9.372601489 L 10.758240703 8.259101572 L 11.001784913 8.012433403 L 11.189818341 7.978101329"
-    Figer
-    Section
+    Section 3
     Attendu 3944.844504, -0.48749715, 5.10512356, 5
     Lisser "Creux 4"
 
-    EsquisseDecalee "Creux 5, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 5 section 1", "Z", -0.5
     Contour "M 9.485043203 8.267486058 L 9.795869937 8.42093217 L 10.423156418 9.382131978 L 11.102981607 10.330705902 L 8.372936157 10.750585065 L 8.736305314 9.641568549 L 9.045769891 8.536297055 L 9.296122538 8.29654193 L 9.485043203 8.267486058"
-    Figer
-    Section
-    EsquisseDecalee "Creux 5, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 5 section 2", "Z", 5
     Contour "M 8.886137707 8.357541588 L 9.195445154 8.514027597 L 9.813278112 9.481330981 L 10.483771035 10.436524165 L 7.749740389 10.829618427 L 8.12396462 9.724217593 L 8.444250146 8.622033134 L 8.696941264 8.384743929 L 8.886137707 8.357541588"
-    Figer
-    Section
-    EsquisseDecalee "Creux 5, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 5 section 3", "Z", 10.5
     Contour "M 8.28637811 8.441721261 L 8.59413654 8.601232128 L 9.202456592 9.574546114 L 9.863552803 10.536266747 L 7.125799746 10.902538325 L 7.510843081 9.800859421 L 7.841918773 8.701867935 L 8.096924074 8.467067458 L 8.28637811 8.441721261"
-    Figer
-    Section
+    Section 3
     Attendu 3915.315484, -0.55878901, 5.07137986, 5
     Lisser "Creux 5"
 
-    EsquisseDecalee "Creux 6, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 6 section 1", "Z", -0.5
     Contour "M 6.569764424 8.649661748 L 6.872937837 8.817723789 L 7.453778087 9.807682377 L 8.0876983 10.787529273 L 5.340766411 11.077032063 L 5.756493124 9.986561487 L 6.118198118 8.897266808 L 6.379675208 8.669695502 L 6.569764424 8.649661748"
-    Figer
-    Section
-    EsquisseDecalee "Creux 6, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 6 section 2", "Z", 5
     Contour "M 5.967252271 8.711118205 L 6.268763473 8.88214441 L 6.839870487 9.877749843 L 7.464154047 10.863764454 L 4.714515953 11.126323057 L 5.140913404 10.039980574 L 5.513280204 8.954284315 L 5.776975783 8.729287406 L 5.967252271 8.711118205"
-    Figer
-    Section
-    EsquisseDecalee "Creux 6, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 6 section 3", "Z", 10.5
     Contour "M 5.364166568 8.76666482 L 5.663986579 8.940638751 L 6.225305466 9.941795336 L 6.839892369 10.93388289 L 4.087812355 11.169472071 L 4.524839559 10.087362096 L 4.907832375 9.00536861 L 5.173721098 8.782967723 L 5.364166568 8.76666482"
-    Figer
-    Section
+    Section 3
     Attendu 3885.786466, -0.60854065, 5.0344183, 5
     Lisser "Creux 6"
 
-    EsquisseDecalee "Creux 7, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 7 section 1", "Z", -0.5
     Contour "M 3.639603016 8.892690014 L 3.934436322 9.074987269 L 4.467514551 10.091462061 L 5.054093755 11.100362262 L 2.29649811 11.258832861 L 2.763640625 10.189378492 L 3.176766658 9.118528231 L 3.448775862 8.903656267 L 3.639603016 8.892690014"
-    Figer
-    Section
-    EsquisseDecalee "Creux 7, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 7 section 2", "Z", 5
     Contour "M 3.034849088 8.925408178 L 3.327881026 9.110587149 L 3.850968356 10.132239265 L 4.42762835 11.146841664 L 1.668611622 11.278269829 L 2.146216366 10.213446611 L 2.569820908 9.146698003 L 2.843923594 8.93450308 L 3.034849088 8.925408178"
-    Figer
-    Section
-    EsquisseDecalee "Creux 7, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 7 section 3", "Z", 10.5
     Contour "M 2.429803462 8.952195905 L 2.721005866 9.140238793 L 3.234052022 10.166970035 L 3.80073738 11.187177113 L 1.040564753 11.291550212 L 1.52858582 10.231460491 L 1.962628158 9.168916069 L 2.23879798 8.959418582 L 2.429803462 8.952195905"
-    Figer
-    Section
+    Section 3
     Attendu 3856.257453, -0.63615336, 4.99525279, 5
     Lisser "Creux 7"
 
-    EsquisseDecalee "Creux 8, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 8 section 1", "Z", -0.5
     Contour "M 0.701196736 8.996020317 L 0.987022043 9.192139825 L 1.471130657 10.232828179 L 2.009040062 11.2684962 L -0.752972497 11.295575622 L -0.235472409 10.249560118 L 0.2281388 9.199580095 L 0.510063929 8.997894228 L 0.701196736 8.996020317"
-    Figer
-    Section
-    EsquisseDecalee "Creux 8, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 8 section 2", "Z", 5
     Contour "M 0.095570996 8.999926072 L 0.379459858 9.198838319 L 0.853342543 10.244222747 L 1.381072651 11.285114533 L -1.381072651 11.285114533 L -0.853342543 10.244222747 L -0.379459858 9.198838319 L -0.095570996 8.999926072 L 0.095570996 8.999926072"
-    Figer
-    Section
-    EsquisseDecalee "Creux 8, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 8 section 3", "Z", 10.5
     Contour "M -0.510063929 8.997894228 L -0.2281388 9.199580095 L 0.235472409 10.249560118 L 0.752972497 11.295575622 L -2.009040062 11.2684962 L -1.471130657 10.232828179 L -0.987022043 9.192139825 L -0.701196736 8.996020317 L -0.510063929 8.997894228"
-    Figer
-    Section
+    Section 3
     Attendu 3826.728443, -0.64106224, 4.95493225, 5
     Lisser "Creux 8"
 
-    EsquisseDecalee "Creux 9, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 9 section 1", "Z", -0.5
     Contour "M -2.23879798 8.959418582 L -1.962628158 9.168916069 L -1.52858582 10.231460491 L -1.040564753 11.291550212 L -3.80073738 11.187177113 L -3.234052022 10.166970035 L -2.721005866 9.140238793 L -2.429803462 8.952195905 L -2.23879798 8.959418582"
-    Figer
-    Section
-    EsquisseDecalee "Creux 9, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 9 section 2", "Z", 5
     Contour "M -2.843923594 8.93450308 L -2.569820908 9.146698003 L -2.146216366 10.213446611 L -1.668611622 11.278269829 L -4.42762835 11.146841664 L -3.850968356 10.132239265 L -3.327881026 9.110587149 L -3.034849088 8.925408178 L -2.843923594 8.93450308"
-    Figer
-    Section
-    EsquisseDecalee "Creux 9, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 9 section 3", "Z", 10.5
     Contour "M -3.448775862 8.903656267 L -3.176766658 9.118528231 L -2.763640625 10.189378492 L -2.29649811 11.258832861 L -5.054093755 11.100362262 L -4.467514551 10.091462061 L -3.934436322 9.074987269 L -3.639603016 8.892690014 L -3.448775862 8.903656267"
-    Figer
-    Section
+    Section 3
     Attendu 3797.199438, -0.62273764, 4.91453949, 5
     Lisser "Creux 9"
 
-    EsquisseDecalee "Creux 10, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 10 section 1", "Z", -0.5
     Contour "M -5.173721098 8.782967723 L -4.907832375 9.00536861 L -4.524839559 10.087362096 L -4.087812355 11.169472071 L -6.839892369 10.93388289 L -6.225305466 9.941795336 L -5.663986579 8.940638751 L -5.364166568 8.76666482 L -5.173721098 8.782967723"
-    Figer
-    Section
-    EsquisseDecalee "Creux 10, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 10 section 2", "Z", 5
     Contour "M -5.776975783 8.729287406 L -5.513280204 8.954284315 L -5.140913404 10.039980574 L -4.714515953 11.126323057 L -7.464154047 10.863764454 L -6.839870487 9.877749843 L -6.268763473 8.88214441 L -5.967252271 8.711118205 L -5.776975783 8.729287406"
-    Figer
-    Section
-    EsquisseDecalee "Creux 10, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 10 section 3", "Z", 10.5
     Contour "M -6.379675208 8.669695502 L -6.118198118 8.897266808 L -5.756493124 9.986561487 L -5.340766411 11.077032063 L -8.0876983 10.787529273 L -7.453778087 9.807682377 L -6.872937837 8.817723789 L -6.569764424 8.649661748 L -6.379675208 8.669695502"
-    Figer
-    Section
+    Section 3
     Attendu 3767.670399, -0.5806865, 4.87518994, 5
     Lisser "Creux 10"
 
-    EsquisseDecalee "Creux 11, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 11 section 1", "Z", -0.5
     Contour "M -8.096924074 8.467067458 L -7.841918773 8.701867935 L -7.510843081 9.800859421 L -7.125799746 10.902538325 L -9.863552803 10.536266747 L -9.202456592 9.574546114 L -8.59413654 8.601232128 L -8.28637811 8.441721261 L -8.096924074 8.467067458"
-    Figer
-    Section
-    EsquisseDecalee "Creux 11, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 11 section 2", "Z", 5
     Contour "M -8.696941264 8.384743929 L -8.444250146 8.622033134 L -8.12396462 9.724217593 L -7.749740389 10.829618427 L -10.483771035 10.436524165 L -9.813278112 9.481330981 L -9.195445154 8.514027597 L -8.886137707 8.357541588 L -8.696941264 8.384743929"
-    Figer
-    Section
-    EsquisseDecalee "Creux 11, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 11 section 3", "Z", 10.5
     Contour "M -9.296122538 8.29654193 L -9.045769891 8.536297055 L -8.736305314 9.641568549 L -8.372936157 10.750585065 L -11.102981607 10.330705902 L -10.423156418 9.382131978 L -9.795869937 8.42093217 L -9.485043203 8.267486058 L -9.296122538 8.29654193"
-    Figer
-    Section
+    Section 3
     Attendu 3738.141365, -0.51445367, 4.83803055, 5
     Lisser "Creux 11"
 
-    EsquisseDecalee "Creux 12, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 12 section 1", "Z", -0.5
     Contour "M -11.001784913 8.012433403 L -10.758240703 8.259101572 L -10.479832128 9.372601489 L -10.147644909 10.491353664 L -12.864869117 9.995229412 L -12.158761194 9.066054306 L -11.504818018 8.122787788 L -11.189818341 7.978101329 L -11.001784913 8.012433403"
-    Figer
-    Section
-    EsquisseDecalee "Creux 12, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 12 section 2", "Z", 5
     Contour "M -11.597205376 7.901653152 L -11.356091146 8.150697116 L -11.088612443 9.266872973 L -10.767409171 10.388828068 L -13.479638909 9.866088632 L -12.764455506 8.943880696 L -12.101296194 8.007070615 L -11.784893184 7.865479292 L -11.597205376 7.901653152"
-    Figer
-    Section
-    EsquisseDecalee "Creux 12, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 12 section 3", "Z", 10.5
     Contour "M -12.19151116 7.785040862 L -11.952850087 8.036436685 L -11.696326963 9.155181199 L -11.386138511 10.280231376 L -14.09311309 9.730927001 L -13.368922948 8.815774874 L -12.696611241 7.885511272 L -12.378835309 7.747028694 L -12.19151116 7.785040862"
-    Figer
-    Section
+    Section 3
     Attendu 3708.612338, -0.42362326, 4.80423836, 5
     Lisser "Creux 12"
 
-    EsquisseDecalee "Creux 13, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 13 section 1", "Z", -0.5
     Contour "M -13.881723171 7.420095451 L -13.650191757 7.678072528 L -13.425080984 8.803558441 L -13.146502393 9.936849553 L -15.837042365 9.311996508 L -15.087522291 8.41747181 L -14.389437383 7.506389563 L -14.067910035 7.376855272 L -13.881723171 7.420095451"
-    Figer
-    Section
-    EsquisseDecalee "Creux 13, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 13 section 2", "Z", 5
     Contour "M -14.471198087 7.281109429 L -14.242206947 7.541343988 L -14.028140992 8.668982745 L -13.760686307 9.804950513 L -16.444971065 9.153750077 L -15.686717302 8.266616486 L -14.979733907 7.362421884 L -14.656952087 7.236045997 L -14.471198087 7.281109429"
-    Figer
-    Section
-    EsquisseDecalee "Creux 13, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 13 section 3", "Z", 10.5
     Contour "M -15.059282089 7.136351014 L -14.832853232 7.398818042 L -14.629852669 8.528501259 L -14.373547598 9.667036497 L -17.051319139 8.989551261 L -16.284404567 8.109894045 L -15.568590637 7.212673995 L -15.244585371 7.089468659 L -15.059282089 7.136351014"
-    Figer
-    Section
+    Section 3
     Attendu 3679.083317, -0.30781977, 4.77501912, 5
     Lisser "Creux 13"
 
-    EsquisseDecalee "Creux 14, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 14 section 1", "Z", -0.5
     Contour "M -16.73021486 6.691395437 L -16.511220737 6.960097021 L -16.339917714 8.095019342 L -16.11557882 9.240282123 L -18.773339618 8.488115778 L -17.982105297 7.630267875 L -17.241460044 6.753433792 L -16.914133388 6.639345107 L -16.73021486 6.691395437"
-    Figer
-    Section
-    EsquisseDecalee "Creux 14, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 14 section 2", "Z", 5
     Contour "M -17.312408881 6.524518493 L -17.096059569 6.795354132 L -16.93589129 7.931901325 L -16.722791063 9.079308433 L -19.373050073 8.301122174 L -18.573443638 7.451072572 L -17.824237704 6.58154174 L -17.49580828 6.470667571 L -17.312408881 6.524518493"
-    Figer
-    Section
-    EsquisseDecalee "Creux 14, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 14 section 3", "Z", 10.5
     Contour "M -17.8929389 6.351941877 L -17.679255194 6.624885537 L -17.530237054 7.762948362 L -17.328395977 8.912389512 L -19.970898466 8.108258137 L -19.162996772 7.266088539 L -18.405302168 6.403944533 L -18.075801543 6.296295538 L -17.8929389 6.351941877"
-    Figer
-    Section
+    Section 3
     Attendu 3649.554305, -0.16670924, 4.75160593, 5
     Lisser "Creux 14"
 
-    EsquisseDecalee "Creux 15, section 1", "Z", -0.5
+    EsquisseDecalee "Creux 15 section 1", "Z", -0.5
     Contour "M -19.540807232 5.8279841 L -19.334846491 6.106801497 L -19.217739275 7.248589262 L -19.048148278 8.403229324 L -21.667109219 7.525453577 L -20.835953051 6.706225769 L -20.054425252 5.865626162 L -19.722040788 5.76724153 L -19.540807232 5.8279841"
-    Figer
-    Section
-    EsquisseDecalee "Creux 15, section 2", "Z", 5
+    Section 1
+    EsquisseDecalee "Creux 15 section 2", "Z", 5
     Contour "M -20.1144015 5.633594265 L -19.911184117 5.914417453 L -19.805276347 7.057298438 L -19.647013319 8.21354564 L -22.257242891 7.310136401 L -21.418095151 6.499096423 L -20.62836387 5.666199128 L -20.29503084 5.571077843 L -20.1144015 5.633594265"
-    Figer
-    Section
-    EsquisseDecalee "Creux 15, section 3", "Z", 10.5
+    Section 2
+    EsquisseDecalee "Creux 15 section 3", "Z", 10.5
     Contour "M -20.686062449 5.433590389 L -20.485607957 5.716392377 L -20.390909813 6.860256731 L -20.243989966 8.01799994 L -22.845237284 7.089044041 L -21.998178626 6.286269847 L -21.20031977 5.461154918 L -20.866070212 5.369306124 L -20.686062449 5.433590389"
-    Figer
-    Section
+    Section 3
     Attendu 3620.025302, -0.00000036, 4.73525779, 5
     Lisser "Creux 15"
 
@@ -3506,7 +3508,7 @@ Private Sub P24_Eprouvette_Ajustements()
     Attendu 26716.355528, -0.00000005, -21.14037845, 3.27099694
     Ajouter 0, 6
 
-    Esquisse "Logements de 6800, du serre au large", "Z"
+    Esquisse "Logements de 6800 du serre au large", "Z"
     Contour "C -23 -12 19.05 C 0 -12 19.15 C 23 -12 19.25"
     Relations "VO:1c HP:0c,1c HP:0c,2c"
     Cotes "Diametre|D|0c||19.05;Diametre_2|D|1c||19.15;Diametre_3|D|2c||19.25;X4|U|0c|2c|46;Demi_X4|U|0c|O|23;Y6|V|0c|O|12"
@@ -3538,20 +3540,20 @@ Private Sub P24_Eprouvette_Ajustements()
     Attendu 19632.684595, 1.99310351, -21.62493251, 3.29738613
     Enlever -1, 7
 
-    Esquisse "Portee d'un 6800", "Z"
+    Esquisse "Portee du 6800", "Z"
     Contour "C 3 -36 9.95"
     Cotes "Diametre|D|0c||9.95;X2|U|0c|O|3;Y3|V|0c|O|36"
     Attendu 20138.101082, 2.01837412, -21.98571111, 3.446782
     Ajouter 5.5, 12.5
 
-    Esquisse "Douille de l'arbre du moteur", "Z"
+    Esquisse "Douille du moteur", "Z"
     Contour "M 5.097617696 -37.7 A 3 -36 5.097617696 -34.3 1 L 0.902382304 -34.3 A 3 -36 0.902382304 -37.7 1 L 5.097617696 -37.7"
     Relations "H:1 H:3 E:0,2 VP:0e,0s"
     Cotes "Rayon|R|0c||2.7;Meplats|V|3s|1s|3.4;X3|U|0c|O|3;Y4|V|0c|O|36"
     Attendu 19924.826179, 2.00786682, -21.83570242, 3.41677642
     Enlever -1, 14
 
-    Esquisse "Logement d'un ecrou M5", "Z"
+    Esquisse "Logement pour ecrou M5", "Z"
     Contour "M 26.763139721 -36 L 24.38156986 -31.875 L 19.61843014 -31.875 L 17.236860279 -36 L 19.61843014 -40.125 L 24.38156986 -40.125 L 26.763139721 -36"
     Relations "H:1 H:4 HP:0s,2e VP:1e,3e VP:0e,4e"
     Cotes "Sur_plats|V|1s|4s|8.25;X2|U|0e|O|24.38156986;X3|U|0s|O|26.763139721;X4|U|1e|O|19.61843014;X5|U|2e|O|17.236860279;Y6|V|0e|O|31.875;Y7|V|0s|O|36"
@@ -3586,18 +3588,18 @@ Private Sub P24_Eprouvette_Ajustements()
     Points "-4.313017 10.601364 6.666599, -5.080151 9.691535 3.333473, -5.657669 8.740311 3.333333, -6.833591 9.524102 6.666527, -7.759048 10.272308 3.333401, -8.795519 8.437114 6.666597, -8.806308 8.435562 3.333403, -10.317828 9.904411 6.666599, -10.995003 8.925781 3.333473, -11.479487 7.923968 3.333333, -12.724588 8.592431 6.666527, -14.085231 9.16667 6.666402, -14.574307 7.323872 6.666597, -14.5849 7.321302 3.333403, -16.229199 8.639821 6.666599, -16.810283 7.601252 3.333473, -17.610666 6.43656 6.666667, -18.500349 7.105004 6.666527, -19.550681 7.664545 3.333401, -20.221109 5.666362 6.666597, -20.231409 5.662797 3.333403, -21.993596 6.819044 6.666599"
     Variable "D_percage_M5", 5.6
     Variable "Ecrou_M5_sur_plats", 8.25
-    Lier "Demi_X4@Esq Logements de 6800, du serre au large", """X4@Esq Logements de 6800, du serre au large"" / 2"
+    Lier "Demi_X4@Esq Logements de 6800 du serre au large", """X4@Esq Logements de 6800 du serre au large"" / 2"
     Lier "Demi_X2@Esq Trous sous les 6800", """X2@Esq Trous sous les 6800"" / 2"
     Lier "Diametre@Esq Percage M5", """D_percage_M5"""
-    Lier "Sur_plats@Esq Logement d'un ecrou M5", """Ecrou_M5_sur_plats"""
-    Fin
+    Lier "Sur_plats@Esq Logement pour ecrou M5", """Ecrou_M5_sur_plats"""
+    Fin 28
 End Sub
 
 ' -------------------------------------------------------------------------------------------
 ' Support du banc d'essai
 ' -------------------------------------------------------------------------------------------
-Private Sub P25_Support_Essai()
-    Debut "Support_Essai", "Support du banc d'essai", 1
+Private Sub P25_Support_Essai(ByVal numero As Long)
+    Debut numero, "Support_Essai", "Support du banc d'essai", 1
 
     Esquisse "Montant et semelle", "Y"
     Contour "M 150.5 190 L 225.5 190 L 225.5 197 L 182.5 197 L 172.5 200 L 170.5 202 L 170.5 280.3 L 150.5 280.3 L 150.5 190"
@@ -3660,5 +3662,44 @@ Private Sub P25_Support_Essai()
     Lier "Sur_plats_2@Esq Logements des ecrous du berceau", """Ecrou_M5_sur_plats"""
     Lier "Demi_Y3@Esq Logements des ecrous du berceau", """Y3@Esq Logements des ecrous du berceau"" / 2"
     Lier "Demi_Y5@Esq Logements des ecrous du berceau", """Y5@Esq Logements des ecrous du berceau"" / 2"
-    Fin
+    Fin 6
+End Sub
+
+' ===========================================================================================
+'  PROGRAMME PRINCIPAL : le seul sous-programme sans argument, et le dernier du fichier. C'est a cela que SolidWorks le reconnait.
+' ===========================================================================================
+Sub main()
+    Dim rep As String, i As Long, prem As Long, der As Long, bons As Long, k As Long, t As Double
+    Set swApp = Application.SldWorks
+    rep = Trim(InputBox(Menu(NB_PIECES), "Pieces du tracker solaire", "1"))
+    If rep = "" Then Exit Sub
+    If UCase(Left(rep, 1)) = "T" Then
+        prem = 1: der = NB_PIECES
+    ElseIf InStr(rep, "-") > 1 Then
+        k = InStr(rep, "-")
+        prem = Val(Left(rep, k - 1)): der = Val(Mid(rep, k + 1))
+    Else
+        prem = Val(rep): der = prem
+    End If
+    If prem < 1 Or der > NB_PIECES Or der < prem Then
+        MsgBox "Reponse non comprise : " & rep & Chr(13) & "Tape un numero de 1 a " & NB_PIECES & ", ou TOUT."
+        Exit Sub
+    End If
+    Set Maths = swApp.GetMathUtility()
+    PreparerDossier DOSSIER_SORTIE
+    Preferences True
+    Journal "=== " & Format(Now, "dd/mm/yyyy hh:mm") & " - SolidWorks " & swApp.RevisionNumber() & " - pieces " & prem & " a " & der & " ==="
+    t = Timer
+    For i = prem To der
+        If ConstruirePiece(i) Then bons = bons + 1
+    Next
+    Preferences False
+    Journal "=== " & bons & " piece(s) identique(s) sur " & (der - prem + 1) & ", en " & Format((Timer - t) / 60, "0.0") & " min ==="
+    Journal ""
+    If NbNonEcrites > 0 Then MsgBox NbNonEcrites & " fichier(s) impossible(s) a enregistrer : ferme les pieces deja ouvertes, puis recommence."
+    If bons = der - prem + 1 Then
+        MsgBox bons & " piece(s) construite(s), toutes identiques a l'original." & Chr(13) & Chr(13) & "Elles sont dans :" & Chr(13) & Dossier
+    Else
+        MsgBox bons & " piece(s) identique(s) sur " & (der - prem + 1) & "." & Chr(13) & "Le detail est dans Rapport.txt :" & Chr(13) & Dossier
+    End If
 End Sub

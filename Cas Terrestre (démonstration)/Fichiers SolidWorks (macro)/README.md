@@ -21,7 +21,7 @@ Rien à redessiner à la main.
 6. Ne toucher à rien pendant que SolidWorks travaille. Les pièces à dents (9, 15 et 24) sont les plus longues. Le temps total est écrit à la fin du rapport.
 
 **Si SolidWorks refuse d'ouvrir le fichier `.swb`** : Outils › Macro › Nouvelle, donner un nom, tout effacer dans la fenêtre qui s'ouvre, y coller tout le contenu de `Construire_pieces.swb`
-(ouvert avec le Bloc-notes), puis appuyer sur F5.
+(ouvert avec le Bloc-notes), puis appuyer sur F5. Si une liste s'affiche, choisir `main`.
 
 ## Ce qu'on obtient
 
@@ -33,7 +33,8 @@ Pieces SolidWorks/
   Rapport.txt              une ligne par pièce : OK ou ECART, volume, surface, nombre de cotes
 ```
 
-* **Les fonctions et les cotes ont de vrais noms** (« Percages M5 », « Epaisseur »), sans accents pour que la macro marche sur tous les PC. Les esquisses sont totalement contraintes.
+* **Les fonctions et les cotes ont de vrais noms** (« Percages M5 », « Epaisseur »), sans accents ni apostrophes : SolidWorks les supporte mal dans une macro et dans ses équations. Les esquisses sont
+  totalement contraintes.
 * **Pour changer une cote** : double-clic dessus. Les cotes qui reviennent souvent sont des variables : Outils › Équations (liste plus bas).
 * **Chaque pièce est à sa place dans la tête**, et non couchée comme pour l'impression : la forme est la même, seule l'orientation change. Dans un assemblage, les pièces de la tête qui n'existent qu'en un
   exemplaire tombent en place si on fait coïncider leurs origines. Font exception celles de la base (`Socle`, `Fond_Socle`, `Mors_Trepied`), à tourner autour de l'axe vertical, et celles qui ont
@@ -117,7 +118,7 @@ Elle est écrite par les scripts de [`scripts/solidworks/`](../../scripts/solidw
 | `esquisses.py` | Les contours, et le calcul automatique des relations et des cotes de chaque esquisse |
 | `verifier.py` | **Compare chaque pièce au fichier STEP imprimé**, et note dans `references.json` ce que la macro doit trouver après chaque fonction |
 | `moteur.vba`, `macro.py` | La partie fixe de la macro, et le script qui écrit `Construire_pieces.swb` et le tableau ci-dessus |
-| `essai_macro.py`, `faux_solidworks.py`, `pont_uno.py`, `api_solidworks.json` | **L'essai sans SolidWorks** : LibreOffice exécute le vrai code de la macro, face à un SolidWorks simulé qui contrôle chaque commande et construit vraiment les pièces. Passé pour les 25 pièces, deux fois : avec les conventions de la documentation, puis avec les conventions contraires |
+| `essai_macro.py`, `faux_solidworks.py`, `pont_uno.py`, `api_solidworks.json` | **L'essai sans SolidWorks** : LibreOffice exécute le vrai code de la macro, face à un SolidWorks simulé, réglé sur la documentation officielle, qui contrôle chaque commande et construit vraiment les pièces. Réussi pour les 25 pièces, deux fois : avec les conventions de la documentation, puis avec les conventions contraires |
 
 Si la CAO change, depuis la racine du dépôt :
 

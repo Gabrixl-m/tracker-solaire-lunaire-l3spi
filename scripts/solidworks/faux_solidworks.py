@@ -27,10 +27,14 @@ API = json.load(open(os.path.join(ICI, "api_solidworks.json"), encoding="utf-8")
 HUMEURS = {
     # cut : sens par défaut d'un enlèvement (-1 : contre la normale) ; decal : le décalage de départ se compte le long de la normale, ou dans le sens de la fonction ;
     # soude : les bouts confondus sont fusionnés d'office ; horaire : « Clockwised » donne un filet à droite ; base : angle de départ de l'hélice, en quarts de tour ;
-    # axe : sens de l'axe créé par deux plans ; plan : sens d'un plan décalé ; vides : une esquisse vide est gardée ; balayage : alignement qui marche
-    "documentee": dict(cut=-1, decal="normale", soude=True, horaire=False, base=0, axe=1, plan=1, vides=False, balayage=0, ordre=(2, 1, 0)),
-    "contraire": dict(cut=1, decal="sens", soude=False, horaire=True, base=1, axe=-1, plan=-1, vides=True, balayage=10, ordre=(0, 1, 2)),
+    # axe : sens de l'axe créé par deux plans ; plan : sens d'un plan décalé ; vides : une esquisse vide est gardée ; balayage : alignement qui marche ;
+    # noms : deux points s'alignent par le nom de la relation (sinon, seulement par son numéro) ; egal : deux rayons égaux sont acceptés ; origine : la façon de la
+    # désigner qui marche
+    "documentee": dict(cut=-1, decal="normale", soude=True, horaire=False, base=0, axe=1, plan=1, vides=False, balayage=0, ordre=(2, 1, 0), noms=True, egal=True, origine=0),
+    "contraire": dict(cut=1, decal="sens", soude=False, horaire=True, base=1, axe=-1, plan=-1, vides=True, balayage=10, ordre=(0, 1, 2), noms=False, egal=False, origine=2),
 }
+# noms écrits dans la documentation de SketchAddConstraints, et numéro de chaque relation (swConstraintType_e) ; les autres noms sont ignorés sans rien dire
+RELATIONS = {"sgHORIZONTAL2D": 4, "sgVERTICAL2D": 5, "sgTANGENT": 6, "sgCOINCIDENT": 9, "sgSAMELENGTH": 14, "sgFIXED": 17, "sgHORIZONTALPOINTS2D": 25, "sgVERTPOINTS2D": 26}
 
 
 class Refus(Exception):
@@ -227,7 +231,10 @@ class PointEsq(Faux):
         return self.y
 
     def Select4(self, ajoute, donnees):
-        self.esq.doc.choisir(self, ajoute, donnees.marque if donnees else 0)
+        d = self.esq.doc
+        if self is d.origine and d.humeur["origine"] != 0:
+            return False
+        d.choisir(self, ajoute, donnees.marque if donnees else 0)
         return True
 
 
@@ -258,6 +265,9 @@ class Esquisse(Faux):
 
     def lire_ModelToSketchTransform(self):
         return Transformation(self.plan.M, self.plan.o)
+
+    def lire_RelationManager(self):
+        return GestionRelations(self)
 
     def points(self):
         out = []
@@ -300,7 +310,7 @@ class Esquisse(Faux):
                     e += [np.hypot(*(P(x, q) - P(x, t.c))) - x[rr[id(t)]] for q in (t.a, t.b)]
             n_arcs = len(e)
             for g, o in self.relations + [("cote", d.def_) for d in self.cotes]:
-                if g == "sgFIXED":
+                if g == 17:
                     for s in o:
                         for p in ([s] if isinstance(s, PointEsq) else [q for q in (s.a, s.b, s.c) if q]):
                             e += list(P(x, p))
@@ -313,20 +323,20 @@ class Esquisse(Faux):
                         e.append((P(x, o[1]) - P(x, o[2]))[0 if k == "x" else 1])
                     continue
                 a, b = (list(o) + [None])[:2]
-                if g in ("sgHORIZONTAL2D", "sgVERTICAL2D"):
-                    e.append((P(x, a.a) - P(x, a.b))[1 if g == "sgHORIZONTAL2D" else 0])
-                elif g in ("sgHORIZPOINTS2D", "sgVERTPOINTS2D"):
-                    e.append((P(x, a) - P(x, b))[1 if g == "sgHORIZPOINTS2D" else 0])
-                elif g == "sgCOINCIDENT":
+                if g in (4, 5):
+                    e.append((P(x, a.a) - P(x, a.b))[1 if g == 4 else 0])
+                elif g in (25, 26):
+                    e.append((P(x, a) - P(x, b))[1 if g == 25 else 0])
+                elif g == 9:
                     e += list(P(x, a) - P(x, b))
-                elif g == "sgSAMELENGTH":
+                elif g == 14:
                     e.append(x[rr[id(a)]] - x[rr[id(b)]])
-                elif g == "sgTANGENT":
+                elif g == 6:
                     p = next(q for q in (a.a, a.b) if q in (b.a, b.b))
                     d = [P(x, t.b) - P(x, t.a) if t.sorte == "L" else np.array([-(P(x, p) - P(x, t.c))[1], (P(x, p) - P(x, t.c))[0]]) for t in (a, b)]
                     e.append((d[0][0] * d[1][1] - d[0][1] * d[1][0]) / np.hypot(*d[0]) / np.hypot(*d[1]) * 10)
                 else:
-                    raise Refus("relation " + g)
+                    raise Refus(f"relation {g}")
             return np.array(e), n_arcs
         e0, n_arcs = residus(x0)
         if not len(e0):
@@ -337,7 +347,7 @@ class Esquisse(Faux):
             h[i] = 1e-4
             J[:, i] = (residus(x0 + h)[0] - residus(x0 - h)[0]) / 2e-4
         r = np.linalg.matrix_rank(J, tol=1e-6)
-        fixes = any(g == "sgFIXED" for g, _o in self.relations)
+        fixes = any(g == 17 for g, _o in self.relations)
         return len(x0) - r, 0 if fixes else len(e0) - r
 
     def GetConstrainedStatus(self):
@@ -392,6 +402,25 @@ class Esquisse(Faux):
             return i != j and pleines[i].Area() < pleines[j].Area() and a.xmin >= b.xmin - 1e-6 and a.xmax <= b.xmax + 1e-6 and a.ymin >= b.ymin - 1e-6 and a.ymax <= b.ymax + 1e-6 \
                 and a.zmin >= b.zmin - 1e-6 and a.zmax <= b.zmax + 1e-6
         return [cq.Face.makeFromWires(w[j], [w[i] for i in range(len(w)) if dans(i, j)]) for j in range(len(w)) if not any(dans(j, k) for k in range(len(w)))]
+
+
+class Relation(Faux):
+    INTERFACES = ("ISketchRelation",)
+
+
+class GestionRelations(Faux):
+    INTERFACES = ("ISketchRelationManager",)
+
+    def __init__(self, esq):
+        self.esq = esq
+
+    def GetRelationsCount(self, filtre):
+        assert filtre == 0
+        return len(self.esq.relations) + len(self.esq.cotes)
+
+    def AddRelation(self, objets, genre):
+        assert self.esq.doc.active is self.esq and isinstance(objets, tuple) and None not in objets
+        return Relation() if self.esq.doc.relier(list(objets), int(genre)) else None
 
 
 class GestionEsquisses(Faux):
@@ -565,7 +594,7 @@ class GestionFonctions(Faux):
         cotes = [d1] + ([] if un else [d2]) + ([abs(dec)] if t0 == 3 else [])
         return self._appliquer("Cut" if creuse else "Extrusion", "Enlev. mat.-Extru." if creuse else "Boss.-Extru.", [(-1 if creuse else 1, sol)], cotes)
 
-    def FeatureExtrusion2(self, un, flip, sens, t1, t2, d1, d2, k1, k2, dd1, dd2, a1, a2, r1, r2, s1, s2, fusion, portee, auto, t0, dec, dec_inv):
+    def FeatureExtrusion3(self, un, flip, sens, t1, t2, d1, d2, k1, k2, dd1, dd2, a1, a2, r1, r2, s1, s2, fusion, portee, auto, t0, dec, dec_inv):
         assert not (flip or k1 or k2 or r1 or r2 or s1 or s2) and fusion and portee and auto and t1 in (0, 6) and t2 == 0 and d1 > 0
         return self._extruder(False, un, sens, t1, d1, d2, t0, dec, dec_inv)
 
@@ -688,7 +717,7 @@ class Equations(Faux):
 
     def Add2(self, rang, texte, _resoudre):
         m = re.fullmatch(r'"([^"]+)" = (.+)', texte)
-        assert rang == -1 and m, f"équation illisible : {texte}"
+        assert rang == -1 and m and "'" not in texte, f"équation illisible : {texte}"      # une apostrophe commence un commentaire, même dans un nom
         nom, expr = m.groups()
 
         def val(k):
@@ -764,6 +793,11 @@ class Extension(Faux):
             assert min(np.linalg.norm(e.plan.monde(p.x, p.y) - np.array([x, y, z])) for p in e.points()) < 1e-9, "point de saisie hors de la section"
             d.choisir(f[0], ajoute, marque)
             return True
+        if genre == "EXTSKETCHPOINT" and (x, y, z) == (0, 0, 0):
+            if nom != {1: "Point1@Origine", 2: ""}.get(d.humeur["origine"]):
+                return False
+            d.choisir(d.origine, ajoute, marque)
+            return True
         raise Refus("SelectByID2 " + genre)
 
     def SaveAs(self, chemin, version, options, _donnees, _e, _w):
@@ -793,6 +827,7 @@ class Document(Faux):
         o.objet = Esquisse(self, Plan(2))
         p = PointEsq(o.objet, 0, 0)
         o.objet.points = lambda: [p]
+        self.origine = p
         self.esqman, self.foncman, self.ext, self.sel, self.eq = GestionEsquisses(self), GestionFonctions(self), Extension(self), Selection(), Equations(self)
 
     def choisir(self, o, ajoute, marque):
@@ -869,41 +904,48 @@ class Document(Faux):
                         angle=depart + self.humeur["base"] * math.pi / 2)
 
     def SketchAddConstraints(self, mot):
-        o, e = [x for x, _m in self.selection], self.active
-        assert e is not None and o, f"relation {mot} sans esquisse ou sans choix"
-        vrai = True
-        if mot == "sgMERGEPOINTS":
+        """Une relation par son nom. Un nom inconnu, ou un choix qui ne convient pas, est ignoré sans rien dire, comme le vrai."""
+        o, g = [x for x, _m in self.selection], RELATIONS.get(mot)
+        assert self.active is not None and o, f"relation {mot} sans esquisse ou sans choix"
+        if g and (self.humeur["noms"] or g not in (25, 26)):
+            for x in ([[t] for t in o] if g == 17 else [o]):
+                self.relier(x, g)
+
+    def relier(self, o, g):
+        """Ajoute la relation de numéro g (swConstraintType_e) entre les objets o ; refuse tout ce qui déplacerait l'esquisse. Rend True si elle est posée."""
+        e = self.active
+        H = lambda p, q: abs(p.y - q.y) < 1e-9
+        W = lambda p, q: abs(p.x - q.x) < 1e-9
+        if g == 42:
             a, b = o
-            assert abs(a.x - b.x) < 1e-9 and abs(a.y - b.y) < 1e-9, "fusion de points éloignés"
+            assert H(a, b) and W(a, b), "fusion de points éloignés"
             for t in e.traits:
                 for k in "abc":
                     if getattr(t, k) is b:
                         setattr(t, k, a)
-            return
-        H = lambda p, q: abs(p.y - q.y) < 1e-9
-        W = lambda p, q: abs(p.x - q.x) < 1e-9
-        if mot == "sgHORIZONTAL2D":
-            vrai = H(o[0].a, o[0].b)
-        elif mot == "sgVERTICAL2D":
-            vrai = W(o[0].a, o[0].b)
-        elif mot == "sgHORIZPOINTS2D":
-            vrai = H(*o)
-        elif mot == "sgVERTPOINTS2D":
-            vrai = W(*o)
-        elif mot == "sgCOINCIDENT":
+            return True
+        if g == 14 and not self.humeur["egal"]:
+            return False
+        vrai = True
+        if g in (4, 5):
+            vrai = (H if g == 4 else W)(o[0].a, o[0].b)
+        elif g in (25, 26):
+            vrai = (H if g == 25 else W)(*o)
+        elif g == 9:
             vrai = H(*o) and W(*o)
-        elif mot == "sgSAMELENGTH":
+        elif g == 14:
             vrai = all(t.sorte != "L" for t in o) and abs(o[0].r - o[1].r) < 1e-9
-        elif mot == "sgTANGENT":
+        elif g == 6:
             a, b = o
             p = next((q for q in (a.a, a.b) if q in (b.a, b.b)), None)
             assert p is not None, "tangence entre deux traits qui ne se touchent pas"
             d = [(t.b.x - t.a.x, t.b.y - t.a.y) if t.sorte == "L" else (-(p.y - t.c.y), p.x - t.c.x) for t in o]
             vrai = abs(d[0][0] * d[1][1] - d[0][1] * d[1][0]) < 1e-6 * math.hypot(*d[0]) * math.hypot(*d[1])
-        elif mot != "sgFIXED":
-            raise Refus("relation inconnue : " + mot)
-        assert vrai, f"la relation {mot} déplacerait l'esquisse"
-        e.relations.append((mot, tuple(o)))
+        elif g != 17:
+            raise Refus(f"relation inconnue : {g}")
+        assert vrai, f"la relation {g} déplacerait l'esquisse"
+        e.relations.append((g, tuple(o)))
+        return True
 
     def _cote(self, genre, objets, valeur):
         e = self.active

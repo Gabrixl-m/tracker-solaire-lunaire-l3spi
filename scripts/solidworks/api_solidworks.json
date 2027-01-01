@@ -77,7 +77,7 @@
 "IFeatureManager": {
   "InsertCutBlend": {"ret": "Feature", "args": [["Closed", "bool"], ["KeepTangency", "bool"], ["ForceNonRational", "bool"], ["TessToleranceFactor", "double"], ["StartMatchingType", "short"], ["EndMatchingType", "short"], ["IsThinBody", "bool"], ["Thickness1", "double"], ["Thickness2", "double"], ["ThinType", "short"], ["UseFeatScope", "bool"], ["UseAutoSelect", "bool"]]},
   "InsertProtrusionSwept3": {"ret": "Feature", "args": [["Propagate", "bool"], ["Alignment", "bool"], ["TwistCtrlOption", "short"], ["KeepTangency", "bool"], ["BAdvancedSmoothing", "bool"], ["StartMatchingType", "short"], ["EndMatchingType", "short"], ["IsThinBody", "bool"], ["Thickness1", "double"], ["Thickness2", "double"], ["ThinType", "short"], ["PathAlign", "short"], ["Merge", "bool"], ["UseFeatScope", "bool"], ["UseAutoSelect", "bool"], ["TwistAngle", "double"], ["BMergeSmoothFaces", "bool"]]},
-  "FeatureExtrusion2": {"ret": "Feature", "args": [["Sd", "bool"], ["Flip", "bool"], ["Dir", "bool"], ["T1", "int"], ["T2", "int"], ["D1", "double"], ["D2", "double"], ["Dchk1", "bool"], ["Dchk2", "bool"], ["Ddir1", "bool"], ["Ddir2", "bool"], ["Dang1", "double"], ["Dang2", "double"], ["OffsetReverse1", "bool"], ["OffsetReverse2", "bool"], ["TranslateSurface1", "bool"], ["TranslateSurface2", "bool"], ["Merge", "bool"], ["UseFeatScope", "bool"], ["UseAutoSelect", "bool"], ["T0", "int"], ["StartOffset", "double"], ["FlipStartOffset", "bool"]]},
+  "FeatureExtrusion3": {"ret": "Feature", "args": [["Sd", "bool"], ["Flip", "bool"], ["Dir", "bool"], ["T1", "int"], ["T2", "int"], ["D1", "double"], ["D2", "double"], ["Dchk1", "bool"], ["Dchk2", "bool"], ["Ddir1", "bool"], ["Ddir2", "bool"], ["Dang1", "double"], ["Dang2", "double"], ["OffsetReverse1", "bool"], ["OffsetReverse2", "bool"], ["TranslateSurface1", "bool"], ["TranslateSurface2", "bool"], ["Merge", "bool"], ["UseFeatScope", "bool"], ["UseAutoSelect", "bool"], ["T0", "int"], ["StartOffset", "double"], ["FlipStartOffset", "bool"]]},
   "FeatureCut3": {"ret": "Feature", "args": [["Sd", "bool"], ["Flip", "bool"], ["Dir", "bool"], ["T1", "int"], ["T2", "int"], ["D1", "double"], ["D2", "double"], ["Dchk1", "bool"], ["Dchk2", "bool"], ["Ddir1", "bool"], ["Ddir2", "bool"], ["Dang1", "double"], ["Dang2", "double"], ["OffsetReverse1", "bool"], ["OffsetReverse2", "bool"], ["TranslateSurface1", "bool"], ["TranslateSurface2", "bool"], ["NormalCut", "bool"], ["UseFeatScope", "bool"], ["UseAutoSelect", "bool"], ["AssemblyFeatureScope", "bool"], ["AutoSelectComponents", "bool"], ["PropagateFeatureToParts", "bool"], ["T0", "int"], ["StartOffset", "double"], ["FlipStartOffset", "bool"]]},
   "InsertRefPlane": {"ret": "object", "args": [["FirstConstraint", "int"], ["FirstConstraintAngleOrDistance", "double"], ["SecondConstraint", "int"], ["SecondConstraintAngleOrDistance", "double"], ["ThirdConstraint", "int"], ["ThirdConstraintAngleOrDistance", "double"]]},
   "InsertCutSwept4": {"ret": "Feature", "args": [["Propagate", "bool"], ["Alignment", "bool"], ["TwistCtrlOption", "short"], ["KeepTangency", "bool"], ["BAdvancedSmoothing", "bool"], ["StartMatchingType", "short"], ["EndMatchingType", "short"], ["IsThinBody", "bool"], ["Thickness1", "double"], ["Thickness2", "double"], ["ThinType", "short"], ["PathAlign", "short"], ["UseFeatScope", "bool"], ["UseAutoSelect", "bool"], ["TwistAngle", "double"], ["BMergeSmoothFaces", "bool"], ["AssemblyFeatureScope", "bool"], ["AutoSelectComponents", "bool"], ["PropagateFeatureToParts", "bool"]]},
@@ -112,7 +112,8 @@
   "GetConstrainedStatus": {"ret": "int", "args": []},
   "get_ModelToSketchTransform": {"ret": "MathTransform", "args": []},
   "set_ModelToSketchTransform": {"ret": "void", "args": [["Xform", "MathTransform"]]},
-  "GetSketchPoints2": {"ret": "object", "args": []}},
+  "GetSketchPoints2": {"ret": "object", "args": []},
+  "get_RelationManager": {"ret": "SketchRelationManager", "args": []}},
 "ISketchPoint": {
   "get_X": {"ret": "double", "args": []},
   "get_Y": {"ret": "double", "args": []},
@@ -159,5 +160,10 @@
 "ICustomPropertyManager": {
   "Delete": {"ret": "int", "args": [["FieldName", "string"]]},
   "Add2": {"ret": "int", "args": [["FieldName", "string"], ["FieldType", "int"], ["FieldValue", "string"]]},
-  "Add3": {"ret": "int", "args": [["FieldName", "string"], ["FieldType", "int"], ["FieldValue", "string"], ["OverwriteExisting", "int"]]}}
+  "Add3": {"ret": "int", "args": [["FieldName", "string"], ["FieldType", "int"], ["FieldValue", "string"], ["OverwriteExisting", "int"]]}},
+"ISketchRelationManager": {
+  "GetRelationsCount": {"ret": "int", "args": [["Filter", "int"]]},
+  "AddRelation": {"ret": "SketchRelation", "args": [["Entities", "object"], ["RelationType", "int"]]}},
+"ISketchRelation": {
+}
 }

@@ -11,7 +11,7 @@ remplacées par des faces planes qui frottent comme elles : tan(45° + angle de 
 La version précédente (12 boulons M5 fraisés, 4 vis M4, sans crêtes) a été calculée avec le même modèle, le même serrage et la même poussée : voir ANCIEN.
 
 Tout est calculé, rien n'est mesuré. Besoins en plus : gmsh et CalculiX, comme verification_casse.py.
-Écrit « docs (extra)/verification_moteurs/joint.csv ».      Utilisation : python scripts/verification_joint.py   (environ 8 minutes)
+Écrit « Cas Terrestre (démonstration)/Partie Matière/Calculs/joint.csv ».      Utilisation : python scripts/verification_joint.py   (environ 8 minutes)
 """
 import csv
 import math

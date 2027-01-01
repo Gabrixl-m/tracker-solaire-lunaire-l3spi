@@ -1,7 +1,7 @@
 # Tracker solaire lunaire deux axes — maquette 3D à l'échelle 1:1
 
-**➜ [Cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md) · [Cas terrestre, à construire](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md) ·
-[Dossier du projet L3](Dossier%20L3/README.md) · [Liste des composants](Liste-composants.md) ·
+**➜ [Cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md) · [Cas terrestre, à construire](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md) ·
+[Dossier du projet L3](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Dossier%20L3/README.md) · [Liste des composants](Cas%20Terrestre%20%28d%C3%A9monstration%29/Liste-composants.md) ·
 [Modèle idéal personnel](.modele_ideal_personnel/README.md) ·
 [Variante 28BYJ-48](.variante_28BYJ-48/README.md) ·
 [Première tête à fourche](.modele_terrestre_v1/README.md)**
@@ -20,7 +20,7 @@ en citant l'auteur ; **usage commercial interdit** (§ 6).
 
 | Cas lunaire (panneau à 40°) | Cas terrestre, sur un trépied |
 |---|---|
-| ![Vue d'ensemble du cas lunaire](docs%20%28extra%29/apercu_latitudemoyenne_iso.png) | ![Cas terrestre sur un trépied](docs%20%28extra%29/trepied_fourche_iso.png) |
+| ![Vue d'ensemble du cas lunaire](docs%20%28extra%29/apercu_latitudemoyenne_iso.png) | ![Cas terrestre sur un trépied](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Images/trepied_fourche_iso.png) |
 
 ## 1. Deux modèles : choisir le sien
 
@@ -29,17 +29,17 @@ contrepoids), le même panneau, le même capteur solaire et le même principe de
 ci-dessous). Le cas terrestre a cependant une **tête à fourche**, redessinée pour des moteurs
 **28BYJ-48** imposés : la tête décrite au § 2 est celle du cas lunaire, et les différences du cas
 terrestre sont dans son README. Chacun a son propre document, dans son dossier :
-`Fichiers 3D (CAO)/Cas Lunaire/` et `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/`. Dans
+`Fichiers 3D (CAO)/Cas Lunaire/` et `Cas Terrestre (démonstration)/`. Dans
 tout le projet, la **« démonstration »** désigne le cas terrestre.
 
 | | 🌙 **Cas lunaire** | 🌍 **Cas terrestre** (démonstration en PETG) |
 |---|---|---|
-| **Ce que c'est** | L'étude de conception du tracker pour la Lune : pôle Sud (programme Artemis) ou sites Apollo | Une tête **à fourche** à moteurs 28BYJ-48, **entièrement imprimée en PETG**, vis sans fin comprises (sauf les roulements et 43 vis), serrée sur le trépied du groupe : **c'est celui qu'on construit** |
+| **Ce que c'est** | L'étude de conception du tracker pour la Lune : pôle Sud (programme Artemis) ou sites Apollo | Une tête **à fourche** à moteurs 28BYJ-48, **entièrement imprimée en PETG**, vis sans fin comprises (sauf les roulements et 50 vis), serrée sur le trépied du groupe : **c'est celui qu'on construit** |
 | **Matériaux** | Aluminium, bronze, inox, titane ; roulements secs (MoS₂) pour le vide | PETG imprimé ; roulements et visserie du commerce |
 | **Support** | Trépied déployable du projet, axe d'élévation à 700 mm | Trépied du groupe, relevé sur photos et **élargi** (pieds à 50 cm de l'axe, sans lest) : la tête serre son manchon ; axe à 846 mm |
 | **On y trouve** | Conditions lunaires, choix de l'angle, trépied, matériaux, couples et marges, vérifications, limites | Principe de la fourche, pièces à imprimer et à acheter, banc d'essai, montage pas à pas, électronique complète, boîte étanche derrière le panneau, énergie, LoRa, effort des moteurs, pannes possibles et essais |
-| **Fichiers** | `Fichiers 3D (CAO)/Cas Lunaire/` (STEP) | `Fichiers 3D (CAO)/Cas Terrestre (démonstration)/` (STL et STEP), `Electronique/`, `Liste-composants.md` |
-| **Documentation** | **➜ [README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)** | **➜ [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)** |
+| **Fichiers** | `Fichiers 3D (CAO)/Cas Lunaire/` (STEP) | `Cas Terrestre (démonstration)/` : fichiers 3D, parties Matière, Information et Energie |
+| **Documentation** | **➜ [README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)** | **➜ [README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)** |
 
 **Les chiffres, côte à côte :**
 
@@ -65,7 +65,7 @@ tout le projet, la **« démonstration »** désigne le cas terrestre.
 > Ce paragraphe décrit la tête du **cas lunaire**, à chape en U. La tête du **cas terrestre** est
 > une **fourche** : même principe (une vis sans fin par axe) et mêmes roulements d'azimut, mais le
 > panneau pivote autour de son centre de gravité, tout est imprimé, vis sans fin comprises, et les
-> roues sont bien plus grandes (132 dents). Voir le [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 1.
+> roues sont bien plus grandes (132 dents). Voir le [README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 1.
 
 | Tête seule | Coupe : vis et roue d'élévation |
 |---|---|
@@ -99,7 +99,7 @@ d'élévation le long du côté de 253 mm).
 Le cas terrestre garde l'architecture (roue d'azimut fixe sur un socle, moyeu creux, une vis sans fin par
 axe), mais **remplace la chape, le chapeau et les rails par une fourche entièrement imprimée en PETG** : le
 panneau y est équilibré par sa géométrie, ce qui permet d'utiliser des moteurs 28BYJ-48
-([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)).
+([README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)).
 
 **Roulements** : deux **6806** en azimut, deux **608** en
 élévation, quatre **685** sur les arbres des vis (cas terrestre : quatre **6800**). Tous sont protégés (**ZZ**), et aucune pièce
@@ -129,7 +129,7 @@ vol, il faut leur équivalent en version vide ou spatiale, de même taille
 **Cas terrestre : deux 28BYJ-48** (12 V, réducteur intégré 63,68:1, 34,3 mN·m à l'arbre, environ 30 g), un
 par axe. Ils sont imposés, et c'est pour eux que la tête est une fourche équilibrée. Au vent du cahier des
 charges (5 m/s), l'élévation n'utilise qu'un sixième de son couple et l'azimut un gros quart, et un moteur bloqué ne casse rien, par le
-calcul ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 1, § 3 et § 9).
+calcul ([README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 1, § 3 et § 9).
 
 ### Résolution et vitesses (cas lunaire : moteurs à 200 pas/tour, 1/16 de pas)
 
@@ -146,7 +146,7 @@ une remise en position prend quelques secondes avec les NEMA du cas lunaire.
 **Cas terrestre** (28BYJ-48 : 4076 demi-pas par tour, roues de 132 dents, 167 demi-pas par seconde) :
 0,0007° par demi-pas, 0,5° en 4,5 s, **90° en 13 min** sur les deux axes. C'est lent, sans importance pour le
 suivi. Course : élévation de −3° à 92°, azimut ±168°, avec des butées mécaniques sur les deux axes. Viser aussi
-les 24° autour du sud est l'[amélioration prévue pour la V2](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#12-amélioration-prévue-pour-la-v2--viser-aussi-le-sud).
+les 24° autour du sud est l'[amélioration prévue pour la V2](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#12-amélioration-prévue-pour-la-v2--viser-aussi-le-sud).
 
 **Plages de mouvement** :
 * élévation de −2° à +92° (butées). Le panneau peut ainsi passer à la verticale au lever et
@@ -172,14 +172,14 @@ les 24° autour du sud est l'[amélioration prévue pour la V2](Fichiers%203D%20
   extérieur. Vérifier que l'aile arrière du vrai cadre fait au moins 10 mm.
 * **Fixation, cas terrestre** : le panneau est pris par **deux ferrures imprimées** sur ses grands
   côtés (2 vis M3×12 par ferrure, écrous dans le cadre) : percer 4 trous Ø3,4 dans les grands
-  côtés ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 3).
+  côtés ([README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 3).
 * **Capteur solaire** (§ 4) : sur le petit côté du pivot libre dans le cas lunaire (2 trous Ø3,4,
   à 9 mm de part et d'autre du milieu et à 12 mm du dos du cadre) ; **sur le petit côté haut dans le
   cas terrestre**, les grands côtés étant pris par les ferrures.
 * **Électricité** : un câble souple 2 × AWG 20, soudé sur les cosses de la boîte de jonction,
   va par la boucle de câble jusqu'à la boîte de l'électronique. Son + passe par le wattmètre A4, qui mesure
   ce que produit le panneau, puis va au régulateur de charge ; son − va droit au régulateur
-  ([README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6). Ses 21,8 V à vide
+  ([README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6). Ses 21,8 V à vide
   restent sous les 26 V que supporte A4.
 * Le dos du cadre est à **46 mm de l'axe d'élévation**. Ce décalage permet au panneau de
   passer à la verticale devant la chape. Son point le plus bas (≈ 571 mm du sol, à −2°)
@@ -194,11 +194,11 @@ Pour un tracker posé sur le **campus du Moufia (Saint-Denis, 20,9° S)** : le p
 consomme de **≈ 13 à ≈ 32 Wh/jour** selon le mode du Heltec (le Heltec et l'ESP32-C3 pèsent plus que les moteurs, ≈ 3 Wh/jour). Le
 système produit plus qu'il ne consomme **tous les mois** (×1,4 à ×5,2), avec le **meilleur rapport en novembre** et le moins
 bon en juillet. Estimations à confirmer avec PVGIS et les wattmètres : détail, hypothèses et graphiques dans le
-[README du cas terrestre, § 8 bis](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#8-bis-bilan-dénergie-sur-un-an--toit-de-luniversité-de-la-réunion).
+[README du cas terrestre, § 8 bis](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md#8-bis-bilan-dénergie-sur-un-an--toit-de-luniversité-de-la-réunion).
 
 | Production et consommation | Rapport production / consommation |
 |---|---|
-| ![Production et consommation](docs%20%28extra%29/energie_reunion/2_production_et_consommation.png) | ![Rapport production / consommation](docs%20%28extra%29/energie_reunion/3_rapport_production_consommation.png) |
+| ![Production et consommation](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Bilan%20sur%20un%20an/2_production_et_consommation.png) | ![Rapport production / consommation](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Energie/Bilan%20sur%20un%20an/3_rapport_production_consommation.png) |
 
 ## 4. Le capteur solaire
 
@@ -261,7 +261,7 @@ erreur d'azimut    = (G − D) / S
 * Si l'erreur est sous 0,022 (≈ 0,25°), ne pas bouger, pour que le panneau n'oscille pas.
   Au-delà, corriger de 0,5° : le panneau se place 0,25° **en avance** sur le Soleil, qui le
   rattrape puis le dépasse. Sur Terre, cela fait une correction toutes les 2 minutes environ
-  (cadence détaillée au [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7).
+  (cadence détaillée au [README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7).
 * En azimut, diviser l'erreur par cos(élévation) avant de la convertir en pas : près du
   zénith, l'azimut doit beaucoup tourner pour corriger une petite erreur (voir la
   bibliographie).
@@ -277,7 +277,7 @@ La **stratégie de suivi** diffère d'un modèle à l'autre :
   ([README du cas lunaire](Fichiers%203D%20%28CAO%29/Cas%20Lunaire/README.md)) ;
 * **sur Terre**, le calcul fait le gros du pointage et les photodiodes corrigent ; la cadence
   des corrections, la fabrication et le branchement du capteur sont dans le
-  [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md).
+  [README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md).
 
 ## 5. La commande
 
@@ -297,12 +297,12 @@ La **stratégie de suivi** diffère d'un modèle à l'autre :
   La détection de calage sans capteur (StallGuard) n'est pas fiable à basse vitesse,
   surtout derrière une vis sans fin.
 * **Suivi du Soleil** : capteur solaire et calcul de la position du Soleil (§ 4).
-* **Programmes** (cas terrestre) : [`tracker_heltec`](Electronique/tracker_heltec/tracker_heltec.ino) décide, suit le Soleil et surveille les pannes ;
-  [`moteurs_esp32c3`](Electronique/moteurs_esp32c3/moteurs_esp32c3.ino) fait tourner les moteurs. Compilés pour les vraies cartes et simulés ensemble sur PC,
+* **Programmes** (cas terrestre) : [`tracker_heltec`](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Information/Programmes/tracker_heltec/tracker_heltec.ino) décide, suit le Soleil et surveille les pannes ;
+  [`moteurs_esp32c3`](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Information/Programmes/moteurs_esp32c3/moteurs_esp32c3.ino) fait tourner les moteurs. Compilés pour les vraies cartes et simulés ensemble sur PC,
   des journées entières et 20 pannes ; pas encore essayés en vrai.
 
 Le câblage détaillé (carte Heltec, brochage, réglages, boîte étanche, énergie, LoRa) est
-dans le [README du cas terrestre](Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6. Le cas lunaire reprend
+dans le [README du cas terrestre](Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 6. Le cas lunaire reprend
 le même principe.
 
 ## 6. Fichiers, scripts et licence
@@ -310,20 +310,18 @@ le même principe.
 ### Organisation du dépôt
 
 ```
+Cas Terrestre (démonstration)/     LE MODÈLE À CONSTRUIRE (fourche, 28BYJ-48), et son README
+  Fichiers 3D (CAO)/               pièces à imprimer (STL + STEP), éprouvette, assemblages
+  Partie Matière/                  dossier L3 (plans, note de calcul, DFAM...), visserie, images, calculs
+  Partie Information/              programmes (Heltec, ESP32-C3, banc d'essai), implantation Fritzing, brochage
+  Partie Energie/                  schéma électrique (QElectroTech, PDF), section des fils, bilan sur un an
+  Liste-composants.md              tout ce qu'il faut acheter
 Fichiers 3D (CAO)/
   Cas Lunaire/                     cas lunaire : assemblages et pièces seules (STEP), et son README
-  Cas Terrestre (démonstration)/   cas terrestre (fourche, 28BYJ-48) : pièces à imprimer (STL + STEP), assemblages, et son README
-Dossier L3/                        les documents du projet (cas terrestre) : plans, dossier de conception, note de calcul, DFAM, fiches d'interface, contrôle
-docs (extra)/                      rendus, images annotées, guide de la visserie, bilan de masse, optimisation des jambes
-Electronique/                      schéma électrique (QElectroTech, PDF) et implantation de la boîte (Fritzing)
-  tracker_heltec/                  programme du Heltec : origines, suivi du Soleil, pannes, énergie, LoRa (cas terrestre)
-  moteurs_esp32c3/                 programme de l'ESP32-C3 : fait tourner les deux 28BYJ-48 (cas terrestre)
-  essai_moteur/                    programme du banc d'essai : un moteur lève un poids, avant d'imprimer toute la tête (cas terrestre)
+docs (extra)/                      cas lunaire et images communes : rendus, guide de la visserie, bilan de masse, optimisation des jambes
 scripts/                           scripts Python qui génèrent la CAO, les contrôles et les rendus, et qui essaient les programmes
   carte_des_questions/             fabrique la page web « Carte des questions » : images, questions et 3D (bouton « Naviguer »)
   dossier_l3/                      écrit les documents de « Dossier L3/ » à partir de la CAO et des calculs
-Liste-composants.md                liste des composants à acheter pour le cas terrestre (fourche, 28BYJ-48)
-Liste-visserie.pdf                 roulements, vis, écrous et rondelles du cas terrestre, en une page à cocher
 .modele_terrestre_v1/              première tête à fourche du cas terrestre, archivée (fichiers, listes, scripts)
 tracker_solaire_composants.pdf     liste des composants à commander, telle qu'elle a été envoyée au professeur
 requirements.txt                   dépendances Python
@@ -335,25 +333,25 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | Fichier | Contenu |
 |---|---|
 | `docs (extra)/bilan_masse.csv` | Bilan de masse pièce par pièce (séparateur `;`, s'ouvre dans Excel) |
-| `docs (extra)/apercu_*.png`, `docs (extra)/tete_vis_sans_fin_*.png`, `docs (extra)/trepied_fourche_*.png` | Rendus du tracker (iso, face, profil, arrière, détails), de la tête seule (dont deux coupes) et de la démonstration sur trépied |
+| `docs (extra)/apercu_*.png`, `docs (extra)/tete_vis_sans_fin_*.png`, `Cas Terrestre (démonstration)/Partie Matière/Images/trepied_fourche_*.png` | Rendus du tracker (iso, face, profil, arrière, détails), de la tête seule (dont deux coupes) et de la démonstration sur trépied |
 | **`docs (extra)/visserie/`** | **Guide de la visserie** (`README.md`) : planche de tous les modèles à l'échelle avec leurs quantités, puis vues éclatées de la tête, du panneau, du capteur solaire et du fond de la démonstration, étape par étape (vis en orange, rondelles et écrous en vert clair) |
 | `docs (extra)/optimisation_angle_jambes.md` | Optimisation de l'angle φ des jambes : exigences, résultats angle par angle, sensibilité |
 | `scripts/generate_tracker.py` | Script paramétrique qui génère toute la CAO, le bilan de masse et les contrôles |
 | `scripts/generate_tete_vis_sans_fin.py` | Exporte la tête seule du cas lunaire, cale les vis, calcule les couples et la tenue moteurs coupés ; écrit aussi la tête NEMA en PETG du modèle idéal personnel (`.modele_ideal_personnel/`) |
 | **`scripts/generate_fourche.py`** | **Génère le cas terrestre** (tête à fourche, 28BYJ-48) : CAO complète avec sa visserie, pièces à imprimer, éprouvette, support du banc d'essai, contrôles (interférences, garde, engrènement, butées, montage pas à pas, masses, stabilité), et la tête sur le trépied |
-| **`scripts/verification_moteurs.py`** | **Les 28BYJ-48 portent-ils la tête terrestre, et avec quel effort ?** 200 000 tirages de toutes les incertitudes ; graphiques dans `docs (extra)/verification_moteurs/` |
+| **`scripts/verification_moteurs.py`** | **Les 28BYJ-48 portent-ils la tête terrestre, et avec quel effort ?** 200 000 tirages de toutes les incertitudes ; graphiques dans `Cas Terrestre (démonstration)/Partie Matière/Calculs/` |
 | **`scripts/simulation_moteurs.py`** | **Les 28BYJ-48 font-ils vraiment tourner la tête terrestre ?** Simulation en mouvement, avec le vrai programme de l'ESP32-C3 (`scripts/simulation_moteurs/`) : moteur, vis sans fin, dents, inertie, vent ; des milliers de têtes tirées au hasard, et ce qui peut les bloquer |
 | **`scripts/verification_casse.py`** | **Qu'est-ce qui casse si un moteur force ?** Éléments finis (gmsh, CalculiX) sur les dents, les pièces et la structure du cas terrestre |
-| **`scripts/verification_visserie.py`** | **Chaque vis du cas terrestre fait-elle un travail utile, et suffit-elle ?** L'effort le plus dur sur chaque groupe, ce qui céderait en premier, et les 50 vis retirées |
+| **`scripts/verification_visserie.py`** | **Chaque vis du cas terrestre fait-elle un travail utile, et suffit-elle ?** L'effort le plus dur sur chaque groupe, ce qui céderait en premier, et les 45 vis retirées |
 | **`scripts/verification_joint.py`** | **La tête est-elle aussi rigide qu'avec deux fois plus de vis ?** Éléments finis sur le centre de la tête, où les pièces peuvent glisser et s'écarter |
 | **`scripts/verification_base.py`** | **La tête serrée sur le trépied tient-elle ?** Éléments finis sur le fond, le mors et le manchon ; glissement et basculement de la base |
 | **`scripts/verification_positions.py`** | **Le tracker terrestre tient-il debout dans toutes les positions de la tête ?** Toute la course des deux axes, vent de tous les côtés, sol en pente, collisions |
 | **`scripts/verification_trepied.py`** | **Le trépied élargi porte-t-il la tête ?** Effort dans les jambes, les barres rallongées et les verrous |
-| `scripts/essai_programme_moteurs.py` | Compile et essaie sur PC le programme de l'ESP32-C3 (`Electronique/moteurs_esp32c3/`), avec une fausse carte et deux rotors simulés |
-| **`scripts/essai_programme_heltec.py`** | **Les deux programmes ensemble, dans un monde simulé** (`scripts/essai_heltec/`) : journées entières, nuages, pannes, coupures ; image dans `docs (extra)/programme_heltec/` |
-| **`scripts/dossier_l3/`** | **Écrit les documents du projet L3** : plans cotés sur la CAO, schémas, étude « poids et vent » (éléments finis), textes en Word et en PDF ; mode d'emploi dans [`Dossier L3/`](Dossier%20L3/README.md) |
+| `scripts/essai_programme_moteurs.py` | Compile et essaie sur PC le programme de l'ESP32-C3 (`Cas Terrestre (démonstration)/Partie Information/Programmes/moteurs_esp32c3/`), avec une fausse carte et deux rotors simulés |
+| **`scripts/essai_programme_heltec.py`** | **Les deux programmes ensemble, dans un monde simulé** (`scripts/essai_heltec/`) : journées entières, nuages, pannes, coupures ; image dans `Cas Terrestre (démonstration)/Partie Information/Images/` |
+| **`scripts/dossier_l3/`** | **Écrit les documents du projet L3** : plans cotés sur la CAO, schémas, étude « poids et vent » (éléments finis), textes en Word et en PDF ; mode d'emploi dans [`Dossier L3/`](Cas%20Terrestre%20%28d%C3%A9monstration%29/Partie%20Mati%C3%A8re/Dossier%20L3/README.md) |
 | `scripts/generate_liste_visserie.py` | Écrit `Liste-visserie.pdf` et compare ses quantités à la CAO |
-| `scripts/render_fourche.py` | Rendus du cas terrestre (`docs (extra)/fourche_*.png`, `trepied_fourche_*.png`) et vues éclatées du montage (`docs (extra)/explications/fourche_*.png`) |
+| `scripts/render_fourche.py` | Rendus du cas terrestre (`Cas Terrestre (démonstration)/Partie Matière/Images/fourche_*.png`, `trepied_fourche_*.png`) et vues éclatées du montage, au même endroit |
 | **`scripts/generate_boite.py`** | La boîte étanche de l'électronique, derrière le panneau : cotes, contenu, plan de perçage, contrôle que tout tient dedans ; utilisé par `generate_fourche.py` |
 | **`scripts/generate_trepied.py`** | Le trépied du groupe, relevé sur photos, et ses trois barres rallongées : les pieds passent de 23 à 50 cm de l'axe ; utilisé par `generate_fourche.py` |
 | `scripts/generate_demo_trepied.py` | Calcul de la stabilité (basculement, vent), utilisé par `generate_fourche.py` ; et un trépied simplifié avec son lest, pour la tête du modèle idéal personnel |
@@ -362,7 +360,7 @@ Le détail des fichiers de chaque modèle est à la fin de son README. Fichiers 
 | `scripts/generate_schema_electrique.py` | Écrit le schéma électrique au format QElectroTech (symboles, composants, fils) |
 | `scripts/generate_implantation_fritzing.py` | Écrit l'implantation de la boîte de l'électronique au format Fritzing (Heltec V4, ULN2003A, ESP32-C3, ADS1115 et borniers dessinés à l'échelle ; `--nema` : ancien modèle à TMC2209 ; `--apercu` : images PNG sans Fritzing) |
 | `scripts/exporter_schema.py` | Exporte le schéma .qet en PDF et en PNG (sans QElectroTech) |
-| `scripts/bilan_energie_reunion.py` | Bilan d'énergie sur un an à La Réunion (production du panneau, consommation, rapport) : graphiques dans `docs (extra)/energie_reunion/` |
+| `scripts/bilan_energie_reunion.py` | Bilan d'énergie sur un an à La Réunion (production du panneau, consommation, rapport) : graphiques dans `Cas Terrestre (démonstration)/Partie Energie/Bilan sur un an/` |
 | `scripts/render_apercu.py`, `scripts/render_tete_vis_sans_fin.py`, `scripts/render_explications.py`, `scripts/render_visserie.py` | Génèrent les rendus PNG, les images annotées et les vues de la visserie |
 | **`scripts/carte_des_questions/`** | **Fabrique la page web « Carte des questions »** : images réalistes (Blender), questions et réponses, 3D du bouton « Naviguer » ; mode d'emploi dans [son README](scripts/carte_des_questions/README.md) |
 | [`tracker_solaire_composants.pdf`](tracker_solaire_composants.pdf) | Liste des composants à commander, telle qu'elle a été envoyée au professeur (15 références Gotronic) |
@@ -443,9 +441,9 @@ python scripts/generate_demo_trepied.py               # tête NEMA (modèle idé
 xvfb-run -a python scripts/render_fourche.py                       # rendus du cas terrestre (fourche)
 python scripts/verification_stabilite.py              # stabilité de la tête NEMA (modèle idéal personnel), calcul indépendant
 python scripts/optimisation_angle.py                  # angle φ optimal des jambes (à reporter dans P["leg_angle"])
-python scripts/generate_schema_electrique.py          # schéma électrique 28BYJ-48 (Electronique/*.qet) ; --nema : ancien modèle
+python scripts/generate_schema_electrique.py          # schéma électrique 28BYJ-48 (Partie Energie/) ; --nema : ancien modèle
 python scripts/exporter_schema.py                     # PDF et PNG du schéma (ou Fichier > Exporter dans QElectroTech)
-python scripts/generate_implantation_fritzing.py --apercu   # implantation de la boîte (Electronique/*.fzz) et ses images
+python scripts/generate_implantation_fritzing.py --apercu   # implantation de la boîte (Partie Information/) et ses images
 xvfb-run -a python scripts/render_apercu.py           # rendus du tracker (xvfb-run seulement sans écran)
 xvfb-run -a python scripts/render_tete_vis_sans_fin.py             # rendus de la tête seule
 xvfb-run -a python scripts/render_tete_vis_sans_fin.py --plateau   # pièces à imprimer sur le plateau

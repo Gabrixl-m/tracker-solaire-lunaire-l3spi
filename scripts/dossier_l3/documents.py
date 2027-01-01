@@ -4,7 +4,7 @@
     python scripts/dossier_l3/documents.py                        tous
     python scripts/dossier_l3/documents.py conception calcul      seulement ceux-là (conception, calcul, dfam, interface, controle)
 
-Les chiffres viennent des tableaux déjà calculés (« docs (extra)/verification_moteurs/ », « Dossier L3/Controle_dimensionnel.csv ») et des cotes
+Les chiffres viennent des tableaux déjà calculés (« Cas Terrestre (démonstration)/Partie Matière/Calculs/ », « Dossier L3/Controle_dimensionnel.csv ») et des cotes
 de generate_fourche.py. À lancer après plans.py. Il faut python-docx, matplotlib, LibreOffice et poppler (« pdftoppm »)."""
 import csv
 import math
@@ -17,13 +17,13 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [ICI, os.path.dirname(ICI)]
 import generate_fourche as F
 import generate_tracker as G
+import rangement as RG
 import schemas as S
 import verification_moteurs as VM
 from mise_en_page import Document
 
 RACINE = G.RACINE
-SORTIE = os.path.join(RACINE, "Dossier L3")
-EXTRA = os.path.join(RACINE, "docs (extra)")
+SORTIE = RG.DOSSIER_L3
 INDICE = "Cas terrestre, moteurs 28BYJ-48 · partie Matière · indice A du 31/12/2026 · UFR Sciences et Technologies, Université de La Réunion"
 g = VM.PESANTEUR
 
@@ -39,14 +39,14 @@ def marge(x):
 
 
 def img(*chemin):
-    return os.path.join(EXTRA, *chemin)
+    return os.path.join(RG.MATIERE, *chemin)
 
 
 # ---------------------------------------------------------------------------
 # CHIFFRES
 
 def lire(fichier):
-    with open(img("verification_moteurs", fichier), encoding="utf-8") as f:
+    with open(img("Calculs", fichier), encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -137,7 +137,7 @@ def conception(c):
     d.h1("3. Architecture")
     d.p("Le tracker suit la chaîne du cahier des charges : base, pivot d'azimut, fourche, pivot d'élévation, cadre du panneau. Le panneau pivote entre les deux bras d'une fourche, sur un axe qui passe par le centre "
         "de gravité de tout ce qui bascule : le moteur n'a presque pas de poids à porter.")
-    d.image(img("fourche_iso.png"), 92, "La tête, panneau à 40° d'élévation (modèle 3D).")
+    d.image(img("Images", "fourche_iso.png"), 92, "La tête, panneau à 40° d'élévation (modèle 3D).")
     d.image(S.cinematique(), 150, "Schéma cinématique, vu de face. Deux mobilités, une par moteur.")
     d.tableau(["Ensemble", "Pièces", "Plans"], [
         ("Base (fixe)", "Fond, mors, socle, couronne d'azimut, deux roulements 6806 ; serrée sur le manchon du trépied par deux vis M5", "TS-03, 07, 10, 11, 14, 28"),
@@ -151,12 +151,12 @@ def conception(c):
         "empêche la tête de se soulever ; leur écart de 32 mm reprend la poussée du vent, et le poids de la boîte, qui tire toujours la tête en arrière (2,8 N·m).")
     d.image(S.chaines(), 140, "Chaîne d'information (en bleu) et chaîne d'énergie (en orange).")
     d.h1("4. Les sous-ensembles en images")
-    d.image(img("explications", "fourche_structure_eclatee.png"), 98, "La fourche éclatée. Des crêtes en V s'emboîtent dans des rainures : les pièces ne glissent pas, et les boulons les gardent emboîtées.")
-    d.image(img("explications", "fourche_berceau_eclate.png"), 104, "Un bloc moteur éclaté. L'arbre du moteur entre directement dans la vis sans fin. Le même bloc sert aux deux axes et coulisse pour régler le jeu de la denture.")
-    d.image(img("explications", "fourche_trepied_coupe.png"), 94, "La base serrée sur le trépied, en coupe. Le fond est posé sur la collerette ; deux vis M5 tirent le mors, qui serre le manchon contre le fond.")
-    d.image(img("explications", "fourche_trepied_elargi.png"), 94, "Le trépied élargi, sans lest. Ses trois barres sont rallongées (plan TS-09) : les pieds passent de 23 à 50 cm de l'axe, à la même hauteur.")
-    d.image(img("explications", "fourche_boite_eclatee.png"), 94, "La boîte de l'électronique et ses deux consoles, accrochées aux pieds des bras. Elle est derrière le panneau, toujours à l'ombre.")
-    d.image(img("explications", "fourche_boite_ouverte.png"), 94, "La même, sans son couvercle : batterie debout à gauche, régulateur au fond et plaque devant lui, dans son support, à droite.")
+    d.image(img("Images", "fourche_structure_eclatee.png"), 98, "La fourche éclatée. Des crêtes en V s'emboîtent dans des rainures : les pièces ne glissent pas, et les boulons les gardent emboîtées.")
+    d.image(img("Images", "fourche_berceau_eclate.png"), 104, "Un bloc moteur éclaté. L'arbre du moteur entre directement dans la vis sans fin. Le même bloc sert aux deux axes et coulisse pour régler le jeu de la denture.")
+    d.image(img("Images", "fourche_trepied_coupe.png"), 94, "La base serrée sur le trépied, en coupe. Le fond est posé sur la collerette ; deux vis M5 tirent le mors, qui serre le manchon contre le fond.")
+    d.image(img("Images", "fourche_trepied_elargi.png"), 94, "Le trépied élargi, sans lest. Ses trois barres sont rallongées (plan TS-09) : les pieds passent de 23 à 50 cm de l'axe, à la même hauteur.")
+    d.image(img("Images", "fourche_boite_eclatee.png"), 94, "La boîte de l'électronique et ses deux consoles, accrochées aux pieds des bras. Elle est derrière le panneau, toujours à l'ombre.")
+    d.image(img("Images", "fourche_boite_ouverte.png"), 94, "La même, sans son couvercle : batterie debout à gauche, régulateur au fond et plaque devant lui, dans son support, à droite.")
     d.h1("5. Les choix et leurs raisons")
     d.h2("5.1. Mécanique")
     d.tableau(["Question", "Solutions comparées", "Choix", "Pourquoi"], [
@@ -199,7 +199,7 @@ def conception(c):
         ("Note de calcul", "Note_de_calcul", "La reprendre avec les moteurs mesurés (essai 1)"),
         ("Simulation SolidWorks", "Note de calcul, § 6.2 : toutes les données et les résultats attendus", "Faire l'étude du moyeu dans SolidWorks et comparer"),
         ("Justification DFAM", "Justification_DFAM", "Imprimer l'éprouvette et remplir la fiche des coupons"),
-        ("Fichiers SolidWorks", "Pièces et assemblage en STEP, dans « Fichiers 3D (CAO)/Cas Terrestre (démonstration) »", "Refaire les pièces paramétrées et l'assemblage avec ses mobilités"),
+        ("Fichiers SolidWorks", "Pièces et assemblage en STEP, dans « Cas Terrestre (démonstration)/Fichiers 3D (CAO) »", "Refaire les pièces paramétrées et l'assemblage avec ses mobilités"),
         ("Plans et nomenclature", "Plans_et_nomenclature.pdf (34 feuilles A3)", "Noms et visas dans les cartouches"),
         ("Fiches d'interface", "Fiches_interface", "Mesurer les articles reçus, puis signer à trois équipes"),
         ("Contrôle dimensionnel", "Controle_et_essais, § 2", "Imprimer, mesurer, remplir"),
@@ -291,7 +291,7 @@ def calcul(c):
         "À 8 m/s, l'azimut décroche encore dans 3 cas sur 100 : la tête perd des pas, le programme le voit et refait ses origines.",
         "**Vérification en mouvement.** Une simulation dans le temps (« simulation_moteurs.py » : vrai programme, bobines, rotor, jeu, frottement, inertie, rafales), réglée sur des essais publiés du 28BYJ-48, retrouve ces marges à 5 m/s : ×7,0 (×2,6) en élévation, ×3,5 (×1,5) en azimut. "
         "Sur 10 000 têtes tirées au hasard par axe, avec 5 m/s de vent contre, **aucune n'est restée bloquée**. Le moteur ne force sans rien faire tourner que si les dents sont montées sans jeu ou la vis pincée : l'essai 4, à la ficelle et sans moteur, le détecte.")
-    d.image(img("verification_moteurs", "vent.png"), 136, "Couple disponible et couple nécessaire selon le vent. Les bandes couvrent 98 cas sur 100.")
+    d.image(img("Calculs", "vent.png"), 136, "Couple disponible et couple nécessaire selon le vent. Les bandes couvrent 98 cas sur 100.")
     d.h1("5. Maintien moteur coupé")
     d.p("Le programme coupe les moteurs entre deux corrections. Deux choses retiennent alors le panneau :")
     d.puces("**La vis.** Elle ne peut pas être entraînée par la roue dès que μ > tan γ · cos α = 0,10. Avec une graisse ordinaire (0,22), elle bloque.",
@@ -310,7 +310,7 @@ def calcul(c):
         f"Le poids de la boîte compte plus que le vent. L'axe d'élévation bouge de {fr(pv5['deplacement_mm'], 1)} mm à 5 m/s, dont {fr(c.sous_le_poids, 1)} en permanence ; on règle les origines avec la boîte en place.")
     d.p(f"**Vérification à la main.** Au ras de la bride, le tube du moyeu (Ø29,95, percé d'un trou de Ø8,4) a un moment quadratique de {fr(c.i_tube / 1000, 1)} × 10³ mm⁴ et reçoit {fr(c.tube[5][0], 2)} N·m à 5 m/s : {fr(c.tube[5][1], 1)} MPa de traction. "
         f"Les éléments finis trouvent {fr(mp5['en_travers_des_couches_MPa'], 1)} MPa au coin, où la contrainte se concentre : les deux calculs vont ensemble.")
-    d.image(img("verification_moteurs", "poids_et_vent.png"), 134, "Contraintes sous le poids et un vent de 5 m/s (éléments finis, CalculiX). La pièce la plus chargée est le moyeu, là où le tube rejoint la bride.")
+    d.image(img("Calculs", "poids_et_vent.png"), 134, "Contraintes sous le poids et un vent de 5 m/s (éléments finis, CalculiX). La pièce la plus chargée est le moyeu, là où le tube rejoint la bride.")
     d.h2("6.2. L'étude à refaire dans SolidWorks : le moyeu")
     d.p("Le cahier des charges demande une étude statique SolidWorks (poids et vent) d'une pièce critique. Le moyeu convient : c'est la plus chargée, et tout le poids et tout le vent passent par son tube. Voici de quoi la faire, et ce qu'elle doit donner.")
     d.tableau(["Étape", "Réglage"], [
@@ -387,7 +387,7 @@ def calcul(c):
     d.tableau(["Pieds à", "Pente de basculement", "À 5 m/s, coefficient courant / sévère", "Le même, sol penché de 3°", "Vent qui renverse, courant / sévère", "Panneau à plat, courant / sévère"],
               [(q, fr(float(c.debout[l, "courant"]["pente_limite_sans_vent_deg"]), 1) + "°", x(l, "coefficient_5_m_s", 1), x(l, "coefficient_5_m_s_pente_3_deg", 1), x(l, "vent_de_basculement_km_h") + " km/h", x(l, "vent_de_basculement_panneau_a_plat_km_h") + " km/h")
                for l, q in (("trépied d'origine", "23 cm (d'origine)"), ("trépied élargi", "**50 cm (élargi)**"))], [32, 25, 30, 25, 29, 29], centre=(1, 2, 3, 4, 5))
-    d.image(img("verification_moteurs", "stabilite_positions.png"), 126, "À gauche, le coefficient dans chaque position, à 5 m/s. À droite, le vent qui renverse, au pire azimut. Vent sévère.")
+    d.image(img("Calculs", "stabilite_positions.png"), 126, "À gauche, le coefficient dans chaque position, à 5 m/s. À droite, le vent qui renverse, au pire azimut. Vent sévère.")
     d.p("**Avec les pieds d'origine, ce n'était pas sûr** : coefficient sous 1 dès que le sol penche de 3°. **À 50 cm, aucun lest n'est nécessaire** : 4,5 au moins à 5 m/s, et 1,7 à 8 m/s, la limite de suivi. Si toutes les estimations étaient fausses dans le mauvais sens "
         "(trépied de 0,6 kg, 6 cm plus haut, pieds à 47 cm), sur un sol penché de 3°, il resterait 2,9. Au-delà de 8 m/s, le panneau se met à plat, jusqu'à 40 km/h (coefficient de 1,5) ; plus haut, on rentre le tracker. "
         "Une main le renverse encore, en poussant 1,4 kg sur le haut du panneau. Poser 2 kg sur chaque pied double presque la marge.",
@@ -483,7 +483,7 @@ def dfam(c):
     d.p("Une pièce imprimée résiste trois fois moins quand on écarte ses couches que quand on tire dedans (16 MPa contre 45). L'orientation est donc choisie pour que l'effort principal reste dans le plan des couches.")
     d.tableau(["Pièce", "Dimensions (mm)", "Remplissage", "Temps", "Masse", "Posée", "Pourquoi"], [(n, dim, r, t, f"{m} g", p, q) for n, dim, r, t, m, p, q in PIECES], [26, 26, 22, 17, 12, 27, 44], taille=7.8, centre=(1, 2, 3, 4))
     d.p("**Total : 28 pièces, 102 heures, 1,4 kg.** La plus grande fait 200 mm : elle tient dans la limite du cahier des charges et sur un plateau de 210 × 210 mm. Temps et masses : PrusaSlicer, imprimante courante.")
-    d.image(img("fourche_pieces_a_imprimer.png"), 150, "Les pièces dans leur sens d'impression.")
+    d.image(img("Images", "fourche_pieces_a_imprimer.png"), 150, "Les pièces dans leur sens d'impression.")
     d.h1("4. Parois")
     d.p("Règle : 1,6 mm sur les pièces structurelles, 1,2 mm ailleurs. Elle est tenue partout, sauf dans ces zones, mesurées sur les fichiers :")
     d.tableau(["Où", "Épaisseur", "Règle", "Pourquoi c'est suffisant"], [

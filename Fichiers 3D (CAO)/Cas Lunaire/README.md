@@ -1,6 +1,6 @@
 # 🌙 Cas lunaire
 
-[⬅ Retour au README principal](../../README.md) · [Cas terrestre ➜](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)
+[⬅ Retour au README principal](../../README.md) · [Cas terrestre ➜](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)
 
 Le tracker conçu pour la **surface de la Lune** : trépied déployable, tête rotative à vis sans
 fin en aluminium, bronze et inox, panneau de 356 × 253 mm avec son capteur solaire, faisceau de
@@ -125,7 +125,7 @@ rendement des vis, les roulements et les câbles.
 * **Énergie** : alimentés, les moteurs consomment environ 5,5 W (NEMA 17 à 1,0 A) et 6 W
   (NEMA 11). Comme les vis tiennent seules, les drivers sont coupés entre deux corrections.
   Avec une correction de 0,5° toutes les 2 minutes (cadence au
-  [README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7), les moteurs sont alimentés
+  [README du cas terrestre](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7), les moteurs sont alimentés
   moins de 1 % du temps, soit quelques dizaines de mW en moyenne au lieu de 12 W.
 
 ### Tenue moteurs coupés
@@ -163,7 +163,7 @@ planter les vis d'ancrage ou lester les pieds. Au-dessus de 10 m/s, mettre le pa
 Pour le vol, l'ESP32 et les drivers TMC2209 doivent être remplacés par des équivalents
 résistants aux rayonnements, dans l'unité de contrôle au sol, avec la batterie. Le principe
 de la commande est au [README principal](../../README.md) (§ 5), et le câblage détaillé, celui du
-cas terrestre, dans le [README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md).
+cas terrestre, dans le [README du cas terrestre](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md).
 
 ### Visserie en bref
 
@@ -209,7 +209,7 @@ Pour une version de vol, le capteur serait en aluminium anodisé noir (c'est dé
 matériau du cas lunaire dans la CAO), avec une **fenêtre en silice fondue** contre la poussière
 de régolithe, et des photodiodes qualifiées pour le spatial (rayonnements, −173 à +127 °C).
 La BPW34, utilisée pour la démonstration
-([README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7), est un composant du commerce.
+([README du cas terrestre](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7), est un composant du commerce.
 
 ## 3. Conditions lunaires et réponses de conception
 
@@ -373,7 +373,7 @@ une **masse forfaitaire**, car leur intérieur n'est pas modélisé.
   leur équivalent en version vide ou spatiale : même taille, même couple, même pilotage.
   De même, les photodiodes BPW34 du capteur solaire sont des composants du commerce
   ([README principal](../../README.md), § 4, et
-  [README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7).
+  [README du cas terrestre](../../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md), § 7).
 * Les roues des vis sont modélisées à dents droites. Les vraies roues sont taillées pour
   leur vis (dents inclinées et creusées), ce qui augmente la portée et la durée de vie.
 * Sur Terre, le trépied non ancré bascule vers 16 m/s de vent : l'ancrer pour les

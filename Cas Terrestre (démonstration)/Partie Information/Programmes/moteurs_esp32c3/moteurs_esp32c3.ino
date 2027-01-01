@@ -6,7 +6,7 @@
 // (scripts/essai_programme_heltec.py), puis avec un vrai modèle du moteur, de la vis sans fin et de la tête (scripts/simulation_moteurs.py).
 // Reste à le valider moteur par moteur : commande M du programme du Heltec.
 //
-// Câblage (voir Electronique/Schema_Electrique.pdf, folio 1) :
+// Câblage (voir Partie Energie/Schema_Electrique.pdf, folio 1) :
 //   GPIO 0, 1, 3, 4   -> IN1 à IN4 de l'ULN2003A d'élévation   (moteur M1)
 //   GPIO 5, 6, 7, 10  -> IN1 à IN4 de l'ULN2003A d'azimut      (moteur M2)
 //   GPIO 20 (RX) <- GPIO 47 (TX) du Heltec ;  GPIO 21 (TX) -> GPIO 48 (RX) du Heltec ;  0 V commun

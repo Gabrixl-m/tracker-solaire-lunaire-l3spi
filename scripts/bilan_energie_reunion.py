@@ -4,7 +4,7 @@ consommation de l'électronique, mois par mois, avec les graphiques.
 
     python scripts/bilan_energie_reunion.py
 
-Écrit docs (extra)/energie_reunion/*.png et bilan_mensuel.csv.
+Écrit Cas Terrestre (démonstration)/Partie Energie/Bilan sur un an/*.png et bilan_mensuel.csv.
 
 MODÈLE (tout est estimé : à confirmer avec les deux wattmètres A4 et A5, voir README du cas terrestre § 6)
 * Rayonnement : irradiation globale horizontale (GHI) journalière moyenne de chaque mois, en kWh/m²/jour, relevée
@@ -26,9 +26,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import rangement as RG
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SORTIE = os.path.join(RACINE, "docs (extra)", "energie_reunion")
+SORTIE = RG.BILAN
 LAT, LON = -20.9, 55.48
 MOIS = ("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.")
 JOURS = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Images de la tête à fourche du cas terrestre, écrites dans docs (extra)/ :
+Images de la tête à fourche du cas terrestre, écrites dans Cas Terrestre (démonstration)/Partie Matière/Images/ :
   - fourche_*.png et trepied_fourche_*.png : vues d'ensemble, de détail, pièces à imprimer, tête sur le trépied ;
-  - explications/fourche_*.png : vues éclatées et coupes annotées, pour le montage et la pose sur le trépied.
+  - fourche_*.png : vues éclatées et coupes annotées, pour le montage et la pose sur le trépied.
 Sur serveur : xvfb-run -a python scripts/render_fourche.py [ensemble] [roues] [ficelle] [banc] [montage] [boite] [serrage] [elargi] [trepied]      (tout, si rien n'est précisé)
 """
 import math
@@ -16,6 +16,8 @@ import generate_fourche as F
 import generate_tracker as G
 import generate_trepied as TR
 import render_apercu as RA
+import render_explications as RE
+import rangement as RG
 from render_apercu import build_renderer, shoot
 
 SUN = tuple(v / math.sqrt(0.5 ** 2 + 0.8 ** 2 + 0.6 ** 2) for v in (0.5, 0.8, 0.6))
@@ -102,7 +104,7 @@ def roues():
                 a.add(cq.Workplane().add(s), name=str(i), color=G.PARTS[G.part_key(n)][2], loc=G.TO_YUP)
         r = build_renderer(a, SUN, ground=False, fin=True)
         r.SetBackground(1, 1, 1)
-        shoot(r, f"explications/fourche_roue_{nom.lower()}.png", cam(f, off, 1.0), focal=f, angle=angle)
+        shoot(r, f"fourche_roue_{nom.lower()}.png", cam(f, off, 1.0), focal=f, angle=angle)
 
 
 def ficelle():
@@ -505,6 +507,7 @@ def trepied():
 
 
 def main():
+    RA.OUT = RE.OUT = RG.IMAGES
     os.makedirs(RA.OUT, exist_ok=True)
     choix = sys.argv[1:] or ["ensemble", "roues", "ficelle", "banc", "montage", "boite", "serrage", "elargi", "trepied"]
     F.construire()

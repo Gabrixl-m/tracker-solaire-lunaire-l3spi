@@ -17,9 +17,10 @@ import generate_fourche as F
 import generate_tracker as G
 import generate_trepied as TR
 import numpy as np
+import rangement as RG
 from mise_en_plan import Dossier, Feuille, Projection, nombre
 
-SORTIE = os.path.join(G.RACINE, "Dossier L3")
+SORTIE = RG.DOSSIER_L3
 DATE = "31/12/2026"
 PROJET = "Tracker solaire 2 axes, cas terrestre (28BYJ-48) · L3 Sciences pour l'ingénieur, coloration Matière"
 ORGANISME = "Université de La Réunion · UFR Sciences et Technologies"

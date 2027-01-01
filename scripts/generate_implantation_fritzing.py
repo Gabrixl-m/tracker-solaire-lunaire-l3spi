@@ -1,6 +1,6 @@
 """Implantation de la boîte de l'électronique de la démonstration, au format Fritzing (vue platine).
 
-Écrit Electronique/Implantation_Boitier.fzz, à l'échelle :
+Écrit Cas Terrestre (démonstration)/Partie Information/Implantation_Boitier.fzz, à l'échelle :
   - en haut, à plat, la plaque à pastilles de 7 × 10 cm (24 × 34 trous) : Heltec WiFi LoRa 32 V4, ESP32-C3 et 2 ULN2003A pour les deux 28BYJ-48 de
     12 V, ADS1115, mini abaisseur 5 V, borniers, résistances, diode et condensateurs ;
   - dessous, la boîte étanche fixée derrière le panneau, vue de derrière, couvercle enlevé : batterie au plomb, régulateur de charge Velleman
@@ -20,7 +20,7 @@ bas avec son USB-C au bord, alimentation et bus I2C des wattmètres au bord droi
 n'est cachée sous un module : tout reste visible et accessible.
 
 Ouvrir le fichier dans Fritzing (gratuit, https://fritzing.org) : vue « Platine d'essai ».
-Le câblage est celui du schéma électrique (Electronique/Schema_Electrique.qet).
+Le câblage est celui du schéma électrique (Cas Terrestre (démonstration)/Partie Energie/Schema_Electrique.qet).
 """
 import os
 import re
@@ -28,13 +28,14 @@ import sys
 import textwrap
 import zipfile
 from xml.sax.saxutils import escape, quoteattr
+import rangement as RG
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Par défaut : cas terrestre, 2 × 28BYJ-48 de 12 V (puces ULN2003A et module ESP32-C3 sur la plaque). Avec --nema :
 # l'ancien modèle idéal personnel (NEMA 17 et 11, 2 TMC2209), rangé dans .modele_ideal_personnel/.
 NEMA = "--nema" in sys.argv
 SORTIE = (os.path.join(RACINE, ".modele_ideal_personnel", "Electronique", "Implantation_Boitier.fzz") if NEMA
-          else os.path.join(RACINE, "Electronique", "Implantation_Boitier.fzz"))
+          else os.path.join(RG.INFORMATION, "Implantation_Boitier.fzz"))
 
 PX = 90 / 25.4              # unités de la scène Fritzing : 90 px par pouce
 PAS = 2.54                  # pas de la plaque à pastilles
@@ -812,7 +813,7 @@ def explications():
         ("Étanchéité (IP55)", "6 presse-étoupes PG7, câbles avec une boucle d'égouttement. S1 étanche (capuchon). Traversée SMA étanche, aérateur à membrane, sachet de gel de silice. Pas de découpe USB-C : "
          "reprogrammer couvercle enlevé (câble USB-C coudé), ou par le WiFi (OTA). Plan de perçage : README du cas terrestre, § 6 bis.",
          "La boîte est à l'ombre du panneau : A6 ne supporte que 55 °C, et la batterie craint la chaleur."),
-        ("Repères", "Ceux du schéma électrique, qui donne le câblage : Electronique/Schema_Electrique.qet. Broches du Heltec utilisées par le tracker : en orange."),
+        ("Repères", "Ceux du schéma électrique, qui donne le câblage : Partie Energie/Schema_Electrique.qet. Broches du Heltec utilisées par le tracker : en orange."),
     )
     lignes = []
     for i, (titre, *textes) in enumerate(blocs):
@@ -824,7 +825,7 @@ def finir(k, cadre):
     k.ecrire(SORTIE)
     if "--apercu" in sys.argv:
         img = (os.path.join(RACINE, ".modele_ideal_personnel", "electronique") if NEMA
-               else os.path.join(RACINE, "docs (extra)", "electronique"))
+               else RG.IMAGES_INFORMATION)
         os.makedirs(img, exist_ok=True)
         apercu(k, cadre, os.path.join(img, "implantation_boitier.png"), 7.0)
         apercu(k, (-6, -8, 106, 72), os.path.join(img, "plaque_pastilles.png"), 16.0)
@@ -1008,7 +1009,7 @@ def main():
         ("", 1.0, False),
         ("Repères", 2.1, True),
         ("Ceux du schéma électrique, qui donne le câblage :", 1.9, False),
-        ("Electronique/Schema_Electrique.qet.", 1.9, False),
+        ("Partie Energie/Schema_Electrique.qet.", 1.9, False),
         ("Broches du Heltec utilisées par le tracker : en orange.", 1.9, False),
         ("", 1.0, False),
         ("Énergie", 2.1, True),

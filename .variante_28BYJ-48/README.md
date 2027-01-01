@@ -4,7 +4,7 @@
 > (tête à chape) dont les deux moteurs pas à pas (NEMA 17 et NEMA 11) sont remplacés par deux petits
 > **28BYJ-48**, avec un **contrepoids**. **Elle n'est plus retenue** : le cas terrestre est
 > désormais une **tête à fourche à moteurs 28BYJ-48 sans contrepoids**
-> ([README du cas terrestre](../Fichiers%203D%20%28CAO%29/Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)),
+> ([README du cas terrestre](../Cas%20Terrestre%20%28d%C3%A9monstration%29/README.md)),
 > et l'ancien modèle NEMA est conservé dans le [modèle idéal personnel](../.modele_ideal_personnel/README.md).
 > Dans ce document, la « version principale » désigne ce modèle NEMA (le modèle idéal personnel).
 > **Cette variante est la seule du projet qui utilise un contrepoids.**

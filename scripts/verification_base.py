@@ -11,7 +11,7 @@ Cas terrestre : la base serrée sur le manchon du trépied. Est-ce que ça casse
 
 Matière et limites de verification_casse.py (PETG plein). Le plastique du manchon n'est pas connu : sa contrainte est donnée à titre indicatif.
 Tout est calculé, rien n'est mesuré : l'essai à faire est dans le README du cas terrestre, § 8.
-Écrit « docs (extra)/verification_moteurs/base_trepied.csv ».      Utilisation : python scripts/verification_base.py   (une minute ; gmsh et CalculiX)
+Écrit « Cas Terrestre (démonstration)/Partie Matière/Calculs/base_trepied.csv ».      Utilisation : python scripts/verification_base.py   (une minute ; gmsh et CalculiX)
 """
 import csv
 import math

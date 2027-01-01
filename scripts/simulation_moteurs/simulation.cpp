@@ -5,7 +5,7 @@
 //   ./simulation jour ...       une journée entière par tête : toutes les corrections, puis le retour du soir
 //   ./simulation ficelle ...    des têtes bien ou mal montées : la vis tourne-t-elle avec un petit poids, sans moteur ? et avec le moteur ?
 //   ./simulation trace ...      une seule correction, écrite point par point
-// « programme.cpp » est le vrai programme de l'ESP32-C3 (Electronique/moteurs_esp32c3), compilé tel quel.
+// « programme.cpp » est le vrai programme de l'ESP32-C3 (Cas Terrestre (démonstration)/Partie Information/Programmes/moteurs_esp32c3), compilé tel quel.
 #include "Arduino.h"
 #include "mecanique.hpp"
 #include <map>

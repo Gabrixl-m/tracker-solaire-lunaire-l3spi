@@ -21,7 +21,7 @@ Ce que porte chaque vis : verification_visserie.py.
 La première tête (plateau d'aluminium, roues de module 0,8) est archivée dans .modele_terrestre_v1/.
 Repère de la tête : celui de generate_tracker.py (Z vertical, axe d'azimut = Z, élévation = axe X à z = ZT) ; panneau vers +Y à l'azimut 0.
 
-Écrit dans « Fichiers 3D (CAO)/Cas Terrestre (démonstration)/ » :
+Écrit dans « Cas Terrestre (démonstration)/Fichiers 3D (CAO)/ » :
   - Tete_Rotative_Fourche.step : la tête, avec toute sa visserie ;
   - Demo_Trepied.step : la tête sur le trépied, élargi ;
   - a_imprimer/ : les pièces imprimées, posées comme sur le plateau de l'imprimante (STL + STEP) ;
@@ -43,9 +43,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate_boite as BO
 import generate_tracker as G
 import generate_trepied as TR
+import rangement as RG
 from generate_tracker import box_span, cyl_x, cyl_y, cyl_z, goutte, ring_z, rot, trans
 
-OUT = os.path.join(G.RACINE, "Fichiers 3D (CAO)", "Cas Terrestre (démonstration)")
+OUT = RG.CAO
 OUT_IMPR = os.path.join(OUT, "a_imprimer")
 
 # --- transmission : vis sans fin imprimées, un filet au pas de 3, et roues de 132 dents ------------------------------

@@ -1,4 +1,4 @@
-"""Exporte le schéma QElectroTech (Electronique/Schema_Electrique.qet) en PDF vectoriel et en images PNG.
+"""Exporte le schéma QElectroTech (Cas Terrestre (démonstration)/Partie Energie/Schema_Electrique.qet) en PDF vectoriel et en images PNG.
 
 QElectroTech n'a pas d'export en ligne de commande : ce script relit le fichier .qet (symboles, éléments,
 fils, textes, cadres) et le redessine avec reportlab, une page par folio. Le résultat ressemble à
@@ -7,7 +7,7 @@ Fichier > Exporter de QElectroTech, sans en être la copie exacte (polices, épa
     python scripts/exporter_schema.py                 # cas terrestre (28BYJ-48)
     python scripts/exporter_schema.py --nema          # ancien modèle idéal personnel (.modele_ideal_personnel/)
 
-Écrit Schema_Electrique.pdf à côté du .qet, et un PNG par folio dans docs (extra)/electronique/
+Écrit Schema_Electrique.pdf à côté du .qet, et un PNG par folio dans Cas Terrestre (démonstration)/Partie Information/Images/
 (schema_electrique.png, brochage_heltec.png, cablage_sections.png ; préfixe nema_ pour --nema).
 Nécessite reportlab et pdftoppm (poppler).
 """
@@ -20,13 +20,14 @@ import xml.etree.ElementTree as ET
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
+import rangement as RG
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NEMA = "--nema" in sys.argv
-DOSSIER = os.path.join(RACINE, ".modele_ideal_personnel", "Electronique") if NEMA else os.path.join(RACINE, "Electronique")
+DOSSIER = os.path.join(RACINE, ".modele_ideal_personnel", "Electronique") if NEMA else RG.ENERGIE
 QET = os.path.join(DOSSIER, "Schema_Electrique.qet")
 PDF = os.path.join(DOSSIER, "Schema_Electrique.pdf")
-IMAGES = os.path.join(RACINE, ".modele_ideal_personnel", "electronique") if NEMA else os.path.join(RACINE, "docs (extra)", "electronique")
+IMAGES = os.path.join(RACINE, ".modele_ideal_personnel", "electronique") if NEMA else None
 NOMS = ("schema_electrique", "brochage_heltec", "cablage_sections")
 
 POLICES = "/usr/share/fonts/truetype/dejavu/"
@@ -225,10 +226,10 @@ def exporter():
         c.showPage()
     c.save()
     print(f"{PDF}")
-    os.makedirs(IMAGES, exist_ok=True)
+    os.makedirs(IMAGES or RG.IMAGES_ENERGIE, exist_ok=True)
     prefixe = ""
     for i, nom in enumerate(NOMS, 1):
-        base = os.path.join(IMAGES, prefixe + nom)
+        base = os.path.join(IMAGES or (RG.IMAGES_INFORMATION if nom.startswith("brochage") else RG.IMAGES_ENERGIE), prefixe + nom)
         subprocess.run(["pdftoppm", "-png", "-r", "110", "-f", str(i), "-l", str(i), "-singlefile", PDF, base], check=True)
         print(f"{base}.png")
 

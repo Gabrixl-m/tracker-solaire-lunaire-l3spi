@@ -9,7 +9,7 @@ tracker entier, trépied compris, soulevé par son panneau ; quelqu'un de 20 kg 
 
 Tout est calculé, rien n'est mesuré. Le PETG se tasse : on ne compte que la moitié du serrage.
 Visserie des sachets de magasin : acier zingué courant, écrous ordinaires, rondelles moyennes (12 mm pour M5, 18 mm pour M8).
-Écrit « docs (extra)/verification_moteurs/ » : visserie.csv et visserie.png.      Utilisation : python scripts/verification_visserie.py   (quelques secondes)
+Écrit « Cas Terrestre (démonstration)/Partie Matière/Calculs/ » : visserie.csv et visserie.png.      Utilisation : python scripts/verification_visserie.py   (quelques secondes)
 """
 import csv
 import math

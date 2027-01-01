@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Essai sur PC des deux programmes ensemble, sans carte : celui du Heltec (Electronique/tracker_heltec) et celui de l'ESP32-C3
-(Electronique/moteurs_esp32c3).
+Essai sur PC des deux programmes ensemble, sans carte : celui du Heltec (Cas Terrestre (démonstration)/Partie Information/Programmes/tracker_heltec) et celui de l'ESP32-C3
+(Cas Terrestre (démonstration)/Partie Information/Programmes/moteurs_esp32c3).
 
 Les deux programmes sont compilés tels quels avec g++, en 32 bits comme sur l'ESP32, et reliés par une liaison série simulée. Autour,
 un monde simulé (scripts/essai_heltec/monde.cpp) : le Soleil de La Réunion (formules plus précises que celles du programme), les
@@ -13,7 +13,7 @@ travers, et des parasites arrivent sur les fils. Puis le temps passe, des heures
     python scripts/essai_programme_heltec.py --detail        avec toutes les vérifications
     python scripts/essai_programme_heltec.py s2_coupe -v     un seul essai, avec tout ce que le Heltec écrit sur l'USB
     python scripts/essai_programme_heltec.py --long          plus de tirages au hasard
-    python scripts/essai_programme_heltec.py --graphique     refait docs (extra)/programme_heltec/journees_simulees.png
+    python scripts/essai_programme_heltec.py --graphique     refait Cas Terrestre (démonstration)/Partie Information/Images/journees_simulees.png
 
 Cela ne remplace pas l'essai sur la vraie carte : ni le couple des moteurs, ni l'électronique, ni la portée de la radio, ni les
 bibliothèques (RadioLib, U8g2, WiFi) ne sont testés ici.
@@ -27,12 +27,13 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+import rangement as RG
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICI = os.path.join(RACINE, "scripts", "essai_heltec")
-HELTEC = os.path.join(RACINE, "Electronique", "tracker_heltec")
-MOTEURS = os.path.join(RACINE, "Electronique", "moteurs_esp32c3", "moteurs_esp32c3.ino")
-IMAGE = os.path.join(RACINE, "docs (extra)", "programme_heltec", "journees_simulees.png")
+HELTEC = os.path.join(RG.PROGRAMMES, "tracker_heltec")
+MOTEURS = os.path.join(RG.PROGRAMMES, "moteurs_esp32c3", "moteurs_esp32c3.ino")
+IMAGE = os.path.join(RG.IMAGES_INFORMATION, "journees_simulees.png")
 
 # nom de l'essai (:graine pour le tirage au hasard) et ce qu'il montre
 ESSAIS = [

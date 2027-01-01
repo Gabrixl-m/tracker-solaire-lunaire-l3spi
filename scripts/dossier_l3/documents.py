@@ -57,7 +57,7 @@ def chiffres():
     c.rho, c.cx, c.s = 1.2, 1.2, 0.356 * 0.253
     c.vent = lambda v: 0.5 * c.rho * c.cx * c.s * v * v
     # couples : lignes du tableau des marges, tête actuelle, denture graissée
-    c.marge = {(m["axe"], int(m["vent_m_s"])): {k: float(m[k]) for k in m if k not in ("tete", "axe", "cas")} for m in lire("marges.csv") if m["tete"] == "nouvelle" and m["cas"] == "graissée"}
+    c.marge = {(m["axe"], int(m["vent_m_s"])): {k: float(m[k]) for k in m if k not in ("axe", "cas")} for m in lire("marges.csv") if m["cas"] == "graissée"}
     # contraintes
     c.pv = {(l["calcul"], l["piece"]): {k: float(l[k]) for k in l if k not in ("calcul", "piece")} for l in lire("poids_et_vent.csv")}
     c.sous_le_poids = c.pv["structure, 0 m/s", "moyeu"]["deplacement_mm"]             # mm : ce dont l'axe d'élévation bouge sans vent, à cause de la boîte

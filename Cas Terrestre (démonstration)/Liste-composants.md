@@ -7,7 +7,7 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 > d'accouplement, de bague d'arrêt, de cale ou d'entretoise à acheter. Si tu avais déjà commandé pour une version précédente, le § 0 dit ce qui sert encore.
 > **Commencer par le [banc d'essai](README.md#4-bis-le-banc-dessai-avant-dimprimer-le-reste)** : un moteur, une vis sans fin et une bouteille d'eau, avant
 > d'imprimer et d'acheter le reste.
-> La liste de la première tête est archivée dans [`.modele_terrestre_v1/`](../.modele_terrestre_v1/Liste-composants.md), et la liste
+> La liste
 > envoyée au professeur (ancien modèle à moteurs NEMA) reste dans [`tracker_solaire_composants.pdf`](../tracker_solaire_composants.pdf).
 
 * La colonne « À chercher » donne le nom à taper sur les sites marchands (AliExpress, Amazon, etc.), où ces pièces sont presque
@@ -26,7 +26,7 @@ Tout ce qu'il faut acheter pour **une tête complète** et son **capteur solaire
 | | Articles |
 |---|---|
 | **Sert encore** | Les moteurs 28BYJ-48 et toute l'électronique ; les roulements 6800ZZ, 6806ZZ et 608ZZ ; les vis M5 × 25 bombées, M8 × 40 et M8 × 30, CHC M3 × 12 ; les écrous freins M5 et M8, les écrous M3, les rondelles larges M5 et M8 ; la graisse PTFE ; le panneau (s'il était déjà percé : 5 nouveaux trous à faire, § 4) |
-| **Ne sert plus** | Tige trapézoïdale Tr10 × 3, accouplements 5 × 10 mm, bagues d'arrêt et cales ; vis fraisées, vis M5 × 60, M4 × 60, M4 × 12, M3 × 8, M3 × 10 et M2, écrous et rondelles M4, inserts ; entretoises ; Loctite 243. Et, de la toute première tête : plateau d'aluminium, tiges Ø8 et Ø5, roulements 685 |
+| **Ne sert plus** | Tige trapézoïdale Tr10 × 3, accouplements 5 × 10 mm, bagues d'arrêt et cales ; vis fraisées, vis M5 × 60, M4 × 60, M4 × 12, M3 × 8, M3 × 10 et M2, écrous et rondelles M4, inserts ; entretoises ; Loctite 243. |
 | **À acheter en plus** | 1 vis M8 × 80 avec son écrou, 6 vis M5 × 40 et 12 vis M5 × 12 (§ 3) ; 1 m de rond lisse de 4 mm (§ 1) |
 
 ## 1. Mécanique : roulements et tige de 4 mm

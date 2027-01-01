@@ -38,11 +38,7 @@ l'électronique. Le panneau, le capteur solaire et le principe de la commande, c
 > **L'électronique est sur la tête, derrière le panneau** (§ 6 bis) : une seule boîte étanche, à l'ombre, et **aucun câble ne descend au trépied**. En
 > contrepartie, il porte 5,9 kg : **ses pieds sont écartés à 50 cm de l'axe**, en rallongeant ses trois barres. Il tient alors sans aucun lest (§ 8).
 >
-> **Nouvelle tête (décembre 2026).** Elle remplace la première tête à fourche, dont la base était en aluminium et le panneau décentré : à l'élévation,
-> le moteur force **deux fois moins**, poussée de côté, la structure plie **cinq fois moins**, et un moteur bloqué ne
-> casse rien (§ 9). La première tête est archivée, avec ses fichiers, dans [`.modele_terrestre_v1/`](../.modele_terrestre_v1/README.md).
-> Les modèles plus anciens sont dans le [modèle idéal personnel](../.modele_ideal_personnel/README.md) (NEMA) et la
-> [variante à contrepoids](../.variante_28BYJ-48/README.md).
+> Le modèle à moteurs NEMA est dans le [modèle idéal personnel](../.modele_ideal_personnel/README.md).
 >
 > **Dernière version : tout s'imprime, même les vis sans fin, et il ne reste que 50 vis** (95 avant), aussi solides et aussi rigides (§ 5 et § 9). Elle demande
 > 102 heures d'impression : un petit **banc d'essai** (16 h) montre d'abord, avec un vrai moteur et une bouteille d'eau, que la transmission marche (§ 4 bis).
@@ -109,27 +105,6 @@ en frottement. La tête fait les trois :
 
 (Couple : cas courant, moteur dans la moyenne et denture graissée ; le § 9 donne aussi le cas le plus défavorable.) C'est lent pour une
 mise en position (0,11°/s), sans importance pour le suivi, qui ne fait que des corrections de 0,5° (§ 7).
-
-### Ce qui change par rapport à la première tête
-
-| | Première tête | **Cette tête** |
-|---|---|---|
-| Effort demandé au moteur d'élévation, sans vent / à 5 m/s / à 10 m/s | 21 % / 34 % / 72 % de son couple | **9 % / 17 % / 38 %** |
-| Effort demandé au moteur d'azimut | 13 % / 25 % / 60 % | **17 % / 27 % / 57 %**, avec la boîte de l'électronique en plus (2,8 kg) |
-| Marge à 5 m/s de l'axe le plus faible : cas courant (1 cas sur 100) | ×2,4 (×1,1) | **×3,3 (×1,4)** |
-| Centre de gravité de ce qui bascule | à 9,3 mm de l'axe | **à 0,2 mm** |
-| Vis sans fin | imprimée, seule, dents de 2,5 mm | **imprimée, dents de 3 mm, raidie par une tige en métal de 4 mm** |
-| Couple transmis au panneau par | une vis de pression sur un méplat limé | **la matière : secteur et ferrure en une pièce** |
-| Haut d'un bras poussé de côté avec 5 kg | plie de 35 mm (23 MPa) | **7 mm (14 MPa)** |
-| Butées mécaniques | aucune | **sur les deux axes** |
-| Course d'azimut | ±180° | ±168° (butées à ±170,6°) |
-| Électronique | boîtier au pied du trépied, câbles qui se tordent | **derrière le panneau, aucun câble ne traverse l'axe** |
-| Pièces hors imprimante | plateau d'aluminium découpé, 4 tiges à limer | **rien à fabriquer : une boîte et un cadre à percer** |
-| Inserts à chaud | 32 | **aucun** : que des écrous ordinaires |
-| Impression | 18 pièces, 41 h, 560 g | 28 pièces, 102 h, 1430 g |
-
-En contrepartie, elle est plus longue à imprimer, plus lourde (3,1 kg contre 2,5 avec le panneau, et 5,9 kg avec la boîte de
-l'électronique).
 
 ### Tenir dans 350 × 350 × 350 mm
 
@@ -1624,18 +1599,14 @@ moins fort que prévu. « Cas courant » est le milieu du lot, « 1 sur 100 » l
 
 ### L'effort demandé aux moteurs
 
-![Effort demandé au moteur, première et nouvelle tête](Partie%20Mati%C3%A8re/Calculs/effort.png)
+![Effort demandé au moteur](Partie%20Mati%C3%A8re/Calculs/effort.png)
 
 | Part du couple garanti par la fiche : cas courant (1 sur 100) | Sans vent | **5 m/s** | 8 m/s | 10 m/s |
 |---|---|---|---|---|
-| Élévation, première tête | 21 % (37 %) | 34 % (55 %) | 54 % (86 %) | 72 % (116 %) |
-| **Élévation, cette tête** | **9 % (16 %)** | **17 % (26 %)** | **28 % (43 %)** | **38 % (60 %)** |
-| Azimut, première tête | 13 % (24 %) | 25 % (42 %) | 43 % (73 %) | 60 % (103 %) |
-| **Azimut, cette tête et sa boîte** | **17 % (30 %)** | **27 % (44 %)** | **43 % (69 %)** | **57 % (93 %)** |
+| **Élévation** | **9 % (16 %)** | **17 % (26 %)** | **28 % (43 %)** | **38 % (60 %)** |
+| **Azimut, avec la boîte** | **17 % (30 %)** | **27 % (44 %)** | **43 % (69 %)** | **57 % (93 %)** |
 
-(Même frottement supposé pour les deux têtes, qui ont toutes deux des vis imprimées.)
-
-**À l'élévation, le moteur force deux fois moins ; à l'azimut, autant qu'avant, mais il porte maintenant la boîte de l'électronique** : ses 2,8 kg sont à 9 cm derrière
+**L'azimut force plus que l'élévation, parce qu'il porte la boîte de l'électronique** : ses 2,8 kg sont à 9 cm derrière
 l'axe, il doit les remonter dès que le trépied penche. Moins un moteur force, moins son réducteur en plastique s'use, et moins il risque de perdre des pas.
 
 ### Les marges
@@ -1772,7 +1743,7 @@ Limites du PETG imprimé : 45 MPa dans les couches, et 16 entre elles ; c'est ce
 * **Le poids et le vent du cahier des charges** (5 m/s) : la pièce la plus chargée, le moyeu, travaille 10 fois en dessous de sa limite, et l'axe bouge de 0,8 mm (`scripts/dossier_l3/poids_et_vent.py`).
 * **La boîte de l'électronique** : sous son poids, les consoles travaillent à 1,4 MPa. Avec 10 kg posés dessus, à 8,9 (limite 45), et le moyeu à 7,3 en travers des couches (limite 16).
 * **Le vent** : à 20 m/s (72 km/h), panneau vertical, l'axe bouge de 4 mm et rien ne dépasse 10 MPa, dents comprises. Le trépied, lui, aurait basculé bien avant (§ 8).
-* **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 14 MPa (limite 45). La première tête pliait de 35 mm.
+* **Un choc** : 5 kg poussés sur le haut d'un bras le font plier de 7 mm, à 14 MPa (limite 45).
 
 ### Moins de vis : aussi solide, aussi rigide ?
 
@@ -1959,7 +1930,7 @@ d'un moteur bloqué longtemps. Chacun de ces points a son essai dans le tableau 
 | `scripts/generate_fourche.py` | **Génère tout ce qui précède** et fait les contrôles : interférences, garde, engrènement, butées, montage, masses, stabilité |
 | `scripts/generate_boite.py` | La boîte de l'électronique : cotes, contenu, perçages. Contrôle que tout tient dedans, et dessine le plan de perçage (§ 6 bis) |
 | `scripts/generate_trepied.py` | Le trépied du groupe, relevé sur photos, et ses barres rallongées ; ses cotes à mesurer sont en haut du fichier (§ 8) |
-| `scripts/verification_moteurs.py` | **Les moteurs portent-ils la tête, et avec quel effort ?** Marges, comparaison avec la première tête, jeu des dentures (§ 9) |
+| `scripts/verification_moteurs.py` | **Les moteurs portent-ils la tête, et avec quel effort ?** Marges, jeu des dentures (§ 9) |
 | `scripts/simulation_moteurs.py` et `scripts/simulation_moteurs/` | **Les moteurs font-ils vraiment tourner la tête ?** Le vrai programme de l'ESP32-C3, le moteur, la vis sans fin et la tête simulés en mouvement ; des milliers de têtes toutes différentes ; ce qui peut bloquer (§ 9) |
 | `scripts/verification_casse.py` | **Qu'est-ce qui casse si un moteur force ?** Éléments finis sur les dents, les pièces, la structure, la boîte et ses consoles (§ 9) |
 | `scripts/verification_joint.py` | **Avec deux fois moins de vis, est-ce aussi rigide ?** Éléments finis sur le centre de la tête, où les pièces peuvent glisser et s'écarter (§ 9) |
@@ -1979,7 +1950,6 @@ d'un moteur bloqué longtemps. Chacun de ces points a son essai dans le tableau 
 | **[`Partie Energie/Schema_Electrique.qet`](Partie%20Energie/Schema_Electrique.qet)** et [`.pdf`](Partie%20Energie/Schema_Electrique.pdf) | Schéma électrique (QElectroTech), et le même en PDF à imprimer en A3 |
 | **[`Partie Information/Implantation_Boitier.fzz`](Partie%20Information/Implantation_Boitier.fzz)** | Implantation de la boîte de l'électronique dans Fritzing (§ 6) |
 | **[`Liste-composants.md`](Liste-composants.md)**, [`Liste-visserie.pdf`](Partie%20Mati%C3%A8re/Liste-visserie.pdf) | Ce qu'il faut acheter ; la seconde est une feuille à cocher, vérifiée sur la CAO par `scripts/generate_liste_visserie.py` |
-| [`.modele_terrestre_v1/`](../.modele_terrestre_v1/README.md) | La première tête à fourche, archivée : fichiers, listes, scripts |
 
 Dans SolidWorks, `Tete_Rotative_Fourche.step` s'ouvre en sous-ensembles : `SA_Tete_Fixe` (socle et couronne), `SA_Tete_Orientable` (tout ce qui tourne),
 `SA_Bloc_Azimut` et `SA_Bloc_Elevation` (les deux berceaux garnis), `SA_Boite` (la boîte de l'électronique et ses consoles) et `SA_Panneau` (ce qui bascule autour de l'axe

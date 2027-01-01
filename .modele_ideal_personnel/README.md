@@ -11,11 +11,10 @@
 > `Demo_Trepied.step`, `Eprouvette_Ajustements.*`, [`Liste-composants.md`](Liste-composants.md) (sa liste de composants) et
 > `apercus/` (ses images sur le trépied). Les générateurs sont toujours dans `scripts/`
 > (`generate_tete_vis_sans_fin.py`, `generate_demo_trepied.py`), et écrivent désormais ici. Les
-> schémas électriques de `.modele_ideal_personnel/Electronique/` (ce dossier) sont ceux de ce modèle (TMC2209) ; ceux du modèle actuel, à 28BYJ-48, sont dans `Electronique/` à la racine ; les photos
+> schémas électriques de `.modele_ideal_personnel/Electronique/` (ce dossier) sont ceux de ce modèle (TMC2209) ; ceux du modèle actuel, à 28BYJ-48, sont dans `Cas Terrestre (démonstration)/Partie Energie/` ; les photos
 > d'explication sont dans `docs (extra)/explications/`.
 >
 > Dans ce document, « le cas terrestre » et « la démonstration » désignent ce modèle NEMA.
-> L'autre version cachée, avec 28BYJ-48 et contrepoids : [Variante 28BYJ-48](../.variante_28BYJ-48/README.md).
 
 La même tête, imprimée en PETG, avec le panneau et le capteur solaire, vissée sur un
 trépied (§ 8) :
